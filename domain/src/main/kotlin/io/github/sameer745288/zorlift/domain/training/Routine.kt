@@ -1,0 +1,73 @@
+package io.github.sameer745288.zorlift.domain.training
+
+import java.io.Serializable
+import java.time.Instant
+import java.time.LocalDate
+import kotlin.math.roundToInt
+
+/** Serializable, so that an unsaved routine survives Android closing the app. */
+data class Routine(
+    val id: String,
+    val name: String,
+    val exercises: List<RoutineExercise>,
+) : Serializable {
+    val sets: Int get() = exercises.sumOf { it.targets.sets }
+}
+
+data class RoutineExercise(
+    /** Not the exercise itself, but its place in this routine. */
+    val id: String,
+    val exerciseId: String,
+    val name: String,
+    val usesBarbell: Boolean,
+    val targets: Targets = Targets(),
+) : Serializable
+
+/** One set of targets for all sets of an exercise. Every change stays inside the limits. */
+data class Targets(
+    val sets: Int = 3,
+    val repsMin: Int = 8,
+    val repsMax: Int = 12,
+    val restSeconds: Int = 90,
+    /** Null while the user has not said. */
+    val startWeightGrams: Int? = null,
+) : Serializable {
+    fun withSets(value: Int) = copy(sets = value.coerceIn(1, 10))
+
+    fun withRepsMin(value: Int) = copy(repsMin = value.coerceIn(1, repsMax))
+
+    fun withRepsMax(value: Int) = copy(repsMax = value.coerceIn(repsMin, 30))
+
+    fun withRest(seconds: Int) = copy(restSeconds = seconds.coerceIn(0, 600))
+
+    fun withStartWeight(grams: Int) = copy(startWeightGrams = grams.coerceAtMost(1_000_000).takeIf { it > 0 })
+}
+
+data class RoutineSummary(
+    val id: String,
+    val name: String,
+    val exercises: Int,
+    val sets: Int,
+    val lastDone: LastDone?,
+)
+
+data class LastDone(
+    val startedAt: Instant,
+    /** The date the user saw at that moment. */
+    val date: LocalDate,
+)
+
+/** The routine after the one that was done last. It starts again from the top after the end of the list. */
+fun List<RoutineSummary>.upNext(): RoutineSummary? {
+    val last =
+        filter { it.lastDone != null }.maxByOrNull { checkNotNull(it.lastDone).startedAt } ?: return firstOrNull()
+    return this[(indexOf(last) + 1) % size]
+}
+
+/** About three and a half minutes for each set, rounded to five minutes. */
+fun estimatedMinutes(sets: Int): Int = ((sets * 3.5 / 5).roundToInt() * 5).coerceAtLeast(5)
+
+fun <T> List<T>.moved(
+    from: Int,
+    to: Int,
+): List<T> = toMutableList().apply { add(to, removeAt(from)) }
