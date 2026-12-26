@@ -8,8 +8,10 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.training.RoomExerciseRepository
+import io.github.sameer745288.zorlift.data.training.RoomRoutineRepository
 import io.github.sameer745288.zorlift.data.training.RoomWorkoutRepository
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
+import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import java.time.Clock
 import javax.inject.Singleton
@@ -32,6 +34,13 @@ object DataModule {
         database: ZorliftDatabase,
         clock: Clock,
     ): WorkoutRepository = RoomWorkoutRepository(database, clock)
+
+    @Provides
+    @Singleton
+    fun routines(
+        database: ZorliftDatabase,
+        clock: Clock,
+    ): RoutineRepository = RoomRoutineRepository(database, clock)
 
     @Provides
     @Singleton
