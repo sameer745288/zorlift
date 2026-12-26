@@ -47,6 +47,32 @@ android {
         compose = true
     }
 
+    // The key and its passwords live outside the project, in ~/.gradle/gradle.properties.
+    // Without them the release build still works, but it is not signed.
+    val storePath = providers.gradleProperty("zorlift.storeFile").orNull
+    if (storePath != null) {
+        signingConfigs.create("release") {
+            storeFile = file(storePath)
+            storePassword = providers.gradleProperty("zorlift.storePassword").get()
+            keyAlias = providers.gradleProperty("zorlift.keyAlias").get()
+            keyPassword = providers.gradleProperty("zorlift.keyPassword").get()
+        }
+    }
+
+    buildTypes {
+        debug {
+            // Installs next to the real app, so testing never touches real training data.
+            applicationIdSuffix = ".debug"
+            versionNameSuffix = "-debug"
+        }
+        release {
+            isMinifyEnabled = true
+            isShrinkResources = true
+            proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
+            signingConfig = signingConfigs.findByName("release")
+        }
+    }
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }

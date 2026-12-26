@@ -34,7 +34,7 @@ jobs:
           ./gradlew
           spotlessCheck
           :app:checkReleasePermissions
-          assembleDebug
+          assembleDebug assembleRelease
           testDebugUnitTest :domain:test
           lintDebug
           --continue
