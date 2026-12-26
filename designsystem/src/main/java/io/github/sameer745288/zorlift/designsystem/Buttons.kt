@@ -30,7 +30,7 @@ fun MainButton(
     modifier = modifier,
 )
 
-/** Used where lime is already the background. */
+/** The main action where lime would be lost, for example below a lime area. */
 @Composable
 fun StrongButton(
     text: String,
@@ -44,6 +44,23 @@ fun StrongButton(
     fill = ZorliftTheme.colors.ink,
     textColor = ZorliftTheme.colors.bg,
     minHeight = if (large) Sizes.buttonLarge else Sizes.button,
+    enabled = enabled,
+    modifier = modifier,
+)
+
+/** On a lime card, which looks the same in light and dark. */
+@Composable
+fun OnLimeButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) = PillButton(
+    text = text,
+    onClick = onClick,
+    fill = ZorliftTheme.colors.on,
+    textColor = LightColors.bg,
+    minHeight = Sizes.button,
     enabled = enabled,
     modifier = modifier,
 )
@@ -63,6 +80,22 @@ fun QuietButton(
     textColor = ZorliftTheme.colors.ink,
     minHeight = if (large) Sizes.buttonLarge else Sizes.button,
     enabled = enabled,
+    modifier = modifier,
+)
+
+/** The last choice, without a shape around it. */
+@Composable
+fun PlainButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) = PillButton(
+    text = text,
+    onClick = onClick,
+    fill = Color.Transparent,
+    textColor = ZorliftTheme.colors.ink,
+    minHeight = Sizes.button,
+    enabled = true,
     modifier = modifier,
 )
 
