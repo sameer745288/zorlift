@@ -24,7 +24,7 @@ class WorkoutTablesTest {
     @Test
     fun `a logged set is still there after the app closes`() =
         runTest {
-            logFirstSet()
+            db.logFirstSet()
 
             db.close()
             db = ZorliftDatabase.open(context)
@@ -36,7 +36,7 @@ class WorkoutTablesTest {
     @Test
     fun `the same set cannot be logged twice`() =
         runTest {
-            logFirstSet()
+            db.logFirstSet()
 
             val result = runCatching { db.workouts().insert(FirstSet.copy(id = "second-tap")) }
 
@@ -47,19 +47,11 @@ class WorkoutTablesTest {
     @Test
     fun `deleting a routine keeps its past workouts`() =
         runTest {
-            logFirstSet()
+            db.logFirstSet()
 
             db.useWriterConnection { it.executeSQL("DELETE FROM routine") }
 
             assertEquals(Workout.copy(routineId = null), db.workouts().session(Workout.id))
             assertEquals(listOf(FirstSet), db.workouts().sets(WorkoutBench.id))
         }
-
-    private suspend fun logFirstSet() {
-        db.exercises().insert(BenchPress)
-        db.routines().insert(PushA)
-        db.workouts().insert(Workout)
-        db.workouts().insert(WorkoutBench)
-        db.workouts().insert(FirstSet)
-    }
 }

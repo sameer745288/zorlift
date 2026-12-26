@@ -45,6 +45,15 @@ internal val PushABench =
         updatedAt = Now,
     )
 
+internal suspend fun ZorliftDatabase.logFirstSet() {
+    exercises().insert(BenchPress)
+    routines().insert(PushA)
+    routines().insert(PushABench)
+    workouts().insert(Workout)
+    workouts().insert(WorkoutBench)
+    workouts().insert(FirstSet)
+}
+
 internal val Workout =
     WorkoutSessionEntity(
         id = "workout",

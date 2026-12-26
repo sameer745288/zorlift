@@ -1,0 +1,138 @@
+package io.github.sameer745288.zorlift.data.backup
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.data.database.Now
+import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.data.database.logFirstSet
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.time.Clock
+import java.time.ZoneOffset
+import java.util.zip.ZipEntry
+import java.util.zip.ZipInputStream
+import java.util.zip.ZipOutputStream
+
+@RunWith(AndroidJUnit4::class)
+class BackupTest {
+    private val db = ZorliftDatabase.open(ApplicationProvider.getApplicationContext<Context>())
+    private val writer = BackupWriter(db, appVersion = "0.0.1", clock = Clock.fixed(Now, ZoneOffset.UTC))
+    private val reader = BackupReader(databaseVersion = ZorliftDatabase.VERSION)
+
+    @After
+    fun close() = db.close()
+
+    @Test
+    fun `a backup holds every table and every row`() =
+        runTest {
+            db.logFirstSet()
+
+            val backup = read(backup()) as BackupResult.Good
+
+            assertEquals(ZorliftDatabase.VERSION, backup.manifest.databaseVersion)
+            assertEquals(Now.toEpochMilli(), backup.manifest.createdAt)
+            assertEquals(
+                mapOf(
+                    "body_measurement" to 0,
+                    "exercise" to 1,
+                    "exercise_muscle" to 0,
+                    "exercise_need" to 0,
+                    "owned_equipment" to 0,
+                    "routine" to 1,
+                    "routine_exercise" to 1,
+                    "session_exercise" to 1,
+                    "set_entry" to 1,
+                    "workout_session" to 1,
+                ),
+                backup.tables.mapValues { it.value.size },
+            )
+            val set = backup.tables.getValue("set_entry").single()
+            assertEquals(JsonPrimitive(72_500), set["weight_g"])
+            assertEquals("Unknown must not turn into 0", JsonNull, set["bodyweight_g"])
+        }
+
+    @Test
+    fun `an empty app can be backed up`() =
+        runTest {
+            val backup = read(backup()) as BackupResult.Good
+            assertEquals(0, backup.tables.values.sumOf { it.size })
+        }
+
+    @Test
+    fun `a changed number is noticed`() =
+        runTest {
+            db.logFirstSet()
+            val changed =
+                rewrite(backup()) { path, text ->
+                    if (path == "training/set_entry.json") text.replace("72500", "82500") else text
+                }
+            assertEquals(BackupResult.Damaged, read(changed))
+        }
+
+    @Test
+    fun `a missing table is noticed`() =
+        runTest {
+            val changed = rewrite(backup()) { path, text -> text.takeUnless { path == "training/routine.json" } }
+            assertEquals(BackupResult.Damaged, read(changed))
+        }
+
+    @Test
+    fun `a file cut short is noticed`() =
+        runTest {
+            db.logFirstSet()
+            val whole = backup()
+            assertEquals(BackupResult.Damaged, read(whole.copyOf(whole.size / 2)))
+        }
+
+    @Test
+    fun `a backup from a newer app is refused`() =
+        runTest {
+            val older = BackupReader(databaseVersion = ZorliftDatabase.VERSION - 1)
+            assertEquals(BackupResult.TooNew, older.read(ByteArrayInputStream(backup())))
+        }
+
+    @Test
+    fun `another file is not a backup`() {
+        assertEquals(BackupResult.NotABackup, read("Just some text".toByteArray()))
+        assertEquals(BackupResult.NotABackup, read(ByteArray(0)))
+    }
+
+    @Test
+    fun `a file that unpacks to something huge is refused`() =
+        runTest {
+            val small = BackupReader(databaseVersion = ZorliftDatabase.VERSION, maxBytes = 500)
+            assertEquals(BackupResult.Damaged, small.read(ByteArrayInputStream(backup())))
+        }
+
+    private fun read(bytes: ByteArray) = reader.read(ByteArrayInputStream(bytes))
+
+    private suspend fun backup(): ByteArray = ByteArrayOutputStream().also { writer.write(it) }.toByteArray()
+
+    /** Copies the ZIP with changed text. A file is left out when [change] returns null. */
+    private fun rewrite(
+        backup: ByteArray,
+        change: (path: String, text: String) -> String?,
+    ): ByteArray {
+        val out = ByteArrayOutputStream()
+        ZipOutputStream(out).use { target ->
+            ZipInputStream(ByteArrayInputStream(backup)).use { source ->
+                generateSequence { source.nextEntry }.forEach { entry ->
+                    change(entry.name, source.readBytes().decodeToString())?.let { text ->
+                        target.putNextEntry(ZipEntry(entry.name))
+                        target.write(text.toByteArray())
+                        target.closeEntry()
+                    }
+                }
+            }
+        }
+        return out.toByteArray()
+    }
+}

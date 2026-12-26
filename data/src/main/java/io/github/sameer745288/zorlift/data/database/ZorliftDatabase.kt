@@ -9,7 +9,7 @@ import androidx.room3.RoomDatabase
 import androidx.sqlite.driver.AndroidSQLiteDriver
 
 @Database(
-    version = 2,
+    version = ZorliftDatabase.VERSION,
     entities = [
         ExerciseEntity::class,
         ExerciseMuscleEntity::class,
@@ -35,6 +35,7 @@ abstract class ZorliftDatabase : RoomDatabase() {
     abstract fun workouts(): WorkoutDao
 
     companion object {
+        const val VERSION = 2
         const val FILE_NAME = "zorlift.db"
 
         /** Without a migration this fails instead of erasing data. Never add a destructive fallback. */
