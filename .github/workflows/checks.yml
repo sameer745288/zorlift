@@ -28,6 +28,7 @@ jobs:
           java-version: 25
           cache: gradle
 
+      # Nobody gets the release built here, so it may contain exercises that wait for a trainer.
       # --continue reports every problem in one run instead of stopping at the first.
       - name: Format, permissions, build, tests and lint
         run: >
@@ -37,6 +38,7 @@ jobs:
           assembleDebug assembleRelease
           testDebugUnitTest :domain:test
           lintDebug
+          -Pzorlift.allowDrafts=true
           --continue
 
       - name: Keep the reports if something failed

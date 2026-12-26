@@ -1,4 +1,5 @@
 import com.android.build.api.artifact.SingleArtifact
+import groovy.json.JsonSlurper
 import javax.xml.parsers.DocumentBuilderFactory
 
 plugins {
@@ -139,6 +140,28 @@ abstract class CheckPermissionsTask : DefaultTask() {
     }
 }
 
+/** Fails while an exercise still waits for a trainer, because a wrong cue could hurt someone. */
+abstract class CheckCatalogueTask : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val catalogue: RegularFileProperty
+
+    @get:Input
+    abstract val allowDrafts: Property<Boolean>
+
+    @TaskAction
+    fun check() {
+        val exercises = (JsonSlurper().parse(catalogue.get().asFile) as Map<*, *>)["exercises"] as List<*>
+        val drafts = exercises.map { it as Map<*, *> }.filter { it["reviewStatus"] != "checked" }.map { it["id"] }
+        if (drafts.isEmpty()) return
+        val message = "${drafts.size} exercises have not been checked by a trainer: ${drafts.joinToString()}."
+        if (!allowDrafts.get()) {
+            throw GradleException("$message For a build that nobody else gets, add -Pzorlift.allowDrafts=true.")
+        }
+        logger.warn("$message Do not give this build to anyone else.")
+    }
+}
+
 androidComponents {
     onVariants(selector().withBuildType("release")) { variant ->
         val checkPermissions =
@@ -151,5 +174,14 @@ androidComponents {
                 allowed.add(variant.applicationId.map { "$it.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" })
             }
         tasks.named("check") { dependsOn(checkPermissions) }
+
+        val checkCatalogue =
+            tasks.register<CheckCatalogueTask>("checkReleaseCatalogue") {
+                group = "verification"
+                description = "Checks that a trainer has looked at every exercise in the release."
+                catalogue = rootProject.layout.projectDirectory.file("catalogue/exercises.json")
+                allowDrafts = providers.gradleProperty("zorlift.allowDrafts").map { it.toBoolean() }.orElse(false)
+            }
+        tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(checkCatalogue) }
     }
 }
