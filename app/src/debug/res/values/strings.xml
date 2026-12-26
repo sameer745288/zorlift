@@ -2,4 +2,5 @@
 <resources>
     <string name="debug_name" translatable="false">Zorlift debug</string>
     <string name="gallery_name" translatable="false">Zorlift gallery</string>
+    <string name="trial_name" translatable="false">Zorlift trial</string>
 </resources>
