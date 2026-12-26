@@ -1,0 +1,1091 @@
+{
+  "exercises": [
+    {
+      "id": "push-up",
+      "name": "Push-up",
+      "equipmentGroup": "NO_EQUIPMENT",
+      "muscleGroup": "CHEST",
+      "muscles": [
+        "chest",
+        "triceps"
+      ],
+      "logType": "REPS",
+      "loadType": "NONE",
+      "perHand": false,
+      "needs": [],
+      "needsText": "You need only floor space.",
+      "steps": [
+        "Put your hands a little wider than your shoulders.",
+        "Keep one straight line from head to heels and lower your chest.",
+        "Push the floor away until your arms are straight."
+      ],
+      "tip": "Hips sagging? Put your hands on a bench or do them on your knees.",
+      "demo": "push-up",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "close-grip-push-up",
+      "name": "Close-grip push-up",
+      "equipmentGroup": "NO_EQUIPMENT",
+      "muscleGroup": "ARMS",
+      "muscles": [
+        "triceps",
+        "chest"
+      ],
+      "logType": "REPS",
+      "loadType": "NONE",
+      "perHand": false,
+      "needs": [],
+      "needsText": "You need only floor space.",
+      "steps": [
+        "Put your hands under your chest, a little closer than your shoulders.",
+        "Lower your chest with your elbows brushing your sides.",
+        "Push up until your arms are straight."
+      ],
+      "tip": "Too hard? Do them on your knees and keep your body straight.",
+      "demo": "close-grip-push-up",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "superman",
+      "name": "Superman",
+      "equipmentGroup": "NO_EQUIPMENT",
+      "muscleGroup": "BACK",
+      "muscles": [
+        "back",
+        "glutes"
+      ],
+      "logType": "REPS",
+      "loadType": "NONE",
+      "perHand": false,
+      "needs": [],
+      "needsText": "You need only floor space.",
+      "steps": [
+        "Lie face down with your arms stretched out in front.",
+        "Lift your arms, chest and legs a little off the floor.",
+        "Hold for a second, then lower slowly."
+      ],
+      "tip": "Small lifts are enough. Look at the floor to keep your neck relaxed.",
+      "demo": "superman",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "bodyweight-squat",
+      "name": "Bodyweight squat",
+      "equipmentGroup": "NO_EQUIPMENT",
+      "muscleGroup": "LEGS",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "logType": "REPS",
+      "loadType": "NONE",
+      "perHand": false,
+      "needs": [],
+      "needsText": "You need only floor space.",
+      "steps": [
+        "Stand with your feet about shoulder width apart.",
+        "Sit back and down, with your arms out in front for balance.",
+        "Push through your whole foot and stand up."
+      ],
+      "tip": "New to squats? Sit down to a chair and stand up again.",
+      "demo": "bodyweight-squat",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "split-squat",
+      "name": "Split squat",
+      "equipmentGroup": "NO_EQUIPMENT",
+      "muscleGroup": "LEGS",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "logType": "REPS",
+      "loadType": "NONE",
+      "perHand": false,
+      "needs": [],
+      "needsText": "You need only floor space.",
+      "steps": [
+        "Stand with one foot well in front of the other.",
+        "Lower your back knee straight down towards the floor.",
+        "Push through your front foot to stand. Finish one side, then swap."
+      ],
+      "tip": "Wobbly? Hold a wall and set your feet wider apart.",
+      "demo": "split-squat",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "glute-bridge",
+      "name": "Glute bridge",
+      "equipmentGroup": "NO_EQUIPMENT",
+      "muscleGroup": "LEGS",
+      "muscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "logType": "REPS",
+      "loadType": "NONE",
+      "perHand": false,
+      "needs": [],
+      "needsText": "You need only floor space.",
+      "steps": [
+        "Lie on your back with your knees bent and feet flat.",
+        "Push through your heels and lift your hips.",
+        "Squeeze your glutes at the top, then lower slowly."
+      ],
+      "tip": "Stop when your body is straight. Going higher only bends your back.",
+      "demo": "glute-bridge",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "pike-push-up",
+      "name": "Pike push-up",
+      "equipmentGroup": "NO_EQUIPMENT",
+      "muscleGroup": "SHOULDERS",
+      "muscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "logType": "REPS",
+      "loadType": "NONE",
+      "perHand": false,
+      "needs": [],
+      "needsText": "You need only floor space.",
+      "steps": [
+        "Start in a push-up, then walk your feet in and lift your hips.",
+        "Bend your elbows and lower your head towards the floor.",
+        "Push back up until your arms are straight."
+      ],
+      "tip": "Tight hamstrings? Bend your knees a little.",
+      "demo": "pike-push-up",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "plank",
+      "name": "Plank",
+      "equipmentGroup": "NO_EQUIPMENT",
+      "muscleGroup": "CORE",
+      "muscles": [
+        "core"
+      ],
+      "logType": "TIME",
+      "loadType": "NONE",
+      "perHand": false,
+      "needs": [],
+      "needsText": "You need only floor space.",
+      "steps": [
+        "Rest on your forearms, with your elbows under your shoulders.",
+        "Make one straight line from head to heels.",
+        "Squeeze your belly and glutes, and keep breathing."
+      ],
+      "tip": "Stop when your hips start to sag. A short, good hold counts more.",
+      "demo": "plank",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "mountain-climber",
+      "name": "Mountain climber",
+      "equipmentGroup": "NO_EQUIPMENT",
+      "muscleGroup": "CORE",
+      "muscles": [
+        "core"
+      ],
+      "logType": "TIME",
+      "loadType": "NONE",
+      "perHand": false,
+      "needs": [],
+      "needsText": "You need only floor space.",
+      "steps": [
+        "Start at the top of a push-up.",
+        "Bring one knee towards your chest.",
+        "Swap legs at a steady pace."
+      ],
+      "tip": "Keep your hips low and your hands under your shoulders.",
+      "demo": "mountain-climber",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "bench-press",
+      "name": "Bench press",
+      "equipmentGroup": "BARBELL",
+      "muscleGroup": "CHEST",
+      "muscles": [
+        "chest",
+        "triceps"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "barbell",
+        "bench",
+        "rack"
+      ],
+      "needsText": "You need a barbell, a flat bench and a rack.",
+      "steps": [
+        "Lie with your eyes under the bar and your feet flat.",
+        "Pull your shoulder blades together, then lower the bar to your mid-chest.",
+        "Breathe out and press up until your arms are straight."
+      ],
+      "tip": "Training alone? Leave the collars off, or use the safety bars.",
+      "demo": "bench-press",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "close-grip-bench-press",
+      "name": "Close-grip bench press",
+      "equipmentGroup": "BARBELL",
+      "muscleGroup": "ARMS",
+      "muscles": [
+        "triceps",
+        "chest"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "barbell",
+        "bench",
+        "rack"
+      ],
+      "needsText": "You need a barbell, a flat bench and a rack.",
+      "steps": [
+        "Hold the bar about shoulder width apart.",
+        "Lower it to your lower chest with your elbows close to your sides.",
+        "Press up until your arms are straight."
+      ],
+      "tip": "Don’t bring your hands closer than your shoulders. It strains the wrists.",
+      "demo": "close-grip-bench-press",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "barbell-row",
+      "name": "Barbell row",
+      "equipmentGroup": "BARBELL",
+      "muscleGroup": "BACK",
+      "muscles": [
+        "back",
+        "biceps"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "barbell"
+      ],
+      "needsText": "You need a barbell.",
+      "steps": [
+        "Push your hips back until your chest leans over the floor.",
+        "Pull the bar towards your belly and squeeze your shoulder blades.",
+        "Lower it slowly until your arms are straight."
+      ],
+      "tip": "If your body swings up with every rep, use less weight.",
+      "demo": "barbell-row",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "deadlift",
+      "name": "Deadlift",
+      "equipmentGroup": "BARBELL",
+      "muscleGroup": "BACK",
+      "muscles": [
+        "glutes",
+        "hamstrings",
+        "back"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "barbell"
+      ],
+      "needsText": "You need a barbell and floor space.",
+      "steps": [
+        "Stand with the bar over the middle of your feet.",
+        "Hold it, lift your chest and keep your back flat.",
+        "Push the floor away and stand up tall with the bar close to your legs."
+      ],
+      "tip": "Don’t round your back or pull with a jerk. Take the slack out first.",
+      "demo": "deadlift",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "romanian-deadlift",
+      "name": "Romanian deadlift",
+      "equipmentGroup": "BARBELL",
+      "muscleGroup": "LEGS",
+      "muscles": [
+        "hamstrings",
+        "glutes"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "barbell"
+      ],
+      "needsText": "You need a barbell.",
+      "steps": [
+        "Stand tall with the bar against your thighs.",
+        "Push your hips back and slide the bar down your legs.",
+        "Stop when your hamstrings feel tight, then stand up again."
+      ],
+      "tip": "Keep the knees only slightly bent. This is a hip move, not a squat.",
+      "demo": "romanian-deadlift",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "back-squat",
+      "name": "Back squat",
+      "equipmentGroup": "BARBELL",
+      "muscleGroup": "LEGS",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "barbell",
+        "rack"
+      ],
+      "needsText": "You need a barbell and a rack.",
+      "steps": [
+        "Rest the bar on your upper back, not on your neck.",
+        "Sit down between your heels until your thighs are about level.",
+        "Push through your whole foot and stand up."
+      ],
+      "tip": "Heels lifting? Go a little less deep, or stand a little wider.",
+      "demo": "back-squat",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "overhead-press",
+      "name": "Overhead press",
+      "equipmentGroup": "BARBELL",
+      "muscleGroup": "SHOULDERS",
+      "muscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "barbell"
+      ],
+      "needsText": "You need a barbell.",
+      "steps": [
+        "Hold the bar at shoulder height, just outside your shoulders.",
+        "Tighten your belly and press straight up.",
+        "Finish with the bar over your head, then lower it slowly."
+      ],
+      "tip": "Don’t lean back to help. Squeeze your glutes to stay upright.",
+      "demo": "overhead-press",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "incline-dumbbell-press",
+      "name": "Incline dumbbell press",
+      "equipmentGroup": "DUMBBELLS",
+      "muscleGroup": "CHEST",
+      "muscles": [
+        "upper chest",
+        "shoulders"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": true,
+      "needs": [
+        "dumbbells",
+        "bench"
+      ],
+      "needsText": "You need two dumbbells and an incline bench.",
+      "steps": [
+        "Set the bench to about 30 to 45 degrees.",
+        "Lower the dumbbells beside your upper chest.",
+        "Press up until your arms are straight above your shoulders."
+      ],
+      "tip": "A steeper bench turns this into a shoulder press.",
+      "demo": "incline-dumbbell-press",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "dumbbell-fly",
+      "name": "Dumbbell fly",
+      "equipmentGroup": "DUMBBELLS",
+      "muscleGroup": "CHEST",
+      "muscles": [
+        "chest"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": true,
+      "needs": [
+        "dumbbells",
+        "bench"
+      ],
+      "needsText": "You need two light dumbbells and a flat bench.",
+      "steps": [
+        "Hold the dumbbells above your chest with soft elbows.",
+        "Open your arms wide until your chest feels a stretch.",
+        "Bring them back together as if you were hugging a tree."
+      ],
+      "tip": "Go light, and don’t let your elbows drop far below the bench.",
+      "demo": "dumbbell-fly",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "one-arm-row",
+      "name": "One-arm row",
+      "equipmentGroup": "DUMBBELLS",
+      "muscleGroup": "BACK",
+      "muscles": [
+        "back",
+        "biceps"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "dumbbells",
+        "bench"
+      ],
+      "needsText": "You need one dumbbell and a bench.",
+      "steps": [
+        "Put one knee and one hand on the bench, with a flat back.",
+        "Pull the dumbbell towards your hip.",
+        "Lower it until your arm is straight. Finish one side, then swap."
+      ],
+      "tip": "Keep your shoulders level instead of twisting your body.",
+      "demo": "one-arm-row",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "dumbbell-lunge",
+      "name": "Dumbbell lunge",
+      "equipmentGroup": "DUMBBELLS",
+      "muscleGroup": "LEGS",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": true,
+      "needs": [
+        "dumbbells"
+      ],
+      "needsText": "You need two dumbbells.",
+      "steps": [
+        "Stand tall with a dumbbell in each hand.",
+        "Take a long step and lower your back knee towards the floor.",
+        "Push off your front foot to come back."
+      ],
+      "tip": "Don’t let your front knee fall inwards. Point it at your toes.",
+      "demo": "dumbbell-lunge",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "lateral-raise",
+      "name": "Lateral raise",
+      "equipmentGroup": "DUMBBELLS",
+      "muscleGroup": "SHOULDERS",
+      "muscles": [
+        "side delts"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": true,
+      "needs": [
+        "dumbbells"
+      ],
+      "needsText": "You need two light dumbbells.",
+      "steps": [
+        "Stand tall with your arms by your sides.",
+        "Lift your arms out to the side until they reach shoulder height.",
+        "Lower them slowly."
+      ],
+      "tip": "If you have to swing, the weight is too heavy.",
+      "demo": "lateral-raise",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "arnold-press",
+      "name": "Arnold press",
+      "equipmentGroup": "DUMBBELLS",
+      "muscleGroup": "SHOULDERS",
+      "muscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": true,
+      "needs": [
+        "dumbbells"
+      ],
+      "needsText": "You need two dumbbells.",
+      "steps": [
+        "Start with the dumbbells in front of you, palms facing you.",
+        "Open your elbows and turn your palms forward as you press.",
+        "Reverse the same path on the way down."
+      ],
+      "tip": "Turn smoothly through the whole press, not all at the start.",
+      "demo": "arnold-press",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "dumbbell-curl",
+      "name": "Dumbbell curl",
+      "equipmentGroup": "DUMBBELLS",
+      "muscleGroup": "ARMS",
+      "muscles": [
+        "biceps"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": true,
+      "needs": [
+        "dumbbells"
+      ],
+      "needsText": "You need two dumbbells.",
+      "steps": [
+        "Stand tall with your palms facing forward.",
+        "Bend your elbows and lift the dumbbells to your shoulders.",
+        "Lower them slowly until your arms are straight."
+      ],
+      "tip": "Keep your elbows by your sides so your shoulders don’t take over.",
+      "demo": "dumbbell-curl",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "overhead-extension",
+      "name": "Overhead extension",
+      "equipmentGroup": "DUMBBELLS",
+      "muscleGroup": "ARMS",
+      "muscles": [
+        "triceps"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "dumbbells"
+      ],
+      "needsText": "You need one dumbbell.",
+      "steps": [
+        "Hold one dumbbell above your head with both hands.",
+        "Bend your elbows and lower it behind your head.",
+        "Straighten your arms again."
+      ],
+      "tip": "Keep your ribs down. An arched lower back means it is too heavy.",
+      "demo": "overhead-extension",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "farmer-carry",
+      "name": "Farmer carry",
+      "equipmentGroup": "DUMBBELLS",
+      "muscleGroup": "CORE",
+      "muscles": [
+        "grip",
+        "core"
+      ],
+      "logType": "TIME",
+      "loadType": "EXTERNAL",
+      "perHand": true,
+      "needs": [
+        "dumbbells"
+      ],
+      "needsText": "You need two heavy dumbbells and space to walk.",
+      "steps": [
+        "Pick up the weights with a flat back and stand tall.",
+        "Walk with short, steady steps.",
+        "Keep your shoulders back and breathe normally."
+      ],
+      "tip": "Put the weights down before your grip gives up.",
+      "demo": "farmer-carry",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "cable-fly",
+      "name": "Cable fly",
+      "equipmentGroup": "CABLE",
+      "muscleGroup": "CHEST",
+      "muscles": [
+        "chest"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "cable"
+      ],
+      "needsText": "You need a cable station with two handles.",
+      "steps": [
+        "Set both pulleys a little above your shoulders and step forward.",
+        "With soft elbows, bring your hands together in front of you.",
+        "Open your arms slowly until your chest feels a stretch."
+      ],
+      "tip": "Keep the bend in your elbows the same. Bending more makes it a press.",
+      "demo": "cable-fly",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "lat-pulldown",
+      "name": "Lat pulldown",
+      "equipmentGroup": "CABLE",
+      "muscleGroup": "BACK",
+      "muscles": [
+        "back",
+        "biceps"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "cable"
+      ],
+      "needsText": "You need a pulldown machine.",
+      "steps": [
+        "Sit with your thighs under the pad and hold the bar wide.",
+        "Pull the bar to your upper chest and lead with your elbows.",
+        "Let it rise slowly until your arms are straight."
+      ],
+      "tip": "Don’t pull behind your neck or rock backwards.",
+      "demo": "lat-pulldown",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "face-pull",
+      "name": "Face pull",
+      "equipmentGroup": "CABLE",
+      "muscleGroup": "SHOULDERS",
+      "muscles": [
+        "rear delts",
+        "upper back"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "cable"
+      ],
+      "needsText": "You need a cable with a rope.",
+      "steps": [
+        "Set the pulley at about face height and step back.",
+        "Pull the rope towards your face with your elbows high.",
+        "Squeeze your shoulder blades, then return slowly."
+      ],
+      "tip": "Use a light weight. Leaning back means it is too heavy.",
+      "demo": "face-pull",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "rear-delt-fly",
+      "name": "Rear delt fly",
+      "equipmentGroup": "CABLE",
+      "muscleGroup": "SHOULDERS",
+      "muscles": [
+        "rear delts",
+        "upper back"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "cable"
+      ],
+      "needsText": "You need a cable station.",
+      "steps": [
+        "Hold the left cable in your right hand and the right one in your left.",
+        "Pull your arms out to the side at shoulder height.",
+        "Return slowly until your hands cross."
+      ],
+      "tip": "Lead with your elbows and keep your shoulders away from your ears.",
+      "demo": "rear-delt-fly",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "triceps-pushdown",
+      "name": "Triceps pushdown",
+      "equipmentGroup": "CABLE",
+      "muscleGroup": "ARMS",
+      "muscles": [
+        "triceps"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "cable"
+      ],
+      "needsText": "You need a cable with a bar or rope.",
+      "steps": [
+        "Stand close, with your elbows by your sides.",
+        "Push down until your arms are straight.",
+        "Let the bar rise until your elbows are bent again."
+      ],
+      "tip": "Only your forearms should move.",
+      "demo": "triceps-pushdown",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "machine-chest-press",
+      "name": "Machine chest press",
+      "equipmentGroup": "MACHINES",
+      "muscleGroup": "CHEST",
+      "muscles": [
+        "chest",
+        "triceps"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "machines"
+      ],
+      "needsText": "You need a chest press machine.",
+      "steps": [
+        "Set the seat so the handles line up with your mid-chest.",
+        "Keep your back on the pad and push the handles forward.",
+        "Come back slowly without letting the weights rest."
+      ],
+      "tip": "Don’t lift your shoulders. Keep them back against the pad.",
+      "demo": "machine-chest-press",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "leg-press",
+      "name": "Leg press",
+      "equipmentGroup": "MACHINES",
+      "muscleGroup": "LEGS",
+      "muscles": [
+        "quads",
+        "glutes"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "machines"
+      ],
+      "needsText": "You need a leg press machine.",
+      "steps": [
+        "Put your feet on the platform, about hip width apart.",
+        "Lower it until your knees are bent to about 90 degrees.",
+        "Push back up and stop just before your knees lock."
+      ],
+      "tip": "Keep your lower back on the pad. If it lifts, go less deep.",
+      "demo": "leg-press",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "leg-curl",
+      "name": "Leg curl",
+      "equipmentGroup": "MACHINES",
+      "muscleGroup": "LEGS",
+      "muscles": [
+        "hamstrings"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "machines"
+      ],
+      "needsText": "You need a leg curl machine.",
+      "steps": [
+        "Lie down with the pad just above your heels.",
+        "Bend your knees and pull the pad towards you.",
+        "Lower it slowly."
+      ],
+      "tip": "Keep your hips on the bench.",
+      "demo": "leg-curl",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "kettlebell-swing",
+      "name": "Kettlebell swing",
+      "equipmentGroup": "KETTLEBELLS",
+      "muscleGroup": "LEGS",
+      "muscles": [
+        "glutes",
+        "hamstrings"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "kettlebells"
+      ],
+      "needsText": "You need one kettlebell.",
+      "steps": [
+        "Push your hips back and swing the kettlebell between your legs.",
+        "Snap your hips forward to send it to chest height.",
+        "Let it fall back between your legs and repeat."
+      ],
+      "tip": "Your hips do the work. Don’t lift it with your arms.",
+      "demo": "kettlebell-swing",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "kettlebell-press",
+      "name": "Kettlebell press",
+      "equipmentGroup": "KETTLEBELLS",
+      "muscleGroup": "SHOULDERS",
+      "muscles": [
+        "shoulders",
+        "triceps"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "EXTERNAL",
+      "perHand": false,
+      "needs": [
+        "kettlebells"
+      ],
+      "needsText": "You need one kettlebell.",
+      "steps": [
+        "Hold the kettlebell at your shoulder with a straight wrist.",
+        "Tighten your belly and press it straight up.",
+        "Lower it slowly. Finish one side, then swap."
+      ],
+      "tip": "Don’t lean to the side to finish a rep.",
+      "demo": "kettlebell-press",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "band-row",
+      "name": "Band row",
+      "equipmentGroup": "BANDS",
+      "muscleGroup": "BACK",
+      "muscles": [
+        "back",
+        "biceps"
+      ],
+      "logType": "REPS",
+      "loadType": "NONE",
+      "perHand": false,
+      "needs": [
+        "bands"
+      ],
+      "needsText": "You need a band and something solid to fix it to.",
+      "steps": [
+        "Fix the band at belly height and step back until it is tight.",
+        "Pull your hands to your ribs and squeeze your shoulder blades.",
+        "Let your arms straighten slowly."
+      ],
+      "tip": "Pull on the band before you start, to check that it can’t slip.",
+      "demo": "band-row",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "band-pull-apart",
+      "name": "Band pull-apart",
+      "equipmentGroup": "BANDS",
+      "muscleGroup": "SHOULDERS",
+      "muscles": [
+        "rear delts",
+        "upper back"
+      ],
+      "logType": "REPS",
+      "loadType": "NONE",
+      "perHand": false,
+      "needs": [
+        "bands"
+      ],
+      "needsText": "You need a light band.",
+      "steps": [
+        "Hold the band in front of you at shoulder height.",
+        "Pull your hands apart until the band reaches your chest.",
+        "Return slowly and keep some tension."
+      ],
+      "tip": "Don’t shrug. Keep your shoulders down.",
+      "demo": "band-pull-apart",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "band-curl",
+      "name": "Band curl",
+      "equipmentGroup": "BANDS",
+      "muscleGroup": "ARMS",
+      "muscles": [
+        "biceps"
+      ],
+      "logType": "REPS",
+      "loadType": "NONE",
+      "perHand": false,
+      "needs": [
+        "bands"
+      ],
+      "needsText": "You need a band.",
+      "steps": [
+        "Stand on the band and hold the ends by your sides.",
+        "Bend your elbows and bring your hands to your shoulders.",
+        "Lower slowly against the pull."
+      ],
+      "tip": "Too easy? Stand with your feet wider to tighten the band.",
+      "demo": "band-curl",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "pull-up",
+      "name": "Pull-up",
+      "equipmentGroup": "BARS",
+      "muscleGroup": "BACK",
+      "muscles": [
+        "back",
+        "biceps"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "BODYWEIGHT_PLUS",
+      "perHand": false,
+      "needs": [
+        "pull-up bar"
+      ],
+      "needsText": "You need a pull-up bar.",
+      "steps": [
+        "Hang with your hands a little wider than your shoulders.",
+        "Pull your elbows down until your chin is over the bar.",
+        "Lower all the way with control."
+      ],
+      "tip": "Can’t do one yet? Step up to the top and lower yourself slowly.",
+      "demo": "pull-up",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "dips",
+      "name": "Dips",
+      "equipmentGroup": "BARS",
+      "muscleGroup": "CHEST",
+      "muscles": [
+        "chest",
+        "triceps"
+      ],
+      "logType": "WEIGHT_REPS",
+      "loadType": "BODYWEIGHT_PLUS",
+      "perHand": false,
+      "needs": [
+        "parallel bars"
+      ],
+      "needsText": "You need parallel bars.",
+      "steps": [
+        "Hold yourself up on straight arms.",
+        "Lean forward a little and bend your elbows to about 90 degrees.",
+        "Push back up."
+      ],
+      "tip": "Stop higher if you feel it in the front of your shoulders.",
+      "demo": "dips",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "hanging-knee-raise",
+      "name": "Hanging knee raise",
+      "equipmentGroup": "BARS",
+      "muscleGroup": "CORE",
+      "muscles": [
+        "core"
+      ],
+      "logType": "REPS",
+      "loadType": "NONE",
+      "perHand": false,
+      "needs": [
+        "pull-up bar"
+      ],
+      "needsText": "You need a pull-up bar.",
+      "steps": [
+        "Hang from the bar with straight arms.",
+        "Lift your knees above your hips and curl your tailbone up.",
+        "Lower them slowly without swinging."
+      ],
+      "tip": "If you start to swing, pause at the bottom of every rep.",
+      "demo": "hanging-knee-raise",
+      "source": "Written and drawn for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    }
+  ]
+}

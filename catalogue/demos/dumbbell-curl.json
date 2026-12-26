@@ -1,0 +1,61 @@
+{
+  "id": "dumbbell-curl",
+  "loopSeconds": 3.7,
+  "thumbnail": "88 51 203 203",
+  "animated": {
+    "viewBox": "0 8 372 252",
+    "label": "Animated figure doing the dumbbell curl",
+    "layers": [
+      {"type": "rect", "x": "28", "y": "250", "width": "316", "height": "6", "rx": "3", "fill": "$card"},
+      {"type": "polyline", "points": "180,93 180,125 183.3,156.8", "fill": "none", "stroke": "$mut", "stroke-width": "12", "stroke-linecap": "round", "stroke-linejoin": "round", "animate": [{"attribute": "points", "keyTimes": [0.0, 0.037, 0.074, 0.111, 0.149, 0.186, 0.223, 0.26, 0.297, 0.392, 0.456, 0.52, 0.584, 0.649, 0.713, 0.777, 0.841, 0.905, 1.0], "values": ["180,93 180,125 183.3,156.8", "180,93 180.1,125 186.5,156.4", "180,93 180.5,125 195.2,153.4", "180,93 181,125 205.9,145.1", "180,93 181.7,125 213.1,131.1", "180,93 182.3,124.9 212.9,115.6", "180,93 182.9,124.9 207.1,104", "180,93 183.2,124.8 200.9,98.2", "180,93 183.3,124.8 198.4,96.6", "180,93 183.3,124.8 198.4,96.6", "180,93 183.2,124.8 200.9,98.2", "180,93 182.9,124.9 207.1,104", "180,93 182.3,124.9 212.9,115.6", "180,93 181.7,125 213.1,131.1", "180,93 181,125 205.9,145.1", "180,93 180.5,125 195.2,153.4", "180,93 180.1,125 186.5,156.4", "180,93 180,125 183.3,156.8", "180,93 180,125 183.3,156.8"]}]},
+      {"type": "polyline", "points": "180,151 181.7,196.5 180,242", "fill": "none", "stroke": "$mut", "stroke-width": "15", "stroke-linecap": "round", "stroke-linejoin": "round"},
+      {"type": "polyline", "points": "180,242 195,242", "fill": "none", "stroke": "$mut", "stroke-width": "10", "stroke-linecap": "round", "stroke-linejoin": "round"},
+      {"type": "polyline", "points": "180,151 180,93", "fill": "none", "stroke": "$hi", "stroke-width": "28", "stroke-linecap": "round", "stroke-linejoin": "round"},
+      {"type": "g", "transform": "translate(180 71)", "children": [{"type": "circle", "r": "13.5", "fill": "$ink"}]},
+      {"type": "polyline", "points": "180,151 181.7,196.5 180,242", "fill": "none", "stroke": "$ink", "stroke-width": "16", "stroke-linecap": "round", "stroke-linejoin": "round"},
+      {"type": "polyline", "points": "180,242 195,242", "fill": "none", "stroke": "$ink", "stroke-width": "10", "stroke-linecap": "round", "stroke-linejoin": "round"},
+      {"type": "polyline", "points": "180,93 180,125 183.3,156.8", "fill": "none", "stroke": "$water", "stroke-width": "17", "stroke-linecap": "round", "stroke-linejoin": "round", "animate": [{"attribute": "points", "keyTimes": [0.0, 0.037, 0.074, 0.111, 0.149, 0.186, 0.223, 0.26, 0.297, 0.392, 0.456, 0.52, 0.584, 0.649, 0.713, 0.777, 0.841, 0.905, 1.0], "values": ["180,93 180,125 183.3,156.8", "180,93 180.1,125 186.5,156.4", "180,93 180.5,125 195.2,153.4", "180,93 181,125 205.9,145.1", "180,93 181.7,125 213.1,131.1", "180,93 182.3,124.9 212.9,115.6", "180,93 182.9,124.9 207.1,104", "180,93 183.2,124.8 200.9,98.2", "180,93 183.3,124.8 198.4,96.6", "180,93 183.3,124.8 198.4,96.6", "180,93 183.2,124.8 200.9,98.2", "180,93 182.9,124.9 207.1,104", "180,93 182.3,124.9 212.9,115.6", "180,93 181.7,125 213.1,131.1", "180,93 181,125 205.9,145.1", "180,93 180.5,125 195.2,153.4", "180,93 180.1,125 186.5,156.4", "180,93 180,125 183.3,156.8", "180,93 180,125 183.3,156.8"]}]},
+      {"type": "polyline", "points": "180,93 180,125 183.3,156.8", "fill": "none", "stroke": "$ink", "stroke-width": "13", "stroke-linecap": "round", "stroke-linejoin": "round", "animate": [{"attribute": "points", "keyTimes": [0.0, 0.037, 0.074, 0.111, 0.149, 0.186, 0.223, 0.26, 0.297, 0.392, 0.456, 0.52, 0.584, 0.649, 0.713, 0.777, 0.841, 0.905, 1.0], "values": ["180,93 180,125 183.3,156.8", "180,93 180.1,125 186.5,156.4", "180,93 180.5,125 195.2,153.4", "180,93 181,125 205.9,145.1", "180,93 181.7,125 213.1,131.1", "180,93 182.3,124.9 212.9,115.6", "180,93 182.9,124.9 207.1,104", "180,93 183.2,124.8 200.9,98.2", "180,93 183.3,124.8 198.4,96.6", "180,93 183.3,124.8 198.4,96.6", "180,93 183.2,124.8 200.9,98.2", "180,93 182.9,124.9 207.1,104", "180,93 182.3,124.9 212.9,115.6", "180,93 181.7,125 213.1,131.1", "180,93 181,125 205.9,145.1", "180,93 180.5,125 195.2,153.4", "180,93 180.1,125 186.5,156.4", "180,93 180,125 183.3,156.8", "180,93 180,125 183.3,156.8"]}]},
+      {"type": "polyline", "points": "180,101 180,118.6", "fill": "none", "stroke": "$workingMuscle", "stroke-width": "6", "stroke-linecap": "round", "stroke-linejoin": "round", "animate": [{"attribute": "points", "keyTimes": [0.0, 0.037, 0.074, 0.111, 0.149, 0.186, 0.223, 0.26, 0.297, 0.392, 0.456, 0.52, 0.584, 0.649, 0.713, 0.777, 0.841, 0.905, 1.0], "values": ["180,101 180,118.6", "180,101 180.1,118.6", "180.1,101 180.4,118.6", "180.3,101 180.8,118.6", "180.4,101 181.3,118.6", "180.6,101 181.9,118.5", "180.7,101 182.3,118.5", "180.8,101 182.6,118.5", "180.8,101 182.7,118.5", "180.8,101 182.7,118.5", "180.8,101 182.6,118.5", "180.7,101 182.3,118.5", "180.6,101 181.9,118.5", "180.4,101 181.3,118.6", "180.3,101 180.8,118.6", "180.1,101 180.4,118.6", "180,101 180.1,118.6", "180,101 180,118.6", "180,101 180,118.6"]}]},
+      {"type": "g", "transform": "translate(183.3 156.8)", "animate": [{"attribute": "transform", "transform": "translate", "keyTimes": [0.0, 0.037, 0.074, 0.111, 0.149, 0.186, 0.223, 0.26, 0.297, 0.392, 0.456, 0.52, 0.584, 0.649, 0.713, 0.777, 0.841, 0.905, 1.0], "values": ["183.3 156.8", "186.5 156.4", "195.2 153.4", "205.9 145.1", "213.1 131.1", "212.9 115.6", "207.1 104", "200.9 98.2", "198.4 96.6", "198.4 96.6", "200.9 98.2", "207.1 104", "212.9 115.6", "213.1 131.1", "205.9 145.1", "195.2 153.4", "186.5 156.4", "183.3 156.8", "183.3 156.8"]}], "children": [{"type": "circle", "r": "10", "fill": "$acc", "stroke": "$ink", "stroke-width": "3"}, {"type": "circle", "r": "3", "fill": "$ink"}]}
+    ]
+  },
+  "stills": [
+    { "name": "Bottom", "art": {
+      "viewBox": "0 8 372 252",
+      "label": "Dumbbell curl, bottom position",
+      "layers": [
+        {"type": "rect", "x": "28", "y": "250", "width": "316", "height": "6", "rx": "3", "fill": "$card"},
+        {"type": "polyline", "points": "180,93 180,125 183.3,156.8", "fill": "none", "stroke": "$mut", "stroke-width": "12", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "polyline", "points": "180,151 181.7,196.5 180,242", "fill": "none", "stroke": "$mut", "stroke-width": "15", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "polyline", "points": "180,242 195,242", "fill": "none", "stroke": "$mut", "stroke-width": "10", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "polyline", "points": "180,151 180,93", "fill": "none", "stroke": "$hi", "stroke-width": "28", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "g", "transform": "translate(180 71)", "children": [{"type": "circle", "r": "13.5", "fill": "$ink"}]},
+        {"type": "polyline", "points": "180,151 181.7,196.5 180,242", "fill": "none", "stroke": "$ink", "stroke-width": "16", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "polyline", "points": "180,242 195,242", "fill": "none", "stroke": "$ink", "stroke-width": "10", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "polyline", "points": "180,93 180,125 183.3,156.8", "fill": "none", "stroke": "$water", "stroke-width": "17", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "polyline", "points": "180,93 180,125 183.3,156.8", "fill": "none", "stroke": "$ink", "stroke-width": "13", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "polyline", "points": "180,101 180,118.6", "fill": "none", "stroke": "$workingMuscle", "stroke-width": "6", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "g", "transform": "translate(183.3 156.8)", "children": [{"type": "circle", "r": "10", "fill": "$acc", "stroke": "$ink", "stroke-width": "3"}, {"type": "circle", "r": "3", "fill": "$ink"}]}
+      ]
+    } },
+    { "name": "Top", "art": {
+      "viewBox": "0 8 372 252",
+      "label": "Dumbbell curl, top position",
+      "layers": [
+        {"type": "rect", "x": "28", "y": "250", "width": "316", "height": "6", "rx": "3", "fill": "$card"},
+        {"type": "polyline", "points": "180,93 183.3,124.8 198.4,96.6", "fill": "none", "stroke": "$mut", "stroke-width": "12", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "polyline", "points": "180,151 181.7,196.5 180,242", "fill": "none", "stroke": "$mut", "stroke-width": "15", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "polyline", "points": "180,242 195,242", "fill": "none", "stroke": "$mut", "stroke-width": "10", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "polyline", "points": "180,151 180,93", "fill": "none", "stroke": "$hi", "stroke-width": "28", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "g", "transform": "translate(180 71)", "children": [{"type": "circle", "r": "13.5", "fill": "$ink"}]},
+        {"type": "polyline", "points": "180,151 181.7,196.5 180,242", "fill": "none", "stroke": "$ink", "stroke-width": "16", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "polyline", "points": "180,242 195,242", "fill": "none", "stroke": "$ink", "stroke-width": "10", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "polyline", "points": "180,93 183.3,124.8 198.4,96.6", "fill": "none", "stroke": "$water", "stroke-width": "17", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "polyline", "points": "180,93 183.3,124.8 198.4,96.6", "fill": "none", "stroke": "$ink", "stroke-width": "13", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "polyline", "points": "180.8,101 182.7,118.5", "fill": "none", "stroke": "$workingMuscle", "stroke-width": "6", "stroke-linecap": "round", "stroke-linejoin": "round"},
+        {"type": "g", "transform": "translate(198.4 96.6)", "children": [{"type": "circle", "r": "10", "fill": "$acc", "stroke": "$ink", "stroke-width": "3"}, {"type": "circle", "r": "3", "fill": "$ink"}]}
+      ]
+    } }
+  ]
+}
