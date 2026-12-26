@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.domain.training
 
+import java.time.Duration
 import java.time.Instant
 
 /** Stored by name in the database. Renaming one needs a migration. */
@@ -15,6 +16,8 @@ data class LoggedSet(
 
 data class LiveExercise(
     val id: String,
+    /** The exercise in the library, for its demo. */
+    val exerciseId: String,
     val name: String,
     val usesBarbell: Boolean,
     /** The weight is for one hand. */
@@ -37,11 +40,18 @@ data class LiveExercise(
 data class LiveWorkout(
     val id: String,
     val routineName: String,
+    /** When something was last saved, such as a set. */
+    val changedAt: Instant,
     val restEndsAt: Instant?,
     val exercises: List<LiveExercise>,
 ) {
     /** The exercise to do now, or null when every planned set is logged. */
     val current: LiveExercise? get() = exercises.firstOrNull { !it.isDone }
+
+    val loggedSets: Int get() = exercises.sumOf { it.logged.size }
+
+    /** Left open so long ago that the user has most likely gone home. */
+    fun isForgotten(now: Instant): Boolean = changedAt.plus(Duration.ofHours(12)) < now
 }
 
 data class SetNumbers(

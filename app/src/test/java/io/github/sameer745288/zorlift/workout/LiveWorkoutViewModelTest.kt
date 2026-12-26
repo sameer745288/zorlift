@@ -244,11 +244,13 @@ class LiveWorkoutViewModelTest {
                 LiveWorkout(
                     id = "workout",
                     routineName = "Push A",
+                    changedAt = Instant.EPOCH,
                     restEndsAt = null,
                     exercises =
                         listOf(
                             LiveExercise(
                                 id = "bench",
+                                exerciseId = "bench-press",
                                 name = "Bench press",
                                 usesBarbell = true,
                                 perHand = false,
@@ -264,7 +266,7 @@ class LiveWorkoutViewModelTest {
                 ),
             )
 
-        override suspend fun start(routineId: String) = Unit
+        override suspend fun start(routineId: String) = true
 
         override suspend fun log(
             exerciseId: String,
@@ -288,7 +290,7 @@ class LiveWorkoutViewModelTest {
             live.value = live.value?.copy(restEndsAt = end)
         }
 
-        override suspend fun finish() {
+        override suspend fun finish(atLastSet: Boolean) {
             live.value = null
         }
     }

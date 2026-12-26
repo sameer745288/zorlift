@@ -17,8 +17,11 @@ interface WorkoutRepository {
     /** The open workout, or null. The database is the only copy, so this survives the app being closed. */
     val live: Flow<LiveWorkout?>
 
-    /** Copies the routine into a new workout. Does nothing while another workout is open. */
-    suspend fun start(routineId: String)
+    /**
+     * Copies the routine into a new workout. While another workout is open that one stays as it is.
+     * Returns false when it could not be written.
+     */
+    suspend fun start(routineId: String): Boolean
 
     /**
      * Saves the set and the end of the rest together.
@@ -34,5 +37,10 @@ interface WorkoutRepository {
 
     suspend fun changeRestEnd(end: Instant?)
 
-    suspend fun finish()
+    /**
+     * Closes the workout. One without any set is thrown away, because nothing was done.
+     *
+     * @param atLastSet for a workout that was forgotten, so that it does not seem to have lasted all night.
+     */
+    suspend fun finish(atLastSet: Boolean = false)
 }

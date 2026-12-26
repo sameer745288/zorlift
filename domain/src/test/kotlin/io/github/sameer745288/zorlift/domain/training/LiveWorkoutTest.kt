@@ -3,11 +3,14 @@ package io.github.sameer745288.zorlift.domain.training
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import java.time.Duration
+import java.time.Instant
 
 class LiveWorkoutTest {
     private val bench =
         LiveExercise(
             id = "bench",
+            exerciseId = "bench-press",
             name = "Bench press",
             usesBarbell = true,
             perHand = false,
@@ -70,10 +73,18 @@ class LiveWorkoutTest {
         assertEquals(150, workout(lastSetLeft, bench).restAfter(lastSetLeft, SetType.WORKING))
     }
 
+    @Test
+    fun `a workout is forgotten after twelve hours without a change`() {
+        val workout = workout(bench)
+        assertEquals(false, workout.isForgotten(Instant.EPOCH.plus(Duration.ofHours(12))))
+        assertEquals(true, workout.isForgotten(Instant.EPOCH.plus(Duration.ofHours(13))))
+    }
+
     private fun working(
         grams: Int,
         reps: Int,
     ) = LoggedSet(SetType.WORKING, grams, reps)
 
-    private fun workout(vararg exercises: LiveExercise) = LiveWorkout("w", "Push A", null, exercises.toList())
+    private fun workout(vararg exercises: LiveExercise) =
+        LiveWorkout("w", "Push A", Instant.EPOCH, null, exercises.toList())
 }

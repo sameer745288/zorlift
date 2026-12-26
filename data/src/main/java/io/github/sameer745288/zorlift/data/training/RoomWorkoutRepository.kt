@@ -39,26 +39,32 @@ class RoomWorkoutRepository(
             .map { database.withReadTransaction { readLive() } }
             .distinctUntilChanged()
 
-    override suspend fun start(routineId: String) =
-        database.withWriteTransaction {
-            if (workouts.openSession() != null) return@withWriteTransaction
-            val routine = requireNotNull(database.routines().byId(routineId)) { "No routine $routineId" }
-            val now = clock.instant()
-            val session =
-                WorkoutSessionEntity(
-                    id = newId(),
-                    routineId = routine.id,
-                    routineName = routine.name,
-                    startedAt = now,
-                    endedAt = null,
-                    localDate = now.atZone(zone()).toLocalDate(),
-                    restEndsAt = null,
-                    note = null,
-                    updatedAt = now,
-                )
-            workouts.insert(session)
-            database.routines().exercises(routineId).forEach { workouts.insert(it.copyInto(session.id)) }
+    override suspend fun start(routineId: String): Boolean =
+        try {
+            database.withWriteTransaction { if (workouts.openSession() == null) startNew(routineId) }
+            true
+        } catch (_: SQLException) {
+            false
         }
+
+    private suspend fun startNew(routineId: String) {
+        val routine = requireNotNull(database.routines().byId(routineId)) { "No routine $routineId" }
+        val now = clock.instant()
+        val session =
+            WorkoutSessionEntity(
+                id = newId(),
+                routineId = routine.id,
+                routineName = routine.name,
+                startedAt = now,
+                endedAt = null,
+                localDate = now.atZone(zone()).toLocalDate(),
+                restEndsAt = null,
+                note = null,
+                updatedAt = now,
+            )
+        workouts.insert(session)
+        database.routines().exercises(routineId).forEach { workouts.insert(it.copyInto(session.id)) }
+    }
 
     override suspend fun log(
         exerciseId: String,
@@ -93,13 +99,24 @@ class RoomWorkoutRepository(
 
     override suspend fun changeRestEnd(end: Instant?) = workouts.changeRestEnd(end, clock.instant())
 
-    override suspend fun finish() = workouts.finish(clock.instant())
+    override suspend fun finish(atLastSet: Boolean) =
+        database.withWriteTransaction {
+            val session = workouts.openSession() ?: return@withWriteTransaction
+            val lastSetAt = workouts.lastSetAt(session.id)
+            val now = clock.instant()
+            when {
+                lastSetAt == null -> workouts.delete(session.id)
+                atLastSet -> workouts.finish(session.id, end = lastSetAt, now = now)
+                else -> workouts.finish(session.id, end = now, now = now)
+            }
+        }
 
     private suspend fun readLive(): LiveWorkout? {
         val session = workouts.openSession() ?: return null
         return LiveWorkout(
             id = session.id,
             routineName = session.routineName,
+            changedAt = session.updatedAt,
             restEndsAt = session.restEndsAt,
             exercises =
                 workouts.exercises(session.id).map { exercise ->
@@ -135,6 +152,7 @@ private fun SessionExerciseWithName.toLive(
     lastTime: List<SetEntryEntity>,
 ) = LiveExercise(
     id = target.id,
+    exerciseId = target.exerciseId,
     name = name,
     usesBarbell = equipmentGroup == EquipmentGroup.BARBELL,
     perHand = perHand,

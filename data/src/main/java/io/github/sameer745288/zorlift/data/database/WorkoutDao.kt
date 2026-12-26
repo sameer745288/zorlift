@@ -75,8 +75,24 @@ interface WorkoutDao {
         now: Instant,
     )
 
-    @Query("UPDATE workout_session SET ended_at = :now, rest_ends_at = NULL, updated_at = :now WHERE ended_at IS NULL")
-    suspend fun finish(now: Instant)
+    @Query("UPDATE workout_session SET ended_at = :end, rest_ends_at = NULL, updated_at = :now WHERE id = :id")
+    suspend fun finish(
+        id: String,
+        end: Instant,
+        now: Instant,
+    )
+
+    @Query(
+        """
+        SELECT MAX(confirmed_at) FROM set_entry
+        JOIN session_exercise ON session_exercise.id = set_entry.session_exercise_id
+        WHERE session_id = :sessionId
+        """,
+    )
+    suspend fun lastSetAt(sessionId: String): Instant?
+
+    @Query("DELETE FROM workout_session WHERE id = :id")
+    suspend fun delete(id: String)
 
     @Query("SELECT value FROM body_measurement WHERE kind = 'WEIGHT' ORDER BY measured_at DESC LIMIT 1")
     suspend fun latestBodyweight(): Int?

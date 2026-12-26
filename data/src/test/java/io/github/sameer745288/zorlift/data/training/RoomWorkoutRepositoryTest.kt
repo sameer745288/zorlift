@@ -25,6 +25,7 @@ import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Clock
+import java.time.Duration
 import java.time.ZoneId
 import java.time.ZoneOffset
 
@@ -32,6 +33,7 @@ import java.time.ZoneOffset
 class RoomWorkoutRepositoryTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private var db = ZorliftDatabase.open(context)
+    private val clock = Clock.fixed(Now, ZoneOffset.UTC)
     private var repository = repository()
     private val set = LoggedSet(SetType.WORKING, weightGrams = 72_500, reps = 8, repsLeft = 2)
 
@@ -105,6 +107,26 @@ class RoomWorkoutRepositoryTest {
         }
 
     @Test
+    fun `a workout without a set leaves nothing behind`() =
+        runTest {
+            startPushA()
+            val id = checkNotNull(repository.live.first()).id
+            repository.finish()
+            assertNull(db.workouts().session(id))
+        }
+
+    @Test
+    fun `a forgotten workout ends with its last set`() =
+        runTest {
+            startPushA()
+            val id = checkNotNull(repository.live.first()).id
+            repository.log(bench().id, position = 0, set, restSeconds = 150)
+            repository = RoomWorkoutRepository(db, Clock.offset(clock, Duration.ofHours(14)))
+            repository.finish(atLastSet = true)
+            assertEquals(Now, db.workouts().session(id)?.endedAt)
+        }
+
+    @Test
     fun `starting again keeps the open workout`() =
         runTest {
             startPushA()
@@ -141,8 +163,7 @@ class RoomWorkoutRepositoryTest {
             )
         }
 
-    private fun repository(zone: ZoneId = ZoneId.of("Asia/Kolkata")) =
-        RoomWorkoutRepository(db, Clock.fixed(Now, ZoneOffset.UTC)) { zone }
+    private fun repository(zone: ZoneId = ZoneId.of("Asia/Kolkata")) = RoomWorkoutRepository(db, clock) { zone }
 
     private suspend fun startPushA() {
         db.exercises().insert(BenchPress)
