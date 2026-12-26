@@ -3,6 +3,7 @@ package io.github.sameer745288.zorlift.designsystem
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
@@ -19,8 +20,10 @@ fun ZorliftTheme(
     CompositionLocalProvider(LocalZorliftColors provides colors) {
         MaterialTheme(
             colorScheme = colors.toMaterial(darkTheme),
-            content = content,
-        )
+            typography = MaterialTypography,
+        ) {
+            ProvideTextStyle(ZorliftType.body, content)
+        }
     }
 }
 
