@@ -1,6 +1,7 @@
 package io.github.sameer745288.zorlift.data.database
 
 import java.time.Instant
+import java.time.LocalDate
 
 internal val Now: Instant = Instant.parse("2026-12-26T18:00:00Z")
 
@@ -41,5 +42,49 @@ internal val PushABench =
         supersetGroup = null,
         progression = Progression.ADD_WEIGHT,
         createdAt = Now,
+        updatedAt = Now,
+    )
+
+internal val Workout =
+    WorkoutSessionEntity(
+        id = "workout",
+        routineId = PushA.id,
+        routineName = PushA.name,
+        startedAt = Now,
+        endedAt = null,
+        localDate = LocalDate.parse("2026-12-26"),
+        restEndsAt = null,
+        note = null,
+        updatedAt = Now,
+    )
+
+internal val WorkoutBench =
+    SessionExerciseEntity(
+        id = "workout-bench",
+        sessionId = Workout.id,
+        exerciseId = BenchPress.id,
+        position = 0,
+        sets = 4,
+        repsMin = 6,
+        repsMax = 8,
+        secondsTarget = null,
+        restSeconds = 150,
+        startWeightGrams = 72_500,
+        supersetGroup = null,
+        swappedFromId = null,
+    )
+
+internal val FirstSet =
+    SetEntryEntity(
+        id = "set-1",
+        sessionExerciseId = WorkoutBench.id,
+        position = 0,
+        type = SetType.WORKING,
+        weightGrams = 72_500,
+        reps = 8,
+        seconds = null,
+        repsLeft = null,
+        bodyweightGrams = null,
+        confirmedAt = Now,
         updatedAt = Now,
     )

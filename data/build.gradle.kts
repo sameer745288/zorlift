@@ -32,6 +32,11 @@ android {
         targetCompatibility = JavaVersion.toVersion(libs.versions.jvmTarget.get())
     }
 
+    // The migration tests read the exported schemas. Unit tests get the assets of the debug build.
+    sourceSets.named("debug") {
+        assets.directories.add("$projectDir/schemas")
+    }
+
     testOptions {
         unitTests.isIncludeAndroidResources = true
     }
@@ -47,6 +52,7 @@ dependencies {
     implementation(libs.androidx.sqlite.framework)
     ksp(libs.androidx.room.compiler)
 
+    testImplementation(libs.androidx.room.testing)
     testImplementation(libs.androidx.test.core)
     testImplementation(libs.androidx.test.junit)
     testImplementation(libs.junit)
