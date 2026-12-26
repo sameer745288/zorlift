@@ -1,0 +1,295 @@
+package io.github.sameer745288.zorlift.workout
+
+import androidx.lifecycle.SavedStateHandle
+import io.github.sameer745288.zorlift.domain.training.LiveExercise
+import io.github.sameer745288.zorlift.domain.training.LiveWorkout
+import io.github.sameer745288.zorlift.domain.training.LogResult
+import io.github.sameer745288.zorlift.domain.training.LoggedSet
+import io.github.sameer745288.zorlift.domain.training.SetType
+import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class LiveWorkoutViewModelTest {
+    private val dispatcher = StandardTestDispatcher()
+    private val scope = TestScope(dispatcher)
+    private val clock =
+        object : Clock() {
+            override fun instant(): Instant = Instant.ofEpochMilli(1_000_000 + dispatcher.scheduler.currentTime)
+
+            override fun getZone(): ZoneId = ZoneOffset.UTC
+
+            override fun withZone(zone: ZoneId) = this
+        }
+    private val lastTime = listOf(8, 8, 7, 6).map { LoggedSet(SetType.WORKING, 72_500, it) }
+    private val repository = FakeRepository()
+    private val saved = SavedStateHandle()
+    private val seen = mutableListOf<LiveWorkoutEvent>()
+
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun `one tap repeats last time, then rests, then offers the next set`() =
+        test {
+            assertEquals(72_500, logging().draft.weightGrams)
+            assertEquals(8, logging().draft.reps)
+
+            logSet()
+            pass(0)
+            val rest = state.value as LiveWorkoutState.Resting
+            assertEquals(150, rest.secondsLeft)
+            assertEquals(2, rest.nextSet)
+            assertEquals(listOf(LiveWorkoutEvent.SetLogged), seen)
+
+            pass(149_000)
+            assertEquals(1, (state.value as LiveWorkoutState.Resting).secondsLeft)
+            pass(1_000)
+            assertEquals(2, logging().setNumber)
+            assertEquals(LiveWorkoutEvent.RestOver, seen.last())
+        }
+
+    @Test
+    fun `a double tap on Log set logs one set and keeps the rest`() =
+        test {
+            logSet()
+            pass(150)
+            logSet()
+            skipRest()
+            changeRest(-15)
+            pass(0)
+            assertEquals(1, repository.sets.size)
+            assertEquals(150, (state.value as LiveWorkoutState.Resting).secondsLeft)
+        }
+
+    @Test
+    fun `a double tap on Skip rest does not log a set`() =
+        test {
+            logSet()
+            pass(1_000)
+            skipRest()
+            pass(150)
+            assertEquals(2, logging().setNumber)
+            logSet()
+            pass(0)
+            assertEquals(1, repository.sets.size)
+
+            pass(1_000)
+            logSet()
+            pass(0)
+            assertEquals(2, repository.sets.size)
+        }
+
+    @Test
+    fun `reaching for Skip rest as the rest ends does not log a set`() =
+        test {
+            logSet()
+            pass(150_100)
+            logSet()
+            pass(0)
+            assertEquals(1, repository.sets.size)
+        }
+
+    @Test
+    fun `15 seconds more and less change the end of the rest`() =
+        test {
+            logSet()
+            pass(1_000)
+            changeRest(15)
+            pass(0)
+            assertEquals(164, (state.value as LiveWorkoutState.Resting).secondsLeft)
+            changeRest(-15)
+            pass(0)
+            assertEquals(149, (state.value as LiveWorkoutState.Resting).secondsLeft)
+        }
+
+    @Test
+    fun `taking away the last seconds does not let the next tap log a set`() =
+        test {
+            logSet()
+            pass(140_000)
+            changeRest(-15)
+            pass(150)
+            assertEquals(2, logging().setNumber)
+            logSet()
+            pass(0)
+            assertEquals(1, repository.sets.size)
+        }
+
+    @Test
+    fun `an unknown weight has to be set before the first set`() =
+        test {
+            changeWeight(0)
+            pass(0)
+            assertEquals(false, logging().canLog)
+            logSet()
+            pass(0)
+            assertEquals(emptyList<LoggedSet>(), repository.sets)
+
+            changeWeight(12_500)
+            pass(0)
+            assertEquals(true, logging().canLog)
+        }
+
+    @Test
+    fun `changed numbers are logged, and carry over to the next set only`() =
+        test {
+            changeWeight(75_000)
+            pass(0)
+            changeReps(6)
+            pass(0)
+            changeRepsLeft(1)
+            pass(0)
+            logSet()
+            pass(151_000)
+            assertEquals(LoggedSet(SetType.WORKING, 75_000, 6, repsLeft = 1), repository.sets.single())
+            assertEquals(75_000, logging().draft.weightGrams)
+            assertEquals("Must be asked again for each set", null, logging().draft.repsLeft)
+        }
+
+    @Test
+    fun `a set that was not saved stays on screen and says so`() =
+        test {
+            changeReps(5)
+            pass(0)
+            repository.isFull = true
+            logSet()
+            pass(1_000)
+            assertTrue(logging().saveFailed)
+            assertEquals(5, logging().draft.reps)
+            assertEquals(emptyList<LiveWorkoutEvent>(), seen)
+
+            repository.isFull = false
+            logSet()
+            pass(1_000)
+            assertEquals(5, repository.sets.single().reps)
+        }
+
+    @Test
+    fun `a warm-up does not count as one of the planned sets`() =
+        test {
+            nextSetType()
+            pass(0)
+            logSet()
+            pass(151_000)
+            assertEquals(1, logging().setNumber)
+            assertEquals(SetType.WORKING, logging().draft.type)
+            assertEquals(listOf(null, 1, 2, 3, 4), logging().rows.map { it.number })
+        }
+
+    @Test
+    fun `after the last set there is no rest, only the end`() =
+        test {
+            repeat(3) {
+                logSet()
+                pass(151_000)
+            }
+            logSet()
+            pass(1_000)
+            assertTrue(state.value is LiveWorkoutState.AllDone)
+            finish()
+            pass(0)
+            assertEquals(LiveWorkoutState.NoWorkout, state.value)
+        }
+
+    private fun test(block: suspend LiveWorkoutViewModel.() -> Unit) =
+        scope.runTest {
+            val viewModel = LiveWorkoutViewModel(repository, clock, saved)
+            backgroundScope.launch { viewModel.state.collect {} }
+            backgroundScope.launch { viewModel.events.collect(seen::add) }
+            runCurrent()
+            viewModel.block()
+        }
+
+    private fun pass(millis: Long) {
+        scope.advanceTimeBy(millis)
+        scope.runCurrent()
+    }
+
+    private fun LiveWorkoutViewModel.logging() = state.value as LiveWorkoutState.Logging
+
+    private inner class FakeRepository : WorkoutRepository {
+        var isFull = false
+        val sets get() =
+            live.value
+                ?.exercises
+                ?.single()
+                ?.logged
+                .orEmpty()
+
+        override val live =
+            MutableStateFlow<LiveWorkout?>(
+                LiveWorkout(
+                    id = "workout",
+                    routineName = "Push A",
+                    restEndsAt = null,
+                    exercises =
+                        listOf(
+                            LiveExercise(
+                                id = "bench",
+                                name = "Bench press",
+                                usesBarbell = true,
+                                perHand = false,
+                                needsWeight = true,
+                                plannedSets = 4,
+                                repsMax = 8,
+                                restSeconds = 150,
+                                startWeightGrams = null,
+                                logged = emptyList(),
+                                lastTime = lastTime,
+                            ),
+                        ),
+                ),
+            )
+
+        override suspend fun start(routineId: String) = Unit
+
+        override suspend fun log(
+            exerciseId: String,
+            position: Int,
+            set: LoggedSet,
+            restSeconds: Int?,
+        ): LogResult {
+            if (isFull) return LogResult.NotSaved
+            val workout = checkNotNull(live.value)
+            val exercise = workout.exercises.single()
+            if (position != exercise.logged.size) return LogResult.AlreadyLogged
+            live.value =
+                workout.copy(
+                    restEndsAt = restSeconds?.let { clock.instant().plusSeconds(it.toLong()) },
+                    exercises = listOf(exercise.copy(logged = exercise.logged + set)),
+                )
+            return LogResult.Logged
+        }
+
+        override suspend fun changeRestEnd(end: Instant?) {
+            live.value = live.value?.copy(restEndsAt = end)
+        }
+
+        override suspend fun finish() {
+            live.value = null
+        }
+    }
+}

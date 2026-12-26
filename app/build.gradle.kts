@@ -84,12 +84,16 @@ dependencies {
     implementation(project(":data"))
 
     implementation(libs.androidx.activity.compose)
+    implementation(libs.androidx.hilt.viewmodel.compose)
+    implementation(libs.androidx.lifecycle.runtime.compose)
+    implementation(libs.androidx.lifecycle.viewmodel.compose)
     implementation(libs.hilt.android)
     ksp(libs.hilt.compiler)
 
     testImplementation(libs.androidx.compose.ui.test.junit4)
     testImplementation(libs.androidx.test.junit)
     testImplementation(libs.junit)
+    testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
 }
@@ -138,6 +142,7 @@ androidComponents {
                 description = "Checks the release manifest against the allowed permissions."
                 mergedManifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
                 // AndroidX adds this one. It is private to the app and gives access to nothing.
+                allowed.add("android.permission.VIBRATE")
                 allowed.add(variant.applicationId.map { "$it.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" })
             }
         tasks.named("check") { dependsOn(checkPermissions) }
