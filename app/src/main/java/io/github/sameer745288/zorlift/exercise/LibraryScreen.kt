@@ -2,6 +2,7 @@ package io.github.sameer745288.zorlift.exercise
 
 import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +43,8 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -67,46 +70,63 @@ fun LibraryScreen(
     onExercise: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LibraryViewModel = hiltViewModel(),
-) {
-    val state by viewModel.state.collectAsStateWithLifecycle()
-    Surface(modifier.fillMaxSize()) {
-        LibraryScreen(
-            state = state,
-            loadFigure = viewModel::figure,
-            onEquipment = viewModel::choose,
-            onMuscle = viewModel::choose,
-            onTryAgain = viewModel::tryAgain,
-            onExercise = onExercise,
+) = Surface(modifier.fillMaxSize()) {
+    ExerciseList(viewModel, onExercise = onExercise) {
+        Text(
+            text = stringResource(R.string.library_title),
+            style = ZorliftType.title,
+            modifier = Modifier.padding(horizontal = Spacing.screenEdge).semantics { heading() },
         )
     }
 }
 
+/** The filters and the exercises. With [chosen] each row shows whether it is picked, instead of an arrow. */
 @Composable
-fun LibraryScreen(
+fun ExerciseList(
+    viewModel: LibraryViewModel,
+    onExercise: (String) -> Unit,
+    modifier: Modifier = Modifier,
+    chosen: Set<String>? = null,
+    heading: @Composable () -> Unit,
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    ExerciseList(
+        state = state,
+        chosen = chosen,
+        loadFigure = viewModel::figure,
+        onEquipment = viewModel::choose,
+        onMuscle = viewModel::choose,
+        onTryAgain = viewModel::tryAgain,
+        onExercise = onExercise,
+        modifier = modifier,
+        heading = heading,
+    )
+}
+
+@Composable
+private fun ExerciseList(
     state: LibraryState,
+    chosen: Set<String>?,
     loadFigure: suspend (String) -> Figure,
     onEquipment: (EquipmentGroup?) -> Unit,
     onMuscle: (MuscleGroup?) -> Unit,
     onTryAgain: () -> Unit,
     onExercise: (String) -> Unit,
+    modifier: Modifier,
+    heading: @Composable () -> Unit,
 ) {
-    val bottom = WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding()
+    // In the picker a bar with a button covers the space at the bottom.
+    val bottom = if (chosen == null) WindowInsets.safeDrawing.asPaddingValues().calculateBottomPadding() else 0.dp
     LazyColumn(
         modifier =
-            Modifier
+            modifier
                 .fillMaxSize()
                 .windowInsetsPadding(
                     WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                 ),
-        contentPadding = PaddingValues(top = Spacing.xxl, bottom = bottom + Spacing.xxl),
+        contentPadding = PaddingValues(bottom = bottom + Spacing.xxl),
     ) {
-        item(key = "title") {
-            Text(
-                text = stringResource(R.string.library_title),
-                style = ZorliftType.title,
-                modifier = Modifier.padding(horizontal = Spacing.screenEdge).semantics { heading() },
-            )
-        }
+        item(key = "heading") { Column { heading() } }
         when (val content = state.content) {
             LibraryContent.Loading -> {}
 
@@ -121,7 +141,7 @@ fun LibraryScreen(
             }
 
             is LibraryContent.Ready -> {
-                item(key = "equipment") { EquipmentTiles(state, onEquipment) }
+                item(key = "equipment") { EquipmentTiles(content.equipmentChoices, state.equipment, onEquipment) }
                 item(key = "muscles") { MuscleChips(state.muscle, onMuscle) }
                 if (content.sections.isEmpty()) {
                     item(key = "nothing") {
@@ -133,7 +153,7 @@ fun LibraryScreen(
                         )
                     }
                 }
-                content.sections.forEach { section(it, loadFigure, onExercise) }
+                content.sections.forEach { section(it, chosen, loadFigure, onExercise) }
             }
         }
     }
@@ -141,7 +161,8 @@ fun LibraryScreen(
 
 @Composable
 private fun EquipmentTiles(
-    state: LibraryState,
+    choices: List<EquipmentGroup>,
+    selected: EquipmentGroup?,
     onSelect: (EquipmentGroup?) -> Unit,
 ) = Row(
     modifier =
@@ -152,11 +173,11 @@ private fun EquipmentTiles(
             .padding(horizontal = Spacing.screenEdge),
     horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
 ) {
-    EquipmentTile(stringResource(R.string.library_all), R.drawable.ic_equipment_all, state.equipment == null) {
+    EquipmentTile(stringResource(R.string.library_all), R.drawable.ic_equipment_all, selected == null) {
         onSelect(null)
     }
-    state.equipmentChoices.forEach { group ->
-        EquipmentTile(stringResource(group.label), group.icon, state.equipment == group) { onSelect(group) }
+    choices.forEach { group ->
+        EquipmentTile(stringResource(group.label), group.icon, selected == group) { onSelect(group) }
     }
 }
 
@@ -212,6 +233,7 @@ private fun MuscleChips(
 
 private fun LazyListScope.section(
     section: ExerciseSection,
+    chosen: Set<String>?,
     loadFigure: suspend (String) -> Figure,
     onExercise: (String) -> Unit,
 ) {
@@ -225,10 +247,13 @@ private fun LazyListScope.section(
             onClick = { onExercise(exercise.id) },
             shape = RoundedCornerShape(top, top, bottom, bottom),
             color = ZorliftTheme.colors.card,
-            modifier = Modifier.padding(horizontal = Spacing.screenEdge),
+            modifier =
+                Modifier
+                    .padding(horizontal = Spacing.screenEdge)
+                    .semantics { if (chosen != null) toggleableState = ToggleableState(exercise.id in chosen) },
         ) {
             Column(Modifier.padding(horizontal = Spacing.xl)) {
-                ExerciseRow(exercise, loadFigure)
+                ExerciseRow(exercise, isChosen = chosen?.contains(exercise.id), loadFigure)
                 if (!isLast) HorizontalDivider(color = ZorliftTheme.colors.line)
             }
         }
@@ -260,6 +285,8 @@ private fun SectionHeading(section: ExerciseSection) =
 @Composable
 private fun ExerciseRow(
     exercise: Exercise,
+    /** Null when there is nothing to choose. */
+    isChosen: Boolean?,
     loadFigure: suspend (String) -> Figure,
 ) = Row(
     modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.xs),
@@ -271,7 +298,28 @@ private fun ExerciseRow(
         Text(exercise.name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
         Text(exercise.muscleNames().replaceFirstChar(Char::uppercase), color = ZorliftTheme.colors.mut)
     }
-    Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)
+    if (isChosen == null) {
+        Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)
+    } else {
+        ChoiceRing(isChosen)
+    }
+}
+
+@Composable
+private fun ChoiceRing(isChosen: Boolean) {
+    val colors = ZorliftTheme.colors
+    val look =
+        if (isChosen) {
+            Modifier.background(
+                colors.acc,
+                CircleShape,
+            )
+        } else {
+            Modifier.border(2.dp, colors.mut, CircleShape)
+        }
+    Box(Modifier.size(30.dp).then(look), contentAlignment = Alignment.Center) {
+        if (isChosen) Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = colors.on)
+    }
 }
 
 fun Exercise.muscleNames() = muscles.joinToString()

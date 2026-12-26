@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -20,8 +19,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -34,7 +31,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -45,6 +41,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Figure
 import io.github.sameer745288.zorlift.designsystem.FigureCanvas
@@ -75,10 +72,7 @@ fun ExerciseScreen(
                 .padding(horizontal = Spacing.screenEdge)
                 .padding(bottom = Spacing.xxl),
         ) {
-            // Puts the arrow itself, not its larger touch area, on the edge of the text.
-            IconButton(onClick = onBack, modifier = Modifier.offset(x = (-14).dp)) {
-                Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back))
-            }
+            BackButton(onBack)
             state?.let { ExerciseContent(it) }
         }
     }

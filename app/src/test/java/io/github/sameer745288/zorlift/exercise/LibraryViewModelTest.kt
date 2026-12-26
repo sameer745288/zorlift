@@ -63,7 +63,7 @@ class LibraryViewModelTest {
             assertEquals(listOf("push-up", "bench-press", "back-squat"), viewModel.shown())
             assertEquals(
                 listOf(EquipmentGroup.NO_EQUIPMENT, EquipmentGroup.BARBELL),
-                viewModel.state.value.equipmentChoices,
+                (viewModel.state.value.content as LibraryContent.Ready).equipmentChoices,
             )
             viewModel.choose(EquipmentGroup.BARBELL)
             viewModel.choose(MuscleGroup.CHEST)

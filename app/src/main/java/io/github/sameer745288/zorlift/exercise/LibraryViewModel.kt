@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.designsystem.Figure
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
+import io.github.sameer745288.zorlift.domain.training.Exercise
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.ExerciseSection
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
@@ -25,8 +26,6 @@ import javax.inject.Inject
 data class LibraryState(
     val equipment: EquipmentGroup? = null,
     val muscle: MuscleGroup? = null,
-    /** The groups that have at least one exercise. */
-    val equipmentChoices: List<EquipmentGroup> = emptyList(),
     val content: LibraryContent = LibraryContent.Loading,
 )
 
@@ -36,7 +35,10 @@ sealed interface LibraryContent {
     data object Failed : LibraryContent
 
     data class Ready(
+        /** After both filters. */
         val sections: List<ExerciseSection>,
+        /** The groups that have at least one exercise. */
+        val equipmentChoices: List<EquipmentGroup>,
     ) : LibraryContent
 }
 
@@ -56,24 +58,31 @@ class LibraryViewModel
         private val exercises =
             attempt.flatMapLatest { repository.all.map { Result.success(it) }.catch { emit(Result.failure(it)) } }
 
+        private val offered = MutableStateFlow<(Exercise) -> Boolean> { true }
+
         val state: StateFlow<LibraryState> =
-            combine(exercises, equipment, muscle) { result, equipment, muscle ->
+            combine(exercises, offered, equipment, muscle) { result, offered, equipment, muscle ->
                 LibraryState(
                     equipment = equipment,
                     muscle = muscle,
-                    equipmentChoices =
-                        result
-                            .getOrDefault(emptyList())
-                            .map { it.equipment }
-                            .distinct()
-                            .sorted(),
                     content =
                         result.fold(
-                            onSuccess = { LibraryContent.Ready(it.sections(equipment, muscle)) },
+                            onSuccess = { all ->
+                                val exercises = all.filter(offered)
+                                LibraryContent.Ready(
+                                    sections = exercises.sections(equipment, muscle),
+                                    equipmentChoices = exercises.map { it.equipment }.distinct().sorted(),
+                                )
+                            },
                             onFailure = { LibraryContent.Failed },
                         ),
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LibraryState())
+
+        /** Leaves out what can not be chosen here. */
+        fun offerOnly(condition: (Exercise) -> Boolean) {
+            offered.value = condition
+        }
 
         /** Null shows everything. */
         fun choose(equipment: EquipmentGroup?) {
