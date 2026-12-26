@@ -1,3 +1,6 @@
+import com.android.build.api.artifact.SingleArtifact
+import javax.xml.parsers.DocumentBuilderFactory
+
 plugins {
     alias(libs.plugins.android.application)
     alias(libs.plugins.kotlin.compose)
@@ -63,4 +66,54 @@ dependencies {
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+}
+
+/**
+ * Fails if the app asks for a permission that is not on the allowed list.
+ * It reads the merged manifest, because libraries can add permissions too.
+ */
+abstract class CheckPermissionsTask : DefaultTask() {
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val mergedManifest: RegularFileProperty
+
+    @get:Input
+    abstract val allowed: SetProperty<String>
+
+    @TaskAction
+    fun check() {
+        val manifest =
+            DocumentBuilderFactory
+                .newInstance()
+                .newDocumentBuilder()
+                .parse(mergedManifest.get().asFile)
+        val requested =
+            listOf("uses-permission", "uses-permission-sdk-23")
+                .map(manifest::getElementsByTagName)
+                .flatMap { nodes -> (0 until nodes.length).map(nodes::item) }
+                .map { it.attributes.getNamedItem("android:name").nodeValue }
+                .toSortedSet()
+        val unexpected = requested - allowed.get()
+        if (unexpected.isNotEmpty()) {
+            throw GradleException(
+                "Permissions that are not allowed: ${unexpected.joinToString()}. " +
+                    "INTERNET is never allowed. Add any other to app/build.gradle.kts only after it is agreed.",
+            )
+        }
+        logger.lifecycle("Permissions are fine: ${requested.joinToString()}")
+    }
+}
+
+androidComponents {
+    onVariants(selector().withBuildType("release")) { variant ->
+        val checkPermissions =
+            tasks.register<CheckPermissionsTask>("checkReleasePermissions") {
+                group = "verification"
+                description = "Checks the release manifest against the allowed permissions."
+                mergedManifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+                // AndroidX adds this one. It is private to the app and gives access to nothing.
+                allowed.add(variant.applicationId.map { "$it.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" })
+            }
+        tasks.named("check") { dependsOn(checkPermissions) }
+    }
 }
