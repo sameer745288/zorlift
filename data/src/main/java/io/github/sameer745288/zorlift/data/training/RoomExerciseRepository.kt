@@ -1,0 +1,69 @@
+package io.github.sameer745288.zorlift.data.training
+
+import android.content.Context
+import androidx.room3.withReadTransaction
+import io.github.sameer745288.zorlift.data.catalogue.CatalogueImporter
+import io.github.sameer745288.zorlift.data.database.ExerciseEntity
+import io.github.sameer745288.zorlift.data.database.ExerciseMuscleEntity
+import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.domain.training.Exercise
+import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.map
+import java.time.Clock
+
+/** Updates the built-in exercises before the first read. */
+class RoomExerciseRepository internal constructor(
+    private val database: ZorliftDatabase,
+    private val catalogue: CatalogueImporter,
+) : ExerciseRepository {
+    constructor(context: Context, database: ZorliftDatabase, clock: Clock) : this(
+        database = database,
+        catalogue =
+            CatalogueImporter(database, clock) {
+                context.assets.open(CATALOGUE_FILE).use { it.readBytes().decodeToString() }
+            },
+    )
+
+    private val exercises = database.exercises()
+
+    override val all: Flow<List<Exercise>> =
+        observe {
+            val muscles = exercises.muscles().groupBy { it.exerciseId }
+            exercises.library().map { it.toExercise(muscles[it.id].orEmpty()) }
+        }
+
+    override fun byId(id: String): Flow<Exercise?> = observe { exercises.byId(id)?.toExercise(exercises.muscles(id)) }
+
+    private fun <T> observe(read: suspend () -> T): Flow<T> =
+        flow {
+            catalogue.update()
+            emitAll(
+                database.invalidationTracker
+                    .createFlow("exercise", "exercise_muscle")
+                    .map { database.withReadTransaction { read() } }
+                    .distinctUntilChanged(),
+            )
+        }
+
+    private companion object {
+        const val CATALOGUE_FILE = "exercises.json"
+    }
+}
+
+private fun ExerciseEntity.toExercise(muscles: List<ExerciseMuscleEntity>) =
+    Exercise(
+        id = id,
+        name = name,
+        equipment = equipmentGroup,
+        muscleGroup = muscleGroup,
+        logType = logType,
+        muscles = muscles.map { it.muscle },
+        needs = needsText,
+        steps = steps.lines().filter { it.isNotBlank() },
+        tip = tip,
+        demoId = demoId,
+    )

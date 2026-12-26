@@ -1,5 +1,9 @@
 package io.github.sameer745288.zorlift.data.database
 
+import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
+import io.github.sameer745288.zorlift.domain.training.LoadType
+import io.github.sameer745288.zorlift.domain.training.LogType
+import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 import io.github.sameer745288.zorlift.domain.training.SetType
 import java.time.Instant
 import java.time.LocalDate
@@ -17,7 +21,9 @@ internal val BenchPress =
         perHand = false,
         steps = "Lower the bar to your chest.\nPress it up.",
         tip = null,
+        needsText = null,
         demoId = "bench-press",
+        position = 0,
         isBuiltIn = true,
         copiedFromId = null,
         archivedAt = null,

@@ -23,10 +23,14 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.training.Exercise
 
 @Composable
-fun TrialSetup(onStart: (TrialPlan) -> Unit) {
-    var chosen by rememberSaveable { mutableStateOf(emptyList<TrialExercise>()) }
+fun TrialSetup(
+    exercises: List<Exercise>,
+    onStart: (TrialPlan) -> Unit,
+) {
+    var chosen by rememberSaveable { mutableStateOf(emptyList<String>()) }
     var sets by rememberSaveable { mutableIntStateOf(4) }
     var reps by rememberSaveable { mutableIntStateOf(8) }
     var rest by rememberSaveable { mutableIntStateOf(150) }
@@ -40,12 +44,12 @@ fun TrialSetup(onStart: (TrialPlan) -> Unit) {
                 Text("Logging trial", style = ZorliftType.title)
                 Text("Tap the exercises in the order you will do them.", color = ZorliftTheme.colors.mut)
                 FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                    TrialExercise.entries.forEach { exercise ->
-                        val place = chosen.indexOf(exercise) + 1
+                    exercises.forEach { exercise ->
+                        val place = chosen.indexOf(exercise.id) + 1
                         ZorliftChip(
-                            text = if (place > 0) "$place  ${exercise.label}" else exercise.label,
+                            text = if (place > 0) "$place  ${exercise.name}" else exercise.name,
                             selected = place > 0,
-                            onClick = { chosen = if (place > 0) chosen - exercise else chosen + exercise },
+                            onClick = { chosen = if (place > 0) chosen - exercise.id else chosen + exercise.id },
                         )
                     }
                 }
@@ -55,7 +59,18 @@ fun TrialSetup(onStart: (TrialPlan) -> Unit) {
             }
             MainButton(
                 text = "Start workout",
-                onClick = { onStart(TrialPlan(chosen, sets, reps, rest)) },
+                onClick = {
+                    onStart(
+                        TrialPlan(
+                            chosen.map { id ->
+                                exercises.first { it.id == id }
+                            },
+                            sets,
+                            reps,
+                            rest,
+                        ),
+                    )
+                },
                 enabled = chosen.isNotEmpty(),
                 large = true,
                 modifier = Modifier.fillMaxWidth(),

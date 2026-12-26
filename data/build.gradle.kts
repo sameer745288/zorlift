@@ -33,6 +33,10 @@ android {
         targetCompatibility = JavaVersion.toVersion(libs.versions.jvmTarget.get())
     }
 
+    sourceSets.named("main") {
+        assets.directories.add("$rootDir/catalogue")
+    }
+
     // The migration tests read the exported schemas. Unit tests get the assets of the debug build.
     sourceSets.named("debug") {
         assets.directories.add("$projectDir/schemas")

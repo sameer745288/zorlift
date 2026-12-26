@@ -97,6 +97,23 @@ class RestoreTest {
         }
 
     @Test
+    fun `a backup from version 2 gets the columns that came later`() =
+        runTest {
+            db.logFirstSet()
+            val now = backup()
+            val exercise = now.tables.getValue("exercise").map { JsonObject(it - "needs_text" - "position") }
+            val old =
+                now.copy(
+                    manifest = now.manifest.copy(databaseVersion = 2),
+                    tables =
+                        now.tables + ("exercise" to exercise),
+                )
+
+            assertEquals(RestoreResult.Done, restorer.restore(old))
+            assertEquals(now.tables, backup().tables)
+        }
+
+    @Test
     fun `every older version can be upgraded`() {
         assertEquals((1 until ZorliftDatabase.VERSION).toSet(), Upgrades.keys)
     }

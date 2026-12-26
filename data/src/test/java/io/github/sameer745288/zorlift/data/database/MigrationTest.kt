@@ -70,4 +70,57 @@ class MigrationTest {
                 db.close()
             }
         }
+
+    @Test
+    fun `2 to 3 keeps exercises, their muscles and logged sets`() =
+        runTest {
+            val now = Now.toEpochMilli()
+            helper.createDatabase(2).apply {
+                execSQL(
+                    """
+                    INSERT INTO exercise (id, name, equipment_group, muscle_group, log_type, load_type, per_hand,
+                        steps, demo_id, is_built_in, created_at, updated_at)
+                    VALUES ('bench-press', 'Bench press', 'BARBELL', 'CHEST', 'WEIGHT_REPS', 'EXTERNAL', 0,
+                        'Lower the bar to your chest.' || char(10) || 'Press it up.', 'bench-press', 1, $now, $now)
+                    """,
+                )
+                execSQL(
+                    "INSERT INTO exercise_muscle (exercise_id, muscle, role) VALUES ('bench-press', 'chest', 'MAIN')",
+                )
+                execSQL(
+                    """
+                    INSERT INTO workout_session (id, routine_name, started_at, local_date, updated_at)
+                    VALUES ('workout', 'Push A', $now, '2026-12-26', $now)
+                    """,
+                )
+                execSQL(
+                    """
+                    INSERT INTO session_exercise (id, session_id, exercise_id, position, sets, rest_seconds)
+                    VALUES ('workout-bench', 'workout', 'bench-press', 0, 4, 150)
+                    """,
+                )
+                execSQL(
+                    """
+                    INSERT INTO set_entry (id, session_exercise_id, position, type, weight_g, reps, confirmed_at, updated_at)
+                    VALUES ('set-1', 'workout-bench', 0, 'WORKING', 72500, 8, $now, $now)
+                    """,
+                )
+                close()
+            }
+
+            helper.runMigrationsAndValidate(version = 3, migrations = emptyList()).close()
+
+            val db = ZorliftDatabase.open(context)
+            try {
+                assertEquals(BenchPress, db.exercises().byId(BenchPress.id))
+                assertEquals(
+                    listOf(ExerciseMuscleEntity(BenchPress.id, "chest", MuscleRole.MAIN, position = 0)),
+                    db.exercises().muscles(BenchPress.id),
+                )
+                val set = db.workouts().sets("workout-bench").single()
+                assertEquals(72_500 to 8, set.weightGrams to set.reps)
+            } finally {
+                db.close()
+            }
+        }
 }

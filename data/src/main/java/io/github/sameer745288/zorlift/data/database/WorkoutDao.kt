@@ -6,6 +6,8 @@ import androidx.room3.Embedded
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
+import io.github.sameer745288.zorlift.domain.training.LoadType
 import java.time.Instant
 
 data class SessionExerciseWithName(

@@ -1,0 +1,42 @@
+package io.github.sameer745288.zorlift.domain.training
+
+// The names in these lists are stored in the database. Renaming one needs a migration.
+
+enum class EquipmentGroup { NO_EQUIPMENT, BARBELL, DUMBBELLS, CABLE, MACHINES, KETTLEBELLS, BANDS, BARS, OTHER }
+
+enum class MuscleGroup { CHEST, BACK, LEGS, SHOULDERS, ARMS, CORE }
+
+enum class LogType { WEIGHT_REPS, REPS, TIME }
+
+enum class LoadType { EXTERNAL, BODYWEIGHT_PLUS, ASSISTED, NONE }
+
+data class Exercise(
+    val id: String,
+    val name: String,
+    val equipment: EquipmentGroup,
+    val muscleGroup: MuscleGroup,
+    val logType: LogType,
+    /** The most important muscle comes first. */
+    val muscles: List<String>,
+    /** A sentence such as "You need a barbell and a rack." */
+    val needs: String?,
+    val steps: List<String>,
+    val tip: String?,
+    /** The animated figure. The user's own exercises have none. */
+    val demoId: String?,
+)
+
+data class ExerciseSection(
+    val equipment: EquipmentGroup,
+    val exercises: List<Exercise>,
+)
+
+/** Null means that this filter is off. */
+fun List<Exercise>.sections(
+    equipment: EquipmentGroup? = null,
+    muscle: MuscleGroup? = null,
+): List<ExerciseSection> =
+    filter { (equipment == null || it.equipment == equipment) && (muscle == null || it.muscleGroup == muscle) }
+        .groupBy { it.equipment }
+        .toSortedMap()
+        .map { (group, exercises) -> ExerciseSection(group, exercises) }

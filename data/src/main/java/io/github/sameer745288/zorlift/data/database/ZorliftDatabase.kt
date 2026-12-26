@@ -24,6 +24,7 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
     ],
     autoMigrations = [
         AutoMigration(from = 1, to = 2),
+        AutoMigration(from = 2, to = 3),
     ],
 )
 @ColumnTypeConverters(Converters::class)
@@ -37,7 +38,7 @@ abstract class ZorliftDatabase : RoomDatabase() {
     internal abstract fun everyRow(): EveryRowDao
 
     companion object {
-        const val VERSION = 2
+        const val VERSION = 3
         const val FILE_NAME = "zorlift.db"
 
         /** Without a migration this fails instead of erasing data. Never add a destructive fallback. */

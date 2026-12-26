@@ -1,6 +1,9 @@
 package io.github.sameer745288.zorlift.data.backup
 
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 
 internal typealias BackupTables = Map<String, List<JsonObject>>
 
@@ -23,4 +26,15 @@ internal val Upgrades: Map<Int, (BackupTables) -> BackupTables> =
                 tables +
                     listOf("workout_session", "session_exercise", "set_entry").associateWith { emptyList() }
             },
+        2 to
+            { tables ->
+                tables
+                    .withColumns("exercise", "needs_text" to JsonNull, "position" to JsonPrimitive(0))
+                    .withColumns("exercise_muscle", "position" to JsonPrimitive(0))
+            },
     )
+
+private fun BackupTables.withColumns(
+    table: String,
+    vararg columns: Pair<String, JsonElement>,
+): BackupTables = this + (table to getValue(table).map { JsonObject(it + columns) })
