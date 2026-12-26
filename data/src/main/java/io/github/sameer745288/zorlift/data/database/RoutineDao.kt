@@ -12,6 +12,9 @@ interface RoutineDao {
     @Insert
     suspend fun insert(exercise: RoutineExerciseEntity)
 
+    @Query("SELECT * FROM routine WHERE id = :id")
+    suspend fun byId(id: String): RoutineEntity?
+
     @Query("SELECT * FROM routine_exercise WHERE routine_id = :routineId ORDER BY position")
     suspend fun exercises(routineId: String): List<RoutineExerciseEntity>
 }

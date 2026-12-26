@@ -1,8 +1,20 @@
 package io.github.sameer745288.zorlift.data.database
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Dao
+import androidx.room3.Embedded
 import androidx.room3.Insert
+import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import java.time.Instant
+
+data class SessionExerciseWithName(
+    @Embedded val target: SessionExerciseEntity,
+    val name: String,
+    @ColumnInfo("equipment_group") val equipmentGroup: EquipmentGroup,
+    @ColumnInfo("per_hand") val perHand: Boolean,
+    @ColumnInfo("load_type") val loadType: LoadType,
+)
 
 @Dao
 interface WorkoutDao {
@@ -15,9 +27,55 @@ interface WorkoutDao {
     @Insert
     suspend fun insert(set: SetEntryEntity)
 
+    /** Returns -1 when this position is already taken. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    suspend fun insertIfNew(set: SetEntryEntity): Long
+
     @Query("SELECT * FROM workout_session WHERE id = :id")
     suspend fun session(id: String): WorkoutSessionEntity?
 
+    @Query("SELECT * FROM workout_session WHERE ended_at IS NULL ORDER BY started_at DESC LIMIT 1")
+    suspend fun openSession(): WorkoutSessionEntity?
+
+    @Query(
+        """
+        SELECT session_exercise.*, exercise.name, exercise.equipment_group, exercise.per_hand, exercise.load_type
+        FROM session_exercise JOIN exercise ON exercise.id = session_exercise.exercise_id
+        WHERE session_id = :sessionId ORDER BY position
+        """,
+    )
+    suspend fun exercises(sessionId: String): List<SessionExerciseWithName>
+
     @Query("SELECT * FROM set_entry WHERE session_exercise_id = :sessionExerciseId ORDER BY position")
     suspend fun sets(sessionExerciseId: String): List<SetEntryEntity>
+
+    /** The working sets of the latest finished workout with this exercise, from any routine. */
+    @Query(
+        """
+        SELECT * FROM set_entry WHERE type = 'WORKING' AND session_exercise_id = (
+            SELECT session_exercise.id FROM session_exercise
+            JOIN workout_session ON workout_session.id = session_exercise.session_id
+            WHERE session_exercise.exercise_id = :exerciseId AND workout_session.ended_at IS NOT NULL
+                AND EXISTS (
+                    SELECT 1 FROM set_entry
+                    WHERE set_entry.session_exercise_id = session_exercise.id AND set_entry.type = 'WORKING'
+                )
+            ORDER BY workout_session.started_at DESC, session_exercise.position DESC LIMIT 1
+        )
+        ORDER BY position
+        """,
+    )
+    suspend fun lastTime(exerciseId: String): List<SetEntryEntity>
+
+    @Query("UPDATE workout_session SET rest_ends_at = :end, updated_at = :now WHERE ended_at IS NULL")
+    suspend fun changeRestEnd(
+        end: Instant?,
+        now: Instant,
+    )
+
+    @Query("UPDATE workout_session SET ended_at = :now, rest_ends_at = NULL, updated_at = :now WHERE ended_at IS NULL")
+    suspend fun finish(now: Instant)
+
+    @Query("SELECT value FROM body_measurement WHERE kind = 'WEIGHT' ORDER BY measured_at DESC LIMIT 1")
+    suspend fun latestBodyweight(): Int?
 }
