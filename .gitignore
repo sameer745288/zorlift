@@ -1,0 +1,27 @@
+# Build output
+.gradle/
+.kotlin/
+build/
+captures/
+.externalNativeBuild/
+.cxx/
+
+# Local machine
+local.properties
+.idea/
+*.iml
+.DS_Store
+
+# Signing. Never commit a key or its passwords
+*.jks
+*.keystore
+*.p12
+keystore.properties
+signing.properties
+
+# Built apps
+*.apk
+*.aab
+
+# Claude Code local settings
+.claude/
