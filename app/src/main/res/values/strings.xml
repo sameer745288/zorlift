@@ -61,4 +61,40 @@
     <string name="rest_skip">Skip rest</string>
     <string name="spoken_rest_started">Rest started, %1$s</string>
     <string name="spoken_rest_ten">Ten seconds left</string>
+
+    <string name="library_title">Exercises</string>
+    <string name="library_all">All</string>
+    <string name="library_all_muscles">All muscles</string>
+    <plurals name="library_count">
+        <item quantity="one">%1$d exercise</item>
+        <item quantity="other">%1$d exercises</item>
+    </plurals>
+    <string name="library_nothing">Nothing for %1$s with this equipment yet</string>
+    <string name="library_show_all_muscles">Show all muscles</string>
+    <string name="library_failed">The exercises can’t be shown. Your phone may be full. Free some space, then try again.</string>
+    <string name="try_again">Try again</string>
+
+    <string name="equipment_none">No equipment</string>
+    <string name="equipment_barbell">Barbell</string>
+    <string name="equipment_dumbbells">Dumbbells</string>
+    <string name="equipment_cable">Cable</string>
+    <string name="equipment_machines">Machines</string>
+    <string name="equipment_kettlebells">Kettlebells</string>
+    <string name="equipment_bands">Bands</string>
+    <string name="equipment_bars">Bars</string>
+    <string name="equipment_other">Other</string>
+
+    <string name="muscle_chest">Chest</string>
+    <string name="muscle_back">Back</string>
+    <string name="muscle_legs">Legs</string>
+    <string name="muscle_shoulders">Shoulders</string>
+    <string name="muscle_arms">Arms</string>
+    <string name="muscle_core">Core</string>
+
+    <string name="demo_works">Works %1$s</string>
+    <string name="demo_watch">Watch</string>
+    <string name="demo_slow">Slow</string>
+    <string name="demo_hold">Hold still and breathe slowly.</string>
+    <string name="demo_how">How to do it</string>
+    <string name="demo_good_to_know">Good to know.</string>
 </resources>
