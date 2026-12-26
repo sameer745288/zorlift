@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.designsystem
 
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
@@ -81,6 +82,7 @@ private fun PillButton(
         enabled = enabled,
         shape = CircleShape,
         colors = ButtonDefaults.buttonColors(containerColor = fill, contentColor = textColor),
+        contentPadding = PaddingValues(horizontal = Spacing.m, vertical = Spacing.xs),
     ) {
         Text(text, style = ZorliftType.section, textAlign = TextAlign.Center)
     }

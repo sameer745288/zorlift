@@ -9,6 +9,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 
@@ -19,6 +20,7 @@ fun ZorliftChip(
     selected: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    fill: Color = ZorliftTheme.colors.card,
 ) {
     val colors = ZorliftTheme.colors
     Surface(
@@ -26,7 +28,7 @@ fun ZorliftChip(
         onClick = onClick,
         modifier = modifier,
         shape = CircleShape,
-        color = if (selected) colors.ink else colors.card,
+        color = if (selected) colors.ink else fill,
         contentColor = if (selected) colors.bg else colors.ink,
     ) {
         Box(
