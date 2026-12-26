@@ -1,0 +1,155 @@
+package io.github.sameer745288.zorlift.data.backup
+
+import android.content.Context
+import androidx.room3.executeSQL
+import androidx.room3.useWriterConnection
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.data.database.BenchPress
+import io.github.sameer745288.zorlift.data.database.FirstSet
+import io.github.sameer745288.zorlift.data.database.Now
+import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.data.database.logFirstSet
+import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.time.Clock
+import java.time.ZoneOffset
+
+@RunWith(AndroidJUnit4::class)
+class RestoreTest {
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val db = ZorliftDatabase.open(context)
+    private val restorer = BackupRestorer(context, db)
+
+    @After
+    fun close() = db.close()
+
+    @Test
+    fun `restoring brings back exactly what was saved`() =
+        runTest {
+            db.logFirstSet()
+            // The copy sorts before its original, which makes the order of the rows matter.
+            db.exercises().insert(BenchPress.copy(id = "a-copy", copiedFromId = BenchPress.id, isBuiltIn = false))
+            val saved = backup()
+
+            db.workouts().insert(FirstSet.copy(id = "set-2", position = 1))
+            db.exercises().insert(BenchPress.copy(id = "added-later"))
+
+            assertEquals(RestoreResult.Done, restorer.restore(saved))
+            assertEquals(saved.tables, backup().tables)
+        }
+
+    @Test
+    fun `a new phone gets everything`() =
+        runTest {
+            db.logFirstSet()
+            val saved = backup()
+            val newPhone = ZorliftDatabase.inMemory(context)
+            try {
+                assertEquals(RestoreResult.Done, BackupRestorer(context, newPhone).restore(saved))
+                assertEquals(listOf(FirstSet), newPhone.workouts().sets(FirstSet.sessionExerciseId))
+            } finally {
+                newPhone.close()
+            }
+        }
+
+    @Test
+    fun `a failure halfway leaves the old data in place`() =
+        runTest {
+            db.logFirstSet()
+            val saved = backup()
+            db.workouts().insert(FirstSet.copy(id = "set-2", position = 1))
+            val before = backup()
+            // Sets are saved last, so everything else has already been replaced when this fails.
+            db.useWriterConnection {
+                it.executeSQL(
+                    "CREATE TRIGGER full_disk BEFORE INSERT ON set_entry BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+                )
+            }
+
+            assertEquals(RestoreResult.CouldNotSave, restorer.restore(saved))
+            assertEquals(before.tables, backup().tables)
+        }
+
+    @Test
+    fun `a backup from version 1 has no workouts yet`() =
+        runTest {
+            db.logFirstSet()
+            val now = backup()
+            val old =
+                now.copy(
+                    manifest = now.manifest.copy(databaseVersion = 1),
+                    tables = now.tables - setOf("workout_session", "session_exercise", "set_entry"),
+                )
+
+            assertEquals(RestoreResult.Done, restorer.restore(old))
+            assertEquals(BenchPress, db.exercises().byId(BenchPress.id))
+            assertEquals(emptyList<Any>(), db.workouts().sets(FirstSet.sessionExerciseId))
+        }
+
+    @Test
+    fun `every older version can be upgraded`() {
+        assertEquals((1 until ZorliftDatabase.VERSION).toSet(), Upgrades.keys)
+    }
+
+    @Test
+    fun `a set without its workout is refused`() = refuses { it + ("workout_session" to emptyList()) }
+
+    @Test
+    fun `a missing table is refused`() = refuses { it - "exercise_need" }
+
+    @Test
+    fun `a missing column is refused`() = refuses { it.changeSet { set -> JsonObject(set - "weight_g") } }
+
+    @Test
+    fun `text in place of a number is refused`() = refuses { it.changeSet("weight_g", JsonPrimitive("heavy")) }
+
+    @Test
+    fun `an unknown set type is refused`() = refuses { it.changeSet("type", JsonPrimitive("SOMETHING")) }
+
+    @Test
+    fun `a negative weight is refused`() = refuses { it.changeSet("weight_g", JsonPrimitive(-1)) }
+
+    @Test
+    fun `an empty required value is refused`() = refuses { it.changeSet("type", JsonNull) }
+
+    @Test
+    fun `a date that does not exist is refused`() =
+        refuses { tables ->
+            val session = tables.getValue("workout_session").single()
+            tables + ("workout_session" to listOf(JsonObject(session + ("local_date" to JsonPrimitive("2026-02-30")))))
+        }
+
+    /** Tries a broken backup and checks that the data in the app is untouched. */
+    private fun refuses(damage: (BackupTables) -> BackupTables) =
+        runTest {
+            db.logFirstSet()
+            val before = backup()
+
+            assertEquals(RestoreResult.Damaged, restorer.restore(before.copy(tables = damage(before.tables))))
+            assertEquals(before.tables, backup().tables)
+        }
+
+    private fun BackupTables.changeSet(
+        column: String,
+        value: JsonElement,
+    ) = changeSet { JsonObject(it + (column to value)) }
+
+    private fun BackupTables.changeSet(change: (JsonObject) -> JsonObject) =
+        this + ("set_entry" to getValue("set_entry").map(change))
+
+    private suspend fun backup(): BackupResult.Good {
+        val out = ByteArrayOutputStream()
+        BackupWriter(db, appVersion = "0.0.1", clock = Clock.fixed(Now, ZoneOffset.UTC)).write(out)
+        return BackupReader(ZorliftDatabase.VERSION).read(ByteArrayInputStream(out.toByteArray())) as BackupResult.Good
+    }
+}

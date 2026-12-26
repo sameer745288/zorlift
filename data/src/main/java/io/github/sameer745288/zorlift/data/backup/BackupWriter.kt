@@ -64,19 +64,6 @@ class BackupWriter(
     }
 }
 
-/** Asked from the database itself, so that a new table can never be forgotten. */
-private suspend fun PooledConnection.tableNames(): List<String> =
-    usePrepared(
-        """
-        SELECT name FROM sqlite_master
-        WHERE type = 'table' AND name NOT LIKE 'sqlite\_%' ESCAPE '\'
-            AND name NOT IN ('room_master_table', 'android_metadata')
-        ORDER BY name
-        """,
-    ) { statement ->
-        buildList { while (statement.step()) add(statement.getText(0)) }
-    }
-
 private suspend fun PooledConnection.rows(table: String): JsonArray =
     usePrepared("SELECT * FROM `$table`") { statement ->
         val columns = statement.getColumnNames()

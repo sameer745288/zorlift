@@ -34,6 +34,8 @@ abstract class ZorliftDatabase : RoomDatabase() {
 
     abstract fun workouts(): WorkoutDao
 
+    internal abstract fun everyRow(): EveryRowDao
+
     companion object {
         const val VERSION = 2
         const val FILE_NAME = "zorlift.db"
@@ -42,6 +44,13 @@ abstract class ZorliftDatabase : RoomDatabase() {
         fun open(context: Context): ZorliftDatabase =
             Room
                 .databaseBuilder<ZorliftDatabase>(context, FILE_NAME)
+                .setDriver(AndroidSQLiteDriver())
+                .build()
+
+        /** An empty database that is gone once it is closed. */
+        internal fun inMemory(context: Context): ZorliftDatabase =
+            Room
+                .inMemoryDatabaseBuilder<ZorliftDatabase>(context)
                 .setDriver(AndroidSQLiteDriver())
                 .build()
     }
