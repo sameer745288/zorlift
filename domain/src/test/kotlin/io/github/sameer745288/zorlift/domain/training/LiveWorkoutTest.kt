@@ -1,0 +1,79 @@
+package io.github.sameer745288.zorlift.domain.training
+
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+
+class LiveWorkoutTest {
+    private val bench =
+        LiveExercise(
+            id = "bench",
+            name = "Bench press",
+            usesBarbell = true,
+            perHand = false,
+            needsWeight = true,
+            plannedSets = 4,
+            repsMax = 8,
+            restSeconds = 150,
+            startWeightGrams = null,
+            logged = emptyList(),
+            lastTime = emptyList(),
+        )
+
+    @Test
+    fun `the next set repeats the one before it`() {
+        val exercise = bench.copy(logged = listOf(working(72_500, 7)), lastTime = listOf(working(70_000, 8)))
+        assertEquals(SetNumbers(72_500, 7), exercise.nextNumbers())
+    }
+
+    @Test
+    fun `the first set starts with last time`() {
+        assertEquals(SetNumbers(70_000, 8), bench.copy(lastTime = listOf(working(70_000, 8))).nextNumbers())
+    }
+
+    @Test
+    fun `a first time starts with the routine, then with the empty bar`() {
+        assertEquals(SetNumbers(40_000, 8), bench.copy(startWeightGrams = 40_000).nextNumbers())
+        assertEquals(SetNumbers(20_000, 8), bench.nextNumbers())
+        assertEquals(SetNumbers(0, 8), bench.copy(usesBarbell = false).nextNumbers())
+    }
+
+    @Test
+    fun `warm-ups and drop sets do not use up a planned set`() {
+        val exercise =
+            bench.copy(
+                plannedSets = 2,
+                logged =
+                    listOf(
+                        LoggedSet(SetType.WARMUP, 40_000, 10),
+                        working(72_500, 8),
+                        LoggedSet(SetType.DROP, 50_000, 10),
+                    ),
+            )
+        assertEquals(1, exercise.workingSets)
+        assertEquals(false, exercise.isDone)
+    }
+
+    @Test
+    fun `the last set of an exercise leads to the next one`() {
+        val done = bench.copy(plannedSets = 1, logged = listOf(working(72_500, 8)))
+        val press = bench.copy(id = "press")
+        assertEquals("press", workout(done, press).current?.id)
+        assertNull(workout(done).current)
+    }
+
+    @Test
+    fun `there is no rest after the very last set`() {
+        val lastSetLeft = bench.copy(plannedSets = 2, logged = listOf(working(72_500, 8)))
+        assertNull(workout(lastSetLeft).restAfter(lastSetLeft, SetType.WORKING))
+        assertEquals(150, workout(lastSetLeft).restAfter(lastSetLeft, SetType.WARMUP))
+        assertEquals(150, workout(lastSetLeft, bench).restAfter(lastSetLeft, SetType.WORKING))
+    }
+
+    private fun working(
+        grams: Int,
+        reps: Int,
+    ) = LoggedSet(SetType.WORKING, grams, reps)
+
+    private fun workout(vararg exercises: LiveExercise) = LiveWorkout("w", "Push A", null, exercises.toList())
+}

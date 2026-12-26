@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.data.database
 
+import io.github.sameer745288.zorlift.domain.training.SetType
 import java.time.Instant
 import java.time.LocalDate
 

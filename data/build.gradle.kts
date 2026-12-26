@@ -48,8 +48,8 @@ room3 {
 }
 
 dependencies {
-    implementation(project(":domain"))
-    implementation(libs.androidx.room.runtime)
+    api(project(":domain"))
+    api(libs.androidx.room.runtime)
     implementation(libs.androidx.sqlite.framework)
     implementation(libs.kotlinx.serialization.json)
     ksp(libs.androidx.room.compiler)

@@ -5,10 +5,9 @@ import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
+import io.github.sameer745288.zorlift.domain.training.SetType
 import java.time.Instant
 import java.time.LocalDate
-
-enum class SetType { WORKING, WARMUP, DROP }
 
 @Entity(
     tableName = "workout_session",

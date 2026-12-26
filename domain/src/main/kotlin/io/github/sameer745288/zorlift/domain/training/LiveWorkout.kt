@@ -1,0 +1,71 @@
+package io.github.sameer745288.zorlift.domain.training
+
+import java.time.Instant
+
+/** Stored by name in the database. Renaming one needs a migration. */
+enum class SetType { WORKING, WARMUP, DROP }
+
+data class LoggedSet(
+    val type: SetType,
+    val weightGrams: Int?,
+    val reps: Int?,
+    /** 0 to 3, where 3 means three or more. Null when the user did not say. */
+    val repsLeft: Int? = null,
+)
+
+data class LiveExercise(
+    val id: String,
+    val name: String,
+    val usesBarbell: Boolean,
+    /** The weight is for one hand. */
+    val perHand: Boolean,
+    /** A set without a weight means nothing, unlike a pull-up with nothing added. */
+    val needsWeight: Boolean,
+    val plannedSets: Int,
+    val repsMax: Int?,
+    val restSeconds: Int,
+    val startWeightGrams: Int?,
+    val logged: List<LoggedSet>,
+    /** The working sets of the latest finished workout with this exercise. */
+    val lastTime: List<LoggedSet>,
+) {
+    /** Warm-ups and drop sets do not use up a planned set. */
+    val workingSets: Int get() = logged.count { it.type == SetType.WORKING }
+    val isDone: Boolean get() = workingSets >= plannedSets
+}
+
+data class LiveWorkout(
+    val id: String,
+    val routineName: String,
+    val restEndsAt: Instant?,
+    val exercises: List<LiveExercise>,
+) {
+    /** The exercise to do now, or null when every planned set is logged. */
+    val current: LiveExercise? get() = exercises.firstOrNull { !it.isDone }
+}
+
+data class SetNumbers(
+    val weightGrams: Int,
+    val reps: Int,
+)
+
+const val STANDARD_BAR_GRAMS = 20_000
+
+/** The numbers to start the next set with, so that repeating a set takes one tap. */
+fun LiveExercise.nextNumbers(): SetNumbers {
+    val before = logged.lastOrNull() ?: lastTime.firstOrNull()
+    return SetNumbers(
+        weightGrams = before?.weightGrams ?: startWeightGrams ?: if (usesBarbell) STANDARD_BAR_GRAMS else 0,
+        reps = before?.reps ?: repsMax ?: 0,
+    )
+}
+
+/** Null after the very last set, because there is nothing left to rest for. */
+fun LiveWorkout.restAfter(
+    exercise: LiveExercise,
+    type: SetType,
+): Int? {
+    val left = exercises.sumOf { (it.plannedSets - it.workingSets).coerceAtLeast(0) }
+    val leftAfter = if (type == SetType.WORKING) left - 1 else left
+    return exercise.restSeconds.takeIf { leftAfter > 0 && it > 0 }
+}
