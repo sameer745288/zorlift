@@ -10,20 +10,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -34,6 +30,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.LoadedBar
 import io.github.sameer745288.zorlift.designsystem.MainButton
@@ -56,6 +53,7 @@ private const val WEIGHT_STEP_GRAMS = 2_500
 fun LogSetScreen(
     state: LiveWorkoutState.Logging,
     onBack: () -> Unit,
+    onDemo: () -> Unit,
     onSetType: () -> Unit,
     onWeight: (Int) -> Unit,
     onReps: (Int) -> Unit,
@@ -65,6 +63,7 @@ fun LogSetScreen(
     val draft = state.draft
     WorkoutPage(
         onBack = onBack,
+        onDemo = onDemo,
         button = {
             if (state.saveFailed) {
                 ZorliftCard(
@@ -140,17 +139,19 @@ fun AllDoneScreen(
 @Composable
 private fun WorkoutPage(
     onBack: () -> Unit,
+    onDemo: (() -> Unit)? = null,
     button: @Composable ColumnScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(Modifier.fillMaxSize().safeDrawingPadding().imePadding()) {
         Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-            IconButton(
-                onClick = onBack,
-                // Puts the arrow itself, not its larger touch area, on the edge of the text.
-                modifier = Modifier.padding(start = Spacing.screenEdge).offset(x = (-14).dp),
+            Row(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenEdge),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Icon(painterResource(R.drawable.ic_back), stringResource(R.string.back))
+                BackButton(onBack)
+                onDemo?.let { ZorliftChip(stringResource(R.string.demo), selected = false, onClick = it) }
             }
             content()
         }

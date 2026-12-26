@@ -50,6 +50,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Figure
 import io.github.sameer745288.zorlift.designsystem.FigureCanvas
@@ -67,11 +68,13 @@ import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 
 @Composable
 fun LibraryScreen(
+    onBack: () -> Unit,
     onExercise: (String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LibraryViewModel = hiltViewModel(),
 ) = Surface(modifier.fillMaxSize()) {
     ExerciseList(viewModel, onExercise = onExercise) {
+        BackButton(onBack, Modifier.padding(horizontal = Spacing.screenEdge))
         Text(
             text = stringResource(R.string.library_title),
             style = ZorliftType.title,

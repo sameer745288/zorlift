@@ -3,6 +3,7 @@ package io.github.sameer745288.zorlift.navigation
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
+import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -10,7 +11,14 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.sameer745288.zorlift.exercise.ExerciseScreen
 import io.github.sameer745288.zorlift.exercise.LibraryScreen
+import io.github.sameer745288.zorlift.routine.RoutineScreen
+import io.github.sameer745288.zorlift.workout.LiveWorkoutScreen
+import io.github.sameer745288.zorlift.workout.RecoverScreen
+import io.github.sameer745288.zorlift.workout.WorkoutHomeScreen
 import kotlinx.serialization.Serializable
+
+@Serializable
+data object WorkoutHome : NavKey
 
 @Serializable
 data object Library : NavKey
@@ -20,9 +28,23 @@ data class ExerciseDemo(
     val exerciseId: String,
 ) : NavKey
 
+@Serializable
+data class EditRoutine(
+    /** Null makes a new one. */
+    val routineId: String?,
+) : NavKey
+
+@Serializable
+data object LiveWorkout : NavKey
+
+@Serializable
+data class Recover(
+    val wasClosed: Boolean,
+) : NavKey
+
 @Composable
 fun ZorliftNavigation(modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(Library)
+    val backStack = rememberNavBackStack(WorkoutHome)
     NavDisplay(
         backStack = backStack,
         modifier = modifier,
@@ -35,18 +57,56 @@ fun ZorliftNavigation(modifier: Modifier = Modifier) {
             ),
         entryProvider =
             entryProvider {
-                entry<Library> {
+                entry<WorkoutHome> { key ->
+                    WorkoutHomeScreen(
+                        onWorkout = { backStack.open(LiveWorkout, from = key) },
+                        onAskAboutOpen = { wasClosed -> backStack.open(Recover(wasClosed), from = key) },
+                        onNewRoutine = { backStack.open(EditRoutine(routineId = null), from = key) },
+                        onRoutine = { id -> backStack.open(EditRoutine(id), from = key) },
+                        onExercises = { backStack.open(Library, from = key) },
+                    )
+                }
+                entry<Library> { key ->
                     LibraryScreen(
-                        // A double tap must not open the same exercise twice.
-                        onExercise = { id -> if (backStack.last() == Library) backStack.add(ExerciseDemo(id)) },
+                        onBack = { backStack.remove(key) },
+                        onExercise = { id -> backStack.open(ExerciseDemo(id), from = key) },
                     )
                 }
                 entry<ExerciseDemo> { key ->
-                    ExerciseScreen(
-                        exerciseId = key.exerciseId,
+                    ExerciseScreen(exerciseId = key.exerciseId, onBack = { backStack.remove(key) })
+                }
+                entry<EditRoutine> { key ->
+                    RoutineScreen(
+                        routineId = key.routineId,
+                        onClose = { backStack.remove(key) },
+                        onDemo = { id -> backStack.open(ExerciseDemo(id), from = key) },
+                    )
+                }
+                entry<LiveWorkout> { key ->
+                    LiveWorkoutScreen(
                         onBack = { backStack.remove(key) },
+                        onDemo = { id -> backStack.open(ExerciseDemo(id), from = key) },
+                        onFinished = { backStack.remove(key) },
+                    )
+                }
+                entry<Recover> { key ->
+                    RecoverScreen(
+                        wasClosed = key.wasClosed,
+                        onContinue = {
+                            backStack.open(LiveWorkout, from = key)
+                            backStack.remove(key)
+                        },
+                        onFinished = { backStack.remove(key) },
                     )
                 }
             },
     )
+}
+
+/** Only from the screen on top, so that a double tap opens one screen. */
+private fun NavBackStack<NavKey>.open(
+    key: NavKey,
+    from: NavKey,
+) {
+    if (lastOrNull() == from) add(key)
 }

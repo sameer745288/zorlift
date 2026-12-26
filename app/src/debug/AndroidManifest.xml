@@ -17,17 +17,5 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        <activity
-            android:name=".trial.TrialActivity"
-            android:exported="true"
-            android:label="@string/trial_name"
-            android:launchMode="singleTask"
-            android:taskAffinity="io.github.sameer745288.zorlift.trial"
-            android:windowSoftInputMode="adjustResize">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-        </activity>
     </application>
 </manifest>

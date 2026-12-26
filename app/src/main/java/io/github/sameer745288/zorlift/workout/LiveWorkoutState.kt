@@ -10,6 +10,8 @@ sealed interface LiveWorkoutState {
     data object NoWorkout : LiveWorkoutState
 
     data class Logging(
+        /** The exercise in the library, for its demo. */
+        val exerciseId: String,
         val exerciseName: String,
         val usesBarbell: Boolean,
         val perHand: Boolean,

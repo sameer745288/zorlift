@@ -2,37 +2,57 @@ package io.github.sameer745288.zorlift
 
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
-import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performTextInput
+import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** Starts the real application, so this also proves that Hilt, Room and Compose work together. */
+/** Uses the real application, so this also proves that Hilt, Room and Compose work together. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 class MainActivityTest {
     @get:Rule
-    val compose = createAndroidComposeRule<MainActivity>()
+    val compose = createEmptyComposeRule()
+
+    private lateinit var app: ActivityScenario<MainActivity>
+
+    @Before
+    fun open() {
+        app = ActivityScenario.launch(MainActivity::class.java)
+    }
+
+    @After
+    fun close() = app.close()
 
     @Test
     fun `filters the library, opens an exercise and comes back`() {
-        compose.waitUntilAtLeastOneExists(hasText("Push-up"), WAIT_MS)
-        compose.onNodeWithText("Barbell").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("Bench press"), WAIT_MS)
+        tap("Exercises")
+        waitFor("Push-up")
+        tap("Barbell")
+        waitFor("Bench press")
         compose.onNodeWithText("Push-up").assertDoesNotExist()
 
+        // The figure never stops moving, so the clock is moved by hand.
         compose.mainClock.autoAdvance = false
         compose.onNodeWithText("Bench press").performClick()
-        compose.mainClock.advanceTimeBy(2_000)
         compose.waitUntil(WAIT_MS) {
             compose.mainClock.advanceTimeByFrame()
             compose.onAllNodes(hasText("Works chest, triceps")).fetchSemanticsNodes().isNotEmpty()
         }
+        compose.mainClock.advanceTimeBy(1_000)
         compose.onNodeWithContentDescription("Animated figure doing the bench press").assertIsDisplayed()
         compose.onNodeWithText("Top").performClick()
         compose.mainClock.advanceTimeBy(500)
@@ -40,8 +60,59 @@ class MainActivityTest {
         compose.mainClock.autoAdvance = true
 
         compose.onNodeWithContentDescription("Back").performClick()
-        compose.waitUntilAtLeastOneExists(hasText("7 exercises"), WAIT_MS)
+        waitFor("7 exercises")
     }
+
+    @Test
+    fun `makes a routine, trains with it and picks it up again`() {
+        waitFor("No routines yet")
+        compose.onAllNodes(hasText("New routine"))[0].performClick()
+        waitFor("Give it a name first")
+        compose.onNode(hasSetTextAction()).performTextInput("Push A")
+        waitFor("Add an exercise first")
+        compose.onNodeWithText("Add an exercise first").assertIsNotEnabled()
+
+        tap("Add exercise")
+        waitFor("Add to Push A")
+        waitFor("Bench press")
+        tap("Bench press")
+        tap("Add 1 exercise")
+        waitFor("3 sets of 8 to 12")
+        tap("Bench press")
+        compose.onNodeWithContentDescription("More, sets").performClick()
+        compose.onNodeWithContentDescription("More, start at, kg").performScrollTo().performClick()
+        tap("Save targets")
+        waitFor("4 sets of 8 to 12")
+        tap("Save routine")
+
+        waitFor("1 exercise, 4 sets")
+        tap("Start")
+        waitFor("Log set 1")
+        waitFor("Empty bar")
+        tap("Log set 1")
+        waitFor("Take a breather")
+
+        app.close()
+        open()
+        waitFor("Pick up where you left off?")
+        waitFor("1 of 4")
+        tap("Continue Push A")
+        waitFor("Take a breather")
+        app.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        waitFor("1 set logged")
+        tap("Finish it here")
+        waitFor("Push A is still open. The set you logged is safe.")
+        tap("Finish it here")
+        waitFor("Last done today")
+    }
+
+    private fun tap(text: String) {
+        waitFor(text)
+        compose.onNodeWithText(text).performClick()
+    }
+
+    private fun waitFor(text: String) =
+        compose.waitUntilAtLeastOneExists(hasText(text) or hasContentDescription(text), WAIT_MS)
 
     private companion object {
         const val WAIT_MS = 10_000L

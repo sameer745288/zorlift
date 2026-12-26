@@ -98,17 +98,40 @@
     <string name="demo_how">How to do it</string>
     <string name="demo_good_to_know">Good to know.</string>
 
+    <string name="demo">Demo</string>
+    <string name="workout_title">Workout</string>
+    <string name="workout_new_routine">New routine</string>
+    <string name="workout_up_next">Up next</string>
+    <string name="workout_not_finished">Not finished yet</string>
+    <string name="workout_start">Start</string>
+    <string name="workout_continue">Continue</string>
+    <string name="workout_exercises">Exercises</string>
+    <string name="workout_your_routines">Your routines</string>
+    <string name="workout_no_routines">No routines yet</string>
+    <string name="workout_no_routines_text">Make one, and your first workout is one tap away.</string>
+    <string name="workout_not_started">The workout didn’t start. Your phone may be full. Free some space, then try again.</string>
+    <!-- For example "5 exercises, 16 sets" -->
+    <string name="exercises_and_sets">%1$s, %2$s</string>
     <plurals name="sets">
         <item quantity="one">%1$d set</item>
         <item quantity="other">%1$d sets</item>
+    </plurals>
+    <plurals name="sets_logged">
+        <item quantity="one">%1$d set logged</item>
+        <item quantity="other">%1$d sets logged</item>
     </plurals>
     <plurals name="sets_so_far">
         <item quantity="one">%1$d set so far</item>
         <item quantity="other">%1$d sets so far</item>
     </plurals>
+    <string name="last_done_today">Last done today</string>
+    <string name="last_done_yesterday">Last done yesterday</string>
+    <string name="last_done_on">Last done %1$s</string>
+    <string name="last_done_never">Not done yet</string>
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
     <string name="remove">Remove</string>
+    <string name="open_menu_for">Move %1$s</string>
     <string name="open_menu_move_remove">Move or remove %1$s</string>
 
     <string name="routine_name">Routine name</string>
@@ -152,4 +175,18 @@
     <string name="targets_less">Less, %1$s</string>
     <string name="targets_more">More, %1$s</string>
     <string name="targets_save">Save targets</string>
+
+    <string name="recover_title">Pick up where you left off?</string>
+    <string name="recover_closed">Zorlift closed during %1$s at %2$s.</string>
+    <string name="recover_open">%1$s is still open.</string>
+    <plurals name="recover_safe">
+        <item quantity="one">The set you logged is safe.</item>
+        <item quantity="other">All %1$d sets you logged are safe.</item>
+    </plurals>
+    <string name="recover_nothing">You hadn’t logged a set yet.</string>
+    <string name="recover_progress">%1$d of %2$d</string>
+    <string name="recover_weight">%1$s kg</string>
+    <string name="recover_next">Next</string>
+    <string name="recover_continue">Continue %1$s</string>
+    <string name="recover_finish">Finish it here</string>
 </resources>

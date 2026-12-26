@@ -19,6 +19,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 @Composable
 fun LiveWorkoutScreen(
     onBack: () -> Unit,
+    onDemo: (exerciseId: String) -> Unit,
+    onFinished: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LiveWorkoutViewModel = hiltViewModel(),
 ) {
@@ -37,12 +39,17 @@ fun LiveWorkoutScreen(
 
     Surface(modifier.fillMaxSize()) {
         when (val current = state) {
-            LiveWorkoutState.Loading, LiveWorkoutState.NoWorkout -> {}
+            LiveWorkoutState.Loading -> {}
+
+            LiveWorkoutState.NoWorkout -> {
+                LaunchedEffect(Unit) { onFinished() }
+            }
 
             is LiveWorkoutState.Logging -> {
                 LogSetScreen(
                     state = current,
                     onBack = onBack,
+                    onDemo = { onDemo(current.exerciseId) },
                     onSetType = viewModel::nextSetType,
                     onWeight = viewModel::changeWeight,
                     onReps = viewModel::changeReps,

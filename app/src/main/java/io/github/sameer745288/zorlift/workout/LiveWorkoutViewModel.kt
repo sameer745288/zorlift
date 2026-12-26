@@ -152,6 +152,7 @@ private fun LiveExercise.logging(
         draft?.takeIf { it.exerciseId == id && it.position == logged.size }
             ?: SetDraft(id, logged.size, SetType.WORKING, numbers.weightGrams, numbers.reps, repsLeft = null)
     return LiveWorkoutState.Logging(
+        exerciseId = exerciseId,
         exerciseName = name,
         usesBarbell = usesBarbell,
         perHand = perHand,

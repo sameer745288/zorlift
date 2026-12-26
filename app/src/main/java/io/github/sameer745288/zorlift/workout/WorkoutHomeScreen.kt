@@ -1,0 +1,343 @@
+package io.github.sameer745288.zorlift.workout
+
+import android.text.format.DateFormat
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.sameer745288.zorlift.MoveMenuItems
+import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.MainButton
+import io.github.sameer745288.zorlift.designsystem.OnLimeButton
+import io.github.sameer745288.zorlift.designsystem.QuietButton
+import io.github.sameer745288.zorlift.designsystem.Radius
+import io.github.sameer745288.zorlift.designsystem.Spacing
+import io.github.sameer745288.zorlift.designsystem.ZorliftCard
+import io.github.sameer745288.zorlift.designsystem.ZorliftChip
+import io.github.sameer745288.zorlift.designsystem.ZorliftMenu
+import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
+import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.training.LastDone
+import io.github.sameer745288.zorlift.domain.training.RoutineSummary
+import java.time.LocalDate
+import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
+
+@Composable
+fun WorkoutHomeScreen(
+    onWorkout: () -> Unit,
+    onAskAboutOpen: (wasClosed: Boolean) -> Unit,
+    onNewRoutine: () -> Unit,
+    onRoutine: (id: String) -> Unit,
+    onExercises: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: WorkoutHomeViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(viewModel) {
+        viewModel.events.collect { event ->
+            when (event) {
+                WorkoutHomeEvent.Started -> onWorkout()
+                is WorkoutHomeEvent.AskAboutOpen -> onAskAboutOpen(event.wasClosed)
+            }
+        }
+    }
+    Surface(modifier.fillMaxSize()) {
+        Column(
+            modifier =
+                Modifier
+                    // Outside the scrolling part, so that nothing slides under the clock.
+                    .windowInsetsPadding(
+                        WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
+                    ).verticalScroll(rememberScrollState())
+                    .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                    .padding(horizontal = Spacing.screenEdge, vertical = Spacing.xxl),
+        ) {
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalArrangement = Arrangement.spacedBy(Spacing.s),
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.workout_title),
+                    style = ZorliftType.title,
+                    modifier = Modifier.semantics { heading() },
+                )
+                ZorliftChip(stringResource(R.string.workout_new_routine), selected = false, onClick = onNewRoutine)
+            }
+            state?.let {
+                Content(
+                    it,
+                    viewModel,
+                    onWorkout,
+                    { onAskAboutOpen(false) },
+                    onNewRoutine,
+                    onRoutine,
+                    onExercises,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun Content(
+    state: WorkoutHomeState,
+    viewModel: WorkoutHomeViewModel,
+    onWorkout: () -> Unit,
+    onFinishEarly: () -> Unit,
+    onNewRoutine: () -> Unit,
+    onRoutine: (String) -> Unit,
+    onExercises: () -> Unit,
+) = Column(Modifier.padding(top = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+    if (state.startFailed) {
+        ZorliftCard(Modifier.fillMaxWidth(), color = ZorliftTheme.colors.food) {
+            Text(stringResource(R.string.workout_not_started))
+        }
+    }
+    val next = state.upNext
+    when {
+        state.open != null -> {
+            Hero(
+                label = stringResource(R.string.workout_not_finished),
+                name = state.open.name,
+                text = pluralStringResource(R.plurals.sets_logged, state.open.loggedSets, state.open.loggedSets),
+                button = stringResource(R.string.workout_continue),
+                onClick = onWorkout,
+            )
+            QuietButton(stringResource(R.string.recover_finish), onFinishEarly, Modifier.fillMaxWidth())
+        }
+
+        next != null -> {
+            Hero(
+                label = stringResource(R.string.workout_up_next),
+                name = next.name,
+                text = next.size(),
+                button = stringResource(R.string.workout_start),
+                onClick = { viewModel.start(next.id) },
+            )
+        }
+
+        else -> {
+            NoRoutines(onNewRoutine)
+        }
+    }
+    ExercisesTile(onExercises)
+    if (state.routines.isNotEmpty()) {
+        Text(
+            text = stringResource(R.string.workout_your_routines),
+            style = ZorliftType.section,
+            modifier = Modifier.padding(top = Spacing.s).semantics { heading() },
+        )
+        Surface(shape = RoundedCornerShape(Radius.cardLarge), color = ZorliftTheme.colors.card) {
+            Column {
+                state.routines.forEachIndexed { index, routine ->
+                    if (index >
+                        0
+                    ) {
+                        HorizontalDivider(
+                            Modifier.padding(horizontal = Spacing.xl),
+                            color = ZorliftTheme.colors.line,
+                        )
+                    }
+                    RoutineRow(
+                        routine = routine,
+                        today = state.today,
+                        onClick = { onRoutine(routine.id) },
+                        onMoveUp = { viewModel.move(routine.id, by = -1) }.takeIf { index > 0 },
+                        onMoveDown = { viewModel.move(routine.id, by = 1) }.takeIf { index < state.routines.lastIndex },
+                    )
+                }
+            }
+        }
+    }
+}
+
+/** The lime card with the one thing to do now. */
+@Composable
+private fun Hero(
+    label: String,
+    name: String,
+    text: String,
+    button: String,
+    onClick: () -> Unit,
+) = Surface(
+    shape = RoundedCornerShape(32.dp),
+    color = ZorliftTheme.colors.acc,
+    contentColor = ZorliftTheme.colors.on,
+    modifier = Modifier.fillMaxWidth(),
+) {
+    val padding = Modifier.padding(horizontal = Spacing.xxl, vertical = Spacing.screenEdge)
+    // Large text leaves no room for the button next to it.
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(padding, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            HeroText(label, name, text)
+            OnLimeButton(button, onClick, Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(
+            modifier = padding,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            HeroText(label, name, text, Modifier.weight(1f))
+            OnLimeButton(button, onClick, Modifier.widthIn(min = 100.dp))
+        }
+    }
+}
+
+@Composable
+private fun HeroText(
+    label: String,
+    name: String,
+    text: String,
+    modifier: Modifier = Modifier,
+) = Column(modifier) {
+    Text(label)
+    Text(name, style = ZorliftType.title)
+    Text(text, modifier = Modifier.padding(top = 2.dp))
+}
+
+@Composable
+private fun NoRoutines(onNewRoutine: () -> Unit) =
+    ZorliftCard(Modifier.fillMaxWidth()) {
+        Text(stringResource(R.string.workout_no_routines), style = ZorliftType.card)
+        Text(
+            text = stringResource(R.string.workout_no_routines_text),
+            color = ZorliftTheme.colors.mut,
+            modifier = Modifier.padding(top = 4.dp, bottom = Spacing.l),
+        )
+        MainButton(stringResource(R.string.workout_new_routine), onNewRoutine, Modifier.fillMaxWidth())
+    }
+
+@Composable
+private fun ExercisesTile(onClick: () -> Unit) =
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(Radius.cardLarge),
+        color = ZorliftTheme.colors.food,
+        contentColor = ZorliftTheme.colors.ink,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.screenEdge)) {
+            Icon(painterResource(R.drawable.ic_book), contentDescription = null)
+            Text(stringResource(R.string.workout_exercises), style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
+        }
+    }
+
+/** Tap to edit. Hold for a menu that changes the order. */
+@Composable
+private fun RoutineRow(
+    routine: RoutineSummary,
+    today: LocalDate,
+    onClick: () -> Unit,
+    onMoveUp: (() -> Unit)?,
+    onMoveDown: (() -> Unit)?,
+) = Box {
+    var menuOpen by remember { mutableStateOf(false) }
+    Row(
+        modifier =
+            Modifier
+                .combinedClickable(
+                    onClick = onClick,
+                    onLongClickLabel = stringResource(R.string.open_menu_for, routine.name),
+                    onLongClick = { menuOpen = onMoveUp != null || onMoveDown != null },
+                ).padding(horizontal = Spacing.xl, vertical = 9.dp),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            Modifier.size(48.dp).background(ZorliftTheme.colors.surf, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(painterResource(R.drawable.ic_equipment_barbell), contentDescription = null, Modifier.size(24.dp))
+        }
+        Column(Modifier.weight(1f)) {
+            Text(routine.name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
+            Text(lastDone(routine.lastDone, today), color = ZorliftTheme.colors.mut)
+        }
+        Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)
+    }
+    ZorliftMenu(menuOpen, onDismiss = { menuOpen = false }) {
+        MoveMenuItems(onMoveUp, onMoveDown, onDone = { menuOpen = false })
+    }
+}
+
+/** For example "5 exercises, 16 sets". */
+@Composable
+private fun RoutineSummary.size(): String =
+    stringResource(
+        R.string.exercises_and_sets,
+        pluralStringResource(R.plurals.library_count, exercises, exercises),
+        pluralStringResource(R.plurals.sets, sets, sets),
+    )
+
+@Composable
+private fun lastDone(
+    last: LastDone?,
+    today: LocalDate,
+): String {
+    val date = last?.date ?: return stringResource(R.string.last_done_never)
+    val locale = LocalConfiguration.current.locales[0]
+    val days = ChronoUnit.DAYS.between(date, today)
+    return when {
+        days == 0L -> {
+            stringResource(R.string.last_done_today)
+        }
+
+        days == 1L -> {
+            stringResource(R.string.last_done_yesterday)
+        }
+
+        else -> {
+            val parts =
+                when {
+                    days in 2..6 -> "EEEE"
+                    date.year == today.year -> DateFormat.getBestDateTimePattern(locale, "dMMMM")
+                    else -> DateFormat.getBestDateTimePattern(locale, "dMMMMyyyy")
+                }
+            stringResource(R.string.last_done_on, date.format(DateTimeFormatter.ofPattern(parts, locale)))
+        }
+    }
+}
