@@ -1,0 +1,198 @@
+package io.github.sameer745288.zorlift.routine
+
+import androidx.lifecycle.SavedStateHandle
+import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
+import io.github.sameer745288.zorlift.domain.training.Exercise
+import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
+import io.github.sameer745288.zorlift.domain.training.LogType
+import io.github.sameer745288.zorlift.domain.training.MuscleGroup
+import io.github.sameer745288.zorlift.domain.training.Routine
+import io.github.sameer745288.zorlift.domain.training.RoutineRepository
+import io.github.sameer745288.zorlift.domain.training.RoutineSummary
+import io.github.sameer745288.zorlift.domain.training.Targets
+import io.github.sameer745288.zorlift.routine.RoutineEditorState.Page
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.ObjectInputStream
+import java.io.ObjectOutputStream
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class RoutineViewModelTest {
+    private val dispatcher = StandardTestDispatcher()
+    private val stored = mutableMapOf<String, Routine>()
+    private var isFull = false
+
+    private val routines =
+        object : RoutineRepository {
+            override val all = flowOf(emptyList<RoutineSummary>())
+
+            override suspend fun byId(id: String) = stored[id]
+
+            override suspend fun save(routine: Routine): Boolean {
+                if (!isFull) stored[routine.id] = routine
+                return !isFull
+            }
+
+            override suspend fun remove(id: String) {
+                stored -= id
+            }
+
+            override suspend fun reorder(ids: List<String>) = Unit
+        }
+
+    private val exercises =
+        object : ExerciseRepository {
+            override val all =
+                flowOf(
+                    listOf(
+                        exercise("bench", EquipmentGroup.BARBELL),
+                        exercise("curl", EquipmentGroup.DUMBBELLS),
+                    ),
+                )
+
+            override fun byId(id: String) = flowOf(null)
+        }
+
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun `a new routine needs a name and an exercise`() =
+        runTest(dispatcher) {
+            val viewModel = viewModel(null)
+            assertFalse("Nothing to lose yet", viewModel.now.isChanged)
+            viewModel.rename("  Push A ")
+            assertFalse(viewModel.now.canSave)
+            viewModel.save()
+            runCurrent()
+            assertEquals(0, stored.size)
+
+            viewModel.open(Page.Picker)
+            viewModel.add(listOf("curl", "bench"))
+            runCurrent()
+            assertEquals(Page.Overview, viewModel.now.page)
+            assertTrue(viewModel.now.isChanged)
+
+            viewModel.save()
+            runCurrent()
+            val routine = stored.values.single()
+            assertEquals("Push A", routine.name)
+            assertEquals("In the order of the taps", listOf("curl", "bench"), routine.exercises.map { it.exerciseId })
+            assertTrue(viewModel.now.isDone)
+        }
+
+    @Test
+    fun `exercises can be moved, changed and removed`() =
+        runTest(dispatcher) {
+            val viewModel = viewModel(null)
+            viewModel.add(listOf("curl", "bench"))
+            runCurrent()
+            viewModel.move(0, 1)
+            viewModel.move(0, -1)
+            assertEquals(
+                listOf("bench", "curl"),
+                viewModel.now.routine.exercises
+                    .map { it.exerciseId },
+            )
+
+            val (bench, curl) = viewModel.now.routine.exercises
+            viewModel.changeTargets(bench.id, Targets(sets = 5))
+            viewModel.removeExercise(curl.id)
+            assertEquals(5, viewModel.now.routine.sets)
+        }
+
+    @Test
+    fun `a full phone keeps the changes on screen`() =
+        runTest(dispatcher) {
+            val viewModel = viewModel(null)
+            viewModel.rename("Push A")
+            viewModel.add(listOf("bench"))
+            runCurrent()
+            isFull = true
+            viewModel.save()
+            runCurrent()
+            assertTrue(viewModel.now.saveFailed)
+            assertFalse(viewModel.now.isDone)
+            assertEquals("Push A", viewModel.now.routine.name)
+        }
+
+    @Test
+    fun `unsaved changes survive Android closing the app`() =
+        runTest(dispatcher) {
+            val viewModel = viewModel(null)
+            viewModel.rename("Push A")
+            viewModel.add(listOf("bench"))
+            runCurrent()
+            viewModel.open(
+                Page.ForTargets(
+                    viewModel.now.routine.exercises
+                        .single()
+                        .id,
+                ),
+            )
+
+            val restored = viewModel(null, SavedStateHandle(mapOf("state" to throughBytes(viewModel.now))))
+            assertEquals(viewModel.now, restored.now)
+            assertEquals("Compared with when, not by identity", Page.Overview, throughBytes(Page.Overview))
+        }
+
+    @Test
+    fun `an unchanged routine closes without a question`() =
+        runTest(dispatcher) {
+            stored["push"] = Routine("push", "Push A", emptyList())
+            val viewModel = viewModel("push")
+            assertFalse(viewModel.now.isChanged)
+            viewModel.rename("Push B")
+            assertTrue(viewModel.now.isChanged)
+            viewModel.remove()
+            runCurrent()
+            assertTrue(stored.isEmpty() && viewModel.now.isDone)
+        }
+
+    private fun exercise(
+        id: String,
+        equipment: EquipmentGroup,
+    ) = Exercise(
+        id = id,
+        name = id,
+        equipment = equipment,
+        muscleGroup = MuscleGroup.ARMS,
+        logType = LogType.WEIGHT_REPS,
+        muscles = emptyList(),
+        needs = null,
+        steps = emptyList(),
+        tip = null,
+        demoId = null,
+    )
+
+    private val RoutineViewModel.now get() = checkNotNull(state.value)
+
+    private fun TestScope.viewModel(
+        id: String?,
+        saved: SavedStateHandle = SavedStateHandle(),
+    ) = RoutineViewModel(id, routines, exercises, saved).also { runCurrent() }
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> throughBytes(value: T): T {
+        val bytes = ByteArrayOutputStream().also { ObjectOutputStream(it).writeObject(value) }.toByteArray()
+        return ObjectInputStream(ByteArrayInputStream(bytes)).readObject() as T
+    }
+}

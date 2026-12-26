@@ -178,4 +178,5 @@ private fun advice(state: LiveWorkoutState.Resting): String? {
     }
 }
 
-private fun clock(seconds: Int) = "%d:%02d".format(seconds / 60, seconds % 60)
+/** Minutes and seconds, such as 2:30. */
+fun clock(seconds: Int) = "%d:%02d".format(seconds / 60, seconds % 60)
