@@ -28,6 +28,15 @@ internal val Context.settings by preferencesDataStore("settings")
 internal val DataStore<Preferences>.readable: Flow<Preferences>
     get() = data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }
 
+/** Returns false when nothing was saved. */
+internal suspend fun DataStore<Preferences>.change(change: (MutablePreferences) -> Unit): Boolean =
+    try {
+        edit(change)
+        true
+    } catch (_: IOException) {
+        false
+    }
+
 class DataStoreSettingsRepository internal constructor(
     private val settings: DataStore<Preferences>,
 ) : SettingsRepository {
@@ -36,7 +45,7 @@ class DataStoreSettingsRepository internal constructor(
     override val name: Flow<String?> = settings.readable.map { it[SettingKeys.Name] }.distinctUntilChanged()
 
     override suspend fun changeName(name: String): Boolean =
-        change { if (name.isBlank()) it -= SettingKeys.Name else it[SettingKeys.Name] = name.trim() }
+        settings.change { if (name.isBlank()) it -= SettingKeys.Name else it[SettingKeys.Name] = name.trim() }
 
     override val units: Flow<Units> =
         settings.readable
@@ -50,7 +59,7 @@ class DataStoreSettingsRepository internal constructor(
             }.distinctUntilChanged()
 
     override suspend fun changeUnits(units: Units): Boolean =
-        change {
+        settings.change {
             it[SettingKeys.Weights] = units.weights.name
             it[SettingKeys.Plates] = units.plates.name
             it[SettingKeys.Lengths] = units.lengths.name
@@ -60,7 +69,7 @@ class DataStoreSettingsRepository internal constructor(
         settings.readable.map { it[SettingKeys.HasStarted] ?: false }.distinctUntilChanged()
 
     override suspend fun start() {
-        change { it[SettingKeys.HasStarted] = true }
+        settings.change { it[SettingKeys.HasStarted] = true }
     }
 
     override val lookAndFeel: Flow<LookAndFeel> =
@@ -76,18 +85,10 @@ class DataStoreSettingsRepository internal constructor(
             }.distinctUntilChanged()
 
     override suspend fun changeLookAndFeel(lookAndFeel: LookAndFeel): Boolean =
-        change {
+        settings.change {
             it[SettingKeys.Look] = lookAndFeel.look.name
             it[SettingKeys.VibratesAfterRest] = lookAndFeel.vibratesAfterRest.toString()
             it[SettingKeys.LargerNumbers] = lookAndFeel.largerNumbers.toString()
-        }
-
-    private suspend fun change(change: (MutablePreferences) -> Unit): Boolean =
-        try {
-            settings.edit(change)
-            true
-        } catch (_: IOException) {
-            false
         }
 }
 
@@ -104,7 +105,8 @@ internal object SettingKeys {
     val HasStarted = booleanPreferencesKey("has_started")
 
     /** What moves to a new phone. A new setting has to be added here. */
-    val InBackup = listOf(Name, Weights, Plates, Lengths, Look, VibratesAfterRest, LargerNumbers)
+    val InBackup =
+        listOf(Name, Weights, Plates, Lengths, Look, VibratesAfterRest, LargerNumbers) + ReminderKeys.InBackup
 }
 
 /** A name from a newer version of the app is the same as none. */

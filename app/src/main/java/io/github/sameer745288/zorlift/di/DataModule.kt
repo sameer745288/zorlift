@@ -12,6 +12,7 @@ import io.github.sameer745288.zorlift.data.backup.FileExportRepository
 import io.github.sameer745288.zorlift.data.body.RoomBodyRepository
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.planning.RoomPlanRepository
+import io.github.sameer745288.zorlift.data.settings.DataStoreReminderRepository
 import io.github.sameer745288.zorlift.data.settings.DataStoreSettingsRepository
 import io.github.sameer745288.zorlift.data.training.RoomEquipmentRepository
 import io.github.sameer745288.zorlift.data.training.RoomExerciseRepository
@@ -22,6 +23,7 @@ import io.github.sameer745288.zorlift.domain.backup.BackupRepository
 import io.github.sameer745288.zorlift.domain.backup.ExportRepository
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
+import io.github.sameer745288.zorlift.domain.reminders.ReminderRepository
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.EquipmentRepository
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
@@ -70,6 +72,12 @@ object DataModule {
     fun settings(
         @ApplicationContext context: Context,
     ): SettingsRepository = DataStoreSettingsRepository(context)
+
+    @Provides
+    @Singleton
+    fun reminders(
+        @ApplicationContext context: Context,
+    ): ReminderRepository = DataStoreReminderRepository(context)
 
     @Provides
     fun version(
