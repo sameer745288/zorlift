@@ -8,6 +8,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
+import io.github.sameer745288.zorlift.domain.training.EquipmentRepository
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.SwapOption
@@ -61,6 +62,7 @@ class SwapViewModel
         @Assisted private val id: String,
         private val workouts: WorkoutRepository,
         private val exercises: ExerciseRepository,
+        private val equipment: EquipmentRepository,
         private val routines: RoutineRepository,
         private val saved: SavedStateHandle,
     ) : ViewModel() {
@@ -78,8 +80,9 @@ class SwapViewModel
             val workout = workouts.live.first()
             val exercise = workout?.exercises?.firstOrNull { it.id == id }
             if (workout == null || exercise == null) return SwapState("", 0, emptyList(), null, isDone = true)
+            val options = workout.swapOptions(exercise, exercises.all.first(), equipment.owned.first())
             val choices =
-                workout.swapOptions(exercise, exercises.all.first()).map { option ->
+                options.map { option ->
                     val lastWeight = workouts.lastTime(option.exercise.id).firstOrNull()?.weightGrams
                     SwapChoice(option, lastWeight?.takeIf { it > 0 })
                 }

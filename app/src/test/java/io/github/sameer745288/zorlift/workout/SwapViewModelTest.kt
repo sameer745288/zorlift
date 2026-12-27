@@ -1,6 +1,7 @@
 package io.github.sameer745288.zorlift.workout
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.sameer745288.zorlift.domain.training.Equipment
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.Exercise
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
@@ -17,6 +18,7 @@ import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.domain.training.Swap
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import io.github.sameer745288.zorlift.equipment.FakeEquipmentRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -39,6 +41,7 @@ class SwapViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val swaps = mutableListOf<Triple<String, String, Boolean>>()
     private val saved = SavedStateHandle()
+    private val equipment = FakeEquipmentRepository()
     private var isFull = false
     private var routine: Routine? =
         Routine(
@@ -64,6 +67,13 @@ class SwapViewModelTest {
             runCurrent()
             assertEquals(listOf(Triple("live", "fly", false)), swaps)
             assertTrue(viewModel.now.isDone)
+        }
+
+    @Test
+    fun `what the user has the equipment for is chosen`() =
+        runTest(dispatcher) {
+            equipment.change(emptySet())
+            assertEquals("push-up", viewModel().now.chosenId)
         }
 
     @Test
@@ -104,7 +114,14 @@ class SwapViewModelTest {
     private val SwapViewModel.now get() = checkNotNull(state.value)
 
     private fun viewModel() =
-        SwapViewModel("live", workouts, exercises, routines, saved).also { dispatcher.scheduler.runCurrent() }
+        SwapViewModel(
+            "live",
+            workouts,
+            exercises,
+            equipment,
+            routines,
+            saved,
+        ).also { dispatcher.scheduler.runCurrent() }
 
     private val workouts =
         object : WorkoutRepository {
@@ -144,7 +161,7 @@ class SwapViewModelTest {
                 flowOf(
                     listOf(
                         exercise("bench", EquipmentGroup.BARBELL, "fly", "push-up"),
-                        exercise("fly", EquipmentGroup.DUMBBELLS),
+                        exercise("fly", EquipmentGroup.DUMBBELLS).copy(requires = setOf(Equipment.DUMBBELLS)),
                         exercise("push-up", EquipmentGroup.NO_EQUIPMENT),
                     ),
                 )

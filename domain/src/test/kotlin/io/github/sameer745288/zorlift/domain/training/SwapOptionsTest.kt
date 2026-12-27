@@ -32,6 +32,15 @@ class SwapOptionsTest {
         assertEquals(listOf("bench", "push-up", "dips"), options(machine, live("bench")))
     }
 
+    @Test
+    fun `what the user has the equipment for comes first`() {
+        val bench = live("bench")
+        val needs = mapOf("machine" to setOf(Equipment.MACHINES), "dips" to setOf(Equipment.PULL_UP_BAR))
+        val library = library.map { it.copy(requires = needs[it.id].orEmpty()) }
+        val options = workout(bench).swapOptions(bench, library, owned = setOf(Equipment.PULL_UP_BAR))
+        assertEquals(listOf("push-up", "dips", "machine"), options.map { it.exercise.id })
+    }
+
     private fun options(
         exercise: LiveExercise,
         other: LiveExercise,

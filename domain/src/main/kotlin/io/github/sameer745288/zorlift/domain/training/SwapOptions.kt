@@ -6,12 +6,13 @@ data class SwapOption(
 )
 
 /**
- * What can take the place of [exercise]. Leaves out what the workout already has, except for the exercise that was
- * swapped away here, so that a swap can be taken back.
+ * What can take the place of [exercise]. What the user can do with the [owned] equipment comes first. Leaves out what
+ * the workout already has, except for the exercise that was swapped away here, so that a swap can be taken back.
  */
 fun LiveWorkout.swapOptions(
     exercise: LiveExercise,
     library: List<Exercise>,
+    owned: Set<Equipment>? = null,
 ): List<SwapOption> {
     val taken = exercises.filter { it.plannedExerciseId != exercise.plannedExerciseId }.map { it.exerciseId }
     val byId = library.associateBy { it.id }
@@ -20,4 +21,5 @@ fun LiveWorkout.swapOptions(
         .orEmpty()
         .filterNot { it.exerciseId in taken }
         .mapNotNull { swap -> byId[swap.exerciseId]?.let { SwapOption(it, swap.reason) } }
+        .sortedBy { !it.exercise.isPossibleWith(owned) }
 }

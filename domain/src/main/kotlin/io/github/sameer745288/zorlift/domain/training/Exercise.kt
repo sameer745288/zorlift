@@ -49,12 +49,14 @@ data class ExerciseSection(
     val exercises: List<Exercise>,
 )
 
-/** Null means that this filter is off. */
+/** Null means that this filter is off. What the user can do with the [owned] equipment comes first. */
 fun List<Exercise>.sections(
     equipment: EquipmentGroup? = null,
     muscle: MuscleGroup? = null,
+    owned: Set<Equipment>? = null,
 ): List<ExerciseSection> =
     filter { (equipment == null || it.equipment == equipment) && (muscle == null || it.muscleGroup == muscle) }
         .groupBy { it.equipment }
         .toSortedMap()
-        .map { (group, exercises) -> ExerciseSection(group, exercises) }
+        .map { (group, exercises) -> ExerciseSection(group, exercises.sortedBy { !it.isPossibleWith(owned) }) }
+        .sortedBy { section -> section.exercises.none { it.isPossibleWith(owned) } }

@@ -6,6 +6,7 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.designsystem.Figure
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
+import io.github.sameer745288.zorlift.domain.training.EquipmentRepository
 import io.github.sameer745288.zorlift.domain.training.Exercise
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.ExerciseSection
@@ -47,6 +48,7 @@ class LibraryViewModel
     @Inject
     constructor(
         repository: ExerciseRepository,
+        ownedEquipment: EquipmentRepository,
         private val figures: Figures,
         private val saved: SavedStateHandle,
     ) : ViewModel() {
@@ -61,7 +63,13 @@ class LibraryViewModel
         private val offered = MutableStateFlow<(Exercise) -> Boolean> { true }
 
         val state: StateFlow<LibraryState> =
-            combine(exercises, offered, equipment, muscle) { result, offered, equipment, muscle ->
+            combine(
+                exercises,
+                offered,
+                equipment,
+                muscle,
+                ownedEquipment.owned,
+            ) { result, offered, equipment, muscle, owned ->
                 LibraryState(
                     equipment = equipment,
                     muscle = muscle,
@@ -70,8 +78,8 @@ class LibraryViewModel
                             onSuccess = { all ->
                                 val exercises = all.filter(offered)
                                 LibraryContent.Ready(
-                                    sections = exercises.sections(equipment, muscle),
-                                    equipmentChoices = exercises.map { it.equipment }.distinct().sorted(),
+                                    sections = exercises.sections(equipment, muscle, owned),
+                                    equipmentChoices = exercises.sections(owned = owned).map { it.equipment },
                                 )
                             },
                             onFailure = { LibraryContent.Failed },
