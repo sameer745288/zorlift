@@ -100,6 +100,13 @@ class LiveWorkoutTest {
         assertEquals(true, workout.isForgotten(Instant.EPOCH.plus(Duration.ofHours(13))))
     }
 
+    @Test
+    fun `an exercise without a planned number of sets goes on, with a rest each time`() {
+        val open = bench.copy(plannedSets = null, logged = List(9) { working(60_000, 8) })
+        assertEquals(open, workout(open).current)
+        assertEquals(150, workout(open).restAfter(open, SetType.WORKING))
+    }
+
     private fun working(
         grams: Int,
         reps: Int,

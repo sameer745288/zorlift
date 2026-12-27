@@ -50,16 +50,7 @@ fun HoldScreen(
             .padding(start = Spacing.screenEdge, end = Spacing.screenEdge, top = Spacing.xxl, bottom = Spacing.m),
     ) {
         Text(
-            text =
-                state.lastSeconds?.let {
-                    stringResource(
-                        R.string.hold_set_last_time,
-                        state.exerciseName,
-                        state.setNumber,
-                        state.plannedSets,
-                        clock(it),
-                    )
-                } ?: stringResource(R.string.hold_set, state.exerciseName, state.setNumber, state.plannedSets),
+            text = place(state),
             color = ZorliftTheme.colors.mut,
         )
         StrongButton(
@@ -68,5 +59,20 @@ fun HoldScreen(
             large = true,
             modifier = Modifier.padding(top = Spacing.screenEdge).fillMaxWidth(),
         )
+    }
+}
+
+/** Such as "Plank, set 2 of 3. Last time you did 0:45." */
+@Composable
+private fun place(state: LiveWorkoutState.Holding): String {
+    val name = state.exerciseName
+    val number = state.setNumber
+    val planned = state.plannedSets
+    val last = state.lastSeconds?.let(::clock)
+    return when {
+        planned != null && last != null -> stringResource(R.string.hold_set_last_time, name, number, planned, last)
+        planned != null -> stringResource(R.string.hold_set, name, number, planned)
+        last != null -> stringResource(R.string.hold_set_number_last_time, name, number, last)
+        else -> stringResource(R.string.hold_set_number, name, number)
     }
 }

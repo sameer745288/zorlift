@@ -150,6 +150,14 @@ private fun place(state: LiveWorkoutState.Logging): String {
     val seconds = state.last?.seconds
     val reps = state.last?.reps
     return when {
+        state.plannedSets == null -> {
+            when {
+                seconds != null -> stringResource(R.string.set_last_time_timed, state.setNumber, clock(seconds))
+                reps != null -> stringResource(R.string.set_last_time, state.setNumber, reps)
+                else -> stringResource(R.string.set_number, state.setNumber)
+            }
+        }
+
         seconds != null -> {
             stringResource(R.string.set_of_last_time_timed, state.setNumber, state.plannedSets, clock(seconds))
         }

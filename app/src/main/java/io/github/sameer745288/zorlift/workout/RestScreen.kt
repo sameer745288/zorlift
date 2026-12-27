@@ -65,7 +65,9 @@ private fun Next(
         .padding(start = Spacing.screenEdge, end = Spacing.screenEdge, top = Spacing.xxl, bottom = Spacing.m),
 ) {
     Text(
-        text = stringResource(R.string.rest_next, state.nextSet, state.plannedSets),
+        text =
+            state.plannedSets?.let { stringResource(R.string.rest_next, state.nextSet, it) }
+                ?: stringResource(R.string.rest_next_set, state.nextSet),
         color = ZorliftTheme.colors.mut,
     )
     Text(

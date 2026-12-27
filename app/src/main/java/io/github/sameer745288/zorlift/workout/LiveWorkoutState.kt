@@ -20,7 +20,8 @@ sealed interface LiveWorkoutState {
         val perHand: Boolean,
         /** Counts working sets from 1. */
         val setNumber: Int,
-        val plannedSets: Int,
+        /** Null while the user does as many as they like. */
+        val plannedSets: Int?,
         /** The same set last time. */
         val last: LoggedSet?,
         val draft: SetDraft,
@@ -38,7 +39,7 @@ sealed interface LiveWorkoutState {
     data class Holding(
         val exerciseName: String,
         val setNumber: Int,
-        val plannedSets: Int,
+        val plannedSets: Int?,
         val seconds: Int,
         val goalSeconds: Int,
         val lastSeconds: Int?,
@@ -51,7 +52,7 @@ sealed interface LiveWorkoutState {
         /** Null for an exercise without a weight. */
         val nextWeightGrams: Int?,
         val nextSet: Int,
-        val plannedSets: Int,
+        val plannedSets: Int?,
         val last: LoggedSet?,
         val aimReps: Int?,
         val aimSeconds: Int?,

@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -394,6 +395,22 @@ class LiveWorkoutViewModelTest {
             pass(0)
             assertEquals(LiveWorkoutEvent.Finished, seen.last())
             assertTrue("It is saved from the summary", state.value is LiveWorkoutState.AllDone)
+        }
+
+    @Test
+    fun `without a planned number of sets only the next one follows`() =
+        test {
+            repository.change { it.copy(plannedSets = null, logged = lastTime.take(2)) }
+            pass(0)
+            assertNull(logging().plannedSets)
+            assertEquals(listOf(1, 2, 3), logging().rows.map { it.number })
+            assertEquals(7, logging().last?.reps)
+
+            logSet()
+            pass(0)
+            val rest = state.value as LiveWorkoutState.Resting
+            assertEquals(4, rest.nextSet)
+            assertNull(rest.plannedSets)
         }
 
     private fun test(block: suspend LiveWorkoutViewModel.() -> Unit) =

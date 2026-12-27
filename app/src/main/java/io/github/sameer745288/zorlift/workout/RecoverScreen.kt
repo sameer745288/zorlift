@@ -190,7 +190,7 @@ private fun Progress(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
-                    text = stringResource(R.string.recover_progress, exercise.workingSets, exercise.plannedSets),
+                    text = progress(exercise.workingSets, exercise.plannedSets),
                     color = ZorliftTheme.colors.mut,
                     modifier = Modifier.widthIn(min = 40.dp),
                 )
@@ -212,3 +212,14 @@ private fun Progress(
         }
     }
 }
+
+@Composable
+private fun progress(
+    sets: Int,
+    planned: Int?,
+): String =
+    if (planned == null) {
+        pluralStringResource(R.plurals.sets, sets, sets)
+    } else {
+        stringResource(R.string.recover_progress, sets, planned)
+    }

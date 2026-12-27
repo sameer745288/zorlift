@@ -29,7 +29,8 @@ data class LiveExercise(
     val perHand: Boolean,
     /** A set without a weight means nothing, unlike a pull-up with nothing added. */
     val needsWeight: Boolean,
-    val plannedSets: Int,
+    /** Null while the user does as many as they like. */
+    val plannedSets: Int?,
     val repsMax: Int?,
     val secondsTarget: Int?,
     val restSeconds: Int,
@@ -44,7 +45,7 @@ data class LiveExercise(
 ) {
     /** Warm-ups and drop sets do not use up a planned set. */
     val workingSets: Int get() = logged.count { it.type == SetType.WORKING }
-    val isDone: Boolean get() = workingSets >= plannedSets
+    val isDone: Boolean get() = plannedSets != null && workingSets >= plannedSets
 }
 
 data class LiveWorkout(
@@ -104,8 +105,9 @@ fun LiveWorkout.restAfter(
     exercise: LiveExercise,
     type: SetType,
 ): Int? {
-    val left = exercises.sumOf { (it.plannedSets - it.workingSets).coerceAtLeast(0) }
+    val isOpenEnded = exercises.any { it.plannedSets == null }
+    val left = exercises.sumOf { ((it.plannedSets ?: 0) - it.workingSets).coerceAtLeast(0) }
     val leftAfter = if (type == SetType.WORKING) left - 1 else left
     if (type == SetType.WORKING && nextInRound(exercise) != null) return null
-    return blockOf(exercise).last().restSeconds.takeIf { leftAfter > 0 && it > 0 }
+    return blockOf(exercise).last().restSeconds.takeIf { (isOpenEnded || leftAfter > 0) && it > 0 }
 }

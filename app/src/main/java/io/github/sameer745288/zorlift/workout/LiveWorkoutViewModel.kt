@@ -249,7 +249,12 @@ private fun LiveWorkout.superset(
     val block = blockOf(shown)
     if (block.size == 1) return null
     return SupersetState(
-        exercises = block.map { SupersetExercise(it.id, it.name, it.workingSets, it.plannedSets, it.id == shown.id) },
+        exercises =
+            block.map {
+                // Only a routine makes supersets, and it plans every set.
+                val planned = it.plannedSets ?: return null
+                SupersetExercise(it.id, it.name, it.workingSets, planned, it.id == shown.id)
+            },
         next = nextInRound(shown)?.name?.takeIf { type == SetType.WORKING },
         restSeconds = restAfter(shown, type),
     )
@@ -353,7 +358,7 @@ private fun LiveWorkout.allDone(): LiveWorkoutState {
     return LiveWorkoutState.AllDone(last.name, last.workingSets, last.rows())
 }
 
-/** What was logged, in order, and then the planned sets that are left. */
+/** What was logged, in order, and then the planned sets that are left. Without a plan that is only the next one. */
 private fun LiveExercise.rows(): List<SetRow> {
     var number = 0
     val done =
@@ -365,7 +370,7 @@ private fun LiveExercise.rows(): List<SetRow> {
             }
         }
     val left =
-        (number until plannedSets).map {
+        (number until (plannedSets ?: (number + 1))).map {
             SetRow(it + 1, SetType.WORKING, today = null, isNow = it == number, last = lastTime.getOrNull(it))
         }
     return done + left
