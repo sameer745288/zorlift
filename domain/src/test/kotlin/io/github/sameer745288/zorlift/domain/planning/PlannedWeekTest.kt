@@ -120,6 +120,61 @@ class PlannedWeekTest {
         assertEquals(monday.plusDays(6), letGo.freeDay(done, saturday))
     }
 
+    @Test
+    fun `the next plan takes over on its first day`() {
+        val next =
+            Plan(
+                id = "full",
+                name = "Full body",
+                startDate = monday.plusDays(9),
+                weeks = null,
+                days = mapOf(DayOfWeek.MONDAY to routine("Full"), DayOfWeek.WEDNESDAY to routine("Full")),
+                changedOn = monday,
+            )
+        val both = Schedule(listOf(plan, next))
+        assertEquals("ppl" to "full", both.now(saturday)?.id to both.next(saturday)?.id)
+        assertEquals(
+            listOf("Pull A", "Full"),
+            both.week(monday.plusWeeks(1), done, saturday).map { it.routine.name },
+        )
+        assertEquals(listOf("Pull A", "Full", "Full"), both.comingUp(done, saturday, count = 3).map { it.routine.name })
+        assertEquals("full", both.now(next.startDate)?.id)
+        assertNull(both.next(next.startDate))
+        assertNull("Nothing to do before it starts", Schedule(listOf(next)).nextUp(done, saturday))
+
+        val early = done("Full", 7)
+        val first = Schedule(listOf(next)).week(monday.plusWeeks(1), listOf(early), today = next.startDate)
+        assertEquals("Done before the plan began", listOf(PlannedStatus.TODAY), first.map { it.status })
+    }
+
+    @Test
+    fun `a next plan without days does not end the one of today`() {
+        val empty = plan.copy(id = "empty", startDate = monday.plusWeeks(1), days = emptyMap())
+        assertNull(Schedule(listOf(plan, empty)).next(saturday))
+    }
+
+    private fun Plan.week(
+        monday: LocalDate,
+        workouts: List<FinishedWorkout>,
+        today: LocalDate,
+    ) = Schedule(listOf(this)).week(monday, workouts, today)
+
+    private fun Plan.nextUp(
+        workouts: List<FinishedWorkout>,
+        today: LocalDate,
+    ) = Schedule(listOf(this)).nextUp(workouts, today)
+
+    private fun Plan.comingUp(
+        workouts: List<FinishedWorkout>,
+        today: LocalDate,
+        count: Int,
+    ) = Schedule(listOf(this)).comingUp(workouts, today, count)
+
+    private fun Plan.freeDay(
+        workouts: List<FinishedWorkout>,
+        today: LocalDate,
+    ) = Schedule(listOf(this)).freeDay(workouts, today)
+
     private fun Plan.shown(workouts: List<FinishedWorkout> = done) =
         week(monday, workouts, saturday).map { "${it.routine.name} ${it.status}" }
 

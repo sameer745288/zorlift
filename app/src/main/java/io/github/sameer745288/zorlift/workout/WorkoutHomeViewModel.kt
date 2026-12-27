@@ -69,11 +69,11 @@ class WorkoutHomeViewModel
                 routines.all,
                 workouts.live,
                 startFailed,
-                plans.active,
+                plans.schedule,
                 history.workouts,
-            ) { routines, live, startFailed, plan, done ->
+            ) { routines, live, startFailed, schedule, done ->
                 val today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
-                val planned = plan?.nextUp(done, today)?.routine?.id
+                val planned = schedule.nextUp(done, today)?.routine?.id
                 WorkoutHomeState(
                     routines = routines,
                     upNext = routines.firstOrNull { it.id == planned } ?: routines.upNext(),

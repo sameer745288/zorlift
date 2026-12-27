@@ -13,8 +13,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.Serializable
@@ -30,8 +28,7 @@ data class EditPlanState(
     val routines: List<RoutineSummary>,
     /** The day that is being asked about. */
     val choosing: DayOfWeek?,
-    val isChanged: Boolean,
-    /** A new plan needs a workout. An old one can be emptied, which ends it. */
+    /** A plan needs a workout. */
     val canSave: Boolean,
     val saveFailed: Boolean,
     /** Saved, so the screen can close. */
@@ -47,21 +44,20 @@ class EditPlanViewModel
         private val clock: Clock,
         private val savedState: SavedStateHandle,
     ) : ViewModel() {
-        private val draft = savedState.getStateFlow<Draft?>(DRAFT, null)
+        private val draft = savedState.getStateFlow(DRAFT, Draft())
         private val result = MutableStateFlow(Result.NONE)
         private var isSaving = false
 
-        /** Null until the plan has been read. */
+        /** Null until the routines have been read. */
         val state: StateFlow<EditPlanState?> =
-            combine(draft.filterNotNull(), routines.all, result) { draft, routines, result ->
+            combine(draft, routines.all, result) { draft, routines, result ->
                 val byId = routines.associateBy { it.id }
                 val days = DayOfWeek.entries.associateWith { byId[draft.days[it]] }
                 EditPlanState(
                     days = days,
                     routines = routines,
                     choosing = draft.choosing,
-                    isChanged = draft.days != draft.saved.orEmpty(),
-                    canSave = draft.saved != null || days.values.any { it != null },
+                    canSave = days.values.any { it != null },
                     saveFailed = result == Result.FAILED,
                     isDone = result == Result.DONE,
                 )
@@ -69,13 +65,9 @@ class EditPlanViewModel
 
         init {
             viewModelScope.launch {
-                if (draft.value == null) {
-                    val days = current()?.days?.mapValues { it.value.id }
-                    savedState[DRAFT] = Draft(days = days.orEmpty(), saved = days)
-                }
                 // A routine that was just made for a day goes to that day.
                 routines.all.collect { all ->
-                    val wanted = draft.value?.wanted ?: return@collect
+                    val wanted = draft.value.wanted ?: return@collect
                     val made = all.firstOrNull { it.id !in wanted.known } ?: return@collect
                     edit { it.copy(days = it.days + (wanted.day to made.id), wanted = null) }
                 }
@@ -105,11 +97,6 @@ class EditPlanViewModel
         fun save(name: String) {
             val now = state.value ?: return
             if (isSaving || !now.canSave || now.isDone) return
-            // Writing it again would count as an edit.
-            if (!now.isChanged) {
-                result.value = Result.DONE
-                return
-            }
             isSaving = true
             viewModelScope.launch {
                 val days =
@@ -117,20 +104,15 @@ class EditPlanViewModel
                         .mapNotNull { (day, routine) ->
                             routine?.let { day to PlannedRoutine(it.id, it.name) }
                         }.toMap()
-                val plan =
-                    current()?.copy(days = days)
-                        ?: Plan(UUID.randomUUID().toString(), name, startDate = today(), weeks = null, days = days)
-                result.value = if (plans.save(plan)) Result.DONE else Result.FAILED
+                val today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
+                val plan = Plan(UUID.randomUUID().toString(), name, startDate = today, weeks = null, days = days)
+                result.value = if (plans.start(plan)) Result.DONE else Result.FAILED
                 isSaving = false
             }
         }
 
-        private suspend fun current(): Plan? = plans.active.first()?.takeIf { it.isInUse(today()) }
-
-        private fun today() = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
-
         private fun edit(change: (Draft) -> Draft) {
-            draft.value?.let { savedState[DRAFT] = change(it) }
+            savedState[DRAFT] = change(draft.value)
         }
 
         private enum class Result { NONE, FAILED, DONE }
@@ -143,9 +125,7 @@ class EditPlanViewModel
 /** Survives Android closing the app. */
 private data class Draft(
     /** Routines by id. */
-    val days: Map<DayOfWeek, String>,
-    /** As they are in the database. Null for a new plan. */
-    val saved: Map<DayOfWeek, String>?,
+    val days: Map<DayOfWeek, String> = emptyMap(),
     val choosing: DayOfWeek? = null,
     val wanted: Wanted? = null,
 ) : Serializable

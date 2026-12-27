@@ -8,9 +8,9 @@ import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.body.weightTrend
-import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.planning.PlannedWorkout
+import io.github.sameer745288.zorlift.domain.planning.Schedule
 import io.github.sameer745288.zorlift.domain.planning.nextUp
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.EquipmentRepository
@@ -78,7 +78,7 @@ sealed interface Now {
     /** Nothing is planned for today, or it is done. */
     data class Rest(
         val isDoneForToday: Boolean,
-        /** Null when nothing is planned for the coming two weeks. */
+        /** Null when nothing is planned for the coming three weeks. */
         val next: PlannedWorkout?,
     ) : Now
 
@@ -124,7 +124,7 @@ class HomeViewModel
         val state: StateFlow<HomeState?> =
             combine(
                 settings.name,
-                routines.all.combine(plans.active, ::Pair),
+                routines.all.combine(plans.schedule, ::Pair),
                 workouts.live,
                 history.workouts,
                 body.entries,
@@ -160,7 +160,7 @@ class HomeViewModel
 
         private fun home(
             name: String?,
-            choices: Pair<List<RoutineSummary>, Plan?>,
+            choices: Pair<List<RoutineSummary>, Schedule>,
             live: LiveWorkout?,
             history: List<FinishedWorkout>,
             body: List<BodyEntry>,
@@ -194,12 +194,12 @@ class HomeViewModel
 
 private fun now(
     routines: List<RoutineSummary>,
-    plan: Plan?,
+    schedule: Schedule,
     history: List<FinishedWorkout>,
     today: LocalDate,
 ): Now {
-    if (plan == null || !plan.isInUse(today)) return routines.upNext()?.let { Now.Start(it) } ?: Now.MakeRoutine
-    val next = plan.nextUp(history, today)
+    if (schedule.now(today) == null) return routines.upNext()?.let { Now.Start(it) } ?: Now.MakeRoutine
+    val next = schedule.nextUp(history, today)
     val routine = routines.firstOrNull { it.id == next?.routine?.id }
     return if (routine != null && next?.date == today) {
         Now.Start(routine, isPlanned = true)

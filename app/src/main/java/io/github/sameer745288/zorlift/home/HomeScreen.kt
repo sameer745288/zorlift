@@ -66,7 +66,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.training.LiftRecord
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
-import io.github.sameer745288.zorlift.planner.dayName
+import io.github.sameer745288.zorlift.planner.dayText
 import io.github.sameer745288.zorlift.progress.inWords
 import io.github.sameer745288.zorlift.weightText
 import java.time.LocalDate
@@ -259,7 +259,7 @@ private fun Rest(
                     if (it.date == today.plusDays(1)) {
                         stringResource(R.string.home_next_tomorrow, it.routine.name)
                     } else {
-                        stringResource(R.string.home_next_on, it.routine.name, it.date.dayName(TextStyle.FULL))
+                        stringResource(R.string.home_next_on, it.routine.name, it.date.dayText(today))
                     },
                 style = ZorliftType.sub,
                 modifier = Modifier.padding(top = Spacing.xs),

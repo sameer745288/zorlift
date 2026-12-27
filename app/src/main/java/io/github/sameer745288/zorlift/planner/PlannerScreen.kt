@@ -59,6 +59,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.history.currentLocale
+import io.github.sameer745288.zorlift.history.format
 import io.github.sameer745288.zorlift.planner.PlannerRow.Kind
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -95,12 +96,16 @@ fun PlannerScreen(
                     Header(
                         title = stringResource(R.string.history_this_week),
                         text =
-                            pluralStringResource(
-                                R.plurals.planner_done,
-                                current.total,
-                                current.done,
-                                current.total,
-                            ),
+                            if (current.startsOn == null) {
+                                pluralStringResource(
+                                    R.plurals.planner_done,
+                                    current.total,
+                                    current.done,
+                                    current.total,
+                                )
+                            } else {
+                                stringResource(R.string.planner_starts, current.startsOn.dayText(current.today))
+                            },
                         showsMonth = false,
                         onShowMonth = viewModel::showMonth,
                     )
@@ -348,7 +353,13 @@ private fun PlannerRow.title() =
             withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(name) }
         } else {
             append(
-                stringResource(if (kind == Kind.BEFORE_PLAN) R.string.planner_nothing else R.string.planner_rest),
+                stringResource(
+                    when (kind) {
+                        Kind.BEFORE_PLAN -> R.string.planner_before
+                        Kind.AFTER_PLAN -> R.string.planner_after
+                        else -> R.string.planner_rest
+                    },
+                ),
             )
         }
         append(", ")
@@ -379,10 +390,15 @@ private fun PlannerRow.status(): String? =
             stringResource(R.string.planner_today)
         }
 
-        Kind.COMING, Kind.REST, Kind.BEFORE_PLAN -> {
+        Kind.COMING, Kind.REST, Kind.BEFORE_PLAN, Kind.AFTER_PLAN -> {
             null
         }
     }
+
+/** For example "Monday", or "Monday, 4 January" when it is a week or more away. */
+@Composable
+internal fun LocalDate.dayText(today: LocalDate): String =
+    if (this < today.plusWeeks(1)) dayName(TextStyle.FULL) else format("EEEEdMMMM", currentLocale())
 
 /** For example "Thursday" or "Thu". */
 @Composable

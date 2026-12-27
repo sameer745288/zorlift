@@ -322,7 +322,10 @@
     <!-- For example "Push B is on Monday now." -->
     <string name="planner_moved">%1$s is on %2$s now.</string>
     <string name="planner_rest">Rest</string>
-    <string name="planner_nothing">No plan yet</string>
+    <string name="planner_before">Before this plan</string>
+    <string name="planner_after">After this plan</string>
+    <!-- For example "Your plan starts on Monday." -->
+    <string name="planner_starts">Your plan starts on %1$s.</string>
     <string name="planner_today">Today</string>
     <string name="planner_not_done">Not done</string>
     <string name="planner_was_let_go">Let go</string>

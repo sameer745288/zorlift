@@ -69,8 +69,8 @@ fun EditPlanScreen(
     Surface(modifier.fillMaxSize()) {
         val current = state ?: return@Surface
         LaunchedEffect(current.isDone) { if (current.isDone) onClose() }
-        val leave = { if (current.isChanged) asksToLeave = true else onClose() }
-        BackHandler(enabled = current.isChanged, onBack = leave)
+        val leave = { if (current.canSave) asksToLeave = true else onClose() }
+        BackHandler(enabled = current.canSave, onBack = leave)
         EditorPage(
             onBack = leave,
             action = {},
@@ -114,12 +114,9 @@ fun EditPlanScreen(
         }
         if (asksToLeave) {
             Question(
-                title =
-                    stringResource(
-                        if (current.canSave) R.string.routine_leave_title else R.string.routine_leave_unfinished,
-                    ),
-                confirm = stringResource(if (current.canSave) R.string.plan_save else R.string.routine_keep_editing),
-                onConfirm = { if (current.canSave) viewModel.save(planName) },
+                title = stringResource(R.string.routine_leave_title),
+                confirm = stringResource(R.string.plan_save),
+                onConfirm = { viewModel.save(planName) },
                 other = stringResource(R.string.routine_leave),
                 onOther = onClose,
                 onDismiss = { asksToLeave = false },

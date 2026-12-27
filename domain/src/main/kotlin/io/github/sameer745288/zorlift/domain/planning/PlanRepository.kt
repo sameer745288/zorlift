@@ -4,12 +4,19 @@ import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
 interface PlanRepository {
-    /** Null without a plan. A routine that was removed leaves a rest day. */
-    val active: Flow<Plan?>
+    /** The plans that run now or start later. A routine that was removed leaves a rest day. */
+    val schedule: Flow<Schedule>
 
     /**
-     * Adds the plan or replaces its days, and ends the plan before it. Past workouts stay as they are.
-     * Only its days, name and dates are written, and [Plan.changedOn] becomes today. Returns false when it could not be written.
+     * Adds a plan. One that starts today or earlier ends the others. One that starts later only takes the place of
+     * other later ones, so the plan of today goes on until then. Past workouts stay as they are.
+     * Returns false when it could not be written.
+     */
+    suspend fun start(plan: Plan): Boolean
+
+    /**
+     * Writes the name, dates and days of a plan that was started before. When the days are different,
+     * [Plan.changedOn] becomes today. A plan without days ends. Returns false when it could not be written.
      */
     suspend fun save(plan: Plan): Boolean
 

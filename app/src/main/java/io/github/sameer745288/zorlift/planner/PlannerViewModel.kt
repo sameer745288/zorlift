@@ -4,10 +4,10 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.planning.PlannedStatus
 import io.github.sameer745288.zorlift.domain.planning.PlannedWorkout
+import io.github.sameer745288.zorlift.domain.planning.Schedule
 import io.github.sameer745288.zorlift.domain.planning.comingUp
 import io.github.sameer745288.zorlift.domain.planning.freeDay
 import io.github.sameer745288.zorlift.domain.planning.week
@@ -34,6 +34,8 @@ sealed interface PlannerState {
 
     data class Week(
         val today: LocalDate,
+        /** Null once a plan has started. */
+        val startsOn: LocalDate?,
         val rows: List<PlannerRow>,
         val done: Int,
         /** Without workouts that the user let go. */
@@ -79,7 +81,7 @@ data class PlannerRow(
     /** Only when it was done on another day than the planned one. */
     val doneOn: LocalDate? = null,
 ) {
-    enum class Kind { DONE, NOT_DONE, LET_GO, TODAY, COMING, REST, BEFORE_PLAN }
+    enum class Kind { DONE, NOT_DONE, LET_GO, TODAY, COMING, REST, BEFORE_PLAN, AFTER_PLAN }
 }
 
 data class MissedWorkout(
@@ -113,20 +115,20 @@ class PlannerViewModel
         /** Null until the plan has been read. */
         val state: StateFlow<PlannerState?> =
             combine(
-                plans.active,
+                plans.schedule,
                 history.workouts,
                 saved.getStateFlow<LastChange?>(LAST_CHANGE, null),
                 saveFailed,
                 saved.getStateFlow(SHOWS_MONTH, false),
-            ) { plan, workouts, lastChange, failed, showsMonth ->
+            ) { schedule, workouts, lastChange, failed, showsMonth ->
                 val today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
-                planId = plan?.id
-                if (plan == null || !plan.isInUse(today)) {
+                planId = schedule.now(today)?.id
+                if (schedule.now(today) == null && schedule.next(today) == null) {
                     PlannerState.NoPlan
                 } else if (showsMonth) {
-                    plan.toMonth(workouts, today)
+                    schedule.toMonth(workouts, today)
                 } else {
-                    plan.toWeek(workouts, today).copy(lastChange = lastChange, saveFailed = failed)
+                    schedule.toWeek(workouts, today).copy(lastChange = lastChange, saveFailed = failed)
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -175,7 +177,7 @@ class PlannerViewModel
         }
     }
 
-private fun Plan.toWeek(
+private fun Schedule.toWeek(
     workouts: List<FinishedWorkout>,
     today: LocalDate,
 ): PlannerState.Week {
@@ -184,7 +186,8 @@ private fun Plan.toWeek(
     val missed = planned.firstOrNull { it.status == PlannedStatus.NOT_DONE }
     return PlannerState.Week(
         today = today,
-        rows = (0L..6L).flatMap { rows(monday.plusDays(it), planned, workouts) },
+        startsOn = if (now(today) == null) next(today)?.startDate else null,
+        rows = (0L..6L).flatMap { rows(monday.plusDays(it), planned, workouts, today) },
         done = planned.count { it.status == PlannedStatus.DONE },
         total = planned.count { it.status != PlannedStatus.LET_GO },
         missed = missed?.let { MissedWorkout(it.routine.name, it.originalDate, freeDay(workouts, today)) },
@@ -193,7 +196,7 @@ private fun Plan.toWeek(
     )
 }
 
-private fun Plan.toMonth(
+private fun Schedule.toMonth(
     workouts: List<FinishedWorkout>,
     today: LocalDate,
 ): PlannerState.Month {
@@ -227,10 +230,11 @@ private fun Plan.toMonth(
 }
 
 /** Everything that was planned or done on one day. A day without either still gets a row. */
-private fun Plan.rows(
+private fun Schedule.rows(
     date: LocalDate,
     planned: List<PlannedWorkout>,
     workouts: List<FinishedWorkout>,
+    today: LocalDate,
 ): List<PlannerRow> {
     val counted = planned.mapNotNull { it.workout?.id }.toSet()
     val others =
@@ -238,7 +242,13 @@ private fun Plan.rows(
             PlannerRow(date, PlannerRow.Kind.DONE, it.routineName, it.minutes)
         }
     val rows = planned.filter { it.date == date }.map { it.toRow() } + others
-    val empty = if (date < startDate) PlannerRow.Kind.BEFORE_PLAN else PlannerRow.Kind.REST
+    val followed = listOfNotNull(now(today), next(today))
+    val empty =
+        when {
+            followed.any { it.covers(date) } -> PlannerRow.Kind.REST
+            date < followed.first().startDate -> PlannerRow.Kind.BEFORE_PLAN
+            else -> PlannerRow.Kind.AFTER_PLAN
+        }
     return rows.ifEmpty { listOf(PlannerRow(date, empty)) }
 }
 

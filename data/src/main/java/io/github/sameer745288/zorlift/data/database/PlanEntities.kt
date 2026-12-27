@@ -18,7 +18,7 @@ data class PlanEntity(
     @ColumnInfo("start_date") val startDate: LocalDate,
     /** Null means until the user changes it. */
     val weeks: Int?,
-    /** True for one plan at most. */
+    /** Chosen by the user. Of those that have started, only the latest one counts. */
     @ColumnInfo("is_active") val isActive: Boolean,
     @ColumnInfo("archived_at") val archivedAt: Instant?,
     @ColumnInfo("created_at") val createdAt: Instant,

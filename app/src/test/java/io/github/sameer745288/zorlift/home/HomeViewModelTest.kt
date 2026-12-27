@@ -171,7 +171,7 @@ class HomeViewModelTest {
             routines.all.value = listOf(push, pull)
             val sunday = PlannedRoutine("pull", "Pull A")
             val plan = Plan("plan", "Weekly plan", today, weeks = null, days = mapOf(DayOfWeek.SUNDAY to sunday))
-            plans.active.value = plan
+            plans.plan = plan
             val viewModel = open()
             assertEquals(Now.Start(pull, isPlanned = true), viewModel.home().now)
 
@@ -182,7 +182,7 @@ class HomeViewModelTest {
             assertEquals(today.plusWeeks(1), done.next?.date)
 
             history.workouts.value = emptyList()
-            plans.active.value = plan.copy(days = mapOf(DayOfWeek.TUESDAY to sunday))
+            plans.plan = plan.copy(days = mapOf(DayOfWeek.TUESDAY to sunday))
             runCurrent()
             val rest = viewModel.home().now as Now.Rest
             assertFalse(rest.isDoneForToday)

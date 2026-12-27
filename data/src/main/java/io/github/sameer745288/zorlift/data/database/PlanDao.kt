@@ -31,8 +31,8 @@ interface PlanDao {
     @Query("SELECT * FROM `plan` WHERE id = :id")
     suspend fun byId(id: String): PlanEntity?
 
-    @Query("SELECT * FROM `plan` WHERE is_active = 1 AND archived_at IS NULL LIMIT 1")
-    suspend fun active(): PlanEntity?
+    @Query("SELECT * FROM `plan` WHERE is_active = 1 AND archived_at IS NULL ORDER BY start_date, created_at")
+    suspend fun active(): List<PlanEntity>
 
     /** Without routines that were removed. */
     @Query(
@@ -47,9 +47,17 @@ interface PlanDao {
     @Query("SELECT * FROM plan_change WHERE plan_id = :planId ORDER BY original_date")
     suspend fun changes(planId: String): List<PlanChangeEntity>
 
-    @Query("UPDATE `plan` SET is_active = 0, updated_at = :now WHERE is_active = 1 AND id != :id")
+    /** Ends every other plan that starts from [first] to [last]. */
+    @Query(
+        """
+        UPDATE `plan` SET is_active = 0, updated_at = :now
+        WHERE is_active = 1 AND id != :id AND start_date BETWEEN :first AND :last
+        """,
+    )
     suspend fun endOthers(
         id: String,
+        first: LocalDate,
+        last: LocalDate,
         now: Instant,
     )
 

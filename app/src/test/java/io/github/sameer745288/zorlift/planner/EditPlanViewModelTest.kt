@@ -1,7 +1,6 @@
 package io.github.sameer745288.zorlift.planner
 
 import androidx.lifecycle.SavedStateHandle
-import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
@@ -77,36 +76,9 @@ class EditPlanViewModelTest {
             runCurrent()
             assertTrue(viewModel.now().isDone)
             assertEquals(1, plans.saves)
-            val plan = checkNotNull(plans.active.value)
+            val plan = checkNotNull(plans.plan)
             assertEquals(mapOf(DayOfWeek.MONDAY to PlannedRoutine("push", "Push A")), plan.days)
             assertEquals("Weekly plan" to saturday, plan.name to plan.startDate)
-        }
-
-    @Test
-    fun `an old plan keeps its start, and is not written without a change`() =
-        runTest(dispatcher) {
-            val old =
-                Plan(
-                    "plan",
-                    "Weekly plan",
-                    monday,
-                    null,
-                    mapOf(DayOfWeek.MONDAY to PlannedRoutine("push", "Push A")),
-                )
-            plans.active.value = old
-            val untouched = open()
-            assertFalse(untouched.now().isChanged)
-            untouched.save("Weekly plan")
-            runCurrent()
-            assertTrue(untouched.now().isDone)
-            assertEquals(0, plans.saves)
-
-            val viewModel = open(SavedStateHandle())
-            viewModel.give(DayOfWeek.MONDAY, null)
-            assertTrue("An empty plan ends it", viewModel.now().canSave)
-            viewModel.save("Weekly plan")
-            runCurrent()
-            assertEquals(old.copy(days = emptyMap()), plans.active.value)
         }
 
     @Test

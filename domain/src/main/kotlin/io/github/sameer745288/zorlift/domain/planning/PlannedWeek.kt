@@ -17,15 +17,15 @@ data class PlannedWorkout(
 )
 
 /** The planned workouts from [monday] to Sunday, in order. One that was moved to another week is only in that week. */
-fun Plan.week(
+fun Schedule.week(
     monday: LocalDate,
     workouts: List<FinishedWorkout>,
     today: LocalDate,
 ): List<PlannedWorkout> {
     val week = monday..monday.plusDays(6)
-    val planned = plannedIn(week)
-    val done = matches(planned, workouts.filter { it.date in week }, changedOn)
-    return planned.filter { it in done || it.date >= changedOn }.map {
+    val planned = plannedIn(week, today)
+    val done = matches(planned, workouts.filter { it.date in week })
+    return planned.filter { it in done || it.date >= it.since }.map {
         PlannedWorkout(
             originalDate = it.originalDate,
             date = it.date,
@@ -43,32 +43,39 @@ fun Plan.week(
     }
 }
 
-/** What to do today, or else the next planned workout. Null when nothing is planned for the coming three weeks. */
-fun Plan.nextUp(
+/**
+ * What to do today, or else the next planned workout.
+ * Null when nothing is planned for the coming three weeks, or when no plan has started yet.
+ */
+fun Schedule.nextUp(
     workouts: List<FinishedWorkout>,
     today: LocalDate,
 ): PlannedWorkout? =
-    soon(workouts, today).firstOrNull { it.status == PlannedStatus.TODAY || it.status == PlannedStatus.COMING }
+    if (now(today) == null) {
+        null
+    } else {
+        soon(workouts, today).firstOrNull { it.status == PlannedStatus.TODAY || it.status == PlannedStatus.COMING }
+    }
 
 /** The next [count] planned workouts after today, or fewer when the coming three weeks have fewer. */
-fun Plan.comingUp(
+fun Schedule.comingUp(
     workouts: List<FinishedWorkout>,
     today: LocalDate,
     count: Int,
 ): List<PlannedWorkout> = soon(workouts, today).filter { it.status == PlannedStatus.COMING }.take(count).toList()
 
-private fun Plan.soon(
+private fun Schedule.soon(
     workouts: List<FinishedWorkout>,
     today: LocalDate,
 ) = (0L..3L).asSequence().flatMap { week(today.weekStart().plusWeeks(it), workouts, today) }
 
 /** The first day from [today] on that has no workout yet, planned or done. Null when the next seven days are full. */
-fun Plan.freeDay(
+fun Schedule.freeDay(
     workouts: List<FinishedWorkout>,
     today: LocalDate,
 ): LocalDate? {
     val days = today..today.plusDays(6)
-    val taken = plannedIn(days).filter { !it.isLetGo }.map { it.date } + workouts.map { it.date }
+    val taken = plannedIn(days, today).filter { !it.isLetGo }.map { it.date } + workouts.map { it.date }
     return (0L..6L).map(today::plusDays).firstOrNull { it !in taken }
 }
 
@@ -77,7 +84,19 @@ private data class Occurrence(
     val date: LocalDate,
     val routine: PlannedRoutine,
     val isLetGo: Boolean,
+    /** Nothing is said about the days before, because the plan was different then. */
+    val since: LocalDate,
 )
+
+/** The plan of today gives way to the next one on the day that one starts. */
+private fun Schedule.plannedIn(
+    days: ClosedRange<LocalDate>,
+    today: LocalDate,
+): List<Occurrence> {
+    val next = next(today)
+    val now = now(today)?.plannedIn(days).orEmpty().filter { next == null || it.originalDate < next.startDate }
+    return (now + next?.plannedIn(days).orEmpty()).sortedWith(compareBy({ it.date }, { it.originalDate }))
+}
 
 private fun Plan.plannedIn(days: ClosedRange<LocalDate>): List<Occurrence> {
     val changeOf = changes.associateBy { it.originalDate }
@@ -94,20 +113,19 @@ private fun Plan.plannedIn(days: ClosedRange<LocalDate>): List<Occurrence> {
                 routine,
                 isLetGo =
                     change != null && change.newDate == null,
+                since = maxOf(startDate, changedOn),
             )
         }.filter { it.date in days }
-        .sortedWith(compareBy({ it.date }, { it.originalDate }))
         .toList()
 }
 
 /**
  * A workout on the planned day comes first. After that the same routine on any other day of the week counts too,
- * but only [since] the days were last edited.
+ * but only since the days were last edited, see [Occurrence.since].
  */
 private fun matches(
     planned: List<Occurrence>,
     workouts: List<FinishedWorkout>,
-    since: LocalDate,
 ): Map<Occurrence, FinishedWorkout> {
     val left = workouts.sortedBy { it.date }.toMutableList()
     val done = mutableMapOf<Occurrence, FinishedWorkout>()
@@ -120,7 +138,7 @@ private fun matches(
             }
         }
     match { occurrence, workout -> workout.date == occurrence.date }
-    match { occurrence, workout -> !occurrence.isLetGo && occurrence.date >= since && workout.date >= since }
-    match { occurrence, workout -> occurrence.date >= since && workout.date >= since }
+    match { it, workout -> !it.isLetGo && it.date >= it.since && workout.date >= it.since }
+    match { it, workout -> it.date >= it.since && workout.date >= it.since }
     return done
 }

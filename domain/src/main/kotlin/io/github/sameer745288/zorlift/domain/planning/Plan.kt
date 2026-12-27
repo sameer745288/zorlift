@@ -24,6 +24,18 @@ data class Plan(
     private fun isOver(date: LocalDate) = weeks != null && date >= startDate.plusWeeks(weeks.toLong())
 }
 
+/** The plans that the user chose. Each one runs until it is over or until the next one starts. */
+data class Schedule(
+    /** In the order they start. */
+    val plans: List<Plan> = emptyList(),
+) {
+    /** Null when no plan has started, or when it is over. */
+    fun now(today: LocalDate): Plan? = plans.lastOrNull { it.startDate <= today }?.takeIf { it.isInUse(today) }
+
+    /** The plan that takes over later. */
+    fun next(today: LocalDate): Plan? = plans.firstOrNull { it.startDate > today && it.days.isNotEmpty() }
+}
+
 data class PlannedRoutine(
     val id: String,
     val name: String,

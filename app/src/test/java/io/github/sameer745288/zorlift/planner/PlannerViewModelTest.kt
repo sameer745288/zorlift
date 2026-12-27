@@ -120,7 +120,7 @@ class PlannerViewModelTest {
     @Test
     fun `days before a new plan are not called rest days`() =
         runTest(dispatcher) {
-            plans.active.value = plan.copy(startDate = saturday, changedOn = saturday)
+            plans.plan = plan.copy(startDate = saturday, changedOn = saturday)
             val kinds = open().week().rows.map { it.kind }
             assertEquals(
                 listOf(Kind.DONE, Kind.DONE) + List(3) { Kind.BEFORE_PLAN } + listOf(Kind.TODAY, Kind.REST),
@@ -156,11 +156,38 @@ class PlannerViewModelTest {
         }
 
     @Test
+    fun `a plan that starts later is announced`() =
+        runTest(dispatcher) {
+            plans.plan = plan.copy(startDate = monday.plusWeeks(1))
+            val week = open().week()
+            assertEquals(monday.plusWeeks(1), week.startsOn)
+            assertEquals(5, week.rows.count { it.kind == Kind.BEFORE_PLAN })
+            assertNull(week.missed)
+        }
+
+    @Test
+    fun `days after the last week are not called rest days`() =
+        runTest(dispatcher) {
+            plans.plan = plan.copy(startDate = saturday.minusWeeks(1), weeks = 1)
+            assertEquals(PlannerState.NoPlan, open().state.value)
+            plans.plan = plan.copy(startDate = saturday.minusDays(6), weeks = 1)
+            runCurrent()
+            assertEquals(
+                Kind.AFTER_PLAN,
+                open()
+                    .week()
+                    .rows
+                    .last()
+                    .kind,
+            )
+        }
+
+    @Test
     fun `a plan without a workout is no plan`() =
         runTest(dispatcher) {
-            plans.active.value = plan.copy(days = emptyMap())
+            plans.plan = plan.copy(days = emptyMap())
             assertEquals(PlannerState.NoPlan, open().state.value)
-            plans.active.value = null
+            plans.plan = null
             runCurrent()
             assertEquals(PlannerState.NoPlan, open().state.value)
         }

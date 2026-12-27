@@ -6,6 +6,8 @@ import androidx.room3.useWriterConnection
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.data.database.Now
+import io.github.sameer745288.zorlift.data.database.PlanDayEntity
+import io.github.sameer745288.zorlift.data.database.PlanEntity
 import io.github.sameer745288.zorlift.data.database.PushA
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.domain.planning.Plan
@@ -15,11 +17,11 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.time.Clock
 import java.time.DayOfWeek
+import java.time.Duration
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.ZoneOffset
@@ -49,56 +51,116 @@ class RoomPlanRepositoryTest {
     fun `a new plan ends the one before it`() =
         runTest {
             db.routines().insert(PushA)
-            assertNull(repository.active.first())
-            assertEquals(true, repository.save(plan))
-            assertEquals(plan, repository.active.first())
+            assertEquals(emptyList<Plan>(), plans())
+            assertEquals(true, repository.start(plan))
+            assertEquals(listOf(plan), plans())
 
             val next = plan.copy(id = "next", weeks = null)
-            repository.save(next)
-            assertEquals(next, repository.active.first())
+            repository.start(next)
+            assertEquals(listOf(next), plans())
             assertEquals("The old one is kept", 2, db.everyRow().plans().size)
         }
+
+    @Test
+    fun `a plan that starts later leaves the one of today until then`() =
+        runTest {
+            db.routines().insert(PushA)
+            repository.start(plan)
+            val later = plan.copy(id = "later", startDate = monday.plusWeeks(1))
+            repository.start(later)
+            assertEquals(listOf(plan, later), plans())
+
+            val other = later.copy(id = "other", startDate = monday.plusWeeks(2))
+            repository.start(other)
+            assertEquals("Only one can wait", listOf(plan, other), plans())
+
+            val now = plan.copy(id = "now", startDate = monday.plusDays(5))
+            repository.start(now)
+            assertEquals(listOf(now), plans())
+        }
+
+    @Test
+    fun `a plan without days ends, and the one before it does not come back`() =
+        runTest {
+            db.routines().insert(PushA)
+            db.plans().save(entity("old", startDate = monday.minusWeeks(1)))
+            repository.start(plan.copy(startDate = monday.plusWeeks(1)))
+            db.plans().save(entity(plan.id, startDate = monday))
+            assertEquals(listOf("old", "plan"), plans().map { it.id })
+
+            repository.save(plan.copy(days = emptyMap()))
+            assertEquals(emptyList<Plan>(), plans())
+        }
+
+    @Test
+    fun `only different days count as an edit`() =
+        runTest {
+            db.routines().insert(PushA)
+            db.plans().save(entity(plan.id, startDate = monday))
+            db.plans().insert(listOf(PlanDayEntity(plan.id, DayOfWeek.MONDAY, PushA.id)))
+            val before = plans().single().changedOn
+            repository.save(plan.copy(name = "New name", weeks = null))
+            assertEquals("New name" to before, plans().single().let { it.name to it.changedOn })
+            repository.save(plan.copy(days = mapOf(DayOfWeek.FRIDAY to push)))
+            assertEquals(plan.changedOn, plans().single().changedOn)
+        }
+
+    private suspend fun plans() = repository.schedule.first().plans
+
+    private fun entity(
+        id: String,
+        startDate: LocalDate,
+    ) = PlanEntity(
+        id = id,
+        name = id,
+        startDate = startDate,
+        weeks = null,
+        isActive = true,
+        archivedAt = null,
+        createdAt = Now.minus(Duration.ofDays(9)),
+        updatedAt = Now.minus(Duration.ofDays(9)),
+    )
 
     @Test
     fun `a change belongs to one workout and survives editing the plan`() =
         runTest {
             db.routines().insert(PushA)
-            repository.save(plan)
+            repository.start(plan)
             repository.move(plan.id, monday, newDate = monday.plusDays(1))
             repository.move(plan.id, monday, newDate = monday.plusDays(2))
             val moved = listOf(PlanChange(monday, newDate = monday.plusDays(2)))
-            assertEquals(moved, repository.active.first()?.changes)
+            assertEquals(moved, plans().single().changes)
 
             repository.save(plan.copy(days = mapOf(DayOfWeek.FRIDAY to push)))
-            assertEquals(mapOf(DayOfWeek.FRIDAY to push), repository.active.first()?.days)
-            assertEquals(moved, repository.active.first()?.changes)
+            assertEquals(mapOf(DayOfWeek.FRIDAY to push), plans().single().days)
+            assertEquals(moved, plans().single().changes)
 
             repository.letGo(plan.id, monday)
-            assertEquals(listOf(PlanChange(monday, newDate = null)), repository.active.first()?.changes)
+            assertEquals(listOf(PlanChange(monday, newDate = null)), plans().single().changes)
             repository.undoChange(plan.id, monday)
-            assertEquals(emptyList<PlanChange>(), repository.active.first()?.changes)
+            assertEquals(emptyList<PlanChange>(), plans().single().changes)
         }
 
     @Test
     fun `a routine that was removed leaves a rest day`() =
         runTest {
             db.routines().insert(PushA)
-            repository.save(plan)
+            repository.start(plan)
             db.routines().archive(PushA.id, Now)
-            assertEquals(emptyMap<DayOfWeek, PlannedRoutine>(), repository.active.first()?.days)
+            assertEquals(emptyMap<DayOfWeek, PlannedRoutine>(), plans().single().days)
         }
 
     @Test
     fun `a plan that cannot be written leaves the old one in place`() =
         runTest {
             db.routines().insert(PushA)
-            repository.save(plan)
+            repository.start(plan)
             db.useWriterConnection {
                 it.executeSQL(
                     "CREATE TRIGGER full_disk BEFORE INSERT ON plan_day BEGIN SELECT RAISE(ABORT, 'disk full'); END",
                 )
             }
-            assertEquals(false, repository.save(plan.copy(id = "next")))
-            assertEquals(plan, repository.active.first())
+            assertEquals(false, repository.start(plan.copy(id = "next")))
+            assertEquals(listOf(plan), plans())
         }
 }
