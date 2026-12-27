@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -28,11 +30,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -48,13 +52,16 @@ import io.github.sameer745288.zorlift.designsystem.CardButton
 import io.github.sameer745288.zorlift.designsystem.OnLimeButton
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
+import io.github.sameer745288.zorlift.designsystem.Sizes
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.history.currentLocale
 import io.github.sameer745288.zorlift.planner.PlannerRow.Kind
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 
 @Composable
@@ -85,23 +92,31 @@ fun PlannerScreen(
                 }
 
                 is PlannerState.Week -> {
-                    Column {
-                        Title(stringResource(R.string.history_this_week))
-                        Text(
-                            text =
-                                pluralStringResource(
-                                    R.plurals.planner_done,
-                                    current.total,
-                                    current.done,
-                                    current.total,
-                                ),
-                            style = ZorliftType.sub,
-                            color = ZorliftTheme.colors.mut,
-                            modifier = Modifier.padding(top = 4.dp),
-                        )
-                    }
+                    Header(
+                        title = stringResource(R.string.history_this_week),
+                        text =
+                            pluralStringResource(
+                                R.plurals.planner_done,
+                                current.total,
+                                current.done,
+                                current.total,
+                            ),
+                        showsMonth = false,
+                        onShowMonth = viewModel::showMonth,
+                    )
                     Week(current, viewModel)
                     QuietButton(stringResource(R.string.planner_edit), onEditPlan, Modifier.fillMaxWidth())
+                }
+
+                is PlannerState.Month -> {
+                    Header(
+                        title = current.today.format(DateTimeFormatter.ofPattern("LLLL", currentLocale())),
+                        text = pluralStringResource(R.plurals.planner_month_done, current.done, current.done),
+                        showsMonth = true,
+                        onShowMonth = viewModel::showMonth,
+                    )
+                    MonthCalendar(current)
+                    if (current.comingUp.isNotEmpty()) ComingUp(current.comingUp)
                 }
             }
         }
@@ -110,6 +125,61 @@ fun PlannerScreen(
 
 @Composable
 private fun Title(text: String) = Text(text, style = ZorliftType.title, modifier = Modifier.semantics { heading() })
+
+@Composable
+private fun Header(
+    title: String,
+    text: String,
+    showsMonth: Boolean,
+    onShowMonth: (Boolean) -> Unit,
+) = Column {
+    // Large text and long months push the switch to its own line.
+    FlowRow(
+        modifier = Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Title(title)
+        Row(
+            Modifier
+                .background(ZorliftTheme.colors.surf, CircleShape)
+                .padding(horizontal = 4.dp)
+                .selectableGroup(),
+        ) {
+            ViewChoice(stringResource(R.string.planner_week), isChosen = !showsMonth) { onShowMonth(false) }
+            ViewChoice(stringResource(R.string.planner_month), isChosen = showsMonth) { onShowMonth(true) }
+        }
+    }
+    Text(
+        text = text,
+        style = ZorliftType.sub,
+        color = ZorliftTheme.colors.mut,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+}
+
+@Composable
+private fun ViewChoice(
+    text: String,
+    isChosen: Boolean,
+    onChoose: () -> Unit,
+) {
+    val colors = ZorliftTheme.colors
+    Box(
+        modifier =
+            Modifier
+                .selectable(isChosen, role = Role.Tab, onClick = onChoose)
+                // The whole height can be tapped, also the edge around the pill.
+                .padding(vertical = 4.dp)
+                .heightIn(min = Sizes.chip)
+                .background(if (isChosen) colors.ink else Color.Transparent, CircleShape)
+                .padding(horizontal = Spacing.l),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text, fontWeight = FontWeight.SemiBold, color = if (isChosen) colors.bg else colors.ink)
+    }
+}
 
 @Composable
 private fun NoPlan(onMake: () -> Unit) {

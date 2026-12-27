@@ -301,6 +301,15 @@
         <item quantity="one">%1$d of %2$d workout done</item>
         <item quantity="other">%1$d of %2$d workouts done</item>
     </plurals>
+    <plurals name="planner_month_done">
+        <item quantity="one">%1$d workout so far</item>
+        <item quantity="other">%1$d workouts so far</item>
+    </plurals>
+    <string name="planner_week">Week</string>
+    <string name="planner_month">Month</string>
+    <string name="planner_trained">Trained</string>
+    <string name="planner_planned">Planned</string>
+    <string name="planner_coming_up">Coming up</string>
     <string name="planner_edit">Edit plan</string>
     <string name="planner_missed">%1$s didn’t happen, and that’s fine</string>
     <string name="planner_missed_text">Let it go, or do it on another day.</string>

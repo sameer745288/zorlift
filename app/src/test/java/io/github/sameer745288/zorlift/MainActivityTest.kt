@@ -203,6 +203,9 @@ class MainActivityTest {
         waitFor("Push A")
         tap("Save plan")
         waitFor("0 of 1 workout done")
+        tap("Month")
+        waitFor("0 workouts so far")
+        waitFor("Coming up")
 
         tap("Home")
         waitFor("Push A")

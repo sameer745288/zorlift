@@ -129,6 +129,33 @@ class PlannerViewModelTest {
         }
 
     @Test
+    fun `the month shows trained and planned days, and leaves a missed one unmarked`() =
+        runTest(dispatcher) {
+            history.workouts.value +=
+                listOf(
+                    FinishedWorkout("3", "Quick workout", monday, minutes = 10, sets = 2),
+                    FinishedWorkout("4", "Pull A", monday.minusWeeks(4), minutes = 50, sets = 16, routineId = "pull"),
+                )
+            val viewModel = open()
+            viewModel.showMonth(true)
+            runCurrent()
+            val month = viewModel.state.value as PlannerState.Month
+            assertEquals("Two on one day, and none from November", 3, month.done)
+            assertEquals(31, month.days.size)
+            val days = month.days.groupBy({ it.kind }, { it.date.dayOfMonth })
+            assertEquals(listOf(21, 22), days[MonthDay.Kind.TRAINED])
+            assertEquals(listOf(26, 28, 31), days[MonthDay.Kind.PLANNED])
+            assertEquals(
+                listOf("Pull A" to 28, "Push B" to 31, "Legs A" to 2),
+                month.comingUp.map { it.name to it.date.dayOfMonth },
+            )
+
+            viewModel.showMonth(false)
+            runCurrent()
+            assertEquals("Push B", viewModel.week().missed?.name)
+        }
+
+    @Test
     fun `a plan without a workout is no plan`() =
         runTest(dispatcher) {
             plans.active.value = plan.copy(days = emptyMap())

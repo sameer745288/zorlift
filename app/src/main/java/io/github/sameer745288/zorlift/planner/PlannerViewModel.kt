@@ -8,6 +8,7 @@ import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.planning.PlannedStatus
 import io.github.sameer745288.zorlift.domain.planning.PlannedWorkout
+import io.github.sameer745288.zorlift.domain.planning.comingUp
 import io.github.sameer745288.zorlift.domain.planning.freeDay
 import io.github.sameer745288.zorlift.domain.planning.week
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
@@ -22,8 +23,11 @@ import kotlinx.coroutines.launch
 import java.io.Serializable
 import java.time.Clock
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import javax.inject.Inject
+
+private const val COMING_UP = 3
 
 sealed interface PlannerState {
     data object NoPlan : PlannerState
@@ -39,7 +43,31 @@ sealed interface PlannerState {
         val lastChange: LastChange?,
         val saveFailed: Boolean,
     ) : PlannerState
+
+    /** The month of [today]. */
+    data class Month(
+        val today: LocalDate,
+        /** Workouts, not days. */
+        val done: Int,
+        /** Every day of the month. */
+        val days: List<MonthDay>,
+        /** The next few planned workouts, which can be in the next month. */
+        val comingUp: List<ComingWorkout>,
+    ) : PlannerState
 }
+
+data class MonthDay(
+    val date: LocalDate,
+    val kind: Kind,
+) {
+    /** A planned workout that did not happen is not marked. */
+    enum class Kind { TRAINED, PLANNED, NONE }
+}
+
+data class ComingWorkout(
+    val date: LocalDate,
+    val name: String,
+)
 
 data class PlannerRow(
     val date: LocalDate,
@@ -89,15 +117,22 @@ class PlannerViewModel
                 history.workouts,
                 saved.getStateFlow<LastChange?>(LAST_CHANGE, null),
                 saveFailed,
-            ) { plan, workouts, lastChange, failed ->
+                saved.getStateFlow(SHOWS_MONTH, false),
+            ) { plan, workouts, lastChange, failed, showsMonth ->
                 val today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
                 planId = plan?.id
                 if (plan == null || !plan.isInUse(today)) {
                     PlannerState.NoPlan
+                } else if (showsMonth) {
+                    plan.toMonth(workouts, today)
                 } else {
-                    plan.toState(workouts, today).copy(lastChange = lastChange, saveFailed = failed)
+                    plan.toWeek(workouts, today).copy(lastChange = lastChange, saveFailed = failed)
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+        fun showMonth(isShown: Boolean) {
+            saved[SHOWS_MONTH] = isShown
+        }
 
         fun letGo() {
             val missed = missed() ?: return
@@ -136,10 +171,11 @@ class PlannerViewModel
 
         private companion object {
             const val LAST_CHANGE = "last_change"
+            const val SHOWS_MONTH = "shows_month"
         }
     }
 
-private fun Plan.toState(
+private fun Plan.toWeek(
     workouts: List<FinishedWorkout>,
     today: LocalDate,
 ): PlannerState.Week {
@@ -154,6 +190,39 @@ private fun Plan.toState(
         missed = missed?.let { MissedWorkout(it.routine.name, it.originalDate, freeDay(workouts, today)) },
         lastChange = null,
         saveFailed = false,
+    )
+}
+
+private fun Plan.toMonth(
+    workouts: List<FinishedWorkout>,
+    today: LocalDate,
+): PlannerState.Month {
+    val month = YearMonth.from(today)
+    val dates = (1..month.lengthOfMonth()).map(month::atDay)
+    val done = workouts.filter { YearMonth.from(it.date) == month }
+    val trained = done.map { it.date }.toSet()
+    val planned =
+        dates
+            .map { it.weekStart() }
+            .distinct()
+            .flatMap { week(it, workouts, today) }
+            .filter { it.status == PlannedStatus.TODAY || it.status == PlannedStatus.COMING }
+            .map { it.date }
+            .toSet()
+    return PlannerState.Month(
+        today = today,
+        done = done.size,
+        days =
+            dates.map {
+                val kind =
+                    when (it) {
+                        in trained -> MonthDay.Kind.TRAINED
+                        in planned -> MonthDay.Kind.PLANNED
+                        else -> MonthDay.Kind.NONE
+                    }
+                MonthDay(it, kind)
+            },
+        comingUp = comingUp(workouts, today, COMING_UP).map { ComingWorkout(it.date, it.routine.name) },
     )
 }
 

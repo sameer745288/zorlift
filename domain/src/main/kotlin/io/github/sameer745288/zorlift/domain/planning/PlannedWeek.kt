@@ -43,15 +43,24 @@ fun Plan.week(
     }
 }
 
-/** What to do today, or else the next planned workout. Null when nothing is planned for the coming two weeks. */
+/** What to do today, or else the next planned workout. Null when nothing is planned for the coming three weeks. */
 fun Plan.nextUp(
     workouts: List<FinishedWorkout>,
     today: LocalDate,
 ): PlannedWorkout? =
-    (0L..2L)
-        .asSequence()
-        .flatMap { week(today.weekStart().plusWeeks(it), workouts, today) }
-        .firstOrNull { it.status == PlannedStatus.TODAY || it.status == PlannedStatus.COMING }
+    soon(workouts, today).firstOrNull { it.status == PlannedStatus.TODAY || it.status == PlannedStatus.COMING }
+
+/** The next [count] planned workouts after today, or fewer when the coming three weeks have fewer. */
+fun Plan.comingUp(
+    workouts: List<FinishedWorkout>,
+    today: LocalDate,
+    count: Int,
+): List<PlannedWorkout> = soon(workouts, today).filter { it.status == PlannedStatus.COMING }.take(count).toList()
+
+private fun Plan.soon(
+    workouts: List<FinishedWorkout>,
+    today: LocalDate,
+) = (0L..3L).asSequence().flatMap { week(today.weekStart().plusWeeks(it), workouts, today) }
 
 /** The first day from [today] on that has no workout yet, planned or done. Null when the next seven days are full. */
 fun Plan.freeDay(

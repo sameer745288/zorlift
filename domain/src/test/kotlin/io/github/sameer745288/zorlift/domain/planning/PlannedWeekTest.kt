@@ -91,6 +91,17 @@ class PlannedWeekTest {
         assertNull(plan.copy(startDate = monday.minusWeeks(1), weeks = 1).nextUp(done, saturday))
     }
 
+    @Test
+    fun `coming up leaves out today and goes on into the next weeks`() {
+        val names = plan.comingUp(done, saturday, count = 3).map { it.routine.name to it.date }
+        val next = monday.plusDays(7)
+        assertEquals(listOf("Pull A" to next, "Legs A" to next.plusDays(2), "Push B" to next.plusDays(3)), names)
+
+        val weekly = plan.copy(days = mapOf(DayOfWeek.MONDAY to routine("Pull A")))
+        assertEquals(3, weekly.comingUp(done, saturday, count = 3).size)
+        assertEquals(1, weekly.copy(startDate = monday, weeks = 2).comingUp(done, saturday, count = 3).size)
+    }
+
     private fun Plan.next(workouts: List<FinishedWorkout>) =
         nextUp(workouts, saturday)?.let { it.routine.name to it.date }
 
