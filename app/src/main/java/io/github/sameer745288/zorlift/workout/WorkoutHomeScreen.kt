@@ -64,6 +64,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.training.LastDone
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
+import io.github.sameer745288.zorlift.routine.size
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.temporal.ChronoUnit
@@ -346,15 +347,6 @@ private fun RoutineRow(
         MoveMenuItems(onMoveUp, onMoveDown, onDone = { menuOpen = false })
     }
 }
-
-/** For example "5 exercises, 16 sets". */
-@Composable
-private fun RoutineSummary.size(): String =
-    stringResource(
-        R.string.exercises_and_sets,
-        pluralStringResource(R.plurals.library_count, exercises, exercises),
-        pluralStringResource(R.plurals.sets, sets, sets),
-    )
 
 @Composable
 private fun lastDone(

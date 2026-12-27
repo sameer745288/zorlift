@@ -28,6 +28,8 @@ import io.github.sameer745288.zorlift.home.HomeScreen
 import io.github.sameer745288.zorlift.licences.LicenceScreen
 import io.github.sameer745288.zorlift.licences.LicencesScreen
 import io.github.sameer745288.zorlift.licences.Work
+import io.github.sameer745288.zorlift.planner.EditPlanScreen
+import io.github.sameer745288.zorlift.planner.PlannerScreen
 import io.github.sameer745288.zorlift.profile.NameScreen
 import io.github.sameer745288.zorlift.profile.ProfileScreen
 import io.github.sameer745288.zorlift.profile.RestoreScreen
@@ -62,6 +64,12 @@ data object History : NavKey
 data class PastWorkout(
     val id: String,
 ) : NavKey
+
+@Serializable
+data object Planner : NavKey
+
+@Serializable
+data object EditPlan : NavKey
 
 @Serializable
 data object Profile : NavKey
@@ -172,7 +180,7 @@ fun ZorliftNavigation(
     }
 }
 
-private enum class Tab { HOME, WORKOUT, PROFILE }
+private enum class Tab { HOME, WORKOUT, PLANNER, PROFILE }
 
 /** Null on a screen that needs the whole phone, such as a workout. */
 private val NavKey.tab: Tab?
@@ -180,6 +188,7 @@ private val NavKey.tab: Tab?
         when (this) {
             Home -> Tab.HOME
             WorkoutHome, Library, History -> Tab.WORKOUT
+            Planner -> Tab.PLANNER
             Profile, Records, is Settings -> Tab.PROFILE
             else -> null
         }
@@ -193,6 +202,7 @@ private fun Tabs(
         listOf(
             ZorliftTab(stringResource(R.string.home_title), DesignR.drawable.ic_tab_home),
             ZorliftTab(stringResource(R.string.workout_title), DesignR.drawable.ic_tab_workout),
+            ZorliftTab(stringResource(R.string.planner_title), DesignR.drawable.ic_tab_planner),
             ZorliftTab(stringResource(R.string.profile_title), DesignR.drawable.ic_tab_profile),
         ),
     selected = selected.ordinal,
@@ -207,6 +217,10 @@ private fun NavBackStack<NavKey>.switchTo(tab: Tab) {
 
         Tab.WORKOUT -> {
             add(WorkoutHome)
+        }
+
+        Tab.PLANNER -> {
+            add(Planner)
         }
 
         Tab.PROFILE -> {
@@ -268,6 +282,15 @@ private fun Screens(
                         onRoutine = { id -> backStack.open(EditRoutine(id), from = key) },
                         onExercises = { backStack.open(Library, from = key) },
                         onHistory = { backStack.open(History, from = key) },
+                    )
+                }
+                entry<Planner> { key ->
+                    PlannerScreen(onEditPlan = { backStack.open(EditPlan, from = key) })
+                }
+                entry<EditPlan> { key ->
+                    EditPlanScreen(
+                        onClose = { backStack.remove(key) },
+                        onNewRoutine = { backStack.open(EditRoutine(routineId = null), from = key) },
                     )
                 }
                 entry<Library> { key ->

@@ -441,7 +441,7 @@ private fun RoutineExercise.setsAndGoal(): String {
 }
 
 @Composable
-private fun Question(
+internal fun Question(
     title: String,
     confirm: String,
     onConfirm: () -> Unit,

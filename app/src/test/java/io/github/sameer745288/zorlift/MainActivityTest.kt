@@ -23,6 +23,9 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import java.time.LocalDate
+import java.time.format.TextStyle
+import java.util.Locale
 
 /** Uses the real application, so this also proves that Hilt, Room and Compose work together. */
 @OptIn(ExperimentalTestApi::class)
@@ -179,6 +182,35 @@ class MainActivityTest {
         tap("Workout")
         tap("History")
         waitFor("Quick workout")
+    }
+
+    @Test
+    fun `plans a week with a new routine and follows it`() {
+        tap("Planner")
+        tap("Make a weekly plan")
+        waitFor("Choose a routine for a day first")
+        val today = LocalDate.now()
+        scrollAndTap(today.dayOfWeek.getDisplayName(TextStyle.SHORT, Locale.getDefault()))
+        waitFor("No workout on this day")
+        tap("New routine")
+        waitFor("Give it a name first")
+        compose.onNode(hasSetTextAction()).performTextInput("Push A")
+        tap("Add exercise")
+        scrollTo("Push-up")
+        tap("Push-up")
+        tap("Add 1 exercise")
+        tap("Save routine")
+        waitFor("Push A")
+        tap("Save plan")
+        waitFor("0 of 1 workout done")
+
+        tap("Home")
+        waitFor("Push A")
+        tap("Start workout")
+        tap("Log set 1")
+        waitFor("Take a breather")
+        app.onActivity { it.onBackPressedDispatcher.onBackPressed() }
+        waitFor("1 set logged")
     }
 
     @Test

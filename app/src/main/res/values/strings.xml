@@ -292,6 +292,40 @@
     <string name="open_menu_for">Move %1$s</string>
     <string name="open_menu_move_remove">Move or remove %1$s</string>
 
+    <string name="planner_title">Planner</string>
+    <string name="planner_none">Plan your week</string>
+    <string name="planner_none_text">Give each day a routine or a rest. You can change it any time.</string>
+    <string name="planner_make">Make a weekly plan</string>
+    <string name="planner_none_home">Without a plan, Home suggests the routine that comes after your last one.</string>
+    <plurals name="planner_done">
+        <item quantity="one">%1$d of %2$d workout done</item>
+        <item quantity="other">%1$d of %2$d workouts done</item>
+    </plurals>
+    <string name="planner_edit">Edit plan</string>
+    <string name="planner_missed">%1$s didn’t happen, and that’s fine</string>
+    <string name="planner_missed_text">Let it go, or do it on another day.</string>
+    <string name="planner_missed_full">The coming days are full, so you can let it go.</string>
+    <string name="planner_let_go">Let it go</string>
+    <!-- For example "Move to Monday" -->
+    <string name="planner_move">Move to %1$s</string>
+    <string name="planner_move_today">Move to today</string>
+    <string name="planner_let_go_done">You let %1$s go.</string>
+    <!-- For example "Push B is on Monday now." -->
+    <string name="planner_moved">%1$s is on %2$s now.</string>
+    <string name="planner_rest">Rest</string>
+    <string name="planner_nothing">No plan yet</string>
+    <string name="planner_today">Today</string>
+    <string name="planner_not_done">Not done</string>
+    <string name="planner_was_let_go">Let go</string>
+    <!-- For example "Done Fri" -->
+    <string name="planner_done_on">Done %1$s</string>
+    <string name="planner_minutes">%1$d min</string>
+    <string name="plan_title">Weekly plan</string>
+    <string name="plan_text">Repeats every week until you change it.</string>
+    <string name="plan_rest_text">No workout on this day</string>
+    <string name="plan_needs_workout">Choose a routine for a day first</string>
+    <string name="plan_save">Save plan</string>
+    <string name="plan_not_saved">This plan isn’t saved. Your phone may be full. Free some space, then try again.</string>
     <string name="history_title">History</string>
     <string name="history_this_week">This week</string>
     <plurals name="history_this_month">
