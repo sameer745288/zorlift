@@ -9,8 +9,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
-import androidx.datastore.preferences.preferencesDataStore
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.data.settings.readable
+import io.github.sameer745288.zorlift.data.settings.settings
 import io.github.sameer745288.zorlift.domain.backup.BackupContent
 import io.github.sameer745288.zorlift.domain.backup.BackupCounts
 import io.github.sameer745288.zorlift.domain.backup.BackupRepository
@@ -30,8 +31,6 @@ import java.io.IOException
 import java.io.InputStream
 import java.io.OutputStream
 import java.time.Instant
-
-private val Context.settings by preferencesDataStore("settings")
 
 /** The places where a backup can be kept, such as the files on the phone. */
 internal interface Documents {
@@ -68,7 +67,7 @@ class FileBackupRepository internal constructor(
         settings = context.settings,
     )
 
-    override val lastBackup: Flow<Instant?> = settings.data.map { it[LastBackup]?.let(Instant::ofEpochMilli) }
+    override val lastBackup: Flow<Instant?> = settings.readable.map { it[LastBackup]?.let(Instant::ofEpochMilli) }
 
     override suspend fun counts(): BackupCounts =
         database.everyRow().counts().let { BackupCounts(it.workouts, it.routines, it.weighIns) }

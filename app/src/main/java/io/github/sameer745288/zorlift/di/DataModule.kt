@@ -10,12 +10,14 @@ import io.github.sameer745288.zorlift.data.backup.BackupWriter
 import io.github.sameer745288.zorlift.data.backup.FileBackupRepository
 import io.github.sameer745288.zorlift.data.body.RoomBodyRepository
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.data.settings.DataStoreSettingsRepository
 import io.github.sameer745288.zorlift.data.training.RoomExerciseRepository
 import io.github.sameer745288.zorlift.data.training.RoomHistoryRepository
 import io.github.sameer745288.zorlift.data.training.RoomRoutineRepository
 import io.github.sameer745288.zorlift.data.training.RoomWorkoutRepository
 import io.github.sameer745288.zorlift.domain.backup.BackupRepository
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
+import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
@@ -50,6 +52,12 @@ object DataModule {
         exercises: RoomExerciseRepository,
     ): BackupRepository =
         FileBackupRepository(context, database, BackupWriter(database, version.name, clock), exercises::updateAgain)
+
+    @Provides
+    @Singleton
+    fun settings(
+        @ApplicationContext context: Context,
+    ): SettingsRepository = DataStoreSettingsRepository(context)
 
     @Provides
     fun version(
