@@ -26,9 +26,11 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.formatKilograms
+import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.STANDARD_BAR_GRAMS
 import io.github.sameer745288.zorlift.domain.training.Targets
+import io.github.sameer745288.zorlift.workout.TIME_STEP_SECONDS
 import io.github.sameer745288.zorlift.workout.clock
 
 private const val WEIGHT_STEP_GRAMS = 2_500
@@ -82,29 +84,37 @@ fun TargetsScreen(
             Column(Modifier.padding(horizontal = Spacing.xl, vertical = 6.dp)) {
                 Line(R.string.targets_sets, targets.sets.toString()) { targets = targets.withSets(targets.sets + it) }
                 HorizontalDivider(color = ZorliftTheme.colors.line)
-                Line(R.string.targets_reps_min, targets.repsMin.toString()) {
-                    targets = targets.withRepsMin(targets.repsMin + it)
-                }
-                HorizontalDivider(color = ZorliftTheme.colors.line)
-                Line(R.string.targets_reps_max, targets.repsMax.toString()) {
-                    targets = targets.withRepsMax(targets.repsMax + it)
+                if (exercise.logType == LogType.TIME) {
+                    Line(R.string.targets_time, clock(targets.seconds)) {
+                        targets = targets.withSeconds(targets.seconds + it * TIME_STEP_SECONDS)
+                    }
+                } else {
+                    Line(R.string.targets_reps_min, targets.repsMin.toString()) {
+                        targets = targets.withRepsMin(targets.repsMin + it)
+                    }
+                    HorizontalDivider(color = ZorliftTheme.colors.line)
+                    Line(R.string.targets_reps_max, targets.repsMax.toString()) {
+                        targets = targets.withRepsMax(targets.repsMax + it)
+                    }
                 }
                 HorizontalDivider(color = ZorliftTheme.colors.line)
                 Line(R.string.targets_rest, clock(targets.restSeconds)) {
                     targets = targets.withRest(targets.restSeconds + it * REST_STEP_SECONDS)
                 }
-                HorizontalDivider(color = ZorliftTheme.colors.line)
-                val weight = targets.startWeightGrams
-                Line(
-                    name = R.string.targets_start_weight,
-                    value = weight?.let(::formatKilograms) ?: stringResource(R.string.table_nothing),
-                ) { step ->
-                    targets =
-                        if (weight == null && step > 0 && exercise.usesBarbell) {
-                            targets.withStartWeight(STANDARD_BAR_GRAMS)
-                        } else {
-                            targets.withStartWeight((weight ?: 0) + step * WEIGHT_STEP_GRAMS)
-                        }
+                if (exercise.usesWeight) {
+                    HorizontalDivider(color = ZorliftTheme.colors.line)
+                    val weight = targets.startWeightGrams
+                    Line(
+                        name = R.string.targets_start_weight,
+                        value = weight?.let(::formatKilograms) ?: stringResource(R.string.table_nothing),
+                    ) { step ->
+                        targets =
+                            if (weight == null && step > 0 && exercise.usesBarbell) {
+                                targets.withStartWeight(STANDARD_BAR_GRAMS)
+                            } else {
+                                targets.withStartWeight((weight ?: 0) + step * WEIGHT_STEP_GRAMS)
+                            }
+                    }
                 }
             }
         }

@@ -27,7 +27,6 @@ import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
-import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.exercise.ExerciseList
 import io.github.sameer745288.zorlift.exercise.LibraryViewModel
@@ -43,8 +42,7 @@ fun PickerScreen(
     var chosen by rememberSaveable { mutableStateOf(emptyList<String>()) }
     LaunchedEffect(viewModel, routine) {
         val present = routine.exercises.map { it.exerciseId }.toSet()
-        // The logging screen only knows weight and reps so far.
-        viewModel.offerOnly { it.logType == LogType.WEIGHT_REPS && it.id !in present }
+        viewModel.offerOnly { it.id !in present }
     }
     Column {
         ExerciseList(

@@ -75,7 +75,8 @@ class MainActivityTest {
 
         tap("Add exercise")
         waitFor("Add to Push A")
-        waitFor("Bench press")
+        waitFor("Push-up")
+        tap("Barbell")
         tap("Bench press")
         tap("Add 1 exercise")
         waitFor("3 sets of 8 to 12")

@@ -72,9 +72,9 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftMenu
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
-import io.github.sameer745288.zorlift.domain.training.Targets
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
 import io.github.sameer745288.zorlift.routine.RoutineEditorState.Page
 import io.github.sameer745288.zorlift.workout.clock
@@ -354,7 +354,7 @@ private fun ExerciseRow(
     val rest = restText(exercise.targets.restSeconds)
     Column(Modifier.weight(1f).padding(vertical = Spacing.s)) {
         Text(exercise.name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
-        Text(exercise.targets.setsAndReps(), color = ZorliftTheme.colors.mut)
+        Text(exercise.setsAndGoal(), color = ZorliftTheme.colors.mut)
         if (largeText) Text(rest, color = ZorliftTheme.colors.mut)
     }
     if (!largeText) Text(rest, color = ZorliftTheme.colors.mut)
@@ -368,12 +368,16 @@ private fun restText(seconds: Int): String =
         stringResource(R.string.routine_rest, clock(seconds))
     }
 
-/** For example "4 sets of 6 to 8", or "4 sets of 8". */
+/** For example "4 sets of 6 to 8", "4 sets of 8" or "3 sets of 1:00". */
 @Composable
-private fun Targets.setsAndReps(): String {
-    val reps =
-        if (repsMin == repsMax) repsMax.toString() else stringResource(R.string.routine_reps_range, repsMin, repsMax)
-    return pluralStringResource(R.plurals.routine_sets_of, sets, sets, reps)
+private fun RoutineExercise.setsAndGoal(): String {
+    val goal =
+        when {
+            logType == LogType.TIME -> clock(targets.seconds)
+            targets.repsMin == targets.repsMax -> targets.repsMax.toString()
+            else -> stringResource(R.string.routine_reps_range, targets.repsMin, targets.repsMax)
+        }
+    return pluralStringResource(R.plurals.routine_sets_of, targets.sets, targets.sets, goal)
 }
 
 @Composable

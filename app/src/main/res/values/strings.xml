@@ -211,6 +211,7 @@
     <string name="targets_sets">Sets</string>
     <string name="targets_reps_min">Fewest reps</string>
     <string name="targets_reps_max">Most reps</string>
+    <string name="targets_time">Time</string>
     <string name="targets_rest">Rest</string>
     <string name="targets_start_weight">Start at, kg</string>
     <string name="targets_less">Less, %1$s</string>
