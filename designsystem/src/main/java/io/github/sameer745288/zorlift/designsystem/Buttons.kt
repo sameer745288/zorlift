@@ -42,13 +42,24 @@ fun SmallMainButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-) = Surface(
-    onClick = onClick,
-    modifier = modifier,
-    shape = CircleShape,
-    color = ZorliftTheme.colors.acc,
-    contentColor = ZorliftTheme.colors.on,
-) {
+) = SmallButton(text, onClick, ZorliftTheme.colors.acc, ZorliftTheme.colors.on, modifier)
+
+/** The step before the main action, at the top of a screen. */
+@Composable
+fun SmallStrongButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) = SmallButton(text, onClick, ZorliftTheme.colors.ink, ZorliftTheme.colors.bg, modifier)
+
+@Composable
+private fun SmallButton(
+    text: String,
+    onClick: () -> Unit,
+    fill: Color,
+    textColor: Color,
+    modifier: Modifier,
+) = Surface(onClick = onClick, modifier = modifier, shape = CircleShape, color = fill, contentColor = textColor) {
     Box(Modifier.heightIn(min = Sizes.chip).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
         Text(text, style = ZorliftType.body, fontWeight = FontWeight.SemiBold)
     }

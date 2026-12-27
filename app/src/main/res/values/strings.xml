@@ -337,6 +337,80 @@
     <string name="plan_rest_text">No workout on this day</string>
     <string name="plan_needs_workout">Choose a routine for a day first</string>
     <string name="plan_save">Save plan</string>
+    <plurals name="hours">
+        <item quantity="one">%1$d hour</item>
+        <item quantity="other">%1$d hours</item>
+    </plurals>
+    <!-- For example "4 hours 30" -->
+    <string name="hours_and_minutes">%1$s\u00A0%2$02d</string>
+    <plurals name="plan_days">
+        <item quantity="one">%1$d day</item>
+        <item quantity="other">%1$d days</item>
+    </plurals>
+    <string name="builder_name">Plan name</string>
+    <string name="builder_name_empty">My plan</string>
+    <string name="builder_review">Review</string>
+    <!-- For example "16 sets, about 55 min" -->
+    <string name="builder_day_size">%1$s, about %2$d min</string>
+    <string name="builder_rest">Nothing planned</string>
+    <string name="builder_rest_text">Rest is part of the plan. Pick a routine above to train this day.</string>
+    <string name="builder_no_routines">Rest is part of the plan. Make a routine to train this day.</string>
+    <string name="builder_add_exercises">Add exercises</string>
+    <!-- For example "Push A is also on Thursday. A change here counts for every day." -->
+    <string name="builder_shared">%1$s is also on %2$s. A change here counts for every day.</string>
+    <string name="builder_weekly_sets">Sets a week</string>
+    <plurals name="builder_training_days">
+        <item quantity="one">%1$d training day</item>
+        <item quantity="other">%1$d training days</item>
+    </plurals>
+    <!-- "one" is for a single muscle group such as "Chest". -->
+    <plurals name="builder_low">
+        <item quantity="one">%1$s is a little low. Aim for about %2$d sets a week.</item>
+        <item quantity="other">%1$s are a little low. Aim for about %2$d sets a week.</item>
+    </plurals>
+    <!-- For example "5 days, 77 sets, about 4 hours 30 a week" -->
+    <string name="review_size">%1$s, %2$s, about %3$s a week</string>
+    <string name="review_check">Quick check</string>
+    <string name="review_recovery">Good recovery</string>
+    <string name="review_recovery_text">No muscle group is the focus two days in a row.</string>
+    <!-- For example "Little rest for legs" -->
+    <string name="review_little_rest">Little rest for %1$s</string>
+    <plurals name="review_little_rest_text">
+        <item quantity="one">%1$s is the focus on %2$s. A day in between helps it recover.</item>
+        <item quantity="other">%1$s are the focus on %2$s. A day in between helps them recover.</item>
+    </plurals>
+    <string name="review_no_rest_day">No rest day</string>
+    <string name="review_no_rest_day_text">Keeping one day free helps you recover.</string>
+    <string name="review_balanced">Balanced week</string>
+    <string name="review_balanced_text">Every muscle group gets %1$d sets or more.</string>
+    <plurals name="review_low">
+        <item quantity="one">%1$s is a little low</item>
+        <item quantity="other">%1$s are a little low</item>
+    </plurals>
+    <plurals name="review_low_one">
+        <item quantity="one">%1$s a week. %2$d more would help.</item>
+        <item quantity="other">%1$s a week. %2$d more would help.</item>
+    </plurals>
+    <!-- For example "Sets a week: chest 4 and legs 8. Aim for about 10 each." -->
+    <string name="review_low_more">Sets a week: %1$s. Aim for about %2$d each.</string>
+    <!-- For example "Change Wednesday" -->
+    <string name="review_change_day">Change %1$s</string>
+    <string name="review_change">Change the plan</string>
+    <string name="review_start">Start</string>
+    <string name="review_pick_date">Pick a date</string>
+    <string name="review_keep_going">Keep going</string>
+    <string name="review_until_changed">Until I change it</string>
+    <plurals name="review_weeks">
+        <item quantity="one">For %1$d week</item>
+        <item quantity="other">For %1$d weeks</item>
+    </plurals>
+    <!-- For example "Its last day is Sunday, 28 February." -->
+    <string name="review_last_day">Its last day is %1$s.</string>
+    <string name="review_ends_other">%1$s ends when this one starts.</string>
+    <string name="review_replaces">It takes the place of %1$s, which has not started yet.</string>
+    <string name="review_past_stays">Your past workouts and records stay as they are.</string>
+    <string name="review_ends_plan">Only rest days are left. Saving this ends the plan.</string>
+    <string name="review_start_plan">Start this plan</string>
     <string name="plan_not_saved">This plan isn’t saved. Your phone may be full. Free some space, then try again.</string>
     <string name="home_rest_day">Rest day</string>
     <string name="home_done_today">Done for today</string>

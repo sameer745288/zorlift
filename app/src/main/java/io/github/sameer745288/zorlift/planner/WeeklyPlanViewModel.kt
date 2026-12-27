@@ -68,8 +68,8 @@ class WeeklyPlanViewModel
                 // A routine that was just made for a day goes to that day.
                 routines.all.collect { all ->
                     val wanted = draft.value.wanted ?: return@collect
-                    val made = all.firstOrNull { it.id !in wanted.known } ?: return@collect
-                    edit { it.copy(days = it.days + (wanted.day to made.id), wanted = null) }
+                    val made = wanted.madeIn(all.map { it.id }) ?: return@collect
+                    edit { it.copy(days = it.days + (wanted.day to made), wanted = null) }
                 }
             }
         }
@@ -90,7 +90,7 @@ class WeeklyPlanViewModel
             val known = state.value?.routines ?: return
             edit {
                 val day = it.choosing ?: return@edit it
-                it.copy(choosing = null, wanted = Wanted(day, known.map(RoutineSummary::id).toSet()))
+                it.copy(choosing = null, wanted = WantedRoutine(day, known.map(RoutineSummary::id).toSet()))
             }
         }
 
@@ -127,11 +127,5 @@ private data class Draft(
     /** Routines by id. */
     val days: Map<DayOfWeek, String> = emptyMap(),
     val choosing: DayOfWeek? = null,
-    val wanted: Wanted? = null,
-) : Serializable
-
-private data class Wanted(
-    val day: DayOfWeek,
-    /** The routines there were before. */
-    val known: Set<String>,
+    val wanted: WantedRoutine? = null,
 ) : Serializable

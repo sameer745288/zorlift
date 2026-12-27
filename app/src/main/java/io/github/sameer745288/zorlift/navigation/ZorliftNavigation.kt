@@ -28,6 +28,7 @@ import io.github.sameer745288.zorlift.home.HomeScreen
 import io.github.sameer745288.zorlift.licences.LicenceScreen
 import io.github.sameer745288.zorlift.licences.LicencesScreen
 import io.github.sameer745288.zorlift.licences.Work
+import io.github.sameer745288.zorlift.planner.PlanBuilderScreen
 import io.github.sameer745288.zorlift.planner.PlannerScreen
 import io.github.sameer745288.zorlift.planner.WeeklyPlanScreen
 import io.github.sameer745288.zorlift.profile.NameScreen
@@ -37,6 +38,7 @@ import io.github.sameer745288.zorlift.profile.SettingsScreen
 import io.github.sameer745288.zorlift.profile.UnitsScreen
 import io.github.sameer745288.zorlift.progress.ProgressScreen
 import io.github.sameer745288.zorlift.progress.RecordsScreen
+import io.github.sameer745288.zorlift.routine.RoutineEditorState
 import io.github.sameer745288.zorlift.routine.RoutineScreen
 import io.github.sameer745288.zorlift.welcome.WelcomeScreen
 import io.github.sameer745288.zorlift.workout.FinishedScreen
@@ -70,6 +72,12 @@ data object Planner : NavKey
 
 @Serializable
 data object WeeklyPlan : NavKey
+
+@Serializable
+data class BuildPlan(
+    /** Null makes a new one. */
+    val planId: String?,
+) : NavKey
 
 @Serializable
 data object Profile : NavKey
@@ -131,6 +139,10 @@ data class EditRoutine(
     val routineId: String?,
     /** An exercise to start with, or to add at the end. */
     val addingId: String? = null,
+    /** Only changes the targets of this exercise, which is a place in the routine. */
+    val targetsOf: String? = null,
+    /** Only adds exercises. */
+    val isPicking: Boolean = false,
 ) : NavKey
 
 @Serializable
@@ -286,7 +298,22 @@ private fun Screens(
                     )
                 }
                 entry<Planner> { key ->
-                    PlannerScreen(onEditPlan = { backStack.open(WeeklyPlan, from = key) })
+                    PlannerScreen(
+                        onMakePlan = { backStack.open(WeeklyPlan, from = key) },
+                        onEditPlan = { backStack.open(BuildPlan(it), from = key) },
+                    )
+                }
+                entry<BuildPlan> { key ->
+                    PlanBuilderScreen(
+                        planId = key.planId,
+                        onClose = { backStack.remove(key) },
+                        onStarted = { backStack.switchTo(Tab.PLANNER) },
+                        onNewRoutine = { backStack.open(EditRoutine(routineId = null), from = key) },
+                        onAddExercises = { backStack.open(EditRoutine(it, isPicking = true), from = key) },
+                        onTargets = { routine, id ->
+                            backStack.open(EditRoutine(routine, targetsOf = id), from = key)
+                        },
+                    )
                 }
                 entry<WeeklyPlan> { key ->
                     WeeklyPlanScreen(
@@ -384,6 +411,12 @@ private fun Screens(
                     RoutineScreen(
                         routineId = key.routineId,
                         addingId = key.addingId,
+                        onlyPage =
+                            when {
+                                key.targetsOf != null -> RoutineEditorState.Page.ForTargets(key.targetsOf)
+                                key.isPicking -> RoutineEditorState.Page.Picker
+                                else -> null
+                            },
                         onClose = { backStack.remove(key) },
                         onDemo = { id -> backStack.open(ExerciseDemo(id), from = key) },
                     )

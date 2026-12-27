@@ -34,6 +34,8 @@ sealed interface PlannerState {
 
     data class Week(
         val today: LocalDate,
+        /** The plan of today, or else the one that starts later. */
+        val planId: String,
         /** Null once a plan has started. */
         val startsOn: LocalDate?,
         val rows: List<PlannerRow>,
@@ -186,6 +188,7 @@ private fun Schedule.toWeek(
     val missed = planned.firstOrNull { it.status == PlannedStatus.NOT_DONE }
     return PlannerState.Week(
         today = today,
+        planId = checkNotNull(now(today) ?: next(today)).id,
         startsOn = if (now(today) == null) next(today)?.startDate else null,
         rows = (0L..6L).flatMap { rows(monday.plusDays(it), planned, workouts, today) },
         done = planned.count { it.status == PlannedStatus.DONE },

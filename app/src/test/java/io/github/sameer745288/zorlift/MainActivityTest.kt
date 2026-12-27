@@ -207,6 +207,20 @@ class MainActivityTest {
         waitFor("0 workouts so far")
         waitFor("Coming up")
 
+        tap("Week")
+        scrollAndTap("Edit plan")
+        waitFor("are a little low", substring = true)
+        scrollAndTap("Add exercises")
+        scrollTo("Plank")
+        tap("Plank")
+        tap("Add 1 exercise")
+        waitFor("6 sets", substring = true)
+        tap("Review")
+        waitFor("Good recovery")
+        scrollAndTap("For 8 weeks")
+        scrollAndTap("Save plan")
+        waitFor("0 of 1 workout done")
+
         tap("Home")
         waitFor("Push A")
         tap("Start workout")
@@ -277,8 +291,10 @@ class MainActivityTest {
         compose.onNodeWithText(text).performScrollTo().performClick()
     }
 
-    private fun waitFor(text: String) =
-        compose.waitUntilAtLeastOneExists(hasText(text) or hasContentDescription(text), WAIT_MS)
+    private fun waitFor(
+        text: String,
+        substring: Boolean = false,
+    ) = compose.waitUntilAtLeastOneExists(hasText(text, substring) or hasContentDescription(text), WAIT_MS)
 
     private companion object {
         const val WAIT_MS = 10_000L

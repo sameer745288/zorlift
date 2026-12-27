@@ -67,7 +67,8 @@ import java.time.format.TextStyle
 
 @Composable
 fun PlannerScreen(
-    onEditPlan: () -> Unit,
+    onMakePlan: () -> Unit,
+    onEditPlan: (planId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlannerViewModel = hiltViewModel(),
 ) {
@@ -89,7 +90,7 @@ fun PlannerScreen(
 
                 PlannerState.NoPlan -> {
                     Title(stringResource(R.string.planner_title))
-                    NoPlan(onEditPlan)
+                    NoPlan(onMakePlan)
                 }
 
                 is PlannerState.Week -> {
@@ -110,7 +111,11 @@ fun PlannerScreen(
                         onShowMonth = viewModel::showMonth,
                     )
                     Week(current, viewModel)
-                    QuietButton(stringResource(R.string.planner_edit), onEditPlan, Modifier.fillMaxWidth())
+                    QuietButton(
+                        text = stringResource(R.string.planner_edit),
+                        onClick = { onEditPlan(current.planId) },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
 
                 is PlannerState.Month -> {

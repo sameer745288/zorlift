@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -36,6 +37,8 @@ fun NameField(
     name: String,
     onName: (String) -> Unit,
     startsTyping: Boolean,
+    /** Used as the name while the field is empty. */
+    placeholder: String? = null,
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (startsTyping) focus.requestFocus() }
@@ -49,6 +52,14 @@ fun NameField(
         textStyle = ZorliftType.title.copy(color = ZorliftTheme.colors.ink),
         lineLimits = TextFieldLineLimits.SingleLine,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
+        decorator = { typed ->
+            Box {
+                if (field.text.isEmpty() && placeholder != null) {
+                    Text(placeholder, style = ZorliftType.title, color = ZorliftTheme.colors.mut)
+                }
+                typed()
+            }
+        },
         cursorBrush = SolidColor(ZorliftTheme.colors.hi),
         modifier =
             Modifier
