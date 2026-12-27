@@ -5,6 +5,7 @@ import io.github.sameer745288.zorlift.domain.training.LogResult
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import io.github.sameer745288.zorlift.domain.training.WorkoutSummary
+import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -82,7 +83,7 @@ class FinishedViewModelTest {
     @Test
     fun `a double tap on the button before does not save`() =
         runTest(dispatcher) {
-            val viewModel = FinishedViewModel(repository, clock)
+            val viewModel = FinishedViewModel(repository, FakeSettingsRepository("Asha"), clock)
             runCurrent()
             viewModel.save()
             runCurrent()
@@ -99,13 +100,13 @@ class FinishedViewModelTest {
     @Test
     fun `a full phone keeps the summary and can try again`() =
         runTest(dispatcher) {
-            val viewModel = FinishedViewModel(repository, clock)
+            val viewModel = FinishedViewModel(repository, FakeSettingsRepository("Asha"), clock)
             runCurrent()
             now = now.plusMillis(DOUBLE_TAP_MS)
             isFull = true
             viewModel.save()
             runCurrent()
-            assertEquals(FinishedState(summary, saveFailed = true, isDone = false), viewModel.state.value)
+            assertEquals(FinishedState(summary, "Asha", saveFailed = true, isDone = false), viewModel.state.value)
 
             isFull = false
             viewModel.save()
@@ -118,7 +119,7 @@ class FinishedViewModelTest {
     fun `closes when no workout is open`() =
         runTest(dispatcher) {
             summary = null
-            val viewModel = FinishedViewModel(repository, clock)
+            val viewModel = FinishedViewModel(repository, FakeSettingsRepository("Asha"), clock)
             runCurrent()
             assertTrue(viewModel.state.value.isDone)
         }

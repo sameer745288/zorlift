@@ -23,6 +23,7 @@ import io.github.sameer745288.zorlift.exercise.ExerciseScreen
 import io.github.sameer745288.zorlift.exercise.LibraryScreen
 import io.github.sameer745288.zorlift.history.HistoryScreen
 import io.github.sameer745288.zorlift.history.PastWorkoutScreen
+import io.github.sameer745288.zorlift.profile.NameScreen
 import io.github.sameer745288.zorlift.profile.ProfileScreen
 import io.github.sameer745288.zorlift.profile.RestoreScreen
 import io.github.sameer745288.zorlift.profile.SettingsScreen
@@ -54,6 +55,9 @@ data object Profile : NavKey
 
 @Serializable
 data object Body : NavKey
+
+@Serializable
+data object YourName : NavKey
 
 @Serializable
 data class Settings(
@@ -188,9 +192,13 @@ private fun Screens(
                 }
                 entry<Profile> { key ->
                     ProfileScreen(
+                        onName = { backStack.open(YourName, from = key) },
                         onBody = { backStack.open(Body, from = key) },
                         onSettings = { backStack.open(Settings(), from = key) },
                     )
+                }
+                entry<YourName> { key ->
+                    NameScreen(onClose = { backStack.remove(key) })
                 }
                 entry<Body> { key ->
                     BodyScreen(onBack = { backStack.remove(key) })

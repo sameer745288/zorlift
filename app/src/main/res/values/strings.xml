@@ -142,6 +142,13 @@
     <string name="demo_good_to_know">Good to know.</string>
 
     <string name="demo">Demo</string>
+    <string name="home_add_name">Add your name</string>
+    <string name="name_title">What should we call you?</string>
+    <string name="name_text">Only used to greet you. It stays on this phone.</string>
+    <string name="name_label">Your name</string>
+    <string name="name_continue">Continue</string>
+    <string name="name_skip">Skip</string>
+
     <string name="workout_title">Workout</string>
     <string name="workout_new_routine">New routine</string>
     <string name="workout_up_next">Up next</string>
@@ -275,6 +282,7 @@
     <string name="recover_finish">Finish it here</string>
 
     <string name="finished_title">Nice work</string>
+    <string name="finished_title_name">Nice work, %1$s</string>
     <!-- The end is one of the four below, such as "last Saturday" -->
     <plurals name="finished_more_reps">
         <item quantity="one">You did %1$d more rep than %2$s.</item>
@@ -309,6 +317,7 @@
     <string name="finished_not_saved">This workout isn’t saved yet, but your sets are safe. Your phone may be full. Free some space, then try again.</string>
 
     <string name="profile_title">Profile</string>
+    <string name="profile_change_name">Change your name</string>
     <string name="profile_body">Weight and measurements</string>
     <string name="profile_settings">Settings and backup</string>
     <string name="settings_title">Settings</string>

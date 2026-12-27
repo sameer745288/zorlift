@@ -3,11 +3,13 @@ package io.github.sameer745288.zorlift.workout
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import io.github.sameer745288.zorlift.domain.training.WorkoutSummary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
@@ -17,6 +19,8 @@ import javax.inject.Inject
 data class FinishedState(
     /** Null until it has been read. */
     val summary: WorkoutSummary? = null,
+    /** Null when the user did not say. */
+    val name: String? = null,
     val saveFailed: Boolean = false,
     /** The workout is closed, so the screen can close too. */
     val isDone: Boolean = false,
@@ -27,6 +31,7 @@ class FinishedViewModel
     @Inject
     constructor(
         private val repository: WorkoutRepository,
+        private val settings: SettingsRepository,
         private val clock: Clock,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow(FinishedState())
@@ -38,8 +43,9 @@ class FinishedViewModel
         init {
             viewModelScope.launch {
                 val summary = repository.summary()
+                val name = settings.name.first()
                 shownAt = clock.instant()
-                mutableState.value = FinishedState(summary, isDone = summary == null)
+                mutableState.value = FinishedState(summary, name, isDone = summary == null)
             }
         }
 

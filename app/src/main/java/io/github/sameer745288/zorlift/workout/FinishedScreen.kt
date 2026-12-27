@@ -74,20 +74,21 @@ fun FinishedScreen(
     LaunchedEffect(state.isDone) { if (state.isDone) onDone() }
     DarkStatusBarIcons()
     Surface(modifier.fillMaxSize()) {
-        state.summary?.let { Summary(it, state.saveFailed, viewModel::save) }
+        state.summary?.let { Summary(it, state.name, state.saveFailed, viewModel::save) }
     }
 }
 
 @Composable
 private fun Summary(
     summary: WorkoutSummary,
+    name: String?,
     saveFailed: Boolean,
     onSave: () -> Unit,
 ) = Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))) {
     // Stays in place, so that nothing scrolls under the clock.
     Spacer(Modifier.fillMaxWidth().background(ZorliftTheme.colors.acc).windowInsetsTopHeight(WindowInsets.safeDrawing))
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-        Header(summary)
+        Header(summary, name)
         Column(
             Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
@@ -128,7 +129,10 @@ private fun Summary(
 }
 
 @Composable
-private fun Header(summary: WorkoutSummary) {
+private fun Header(
+    summary: WorkoutSummary,
+    name: String?,
+) {
     // Large text needs the whole width.
     val largeText = LocalDensity.current.fontScale > 1.3f
     Box(
@@ -149,7 +153,9 @@ private fun Header(summary: WorkoutSummary) {
             val color = ZorliftTheme.colors.on
             Text(summary.date.format("EEEEdMMMM"), style = ZorliftType.sub, color = color)
             Text(
-                text = stringResource(R.string.finished_title),
+                text =
+                    name?.let { stringResource(R.string.finished_title_name, it) }
+                        ?: stringResource(R.string.finished_title),
                 style = ZorliftType.bigNumber,
                 color = color,
                 modifier = Modifier.semantics { heading() },

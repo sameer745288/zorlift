@@ -17,12 +17,6 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.InputTransformation
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.maxLengthTrim
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
@@ -36,16 +30,11 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
@@ -55,12 +44,11 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
+import io.github.sameer745288.zorlift.NameField
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.QuietButton
@@ -177,7 +165,12 @@ private fun Overview(
     ) {
         // A new routine starts with its name. Coming back from the picker does not open the keyboard again.
         val isUntouched = state.saved == null && !state.isChanged
-        NameField(routine.name, viewModel::rename, startsTyping = isUntouched)
+        NameField(
+            label = stringResource(R.string.routine_name),
+            routine.name,
+            viewModel::rename,
+            startsTyping = isUntouched,
+        )
         if (routine.exercises.isNotEmpty()) {
             Text(
                 text =
@@ -253,37 +246,6 @@ fun EditorPage(
         verticalArrangement = Arrangement.spacedBy(Spacing.s),
         content = button,
     )
-}
-
-@Composable
-private fun NameField(
-    name: String,
-    onName: (String) -> Unit,
-    startsTyping: Boolean,
-) {
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { if (startsTyping) focus.requestFocus() }
-    val label = stringResource(R.string.routine_name)
-    val field = rememberTextFieldState(name)
-    val latest by rememberUpdatedState(onName)
-    LaunchedEffect(field) { snapshotFlow { field.text.toString() }.collect { latest(it) } }
-    Text(label, color = ZorliftTheme.colors.mut)
-    BasicTextField(
-        state = field,
-        inputTransformation = InputTransformation.maxLengthTrim(40),
-        textStyle = ZorliftType.title.copy(color = ZorliftTheme.colors.ink),
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-        cursorBrush = SolidColor(ZorliftTheme.colors.hi),
-        modifier =
-            Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .padding(vertical = 4.dp)
-                .focusRequester(focus)
-                .semantics { contentDescription = label },
-    )
-    HorizontalDivider(thickness = 2.dp, color = ZorliftTheme.colors.line)
 }
 
 /** Side by side, or below each other when large text needs the width. */

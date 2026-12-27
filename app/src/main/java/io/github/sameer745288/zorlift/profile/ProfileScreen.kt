@@ -1,6 +1,6 @@
 package io.github.sameer745288.zorlift.profile
 
-import androidx.annotation.DrawableRes
+import android.icu.text.BreakIterator
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -17,33 +17,35 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.sameer745288.zorlift.LinkRow
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
+import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 
 @Composable
 fun ProfileScreen(
+    onName: () -> Unit,
     onBody: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: SettingsViewModel = hiltViewModel(),
+    viewModel: ProfileViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Surface(modifier.fillMaxSize()) {
@@ -55,25 +57,21 @@ fun ProfileScreen(
                     .padding(horizontal = Spacing.screenEdge, vertical = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
-            Text(
-                text = stringResource(R.string.profile_title),
-                style = ZorliftType.title,
-                modifier = Modifier.semantics { heading() },
-            )
+            state?.let { Header(it.name, onName) }
             Surface(
                 shape = RoundedCornerShape(Radius.cardLarge),
                 color = ZorliftTheme.colors.card,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.padding(vertical = 6.dp)) {
-                    ProfileRow(
+                    LinkRow(
                         icon = R.drawable.ic_ruler,
                         title = stringResource(R.string.body_title),
                         text = stringResource(R.string.profile_body),
                         onClick = onBody,
                     )
                     HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
-                    ProfileRow(
+                    LinkRow(
                         icon = R.drawable.ic_settings,
                         title = stringResource(R.string.profile_settings),
                         text = state?.let { lastBackupText(it.lastBackup, it.today) }.orEmpty(),
@@ -86,27 +84,48 @@ fun ProfileScreen(
 }
 
 @Composable
-private fun ProfileRow(
-    @DrawableRes icon: Int,
-    title: String,
-    text: String,
-    onClick: () -> Unit,
-) = Row(
-    modifier =
-        Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = Spacing.xl, vertical = Spacing.s),
-    horizontalArrangement = Arrangement.spacedBy(Spacing.l),
-    verticalAlignment = Alignment.CenterVertically,
+private fun Header(
+    name: String?,
+    onName: () -> Unit,
 ) {
-    Box(
-        modifier = Modifier.size(48.dp).background(ZorliftTheme.colors.surf, CircleShape),
-        contentAlignment = Alignment.Center,
-    ) { Icon(painterResource(icon), contentDescription = null) }
-    Column(Modifier.weight(1f)) {
-        Text(title, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
-        Text(text, color = ZorliftTheme.colors.mut)
+    if (name == null) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
+            Text(
+                text = stringResource(R.string.profile_title),
+                style = ZorliftType.title,
+                modifier = Modifier.semantics { heading() },
+            )
+            ZorliftChip(stringResource(R.string.home_add_name), selected = false, onClick = onName)
+        }
+        return
     }
-    Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)
+    val change = stringResource(R.string.profile_change_name)
+    Row(
+        modifier =
+            Modifier
+                .clip(RoundedCornerShape(Radius.cardLarge))
+                .clickable(onClickLabel = change, onClick = onName)
+                .fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(
+            modifier = Modifier.size(74.dp).background(ZorliftTheme.colors.acc, CircleShape),
+            contentAlignment = Alignment.Center,
+        ) {
+            Text(
+                text = name.firstLetter(),
+                style = ZorliftType.title,
+                color = ZorliftTheme.colors.on,
+                modifier = Modifier.clearAndSetSemantics {},
+            )
+        }
+        Text(name, style = ZorliftType.title, modifier = Modifier.weight(1f).semantics { heading() })
+    }
+}
+
+/** A letter can take more than one character, for example in Hindi or in an emoji. */
+private fun String.firstLetter(): String {
+    val letters = BreakIterator.getCharacterInstance().also { it.setText(this) }
+    return substring(0, letters.next().coerceAtLeast(0)).uppercase()
 }
