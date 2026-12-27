@@ -61,7 +61,8 @@ class LiveWorkoutViewModel
                     val end = workout.restEndsAt
                     val exercise = workout.current
                     if (end != null && exercise != null && end > clock.instant()) {
-                        countdown(end).collect { emit(exercise.resting(it)) }
+                        val total = workout.plannedRest ?: exercise.restSeconds
+                        countdown(end).collect { emit(exercise.resting(it, total)) }
                         changedAt = clock.instant()
                         eventChannel.send(LiveWorkoutEvent.RestOver)
                     }
@@ -256,18 +257,20 @@ private fun LiveExercise.logging(
     )
 }
 
-private fun LiveExercise.resting(secondsLeft: Int) =
-    LiveWorkoutState.Resting(
-        secondsLeft = secondsLeft,
-        totalSeconds = restSeconds,
-        nextExercise = name,
-        nextWeightGrams = nextNumbers().weightGrams.takeIf { usesWeight },
-        nextSet = workingSets + 1,
-        plannedSets = plannedSets,
-        last = lastTime.getOrNull(workingSets),
-        aimReps = repsMax,
-        aimSeconds = secondsTarget,
-    )
+private fun LiveExercise.resting(
+    secondsLeft: Int,
+    totalSeconds: Int,
+) = LiveWorkoutState.Resting(
+    secondsLeft = secondsLeft,
+    totalSeconds = totalSeconds,
+    nextExercise = name,
+    nextWeightGrams = nextNumbers().weightGrams.takeIf { usesWeight },
+    nextSet = workingSets + 1,
+    plannedSets = plannedSets,
+    last = lastTime.getOrNull(workingSets),
+    aimReps = repsMax,
+    aimSeconds = secondsTarget,
+)
 
 private fun LiveWorkout.allDone(): LiveWorkoutState {
     val last = exercises.lastOrNull() ?: return LiveWorkoutState.NoWorkout

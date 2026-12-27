@@ -48,10 +48,15 @@ data class LiveWorkout(
     /** When something was last saved, such as a set. */
     val changedAt: Instant,
     val restEndsAt: Instant?,
+    /** The exercise of the latest set. The rest belongs to it, even when another exercise is next. */
+    val lastLoggedId: String?,
     val exercises: List<LiveExercise>,
 ) {
     /** The exercise to do now, or null when every planned set is logged. */
     val current: LiveExercise? get() = exercises.firstOrNull { !it.isDone }
+
+    /** How long the rest after the latest set is meant to be. */
+    val plannedRest: Int? get() = exercises.firstOrNull { it.id == lastLoggedId }?.restSeconds
 
     val loggedSets: Int get() = exercises.sumOf { it.logged.size }
 

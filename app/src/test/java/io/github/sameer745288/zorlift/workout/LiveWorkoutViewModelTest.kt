@@ -73,6 +73,19 @@ class LiveWorkoutViewModelTest {
         }
 
     @Test
+    fun `the rest before another exercise keeps its own length`() =
+        test {
+            repository.edit { list ->
+                listOf(list.single().copy(plannedSets = 1), list.single().copy(id = "press", restSeconds = 90))
+            }
+            pass(0)
+            logSet()
+            pass(1_000)
+            val rest = state.value as LiveWorkoutState.Resting
+            assertEquals(listOf(149, 150), listOf(rest.secondsLeft, rest.totalSeconds))
+        }
+
+    @Test
     fun `a double tap on Log set logs one set and keeps the rest`() =
         test {
             logSet()
@@ -337,8 +350,7 @@ class LiveWorkoutViewModelTest {
         val sets get() =
             live.value
                 ?.exercises
-                ?.single()
-                ?.logged
+                ?.flatMap { it.logged }
                 .orEmpty()
 
         override val live =
@@ -348,6 +360,7 @@ class LiveWorkoutViewModelTest {
                     routineName = "Push A",
                     changedAt = Instant.EPOCH,
                     restEndsAt = null,
+                    lastLoggedId = null,
                     exercises =
                         listOf(
                             LiveExercise(
@@ -371,8 +384,10 @@ class LiveWorkoutViewModelTest {
                 ),
             )
 
-        fun change(edit: (LiveExercise) -> LiveExercise) {
-            live.value = live.value?.let { it.copy(exercises = it.exercises.map(edit)) }
+        fun change(edit: (LiveExercise) -> LiveExercise) = edit { it.map(edit) }
+
+        fun edit(change: (List<LiveExercise>) -> List<LiveExercise>) {
+            live.value = live.value?.let { it.copy(exercises = change(it.exercises)) }
         }
 
         override suspend fun start(routineId: String) = true
@@ -385,12 +400,14 @@ class LiveWorkoutViewModelTest {
         ): LogResult {
             if (isFull) return LogResult.NotSaved
             val workout = checkNotNull(live.value)
-            val exercise = workout.exercises.single()
+            val exercise = workout.exercises.single { it.id == exerciseId }
             if (position != exercise.logged.size) return LogResult.AlreadyLogged
             live.value =
                 workout.copy(
                     restEndsAt = restSeconds?.let { clock.instant().plusSeconds(it.toLong()) },
-                    exercises = listOf(exercise.copy(logged = exercise.logged + set)),
+                    lastLoggedId = exerciseId,
+                    exercises =
+                        workout.exercises.map { if (it.id == exerciseId) it.copy(logged = it.logged + set) else it },
                 )
             return LogResult.Logged
         }

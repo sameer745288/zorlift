@@ -85,6 +85,13 @@ class LiveWorkoutTest {
     }
 
     @Test
+    fun `the rest is as long as the exercise before it asks for`() {
+        val press = bench.copy(id = "press", restSeconds = 90)
+        assertEquals(150, workout(bench, press).copy(lastLoggedId = "bench").plannedRest)
+        assertNull(workout(bench, press).plannedRest)
+    }
+
+    @Test
     fun `a workout is forgotten after twelve hours without a change`() {
         val workout = workout(bench)
         assertEquals(false, workout.isForgotten(Instant.EPOCH.plus(Duration.ofHours(12))))
@@ -97,5 +104,5 @@ class LiveWorkoutTest {
     ) = LoggedSet(SetType.WORKING, grams, reps)
 
     private fun workout(vararg exercises: LiveExercise) =
-        LiveWorkout("w", "Push A", Instant.EPOCH, null, exercises.toList())
+        LiveWorkout("w", "Push A", Instant.EPOCH, null, lastLoggedId = null, exercises.toList())
 }

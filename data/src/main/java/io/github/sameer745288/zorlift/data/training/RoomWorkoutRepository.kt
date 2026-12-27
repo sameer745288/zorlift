@@ -143,6 +143,7 @@ class RoomWorkoutRepository(
             routineName = session.routineName,
             changedAt = session.updatedAt,
             restEndsAt = session.restEndsAt,
+            lastLoggedId = workouts.lastLogged(session.id),
             exercises =
                 workouts.exercises(session.id).map { exercise ->
                     exercise.toLive(

@@ -125,6 +125,15 @@ interface WorkoutDao {
     )
     suspend fun lastSetAt(sessionId: String): Instant?
 
+    @Query(
+        """
+        SELECT session_exercise_id FROM set_entry
+        JOIN session_exercise ON session_exercise.id = set_entry.session_exercise_id
+        WHERE session_id = :sessionId ORDER BY confirmed_at DESC, set_entry.rowid DESC LIMIT 1
+        """,
+    )
+    suspend fun lastLogged(sessionId: String): String?
+
     @Query("DELETE FROM workout_session WHERE id = :id")
     suspend fun delete(id: String)
 

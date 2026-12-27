@@ -68,6 +68,7 @@ class RoomWorkoutRepositoryTest {
 
             assertEquals(listOf(set), bench().logged)
             assertEquals(Now.plusSeconds(150), repository.live.first()?.restEndsAt)
+            assertEquals(150, repository.live.first()?.plannedRest)
         }
 
     @Test
