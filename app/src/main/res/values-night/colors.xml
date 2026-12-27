@@ -2,4 +2,5 @@
 <resources>
     <!-- Same as the bg token. Shown for a moment before the first frame is drawn. -->
     <color name="window_background">#18211C</color>
+    <color name="splash_background">@color/window_background</color>
 </resources>
