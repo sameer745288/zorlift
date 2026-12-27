@@ -22,7 +22,7 @@ import java.time.ZoneId
 import java.util.UUID
 import javax.inject.Inject
 
-data class EditPlanState(
+data class WeeklyPlanState(
     /** Every day from Monday. Null is a rest day. */
     val days: Map<DayOfWeek, RoutineSummary?>,
     val routines: List<RoutineSummary>,
@@ -36,7 +36,7 @@ data class EditPlanState(
 )
 
 @HiltViewModel
-class EditPlanViewModel
+class WeeklyPlanViewModel
     @Inject
     constructor(
         private val plans: PlanRepository,
@@ -49,11 +49,11 @@ class EditPlanViewModel
         private var isSaving = false
 
         /** Null until the routines have been read. */
-        val state: StateFlow<EditPlanState?> =
+        val state: StateFlow<WeeklyPlanState?> =
             combine(draft, routines.all, result) { draft, routines, result ->
                 val byId = routines.associateBy { it.id }
                 val days = DayOfWeek.entries.associateWith { byId[draft.days[it]] }
-                EditPlanState(
+                WeeklyPlanState(
                     days = days,
                     routines = routines,
                     choosing = draft.choosing,

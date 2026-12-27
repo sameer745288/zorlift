@@ -28,8 +28,8 @@ import io.github.sameer745288.zorlift.home.HomeScreen
 import io.github.sameer745288.zorlift.licences.LicenceScreen
 import io.github.sameer745288.zorlift.licences.LicencesScreen
 import io.github.sameer745288.zorlift.licences.Work
-import io.github.sameer745288.zorlift.planner.EditPlanScreen
 import io.github.sameer745288.zorlift.planner.PlannerScreen
+import io.github.sameer745288.zorlift.planner.WeeklyPlanScreen
 import io.github.sameer745288.zorlift.profile.NameScreen
 import io.github.sameer745288.zorlift.profile.ProfileScreen
 import io.github.sameer745288.zorlift.profile.RestoreScreen
@@ -69,7 +69,7 @@ data class PastWorkout(
 data object Planner : NavKey
 
 @Serializable
-data object EditPlan : NavKey
+data object WeeklyPlan : NavKey
 
 @Serializable
 data object Profile : NavKey
@@ -286,10 +286,10 @@ private fun Screens(
                     )
                 }
                 entry<Planner> { key ->
-                    PlannerScreen(onEditPlan = { backStack.open(EditPlan, from = key) })
+                    PlannerScreen(onEditPlan = { backStack.open(WeeklyPlan, from = key) })
                 }
-                entry<EditPlan> { key ->
-                    EditPlanScreen(
+                entry<WeeklyPlan> { key ->
+                    WeeklyPlanScreen(
                         onClose = { backStack.remove(key) },
                         onNewRoutine = { backStack.open(EditRoutine(routineId = null), from = key) },
                     )

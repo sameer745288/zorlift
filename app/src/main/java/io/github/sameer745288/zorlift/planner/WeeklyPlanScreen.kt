@@ -57,11 +57,11 @@ import java.time.format.TextStyle
 
 /** Gives each day of the week a routine or a rest. */
 @Composable
-fun EditPlanScreen(
+fun WeeklyPlanScreen(
     onClose: () -> Unit,
     onNewRoutine: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: EditPlanViewModel = hiltViewModel(),
+    viewModel: WeeklyPlanViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val planName = stringResource(R.string.plan_title)

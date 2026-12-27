@@ -28,7 +28,7 @@ import java.time.LocalDate
 import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class EditPlanViewModelTest {
+class WeeklyPlanViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val monday = LocalDate.of(2026, 12, 21)
     private val saturday = monday.plusDays(5)
@@ -99,14 +99,14 @@ class EditPlanViewModelTest {
             assertEquals(pull, reopened.now().days[DayOfWeek.FRIDAY])
         }
 
-    private fun TestScope.open(handle: SavedStateHandle = saved): EditPlanViewModel {
-        val viewModel = EditPlanViewModel(plans, routines, clock, handle)
+    private fun TestScope.open(handle: SavedStateHandle = saved): WeeklyPlanViewModel {
+        val viewModel = WeeklyPlanViewModel(plans, routines, clock, handle)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel
     }
 
-    private fun EditPlanViewModel.give(
+    private fun WeeklyPlanViewModel.give(
         day: DayOfWeek,
         routineId: String?,
     ) {
@@ -115,5 +115,5 @@ class EditPlanViewModelTest {
         dispatcher.scheduler.runCurrent()
     }
 
-    private fun EditPlanViewModel.now() = checkNotNull(state.value)
+    private fun WeeklyPlanViewModel.now() = checkNotNull(state.value)
 }
