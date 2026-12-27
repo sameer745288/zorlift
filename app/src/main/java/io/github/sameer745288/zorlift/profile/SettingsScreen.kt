@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.icu.text.ListFormatter
 import android.text.format.DateFormat
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.foundation.layout.Arrangement
@@ -16,6 +17,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +30,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -86,6 +89,21 @@ fun SettingsScreen(
             viewModel.noPlaceToSave()
         }
     }
+    val sheetPicker = { sheet: Spreadsheet, launcher: ActivityResultLauncher<String> ->
+        try {
+            launcher.launch(viewModel.fileName(sheet))
+        } catch (_: ActivityNotFoundException) {
+            viewModel.noPlaceToExport()
+        }
+    }
+    val workoutsPicker =
+        rememberLauncherForActivityResult(CreateDocument("text/csv")) { uri ->
+            if (uri != null) viewModel.export(Spreadsheet.WORKOUTS, uri.toString())
+        }
+    val bodyPicker =
+        rememberLauncherForActivityResult(CreateDocument("text/csv")) { uri ->
+            if (uri != null) viewModel.export(Spreadsheet.BODY, uri.toString())
+        }
     var isSourceUsed by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(source) {
         if (source != null && !isSourceUsed) viewModel.chooseBackup(source)
@@ -121,7 +139,12 @@ fun SettingsScreen(
                     }
                 },
             )
-            DataCard(onDelete = viewModel::askToDelete)
+            DataCard(
+                onExportWorkouts = { sheetPicker(Spreadsheet.WORKOUTS, workoutsPicker) },
+                onExportBody = { sheetPicker(Spreadsheet.BODY, bodyPicker) },
+                onDelete = viewModel::askToDelete,
+            )
+            ExportOutcome(current.export)
             Text(
                 text = stringResource(R.string.settings_version, current.version),
                 color = ZorliftTheme.colors.mut,
@@ -254,21 +277,38 @@ private fun LastQuestion(
 }
 
 @Composable
-private fun DataCard(onDelete: () -> Unit) =
-    Surface(
-        shape = RoundedCornerShape(Radius.cardLarge),
-        color = ZorliftTheme.colors.card,
-        modifier = Modifier.fillMaxWidth().padding(top = Spacing.xl),
-    ) {
-        Column(Modifier.padding(vertical = 6.dp)) {
-            LinkRow(
-                icon = null,
-                title = stringResource(R.string.settings_delete),
-                text = stringResource(R.string.settings_delete_text),
-                onClick = onDelete,
-            )
-        }
+private fun DataCard(
+    onExportWorkouts: () -> Unit,
+    onExportBody: () -> Unit,
+    onDelete: () -> Unit,
+) = Surface(
+    shape = RoundedCornerShape(Radius.cardLarge),
+    color = ZorliftTheme.colors.card,
+    modifier = Modifier.fillMaxWidth().padding(top = Spacing.xl),
+) {
+    Column(Modifier.padding(vertical = 6.dp)) {
+        LinkRow(
+            icon = null,
+            title = stringResource(R.string.settings_export_workouts),
+            text = stringResource(R.string.settings_export_workouts_text),
+            onClick = onExportWorkouts,
+        )
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+        LinkRow(
+            icon = null,
+            title = stringResource(R.string.settings_export_body),
+            text = stringResource(R.string.settings_export_body_text),
+            onClick = onExportBody,
+        )
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+        LinkRow(
+            icon = null,
+            title = stringResource(R.string.settings_delete),
+            text = stringResource(R.string.settings_delete_text),
+            onClick = onDelete,
+        )
     }
+}
 
 @Composable
 private fun UnitsCard(onClick: () -> Unit) =
@@ -332,22 +372,25 @@ private fun BackupCard(
             Text(lastBackupText(state.lastBackup, state.today), Modifier.padding(top = 6.dp))
             Text(stringResource(R.string.backup_not_locked), Modifier.padding(top = 6.dp))
             val isSaving = state.progress == BackupProgress.Saving
+            // Below each other in large text, or the words break in the middle.
+            val isLarge = LocalDensity.current.fontScale > 1.3f
             FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.l),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),
                 verticalArrangement = Arrangement.spacedBy(Spacing.s),
             ) {
+                val width = if (isLarge) Modifier.fillMaxWidth() else Modifier.weight(1f)
                 StrongButton(
                     text = stringResource(if (isSaving) R.string.backup_saving else R.string.backup_now),
                     onClick = onBackUp,
                     enabled = !isSaving,
-                    modifier = Modifier.weight(1f),
+                    modifier = width,
                 )
                 CardButton(
                     text = stringResource(R.string.restore),
                     onClick = onRestore,
                     enabled = !isSaving,
-                    modifier = Modifier.weight(1f),
+                    modifier = width,
                 )
             }
         }
@@ -371,6 +414,33 @@ private fun BackupOutcome(
         }
 
         BackupProgress.None, BackupProgress.Saving -> {}
+    }
+}
+
+@Composable
+private fun ExportOutcome(export: ExportProgress) {
+    val modifier = Modifier.padding(top = Spacing.m)
+    when (export) {
+        is ExportProgress.Saved -> {
+            val lines =
+                when (export.sheet) {
+                    Spreadsheet.WORKOUTS -> R.plurals.export_sets
+                    Spreadsheet.BODY -> R.plurals.export_measurements
+                }
+            val text =
+                if (export.lines == 0) {
+                    stringResource(R.string.export_empty)
+                } else {
+                    stringResource(R.string.backup_saved, pluralStringResource(lines, export.lines, export.lines))
+                }
+            Result(text, isProblem = false, modifier)
+        }
+
+        ExportProgress.NotSaved -> {
+            Result(stringResource(R.string.export_failed), isProblem = true, modifier)
+        }
+
+        ExportProgress.None, ExportProgress.Saving -> {}
     }
 }
 

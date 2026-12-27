@@ -45,6 +45,14 @@ data class WorkingSetRow(
     @ColumnInfo("bodyweight_g") val bodyweightGrams: Int?,
 )
 
+data class ExportRow(
+    @ColumnInfo("local_date") val localDate: LocalDate,
+    @ColumnInfo("routine_name") val routineName: String,
+    val name: String,
+    @ColumnInfo("per_hand") val perHand: Boolean,
+    @Embedded val set: SetEntryEntity,
+)
+
 @Dao
 interface WorkoutDao {
     @Insert
@@ -163,6 +171,20 @@ interface WorkoutDao {
         """,
     )
     suspend fun workingSets(exerciseId: String?): List<WorkingSetRow>
+
+    /** From finished workouts, in the order they were done. */
+    @Query(
+        """
+        SELECT workout_session.local_date, workout_session.routine_name, exercise.name, exercise.per_hand, set_entry.*
+        FROM set_entry
+        JOIN session_exercise ON session_exercise.id = set_entry.session_exercise_id
+        JOIN workout_session ON workout_session.id = session_exercise.session_id
+        JOIN exercise ON exercise.id = session_exercise.exercise_id
+        WHERE workout_session.ended_at IS NOT NULL
+        ORDER BY workout_session.local_date, workout_session.started_at, session_exercise.position, set_entry.position
+        """,
+    )
+    suspend fun everySet(): List<ExportRow>
 
     @Query("UPDATE workout_session SET rest_ends_at = :end, updated_at = :now WHERE ended_at IS NULL")
     suspend fun changeRestEnd(

@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.body
 
+import androidx.annotation.StringRes
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -254,14 +255,16 @@ internal fun NotSaved(modifier: Modifier = Modifier) =
         modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
     ) { Text(stringResource(R.string.past_not_saved)) }
 
-@Composable
-internal fun kindName(kind: MeasurementKind): String =
-    stringResource(
-        when (kind) {
+@get:StringRes
+internal val MeasurementKind.label: Int
+    get() =
+        when (this) {
             MeasurementKind.WEIGHT -> R.string.body_weight
             MeasurementKind.CHEST -> R.string.body_chest
             MeasurementKind.WAIST -> R.string.body_waist
             MeasurementKind.UPPER_ARM -> R.string.body_upper_arm
             MeasurementKind.THIGH -> R.string.body_thigh
-        },
-    )
+        }
+
+@Composable
+internal fun kindName(kind: MeasurementKind): String = stringResource(kind.label)

@@ -37,6 +37,19 @@ sealed interface BackupProgress {
     data object NotSaved : BackupProgress
 }
 
+sealed interface ExportProgress {
+    data object None : ExportProgress
+
+    data object Saving : ExportProgress
+
+    data class Saved(
+        val sheet: Spreadsheet,
+        val lines: Int,
+    ) : ExportProgress
+
+    data object NotSaved : ExportProgress
+}
+
 data class SettingsState(
     /** Null when there has never been one. */
     val lastBackup: LocalDate?,
@@ -47,6 +60,7 @@ data class SettingsState(
     val replace: Replace?,
     /** Set while the user is asked whether everything may go. */
     val delete: Delete? = null,
+    val export: ExportProgress = ExportProgress.None,
 )
 
 data class Replace(
@@ -70,12 +84,14 @@ class SettingsViewModel
     @Inject
     constructor(
         private val backups: BackupRepository,
+        private val spreadsheets: Spreadsheets,
         private val clock: Clock,
         version: AppVersion,
     ) : ViewModel() {
         private val progress = MutableStateFlow<BackupProgress>(BackupProgress.None)
         private val replace = MutableStateFlow<Replace?>(null)
         private val delete = MutableStateFlow<Delete?>(null)
+        private val export = MutableStateFlow<ExportProgress>(ExportProgress.None)
         private val deletedChannel = Channel<Unit>(Channel.BUFFERED)
         private val restoreChannel = Channel<String>(Channel.BUFFERED)
         private var isOpening = false
@@ -88,7 +104,7 @@ class SettingsViewModel
 
         /** Null until the last backup has been read. */
         val state: StateFlow<SettingsState?> =
-            combine(backups.lastBackup, progress, replace, delete) { last, progress, replace, delete ->
+            combine(backups.lastBackup, progress, replace, delete, export) { last, progress, replace, delete, export ->
                 SettingsState(
                     lastBackup = last?.localDate(),
                     today = today(),
@@ -96,6 +112,7 @@ class SettingsViewModel
                     version = version.name,
                     replace = replace,
                     delete = delete,
+                    export = export,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -111,6 +128,28 @@ class SettingsViewModel
                 progress.value = saved?.let(BackupProgress::Saved) ?: BackupProgress.NotSaved
                 if (saved != null) goOnDeleting()
             }
+        }
+
+        fun fileName(sheet: Spreadsheet) =
+            when (sheet) {
+                Spreadsheet.WORKOUTS -> "Zorlift workouts ${today()}.csv"
+                Spreadsheet.BODY -> "Zorlift body ${today()}.csv"
+            }
+
+        fun export(
+            sheet: Spreadsheet,
+            destination: String,
+        ) {
+            if (export.value == ExportProgress.Saving) return
+            export.value = ExportProgress.Saving
+            viewModelScope.launch {
+                val lines = withContext(NonCancellable) { spreadsheets.save(sheet, destination) }
+                export.value = lines?.let { ExportProgress.Saved(sheet, it) } ?: ExportProgress.NotSaved
+            }
+        }
+
+        fun noPlaceToExport() {
+            export.value = ExportProgress.NotSaved
         }
 
         /** This phone has nothing to pick a place with. */

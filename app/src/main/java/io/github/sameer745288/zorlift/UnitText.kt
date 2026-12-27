@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift
 
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.res.stringResource
@@ -31,13 +32,19 @@ internal fun lengthNumber(millimetres: Int): String =
         .numberOf(millimetres)
         .short()
 
-@Composable
-internal fun WeightUnit.symbol(): String =
-    stringResource(if (this == WeightUnit.KILOGRAMS) R.string.unit_kg else R.string.unit_lb)
+@get:StringRes
+internal val WeightUnit.symbolText: Int
+    get() = if (this == WeightUnit.KILOGRAMS) R.string.unit_kg else R.string.unit_lb
+
+@get:StringRes
+internal val LengthUnit.symbolText: Int
+    get() = if (this == LengthUnit.CENTIMETRES) R.string.unit_cm else R.string.unit_in
 
 @Composable
-internal fun LengthUnit.symbol(): String =
-    stringResource(if (this == LengthUnit.CENTIMETRES) R.string.unit_cm else R.string.unit_in)
+internal fun WeightUnit.symbol(): String = stringResource(symbolText)
+
+@Composable
+internal fun LengthUnit.symbol(): String = stringResource(symbolText)
 
 /** For example "72.5 kg". */
 @Composable

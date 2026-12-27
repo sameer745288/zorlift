@@ -418,6 +418,35 @@
     <string name="settings_change">Change</string>
     <string name="settings_title">Settings</string>
     <string name="settings_version">Zorlift %1$s</string>
+    <string name="settings_export_workouts">Export workouts to a spreadsheet</string>
+    <string name="settings_export_workouts_text">Every set, as a CSV file</string>
+    <string name="settings_export_body">Export measurements to a spreadsheet</string>
+    <string name="settings_export_body_text">Your weight and sizes, as a CSV file</string>
+    <plurals name="export_sets">
+        <item quantity="one">%1$d set</item>
+        <item quantity="other">%1$d sets</item>
+    </plurals>
+    <plurals name="export_measurements">
+        <item quantity="one">%1$d measurement</item>
+        <item quantity="other">%1$d measurements</item>
+    </plurals>
+    <string name="export_empty">Saved, but there is nothing to put in it yet.</string>
+    <string name="export_failed">The spreadsheet wasn’t saved. Choose another place or free some space, then try again.</string>
+    <!-- The headings of the spreadsheets -->
+    <string name="export_date">Date</string>
+    <string name="export_workout">Workout</string>
+    <string name="export_exercise">Exercise</string>
+    <string name="export_set">Set</string>
+    <string name="export_kind">Kind of set</string>
+    <string name="export_weight">Weight (%1$s)</string>
+    <string name="export_per_hand">In each hand</string>
+    <string name="export_yes">Yes</string>
+    <string name="export_reps">Reps</string>
+    <string name="export_seconds">Seconds</string>
+    <string name="export_reps_left">Reps left in the tank</string>
+    <string name="export_measurement">Measurement</string>
+    <string name="export_value">Value</string>
+    <string name="export_unit">Unit</string>
     <string name="settings_delete">Delete all my data</string>
     <string name="settings_delete_text">Asks twice before it starts</string>
     <string name="delete_title">Delete all your data?</string>

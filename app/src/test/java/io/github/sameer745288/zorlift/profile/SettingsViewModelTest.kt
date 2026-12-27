@@ -1,5 +1,9 @@
 package io.github.sameer745288.zorlift.profile
 
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.body.FakeBodyRepository
 import io.github.sameer745288.zorlift.di.AppVersion
 import io.github.sameer745288.zorlift.domain.backup.BackupCounts
 import kotlinx.coroutines.CompletableDeferred
@@ -19,15 +23,25 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
 class SettingsViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val now = Instant.parse("2026-12-27T12:00:00Z")
     private val backups = FakeBackupRepository()
+    private val exports = FakeExportRepository()
+    private val spreadsheets =
+        Spreadsheets(
+            ApplicationProvider.getApplicationContext<Context>(),
+            exports,
+            FakeBodyRepository(),
+            FakeSettingsRepository(),
+        )
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -171,8 +185,23 @@ class SettingsViewModelTest {
             assertNull(viewModel.state.value?.delete)
         }
 
+    @Test
+    fun `an export says what is in the file, or that there is none`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            assertEquals("Zorlift workouts 2026-12-27.csv", viewModel.fileName(Spreadsheet.WORKOUTS))
+            viewModel.export(Spreadsheet.BODY, "a")
+            runCurrent()
+            assertEquals(ExportProgress.Saved(Spreadsheet.BODY, lines = 0), viewModel.state.value?.export)
+
+            exports.isFull = true
+            viewModel.export(Spreadsheet.WORKOUTS, "b")
+            runCurrent()
+            assertEquals(ExportProgress.NotSaved, viewModel.state.value?.export)
+        }
+
     private fun TestScope.open(): SettingsViewModel {
-        val viewModel = SettingsViewModel(backups, Clock.fixed(now, ZoneOffset.UTC), AppVersion("0.1.0"))
+        val viewModel = SettingsViewModel(backups, spreadsheets, Clock.fixed(now, ZoneOffset.UTC), AppVersion("0.1.0"))
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel
