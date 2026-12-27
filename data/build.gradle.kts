@@ -54,6 +54,7 @@ room3 {
 dependencies {
     api(project(":domain"))
     api(libs.androidx.room.runtime)
+    implementation(libs.androidx.datastore.preferences)
     implementation(libs.androidx.sqlite.framework)
     implementation(libs.kotlinx.serialization.json)
     ksp(libs.androidx.room.compiler)
