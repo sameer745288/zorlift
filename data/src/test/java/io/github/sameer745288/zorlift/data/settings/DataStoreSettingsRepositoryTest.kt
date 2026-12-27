@@ -1,6 +1,11 @@
 package io.github.sameer745288.zorlift.data.settings
 
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.sameer745288.zorlift.domain.settings.LengthUnit
+import io.github.sameer745288.zorlift.domain.settings.Units
+import io.github.sameer745288.zorlift.domain.settings.WeightUnit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -25,5 +30,21 @@ class DataStoreSettingsRepositoryTest {
             assertEquals("Asha", settings.name.first())
             assertTrue(settings.changeName("  "))
             assertNull(settings.name.first())
+        }
+
+    @Test
+    fun `units are metric until the user changes them`() =
+        runTest {
+            val file = folder.root.resolve("s.preferences_pb")
+            val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { file }
+            val settings = DataStoreSettingsRepository(store)
+            assertEquals(Units(), settings.units.first())
+
+            val pounds = Units(weights = WeightUnit.POUNDS, lengths = LengthUnit.INCHES)
+            assertTrue(settings.changeUnits(pounds))
+            assertEquals(pounds, settings.units.first())
+
+            store.edit { it[stringPreferencesKey("weight_unit")] = "STONES" }
+            assertEquals(pounds.copy(weights = WeightUnit.KILOGRAMS), settings.units.first())
         }
 }
