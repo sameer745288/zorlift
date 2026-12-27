@@ -219,9 +219,6 @@ class LiveWorkoutViewModel
         private companion object {
             const val DRAFT = "draft"
             const val CHOSEN = "chosen"
-            const val MAX_WEIGHT_GRAMS = 1_000_000
-            const val MAX_REPS = 999
-            const val MAX_SECONDS = 3_599
         }
     }
 

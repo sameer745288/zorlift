@@ -28,28 +28,22 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.LoadedBar
 import io.github.sameer745288.zorlift.designsystem.MainButton
-import io.github.sameer745288.zorlift.designsystem.NumberStepper
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.Sizes
 import io.github.sameer745288.zorlift.designsystem.Spacing
-import io.github.sameer745288.zorlift.designsystem.StepperLabels
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
-import io.github.sameer745288.zorlift.designsystem.formatKilograms
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.STANDARD_BAR_GRAMS
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.domain.training.loadBar
-
-private const val WEIGHT_STEP_GRAMS = 2_500
 
 @Composable
 fun LogSetScreen(
@@ -128,7 +122,13 @@ fun LogSetScreen(
         )
         Load(state)
         Numbers(state, onWeight, onReps, onSeconds)
-        if (state.logType != LogType.TIME) RepsLeft(draft.repsLeft, onRepsLeft)
+        if (state.logType != LogType.TIME) {
+            RepsLeft(
+                selected = draft.repsLeft,
+                onSelect = onRepsLeft,
+                modifier = Modifier.padding(horizontal = Spacing.screenEdge).padding(top = Spacing.xl),
+            )
+        }
         SetTable(state.rows, Modifier.padding(start = Spacing.screenEdge, end = Spacing.screenEdge, top = Spacing.l))
     }
 }
@@ -300,89 +300,12 @@ private fun Numbers(
     val style = if (state.usesWeight) ZorliftType.setNumber else ZorliftType.soloNumber
     if (state.usesWeight) WeightStepper(draft.weightGrams, onWeight)
     if (state.logType == LogType.TIME) {
-        NumberStepper(
-            value = clock(draft.seconds),
-            unit = null,
-            labels =
-                StepperLabels(
-                    decrease = stringResource(R.string.time_less),
-                    increase = stringResource(R.string.time_more),
-                    type = stringResource(R.string.time_type),
-                ),
-            onDecrease = { onSeconds(draft.seconds - TIME_STEP_SECONDS) },
-            onIncrease = { onSeconds(draft.seconds + TIME_STEP_SECONDS) },
-            onTyped = { text -> parseClock(text)?.let(onSeconds) },
-            style = style,
-        )
+        TimeStepper(draft.seconds, onSeconds, style)
         Text(
             text = stringResource(if (draft.timedSeconds == null) R.string.hold_goal else R.string.hold_correct),
             color = ZorliftTheme.colors.mut,
         )
     } else {
-        NumberStepper(
-            value = draft.reps.toString(),
-            unit = stringResource(R.string.unit_reps),
-            labels =
-                StepperLabels(
-                    decrease = stringResource(R.string.reps_less),
-                    increase = stringResource(R.string.reps_more),
-                    type = stringResource(R.string.reps_type),
-                ),
-            onDecrease = { onReps(draft.reps - 1) },
-            onIncrease = { onReps(draft.reps + 1) },
-            onTyped = { text -> text.trim().toIntOrNull()?.let(onReps) },
-            style = style,
-        )
+        RepsStepper(draft.reps, onReps, style)
     }
 }
-
-@Composable
-private fun WeightStepper(
-    grams: Int,
-    onWeight: (Int) -> Unit,
-) = NumberStepper(
-    value = formatKilograms(grams),
-    unit = stringResource(R.string.unit_kg),
-    labels =
-        StepperLabels(
-            decrease = stringResource(R.string.weight_less),
-            increase = stringResource(R.string.weight_more),
-            type = stringResource(R.string.weight_type),
-        ),
-    onDecrease = { onWeight(grams - WEIGHT_STEP_GRAMS) },
-    onIncrease = { onWeight(grams + WEIGHT_STEP_GRAMS) },
-    onTyped = { text -> parseKilograms(text)?.let(onWeight) },
-    keyboardType = KeyboardType.Decimal,
-)
-
-@Composable
-private fun RepsLeft(
-    selected: Int?,
-    onSelect: (Int) -> Unit,
-) = FlowRow(
-    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenEdge).padding(top = Spacing.xl),
-    horizontalArrangement = Arrangement.SpaceBetween,
-    itemVerticalAlignment = Alignment.CenterVertically,
-) {
-    Text(stringResource(R.string.reps_left), color = ZorliftTheme.colors.mut)
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-        for (value in 0..3) {
-            ZorliftChip(
-                text = if (value == 3) stringResource(R.string.reps_left_three) else value.toString(),
-                selected = value == selected,
-                onClick = { onSelect(value) },
-                fill = ZorliftTheme.colors.surf,
-            )
-        }
-    }
-}
-
-/** Accepts a comma as well, because many keyboards offer only that. Returns grams. */
-internal fun parseKilograms(text: String): Int? =
-    text
-        .trim()
-        .replace(',', '.')
-        .toBigDecimalOrNull()
-        ?.takeIf { it.signum() >= 0 && it.precision() - it.scale() <= 4 }
-        ?.movePointRight(3)
-        ?.toInt()
