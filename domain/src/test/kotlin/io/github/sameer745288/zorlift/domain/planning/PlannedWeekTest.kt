@@ -74,6 +74,27 @@ class PlannedWeekTest {
     }
 
     @Test
+    fun `editing the plan says nothing about the days before`() {
+        val friday = monday.plusDays(4)
+        val edited = plan.copy(days = plan.days + (DayOfWeek.TUESDAY to routine("Pull B")), changedOn = friday)
+        assertEquals(listOf("Pull A DONE", "Legs A DONE", "Pull B DONE", "Push A TODAY"), edited.shown())
+
+        val saturdayOnly = plan.copy(days = mapOf(DayOfWeek.SATURDAY to routine("Pull A")), changedOn = friday)
+        assertEquals("Monday's workout was for Monday", listOf("Pull A TODAY"), saturdayOnly.shown())
+    }
+
+    @Test
+    fun `the next workout is today's, and then the one after it`() {
+        assertEquals("Push A" to saturday, plan.next(done))
+        assertEquals("Pull A" to monday.plusDays(7), plan.next(done + done("Push A", 5)))
+        assertNull(plan.copy(days = emptyMap()).nextUp(done, saturday))
+        assertNull(plan.copy(startDate = monday.minusWeeks(1), weeks = 1).nextUp(done, saturday))
+    }
+
+    private fun Plan.next(workouts: List<FinishedWorkout>) =
+        nextUp(workouts, saturday)?.let { it.routine.name to it.date }
+
+    @Test
     fun `the free day is the first one without a workout`() {
         assertEquals("Sunday", monday.plusDays(6), plan.freeDay(done, saturday))
         assertEquals("Tuesday, because Sunday was used", monday.plusDays(8), plan.freeDay(done, monday.plusDays(7)))

@@ -21,15 +21,26 @@ import org.junit.runner.RunWith
 import java.time.Clock
 import java.time.DayOfWeek
 import java.time.LocalDate
+import java.time.ZoneId
 import java.time.ZoneOffset
 
 @RunWith(AndroidJUnit4::class)
 class RoomPlanRepositoryTest {
     private val db = ZorliftDatabase.open(ApplicationProvider.getApplicationContext<Context>())
-    private val repository = RoomPlanRepository(db, Clock.fixed(Now, ZoneOffset.UTC))
+    private val repository = RoomPlanRepository(db, Clock.fixed(Now, ZoneOffset.UTC)) { ZoneId.of("Asia/Kolkata") }
     private val monday = LocalDate.of(2026, 12, 21)
     private val push = PlannedRoutine(PushA.id, PushA.name)
-    private val plan = Plan("plan", "Push only", monday, weeks = 8, days = mapOf(DayOfWeek.MONDAY to push))
+
+    /** Saved late on the 26th in India. */
+    private val plan =
+        Plan(
+            id = "plan",
+            name = "Push only",
+            startDate = monday,
+            weeks = 8,
+            days = mapOf(DayOfWeek.MONDAY to push),
+            changedOn = LocalDate.of(2026, 12, 26),
+        )
 
     @After
     fun close() = db.close()

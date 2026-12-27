@@ -1,6 +1,7 @@
 package io.github.sameer745288.zorlift.domain.planning
 
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
+import io.github.sameer745288.zorlift.domain.training.weekStart
 import java.time.LocalDate
 
 enum class PlannedStatus { DONE, NOT_DONE, LET_GO, TODAY, COMING }
@@ -23,8 +24,8 @@ fun Plan.week(
 ): List<PlannedWorkout> {
     val week = monday..monday.plusDays(6)
     val planned = plannedIn(week)
-    val done = matches(planned, workouts.filter { it.date in week })
-    return planned.map {
+    val done = matches(planned, workouts.filter { it.date in week }, changedOn)
+    return planned.filter { it in done || it.date >= changedOn }.map {
         PlannedWorkout(
             originalDate = it.originalDate,
             date = it.date,
@@ -41,6 +42,16 @@ fun Plan.week(
         )
     }
 }
+
+/** What to do today, or else the next planned workout. Null when nothing is planned for the coming two weeks. */
+fun Plan.nextUp(
+    workouts: List<FinishedWorkout>,
+    today: LocalDate,
+): PlannedWorkout? =
+    (0L..2L)
+        .asSequence()
+        .flatMap { week(today.weekStart().plusWeeks(it), workouts, today) }
+        .firstOrNull { it.status == PlannedStatus.TODAY || it.status == PlannedStatus.COMING }
 
 /** The first day from [today] on that has no workout yet, planned or done. Null when the next seven days are full. */
 fun Plan.freeDay(
@@ -80,10 +91,14 @@ private fun Plan.plannedIn(days: ClosedRange<LocalDate>): List<Occurrence> {
         .toList()
 }
 
-/** A workout on the planned day comes first. After that the same routine on any other day of the week counts too. */
+/**
+ * A workout on the planned day comes first. After that the same routine on any other day of the week counts too,
+ * but only [since] the days were last edited.
+ */
 private fun matches(
     planned: List<Occurrence>,
     workouts: List<FinishedWorkout>,
+    since: LocalDate,
 ): Map<Occurrence, FinishedWorkout> {
     val left = workouts.sortedBy { it.date }.toMutableList()
     val done = mutableMapOf<Occurrence, FinishedWorkout>()
@@ -96,7 +111,7 @@ private fun matches(
             }
         }
     match { occurrence, workout -> workout.date == occurrence.date }
-    match { occurrence, _ -> !occurrence.isLetGo }
-    match { _, _ -> true }
+    match { occurrence, workout -> !occurrence.isLetGo && occurrence.date >= since && workout.date >= since }
+    match { occurrence, workout -> occurrence.date >= since && workout.date >= since }
     return done
 }

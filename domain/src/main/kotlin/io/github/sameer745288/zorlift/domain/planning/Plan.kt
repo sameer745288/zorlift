@@ -13,9 +13,15 @@ data class Plan(
     /** A day that is missing is a rest day. */
     val days: Map<DayOfWeek, PlannedRoutine>,
     val changes: List<PlanChange> = emptyList(),
+    /** When [days] were last edited. Before that they may have been different, so nothing is said about earlier days. */
+    val changedOn: LocalDate = startDate,
 ) {
-    fun covers(date: LocalDate): Boolean =
-        date >= startDate && (weeks == null || date < startDate.plusWeeks(weeks.toLong()))
+    fun covers(date: LocalDate): Boolean = date >= startDate && !isOver(date)
+
+    /** Whether there is anything to do from [today] on. */
+    fun isInUse(today: LocalDate): Boolean = days.isNotEmpty() && !isOver(today)
+
+    private fun isOver(date: LocalDate) = weeks != null && date >= startDate.plusWeeks(weeks.toLong())
 }
 
 data class PlannedRoutine(

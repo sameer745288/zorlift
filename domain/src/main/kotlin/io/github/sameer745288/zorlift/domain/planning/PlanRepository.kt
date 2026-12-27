@@ -9,7 +9,7 @@ interface PlanRepository {
 
     /**
      * Adds the plan or replaces its days, and ends the plan before it. Past workouts stay as they are.
-     * Its changes are not written, only those from [move] and [letGo]. Returns false when it could not be written.
+     * Only its days, name and dates are written, and [Plan.changedOn] becomes today. Returns false when it could not be written.
      */
     suspend fun save(plan: Plan): Boolean
 

@@ -17,11 +17,14 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import java.time.Clock
 import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 
 class RoomPlanRepository(
     private val database: ZorliftDatabase,
     private val clock: Clock,
+    /** Asked each time, because the user may travel while the app is running. */
+    private val zone: () -> ZoneId = ZoneId::systemDefault,
 ) : PlanRepository {
     private val plans = database.plans()
 
@@ -39,6 +42,7 @@ class RoomPlanRepository(
             weeks = plan.weeks,
             days = plans.days(plan.id).associate { it.weekday to PlannedRoutine(it.routineId, it.name) },
             changes = plans.changes(plan.id).map { PlanChange(it.originalDate, it.newDate) },
+            changedOn = plan.updatedAt.atZone(zone()).toLocalDate(),
         )
 
     override suspend fun save(plan: Plan): Boolean =
