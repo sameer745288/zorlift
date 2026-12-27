@@ -7,6 +7,8 @@ import io.github.sameer745288.zorlift.di.AppVersion
 import io.github.sameer745288.zorlift.domain.backup.BackupCounts
 import io.github.sameer745288.zorlift.domain.backup.BackupRepository
 import io.github.sameer745288.zorlift.domain.backup.OpenedBackup
+import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
+import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -61,6 +63,8 @@ data class SettingsState(
     /** Set while the user is asked whether everything may go. */
     val delete: Delete? = null,
     val export: ExportProgress = ExportProgress.None,
+    val lookAndFeel: LookAndFeel = LookAndFeel(),
+    val lookNotSaved: Boolean = false,
 )
 
 data class Replace(
@@ -85,6 +89,7 @@ class SettingsViewModel
     constructor(
         private val backups: BackupRepository,
         private val spreadsheets: Spreadsheets,
+        private val settings: SettingsRepository,
         private val clock: Clock,
         version: AppVersion,
     ) : ViewModel() {
@@ -92,6 +97,7 @@ class SettingsViewModel
         private val replace = MutableStateFlow<Replace?>(null)
         private val delete = MutableStateFlow<Delete?>(null)
         private val export = MutableStateFlow<ExportProgress>(ExportProgress.None)
+        private val lookNotSaved = MutableStateFlow(false)
         private val deletedChannel = Channel<Unit>(Channel.BUFFERED)
         private val restoreChannel = Channel<String>(Channel.BUFFERED)
         private var isOpening = false
@@ -114,7 +120,13 @@ class SettingsViewModel
                     delete = delete,
                     export = export,
                 )
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+            }.combine(settings.lookAndFeel) { state, lookAndFeel -> state.copy(lookAndFeel = lookAndFeel) }
+                .combine(lookNotSaved) { state, notSaved -> state.copy(lookNotSaved = notSaved) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+        fun change(lookAndFeel: LookAndFeel) {
+            viewModelScope.launch { lookNotSaved.value = !settings.changeLookAndFeel(lookAndFeel) }
+        }
 
         /** A name that sorts by date and says what it is. The user can change it. */
         fun fileName() = "Zorlift ${today()}.zorlift"

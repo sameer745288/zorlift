@@ -411,6 +411,14 @@
     <string name="units_inches">Inches</string>
     <string name="units_nothing_changes">Nothing you logged changes. It is only shown in another unit.</string>
 
+    <string name="settings_look">Look</string>
+    <string name="settings_light">Light</string>
+    <string name="settings_dark">Dark</string>
+    <string name="settings_match_phone">Match phone</string>
+    <string name="settings_vibrate">Vibrate when rest ends</string>
+    <string name="settings_vibrate_text">While Zorlift is open</string>
+    <string name="settings_larger_numbers">Larger numbers</string>
+    <string name="settings_larger_numbers_text">While you train</string>
     <string name="settings_kilograms">Weight in kilograms</string>
     <string name="settings_pounds">Weight in pounds</string>
     <string name="settings_plates_too">Plates in %1$s too</string>

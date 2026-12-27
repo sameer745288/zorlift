@@ -47,7 +47,7 @@ class LiveWorkoutViewModel
     constructor(
         private val repository: WorkoutRepository,
         exercises: ExerciseRepository,
-        settings: SettingsRepository,
+        private val settings: SettingsRepository,
         private val clock: Clock,
         private val saved: SavedStateHandle,
     ) : ViewModel() {
@@ -88,7 +88,7 @@ class LiveWorkoutViewModel
                     val total = workout.plannedRest ?: exercise.restSeconds
                     countdown(end).collect { emit(exercise.resting(it, total, barGrams)) }
                     changedAt = clock.instant()
-                    eventChannel.send(LiveWorkoutEvent.RestOver)
+                    if (settings.lookAndFeel.first().vibratesAfterRest) eventChannel.send(LiveWorkoutEvent.RestOver)
                 }
                 val startedAt = draft?.takeIf { exercise?.owns(it) == true }?.timerStartedAt
                 if (exercise != null && startedAt != null) {

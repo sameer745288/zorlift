@@ -7,6 +7,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.CreateDocument
 import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.HorizontalDivider
@@ -45,6 +47,8 @@ import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.LinkRow
 import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.SwitchRow
+import io.github.sameer745288.zorlift.body.NotSaved
 import io.github.sameer745288.zorlift.designsystem.CardButton
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.QuestionSheet
@@ -53,9 +57,12 @@ import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
+import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.backup.BackupCounts
+import io.github.sameer745288.zorlift.domain.settings.Look
+import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
 import io.github.sameer745288.zorlift.domain.settings.WeightUnit
 import io.github.sameer745288.zorlift.symbol
 import java.time.LocalDate
@@ -127,7 +134,10 @@ fun SettingsScreen(
                 style = ZorliftType.title,
                 modifier = Modifier.semantics { heading() },
             )
-            UnitsCard(onUnits)
+            val lookAndFeel = current.lookAndFeel
+            LookChips(lookAndFeel.look, onSelect = { viewModel.change(lookAndFeel.copy(look = it)) })
+            TrainingCard(lookAndFeel, onUnits, viewModel::change)
+            if (current.lookNotSaved) NotSaved(Modifier.padding(top = Spacing.m))
             BackupCard(
                 state = current,
                 onBackUp = backUp,
@@ -311,44 +321,80 @@ private fun DataCard(
 }
 
 @Composable
-private fun UnitsCard(onClick: () -> Unit) =
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(Radius.cardLarge),
-        color = ZorliftTheme.colors.card,
-        modifier = Modifier.padding(top = Spacing.xl),
+private fun LookChips(
+    selected: Look,
+    onSelect: (Look) -> Unit,
+) {
+    Text(
+        text = stringResource(R.string.settings_look),
+        style = ZorliftType.section,
+        modifier = Modifier.padding(top = Spacing.xl, bottom = Spacing.m).semantics { heading() },
+    )
+    FlowRow(
+        modifier = Modifier.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.s),
+        verticalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        val units = LocalUnits.current
-        val isMetric = units.weights == WeightUnit.KILOGRAMS
-        FlowRow(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xl, vertical = Spacing.l),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            itemVerticalAlignment = Alignment.CenterVertically,
-        ) {
-            Column {
-                Text(
-                    text = stringResource(if (isMetric) R.string.settings_kilograms else R.string.settings_pounds),
-                    style = ZorliftType.sub,
-                    fontWeight = FontWeight.SemiBold,
-                )
-                Text(
-                    text =
-                        stringResource(
-                            if (units.plates ==
-                                units.weights
-                            ) {
-                                R.string.settings_plates_too
-                            } else {
-                                R.string.settings_plates
-                            },
-                            units.plates.symbol(),
-                        ),
-                    color = ZorliftTheme.colors.mut,
-                )
-            }
-            Text(stringResource(R.string.settings_change), color = ZorliftTheme.colors.mut)
+        Look.entries.forEach { look ->
+            val name =
+                when (look) {
+                    Look.LIGHT -> R.string.settings_light
+                    Look.DARK -> R.string.settings_dark
+                    Look.MATCH_PHONE -> R.string.settings_match_phone
+                }
+            ZorliftChip(stringResource(name), selected = look == selected, onClick = { onSelect(look) })
         }
     }
+}
+
+@Composable
+private fun TrainingCard(
+    lookAndFeel: LookAndFeel,
+    onUnits: () -> Unit,
+    onChange: (LookAndFeel) -> Unit,
+) = Surface(
+    shape = RoundedCornerShape(Radius.cardLarge),
+    color = ZorliftTheme.colors.card,
+    modifier = Modifier.padding(top = Spacing.xl),
+) {
+    Column(Modifier.padding(vertical = 6.dp)) {
+        UnitsRow(onUnits)
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+        SwitchRow(
+            title = stringResource(R.string.settings_vibrate),
+            text = stringResource(R.string.settings_vibrate_text),
+            isOn = lookAndFeel.vibratesAfterRest,
+            onChange = { onChange(lookAndFeel.copy(vibratesAfterRest = it)) },
+        )
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+        SwitchRow(
+            title = stringResource(R.string.settings_larger_numbers),
+            text = stringResource(R.string.settings_larger_numbers_text),
+            isOn = lookAndFeel.largerNumbers,
+            onChange = { onChange(lookAndFeel.copy(largerNumbers = it)) },
+        )
+    }
+}
+
+@Composable
+private fun UnitsRow(onClick: () -> Unit) {
+    val units = LocalUnits.current
+    val title =
+        if (units.weights == WeightUnit.KILOGRAMS) R.string.settings_kilograms else R.string.settings_pounds
+    val plates = if (units.plates == units.weights) R.string.settings_plates_too else R.string.settings_plates
+    FlowRow(
+        modifier =
+            Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = Spacing.xl, vertical = Spacing.s),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column {
+            Text(stringResource(title), style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
+            Text(stringResource(plates, units.plates.symbol()), color = ZorliftTheme.colors.mut)
+        }
+        Text(stringResource(R.string.settings_change), color = ZorliftTheme.colors.mut)
+    }
+}
 
 @Composable
 private fun BackupCard(

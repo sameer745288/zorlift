@@ -1,6 +1,7 @@
 package io.github.sameer745288.zorlift.workout
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
 import io.github.sameer745288.zorlift.domain.training.Exercise
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.LiveExercise
@@ -299,6 +300,16 @@ class LiveWorkoutViewModelTest {
             scope.backgroundScope.launch { reopened.state.collect {} }
             pass(10_000)
             assertEquals(30, (reopened.state.value as LiveWorkoutState.Holding).seconds)
+        }
+
+    @Test
+    fun `the end of a rest is silent when the user wants that`() =
+        test {
+            settings.changeLookAndFeel(LookAndFeel(vibratesAfterRest = false))
+            logSet()
+            pass(150_000)
+            assertEquals(2, logging().setNumber)
+            assertEquals(listOf(LiveWorkoutEvent.SetLogged), seen)
         }
 
     @Test

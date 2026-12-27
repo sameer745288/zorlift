@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -62,6 +63,9 @@ data class StepperLabels(
     val type: String,
 )
 
+/** Makes the numbers larger, for a phone that lies on the floor. They still shrink to fit. */
+val LocalNumberScale = compositionLocalOf { 1f }
+
 /**
  * A big number with − and + beside it. Hold a button to repeat, or tap the number to type.
  *
@@ -81,6 +85,7 @@ fun NumberStepper(
     style: TextStyle = ZorliftType.setNumber,
 ) {
     var typing by remember { mutableStateOf(false) }
+    val largest = style.fontSize * LocalNumberScale.current
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
@@ -112,14 +117,14 @@ fun NumberStepper(
             } else {
                 BasicText(
                     text = value,
-                    style = style.copy(color = ZorliftTheme.colors.ink),
+                    style = style.copy(color = ZorliftTheme.colors.ink, fontSize = largest),
                     maxLines = 1,
                     softWrap = false,
                     // Large text settings and long numbers shrink to fit instead of being cut off.
                     autoSize =
                         TextAutoSize.StepBased(
                             minFontSize = 20.sp,
-                            maxFontSize = style.fontSize,
+                            maxFontSize = largest,
                         ),
                     modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
                 )

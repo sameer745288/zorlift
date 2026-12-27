@@ -6,6 +6,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.body.FakeBodyRepository
 import io.github.sameer745288.zorlift.di.AppVersion
 import io.github.sameer745288.zorlift.domain.backup.BackupCounts
+import io.github.sameer745288.zorlift.domain.settings.Look
+import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,12 +37,13 @@ class SettingsViewModelTest {
     private val now = Instant.parse("2026-12-27T12:00:00Z")
     private val backups = FakeBackupRepository()
     private val exports = FakeExportRepository()
+    private val settings = FakeSettingsRepository()
     private val spreadsheets =
         Spreadsheets(
             ApplicationProvider.getApplicationContext<Context>(),
             exports,
             FakeBodyRepository(),
-            FakeSettingsRepository(),
+            settings,
         )
 
     @Before
@@ -186,6 +189,31 @@ class SettingsViewModelTest {
         }
 
     @Test
+    fun `a look that was not saved is not shown as chosen`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            viewModel.change(LookAndFeel(Look.DARK))
+            runCurrent()
+            assertEquals(
+                Look.DARK,
+                viewModel.state.value
+                    ?.lookAndFeel
+                    ?.look,
+            )
+
+            settings.canSave = false
+            viewModel.change(LookAndFeel(Look.LIGHT))
+            runCurrent()
+            assertEquals(
+                Look.DARK,
+                viewModel.state.value
+                    ?.lookAndFeel
+                    ?.look,
+            )
+            assertEquals(true, viewModel.state.value?.lookNotSaved)
+        }
+
+    @Test
     fun `an export says what is in the file, or that there is none`() =
         runTest(dispatcher) {
             val viewModel = open()
@@ -201,7 +229,8 @@ class SettingsViewModelTest {
         }
 
     private fun TestScope.open(): SettingsViewModel {
-        val viewModel = SettingsViewModel(backups, spreadsheets, Clock.fixed(now, ZoneOffset.UTC), AppVersion("0.1.0"))
+        val viewModel =
+            SettingsViewModel(backups, spreadsheets, settings, Clock.fixed(now, ZoneOffset.UTC), AppVersion("0.1.0"))
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

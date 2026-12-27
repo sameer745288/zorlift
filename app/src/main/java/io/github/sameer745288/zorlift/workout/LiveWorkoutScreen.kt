@@ -6,6 +6,7 @@ import android.os.Vibrator
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -14,6 +15,10 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.sameer745288.zorlift.LocalLargerNumbers
+import io.github.sameer745288.zorlift.designsystem.LocalNumberScale
+
+private const val LARGER_NUMBERS = 1.35f
 
 /** The open workout: logging a set, resting, and the end. */
 @Composable
@@ -42,47 +47,50 @@ fun LiveWorkoutScreen(
         }
     }
 
-    Surface(modifier.fillMaxSize()) {
-        when (val current = state) {
-            LiveWorkoutState.Loading -> {}
+    val scale = if (LocalLargerNumbers.current) LARGER_NUMBERS else 1f
+    CompositionLocalProvider(LocalNumberScale provides scale) {
+        Surface(modifier.fillMaxSize()) {
+            when (val current = state) {
+                LiveWorkoutState.Loading -> {}
 
-            LiveWorkoutState.NoWorkout -> {
-                LaunchedEffect(Unit) { onNoWorkout() }
-            }
+                LiveWorkoutState.NoWorkout -> {
+                    LaunchedEffect(Unit) { onNoWorkout() }
+                }
 
-            is LiveWorkoutState.Logging -> {
-                LogSetScreen(
-                    state = current,
-                    onBack = onBack,
-                    onDemo = { onDemo(current.exerciseId) },
-                    onSwap = { onSwap(current.draft.exerciseId) },
-                    onChoose = viewModel::choose,
-                    onSetType = viewModel::nextSetType,
-                    onWeight = viewModel::changeWeight,
-                    onReps = viewModel::changeReps,
-                    onSeconds = viewModel::changeSeconds,
-                    onRepsLeft = viewModel::changeRepsLeft,
-                    onStartTimer = viewModel::startTimer,
-                    onDiscardTime = viewModel::discardTime,
-                    onLog = viewModel::logSet,
-                )
-            }
+                is LiveWorkoutState.Logging -> {
+                    LogSetScreen(
+                        state = current,
+                        onBack = onBack,
+                        onDemo = { onDemo(current.exerciseId) },
+                        onSwap = { onSwap(current.draft.exerciseId) },
+                        onChoose = viewModel::choose,
+                        onSetType = viewModel::nextSetType,
+                        onWeight = viewModel::changeWeight,
+                        onReps = viewModel::changeReps,
+                        onSeconds = viewModel::changeSeconds,
+                        onRepsLeft = viewModel::changeRepsLeft,
+                        onStartTimer = viewModel::startTimer,
+                        onDiscardTime = viewModel::discardTime,
+                        onLog = viewModel::logSet,
+                    )
+                }
 
-            is LiveWorkoutState.Holding -> {
-                HoldScreen(current, onStop = viewModel::stopTimer)
-            }
+                is LiveWorkoutState.Holding -> {
+                    HoldScreen(current, onStop = viewModel::stopTimer)
+                }
 
-            is LiveWorkoutState.Resting -> {
-                RestScreen(
-                    state = current,
-                    onLess = { viewModel.changeRest(-15) },
-                    onMore = { viewModel.changeRest(15) },
-                    onSkip = viewModel::skipRest,
-                )
-            }
+                is LiveWorkoutState.Resting -> {
+                    RestScreen(
+                        state = current,
+                        onLess = { viewModel.changeRest(-15) },
+                        onMore = { viewModel.changeRest(15) },
+                        onSkip = viewModel::skipRest,
+                    )
+                }
 
-            is LiveWorkoutState.AllDone -> {
-                AllDoneScreen(current, onBack = onBack, onFinish = viewModel::finish)
+                is LiveWorkoutState.AllDone -> {
+                    AllDoneScreen(current, onBack = onBack, onFinish = viewModel::finish)
+                }
             }
         }
     }

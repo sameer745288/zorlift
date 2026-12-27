@@ -13,6 +13,9 @@ import java.text.DecimalFormat
 /** Given once for the whole app, because nearly every screen shows a weight. */
 val LocalUnits = staticCompositionLocalOf { Units() }
 
+/** Whether the numbers of a workout are larger than usual. */
+internal val LocalLargerNumbers = staticCompositionLocalOf { false }
+
 /** Leaves out decimals that say nothing: "72.5" and "20". */
 internal fun BigDecimal.short(): String = DecimalFormat("0.##").format(this)
 
