@@ -2,4 +2,6 @@
 <resources>
     <!-- Same as the bg token. Shown for a moment before the first frame is drawn. -->
     <color name="window_background">#F1F5EC</color>
+    <!-- Same as the acc token. -->
+    <color name="launcher_background">#CDEB7A</color>
 </resources>
