@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.profile
 
+import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.settings.Units
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -15,6 +16,13 @@ class FakeSettingsRepository(
 
     override suspend fun changeUnits(units: Units): Boolean {
         if (canSave) this.units.value = units
+        return canSave
+    }
+
+    override val lookAndFeel = MutableStateFlow(LookAndFeel())
+
+    override suspend fun changeLookAndFeel(lookAndFeel: LookAndFeel): Boolean {
+        if (canSave) this.lookAndFeel.value = lookAndFeel
         return canSave
     }
 

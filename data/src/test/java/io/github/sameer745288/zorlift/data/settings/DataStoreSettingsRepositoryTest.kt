@@ -4,6 +4,8 @@ import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import io.github.sameer745288.zorlift.domain.settings.LengthUnit
+import io.github.sameer745288.zorlift.domain.settings.Look
+import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
 import io.github.sameer745288.zorlift.domain.settings.Units
 import io.github.sameer745288.zorlift.domain.settings.WeightUnit
 import kotlinx.coroutines.flow.first
@@ -46,5 +48,23 @@ class DataStoreSettingsRepositoryTest {
 
             store.edit { it[stringPreferencesKey("weight_unit")] = "STONES" }
             assertEquals(pounds.copy(weights = WeightUnit.KILOGRAMS), settings.units.first())
+        }
+
+    @Test
+    fun `the look and feel is kept and goes into a backup`() =
+        runTest {
+            val file = folder.root.resolve("s.preferences_pb")
+            val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { file }
+            val settings = DataStoreSettingsRepository(store)
+            assertEquals(LookAndFeel(), settings.lookAndFeel.first())
+
+            val changed = LookAndFeel(Look.DARK, vibratesAfterRest = false, largerNumbers = true)
+            assertTrue(settings.changeLookAndFeel(changed))
+            assertEquals(changed, settings.lookAndFeel.first())
+
+            val backup = store.data.first().forBackup()
+            settings.changeLookAndFeel(LookAndFeel())
+            store.edit { it.restoreFrom(backup) }
+            assertEquals(changed, settings.lookAndFeel.first())
         }
 }

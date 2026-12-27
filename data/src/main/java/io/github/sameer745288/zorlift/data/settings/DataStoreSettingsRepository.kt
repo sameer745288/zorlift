@@ -8,6 +8,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.settings.Units
 import kotlinx.coroutines.flow.Flow
@@ -54,6 +55,25 @@ class DataStoreSettingsRepository internal constructor(
             it[SettingKeys.Lengths] = units.lengths.name
         }
 
+    override val lookAndFeel: Flow<LookAndFeel> =
+        settings.readable
+            .map {
+                val usual = LookAndFeel()
+                LookAndFeel(
+                    look = it.oneOf(SettingKeys.Look, usual.look),
+                    vibratesAfterRest =
+                        it[SettingKeys.VibratesAfterRest]?.toBooleanStrictOrNull() ?: usual.vibratesAfterRest,
+                    largerNumbers = it[SettingKeys.LargerNumbers]?.toBooleanStrictOrNull() ?: usual.largerNumbers,
+                )
+            }.distinctUntilChanged()
+
+    override suspend fun changeLookAndFeel(lookAndFeel: LookAndFeel): Boolean =
+        change {
+            it[SettingKeys.Look] = lookAndFeel.look.name
+            it[SettingKeys.VibratesAfterRest] = lookAndFeel.vibratesAfterRest.toString()
+            it[SettingKeys.LargerNumbers] = lookAndFeel.largerNumbers.toString()
+        }
+
     private suspend fun change(change: (MutablePreferences) -> Unit): Boolean =
         try {
             settings.edit(change)
@@ -68,9 +88,12 @@ internal object SettingKeys {
     val Weights = stringPreferencesKey("weight_unit")
     val Plates = stringPreferencesKey("plate_unit")
     val Lengths = stringPreferencesKey("length_unit")
+    val Look = stringPreferencesKey("look")
+    val VibratesAfterRest = stringPreferencesKey("vibrates_after_rest")
+    val LargerNumbers = stringPreferencesKey("larger_numbers")
 
     /** What moves to a new phone. A new setting has to be added here. */
-    val InBackup = listOf(Name, Weights, Plates, Lengths)
+    val InBackup = listOf(Name, Weights, Plates, Lengths, Look, VibratesAfterRest, LargerNumbers)
 }
 
 /** A name from a newer version of the app is the same as none. */

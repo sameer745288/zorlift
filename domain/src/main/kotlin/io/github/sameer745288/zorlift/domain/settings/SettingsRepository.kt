@@ -13,4 +13,9 @@ interface SettingsRepository {
 
     /** Returns false when nothing was saved. */
     suspend fun changeUnits(units: Units): Boolean
+
+    val lookAndFeel: Flow<LookAndFeel>
+
+    /** Returns false when nothing was saved. */
+    suspend fun changeLookAndFeel(lookAndFeel: LookAndFeel): Boolean
 }
