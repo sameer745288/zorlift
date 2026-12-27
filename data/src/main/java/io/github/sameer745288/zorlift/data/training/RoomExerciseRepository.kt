@@ -40,6 +40,9 @@ class RoomExerciseRepository internal constructor(
     override fun byId(id: String): Flow<Exercise?> =
         observe { exercises.byId(id)?.toExercise(exercises.muscles(id), catalogue.swaps[id].orEmpty()) }
 
+    /** After a restore, because a backup brings the exercises of its own time. */
+    suspend fun updateAgain() = catalogue.updateAgain()
+
     private fun <T> observe(read: suspend () -> T): Flow<T> =
         flow {
             catalogue.update()

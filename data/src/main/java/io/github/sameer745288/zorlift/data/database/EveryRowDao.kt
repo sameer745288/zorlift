@@ -1,9 +1,16 @@
 package io.github.sameer745288.zorlift.data.database
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Dao
 import androidx.room3.Query
 
 /** Reads whole tables the way the app does, to find values that it could not show. */
+internal data class RowCounts(
+    val workouts: Int,
+    val routines: Int,
+    @ColumnInfo("weigh_ins") val weighIns: Int,
+)
+
 @Dao
 internal interface EveryRowDao {
     @Query("SELECT * FROM exercise")
@@ -35,4 +42,14 @@ internal interface EveryRowDao {
 
     @Query("SELECT * FROM body_measurement")
     suspend fun measurements(): List<BodyMeasurementEntity>
+
+    /** Counted the same way as in a backup. */
+    @Query(
+        """
+        SELECT (SELECT COUNT(*) FROM workout_session WHERE ended_at IS NOT NULL) AS workouts,
+            (SELECT COUNT(*) FROM routine WHERE archived_at IS NULL) AS routines,
+            (SELECT COUNT(*) FROM body_measurement WHERE kind = 'WEIGHT') AS weigh_ins
+        """,
+    )
+    suspend fun counts(): RowCounts
 }

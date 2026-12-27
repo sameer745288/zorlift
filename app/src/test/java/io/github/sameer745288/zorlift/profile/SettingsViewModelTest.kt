@@ -1,12 +1,10 @@
 package io.github.sameer745288.zorlift.profile
 
 import io.github.sameer745288.zorlift.di.AppVersion
-import io.github.sameer745288.zorlift.domain.backup.BackupRepository
-import io.github.sameer745288.zorlift.domain.backup.SavedBackup
+import io.github.sameer745288.zorlift.domain.backup.BackupCounts
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
@@ -26,18 +24,7 @@ import java.time.ZoneOffset
 class SettingsViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val now = Instant.parse("2026-12-27T12:00:00Z")
-    private val destinations = mutableListOf<String>()
-    private var result = CompletableDeferred<SavedBackup?>()
-
-    private val backups =
-        object : BackupRepository {
-            override val lastBackup = MutableStateFlow<Instant?>(null)
-
-            override suspend fun save(destination: String): SavedBackup? {
-                destinations += destination
-                return result.await()
-            }
-        }
+    private val backups = FakeBackupRepository()
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -57,13 +44,16 @@ class SettingsViewModelTest {
             viewModel.backUp("b")
             runCurrent()
             assertEquals(BackupProgress.Saving, viewModel.state.value?.progress)
-            assertEquals("One at a time", listOf("a"), destinations)
+            assertEquals("One at a time", listOf("a"), backups.destinations)
 
-            result.complete(SavedBackup(workouts = 14, weighIns = 6))
+            backups.saving.complete(BackupCounts(workouts = 14, weighIns = 6))
             runCurrent()
-            assertEquals(BackupProgress.Saved(SavedBackup(14, 6)), viewModel.state.value?.progress)
+            assertEquals(
+                BackupProgress.Saved(BackupCounts(workouts = 14, weighIns = 6)),
+                viewModel.state.value?.progress,
+            )
 
-            result = CompletableDeferred<SavedBackup?>().apply { complete(null) }
+            backups.saving = CompletableDeferred<BackupCounts?>().apply { complete(null) }
             viewModel.backUp("c")
             runCurrent()
             assertEquals(BackupProgress.NotSaved, viewModel.state.value?.progress)

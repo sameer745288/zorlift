@@ -9,17 +9,16 @@ import androidx.room3.useReaderConnection
 import androidx.room3.useWriterConnection
 import io.github.sameer745288.zorlift.data.database.EveryRowDao
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.domain.backup.RestoreResult
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
 import java.time.DateTimeException
 
-enum class RestoreResult {
-    Done,
-
-    /** The backup holds something the app cannot use. Nothing was changed. */
-    Damaged,
-
-    /** The phone could not save it, for example because it is full. Nothing was changed. */
-    CouldNotSave,
-}
+/** So many rows at a time, with a chance to cancel in between. */
+private const val ROWS_AT_ONCE = 200
 
 class BackupRestorer(
     private val context: Context,
@@ -27,26 +26,37 @@ class BackupRestorer(
 ) {
     /**
      * Replaces everything in the database with [backup], or changes nothing at all.
-     * The backup is tried out in a separate database first.
+     * The backup is tried out in a separate database first, and [onTried] gets the rows that fit so far.
+     * It can be cancelled until [mayReplace] has been asked.
      */
-    suspend fun restore(backup: BackupResult.Good): RestoreResult {
+    suspend fun restore(
+        backup: BackupResult.Good,
+        onTried: (table: String, rows: List<JsonObject>) -> Unit = { _, _ -> },
+        mayReplace: () -> Boolean = { true },
+    ): RestoreResult {
         val tables = backup.tables.upgradedFrom(backup.manifest.databaseVersion)
-        if (!canBeUsed(tables)) return RestoreResult.Damaged
-        try {
-            database.replaceEverythingWith(tables)
-        } catch (_: SQLException) {
-            return RestoreResult.CouldNotSave
+        if (!canBeUsed(tables, onTried)) return RestoreResult.Damaged
+        if (!mayReplace()) return RestoreResult.Cancelled
+        return withContext(NonCancellable) {
+            try {
+                database.replaceEverythingWith(tables)
+                database.invalidationTracker.refreshAsync()
+                RestoreResult.Done
+            } catch (_: SQLException) {
+                RestoreResult.CouldNotSave
+            }
         }
-        database.invalidationTracker.refreshAsync()
-        return RestoreResult.Done
     }
 
-    private suspend fun canBeUsed(tables: BackupTables): Boolean {
+    private suspend fun canBeUsed(
+        tables: BackupTables,
+        onTried: (table: String, rows: List<JsonObject>) -> Unit,
+    ): Boolean {
         val trial = ZorliftDatabase.inMemory(context)
         return try {
             val names = trial.useReaderConnection { it.tableNames() }
             if (tables.keys != names.toSet()) return false
-            trial.replaceEverythingWith(tables)
+            trial.replaceEverythingWith(tables, onTried)
             names.forEach { ReadTable.getValue(it)(trial.everyRow()) }
             trial.everyRow().makesSense()
         } catch (_: SQLException) {
@@ -63,17 +73,30 @@ class BackupRestorer(
 }
 
 /** One transaction, so that a crash or a full disk in the middle leaves the old data in place. */
-private suspend fun ZorliftDatabase.replaceEverythingWith(tables: BackupTables) =
-    useWriterConnection { connection ->
-        connection.withTransaction(Transactor.SQLiteTransactionType.IMMEDIATE) { replaceEverythingWith(tables) }
-    }
+private suspend fun ZorliftDatabase.replaceEverythingWith(
+    tables: BackupTables,
+    onSaved: (table: String, rows: List<JsonObject>) -> Unit = { _, _ -> },
+) = useWriterConnection { connection ->
+    connection.withTransaction(
+        Transactor.SQLiteTransactionType.IMMEDIATE,
+    ) { replaceEverythingWith(tables, onSaved) }
+}
 
-private suspend fun PooledConnection.replaceEverythingWith(tables: BackupTables) {
+private suspend fun PooledConnection.replaceEverythingWith(
+    tables: BackupTables,
+    onSaved: (table: String, rows: List<JsonObject>) -> Unit,
+) {
     val order = tablesParentsFirst()
     // An exercise can be a copy of one further down the list. This checks such links at the end.
     executeSQL("PRAGMA defer_foreign_keys = ON")
     order.reversed().forEach { executeSQL("DELETE FROM `$it`") }
-    order.forEach { insertAll(it, tables.getValue(it)) }
+    order.forEach { table ->
+        tables.getValue(table).chunked(ROWS_AT_ONCE).forEach { rows ->
+            currentCoroutineContext().ensureActive()
+            insertAll(table, rows)
+            onSaved(table, rows)
+        }
+    }
 }
 
 /** Reading fails on an unknown name or a date that does not exist. A new table has to be added here. */

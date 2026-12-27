@@ -4,8 +4,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.di.AppVersion
+import io.github.sameer745288.zorlift.domain.backup.BackupCounts
 import io.github.sameer745288.zorlift.domain.backup.BackupRepository
-import io.github.sameer745288.zorlift.domain.backup.SavedBackup
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -25,7 +25,7 @@ sealed interface BackupProgress {
     data object Saving : BackupProgress
 
     data class Saved(
-        val backup: SavedBackup,
+        val backup: BackupCounts,
     ) : BackupProgress
 
     data object NotSaved : BackupProgress

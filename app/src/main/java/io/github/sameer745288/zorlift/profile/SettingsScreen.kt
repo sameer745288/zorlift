@@ -35,7 +35,7 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
-import io.github.sameer745288.zorlift.domain.backup.SavedBackup
+import io.github.sameer745288.zorlift.domain.backup.BackupCounts
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -139,7 +139,7 @@ private fun Result(
 ) { Text(text) }
 
 @Composable
-private fun savedText(backup: SavedBackup): String {
+private fun savedText(backup: BackupCounts): String {
     val workouts = pluralStringResource(R.plurals.backup_workouts, backup.workouts, backup.workouts)
     if (backup.weighIns == 0) return stringResource(R.string.backup_saved, workouts)
     val weighIns = pluralStringResource(R.plurals.backup_weigh_ins, backup.weighIns, backup.weighIns)

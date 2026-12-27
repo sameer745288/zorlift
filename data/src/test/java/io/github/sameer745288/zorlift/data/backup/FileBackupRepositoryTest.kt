@@ -8,7 +8,10 @@ import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.Workout
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.database.logFirstSet
-import io.github.sameer745288.zorlift.domain.backup.SavedBackup
+import io.github.sameer745288.zorlift.domain.backup.BackupCounts
+import io.github.sameer745288.zorlift.domain.backup.OpenedBackup
+import io.github.sameer745288.zorlift.domain.backup.RestoreProgress
+import io.github.sameer745288.zorlift.domain.backup.RestoreResult
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
@@ -34,7 +37,9 @@ class FileBackupRepositoryTest {
     @get:Rule
     val folder = TemporaryFolder()
 
-    private val db = ZorliftDatabase.inMemory(ApplicationProvider.getApplicationContext<Context>())
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val db = ZorliftDatabase.inMemory(context)
+    private var exerciseUpdates = 0
     private val files = mutableMapOf<String, ByteArrayOutputStream>()
     private var room = Int.MAX_VALUE
     private var isGone = false
@@ -49,9 +54,13 @@ class FileBackupRepositoryTest {
             val repository = repository()
             assertNull(repository.lastBackup.first())
 
-            assertEquals("The open workout is in the file, but not done", SavedBackup(0, 0), repository.save("a"))
+            assertEquals(
+                "The open workout is in the file, but not done",
+                BackupCounts(routines = 1),
+                repository.save("a"),
+            )
             db.workouts().finish(Workout.id, end = Now, now = Now)
-            assertEquals(SavedBackup(workouts = 1, weighIns = 0), repository.save("b"))
+            assertEquals(BackupCounts(workouts = 1, routines = 1), repository.save("b"))
             assertEquals(Now, repository.lastBackup.first())
             assertEquals(setOf("a", "b"), files.keys)
         }
@@ -74,8 +83,57 @@ class FileBackupRepositoryTest {
             assertNull(repository().save("a"))
         }
 
+    @Test
+    fun `a restore reports real counts and brings everything back`() =
+        runTest {
+            db.logFirstSet()
+            db.workouts().finish(Workout.id, end = Now, now = Now)
+            val repository = repository()
+            val counts = checkNotNull(repository.save("a"))
+            db.workouts().delete(Workout.id)
+            assertEquals(BackupCounts(routines = 1), repository.counts())
+
+            val backup = repository.open("a") as OpenedBackup.Ready
+            assertEquals(Now, backup.createdAt)
+            assertEquals(counts, backup.counts)
+            val progress = mutableListOf<RestoreProgress>()
+            assertEquals(RestoreResult.Done, repository.restore(backup, progress::add) { true })
+
+            assertEquals(counts, repository.counts())
+            assertEquals(RestoreProgress(percent = 100, done = counts), progress.last())
+            assertEquals(progress.sortedBy { it.percent }, progress)
+            assertEquals("Not before its set", 0, progress[progress.lastIndex - 1].done.workouts)
+            assertEquals(1, exerciseUpdates)
+        }
+
+    @Test
+    fun `a restore that was cancelled changes nothing`() =
+        runTest {
+            db.logFirstSet()
+            val repository = repository()
+            repository.save("a")
+            db.workouts().delete(Workout.id)
+            val backup = repository.open("a") as OpenedBackup.Ready
+
+            assertEquals(RestoreResult.Cancelled, repository.restore(backup, onProgress = {}) { false })
+            assertNull(db.workouts().session(Workout.id))
+            assertEquals(0, exerciseUpdates)
+        }
+
+    @Test
+    fun `a file that is something else is not opened`() =
+        runTest {
+            files["photo"] = ByteArrayOutputStream().apply { write(ByteArray(500) { 7 }) }
+            assertEquals(OpenedBackup.NotABackup, repository().open("photo"))
+            isGone = true
+            assertEquals(OpenedBackup.CannotOpen, repository().open("photo"))
+        }
+
     private fun TestScope.repository() =
         FileBackupRepository(
+            database = db,
+            restorer = BackupRestorer(context, db),
+            updateExercises = { exerciseUpdates++ },
             writer = BackupWriter(db, appVersion = "0.0.1", clock = Clock.fixed(Now, ZoneOffset.UTC)),
             documents = documents,
             settings =
@@ -97,7 +155,10 @@ class FileBackupRepositoryTest {
                 }
             }
 
-            override fun read(uri: String): InputStream = files.getValue(uri).toByteArray().inputStream()
+            override fun read(uri: String): InputStream {
+                if (isGone) throw IOException("Gone")
+                return files.getValue(uri).toByteArray().inputStream()
+            }
 
             override fun delete(uri: String) {
                 files -= uri

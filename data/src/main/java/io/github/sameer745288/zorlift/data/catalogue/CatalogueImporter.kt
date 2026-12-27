@@ -37,6 +37,12 @@ internal class CatalogueImporter(
             isDone = true
         }
 
+    /** For when something else has replaced the exercises. */
+    suspend fun updateAgain() {
+        mutex.withLock { isDone = false }
+        update()
+    }
+
     /** Writes only what is different, so a normal start changes nothing. History and archiving stay as they are. */
     private suspend fun save(
         exercise: CatalogueExercise,

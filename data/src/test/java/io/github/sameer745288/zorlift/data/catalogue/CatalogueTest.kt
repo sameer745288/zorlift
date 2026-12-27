@@ -16,6 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -71,6 +72,18 @@ class CatalogueTest {
             assertEquals("Archiving is the choice of the user", Now, bench.archivedAt)
             assertEquals(Now to later, bench.createdAt to bench.updatedAt)
             assertEquals(listOf(FirstSet), db.workouts().sets(FirstSet.sessionExerciseId))
+        }
+
+    @Test
+    fun `the library fills itself again after a restore`() =
+        runTest {
+            val repository = repository()
+            val before = repository.all.first()
+            db.exercises().muscles().forEach { db.exercises().deleteMuscles(it.exerciseId) }
+            assertNotEquals("One update is enough otherwise", before, repository.all.first())
+
+            repository.updateAgain()
+            assertEquals(before, repository.all.first())
         }
 
     @Test

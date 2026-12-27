@@ -45,7 +45,9 @@ object DataModule {
         database: ZorliftDatabase,
         clock: Clock,
         version: AppVersion,
-    ): BackupRepository = FileBackupRepository(context, BackupWriter(database, version.name, clock))
+        exercises: RoomExerciseRepository,
+    ): BackupRepository =
+        FileBackupRepository(context, database, BackupWriter(database, version.name, clock), exercises::updateAgain)
 
     @Provides
     fun version(
@@ -81,9 +83,12 @@ object DataModule {
 
     @Provides
     @Singleton
-    fun exercises(
+    fun roomExercises(
         @ApplicationContext context: Context,
         database: ZorliftDatabase,
         clock: Clock,
-    ): ExerciseRepository = RoomExerciseRepository(context, database, clock)
+    ): RoomExerciseRepository = RoomExerciseRepository(context, database, clock)
+
+    @Provides
+    fun exercises(room: RoomExerciseRepository): ExerciseRepository = room
 }
