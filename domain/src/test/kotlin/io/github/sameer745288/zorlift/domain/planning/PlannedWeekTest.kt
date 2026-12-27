@@ -1,0 +1,100 @@
+package io.github.sameer745288.zorlift.domain.planning
+
+import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Test
+import java.time.DayOfWeek
+import java.time.LocalDate
+
+class PlannedWeekTest {
+    private val monday = LocalDate.of(2026, 12, 21)
+    private val saturday = monday.plusDays(5)
+
+    /** The week from the design. */
+    private val plan =
+        Plan(
+            id = "ppl",
+            name = "Push pull legs",
+            startDate = LocalDate.of(2026, 11, 2),
+            weeks = null,
+            days =
+                mapOf(
+                    DayOfWeek.MONDAY to routine("Pull A"),
+                    DayOfWeek.WEDNESDAY to routine("Legs A"),
+                    DayOfWeek.THURSDAY to routine("Push B"),
+                    DayOfWeek.FRIDAY to routine("Pull B"),
+                    DayOfWeek.SATURDAY to routine("Push A"),
+                ),
+        )
+    private val done = listOf(done("Pull A", 0), done("Legs A", 2), done("Pull B", 4))
+
+    @Test
+    fun `a week shows what is done, what is not and what is today`() {
+        assertEquals(
+            listOf("Pull A DONE", "Legs A DONE", "Push B NOT_DONE", "Pull B DONE", "Push A TODAY"),
+            plan.shown(),
+        )
+        assertEquals(List(5) { "COMING" }, plan.week(monday.plusWeeks(1), done, saturday).map { it.status.name })
+    }
+
+    @Test
+    fun `a workout that was moved is only in its new week`() {
+        val moved = plan.copy(changes = listOf(PlanChange(monday.plusDays(3), newDate = monday.plusDays(7))))
+        assertEquals(listOf("Pull A DONE", "Legs A DONE", "Pull B DONE", "Push A TODAY"), moved.shown())
+        val next = moved.week(monday.plusWeeks(1), done, saturday).filter { it.date == monday.plusDays(7) }
+        assertEquals(listOf("Push B", "Pull A"), next.map { it.routine.name })
+    }
+
+    @Test
+    fun `a workout that was let go stays in its week`() {
+        val change = PlanChange(monday.plusDays(3), newDate = null)
+        assertEquals("Push B LET_GO", plan.copy(changes = listOf(change)).shown()[2])
+        val later = done + done("Push B", 5)
+        assertEquals("Done after all", "Push B DONE", plan.copy(changes = listOf(change)).shown(later)[2])
+    }
+
+    @Test
+    fun `the same routine on another day of the week counts, but only once`() {
+        val twice = plan.copy(days = mapOf(DayOfWeek.MONDAY to routine("Full"), DayOfWeek.THURSDAY to routine("Full")))
+        assertEquals(listOf("Full DONE", "Full NOT_DONE"), twice.shown(listOf(done("Full", 1))))
+        assertEquals(listOf("Full NOT_DONE", "Full DONE"), twice.shown(listOf(done("Full", 3))))
+        assertEquals(listOf("Full DONE", "Full DONE"), twice.shown(listOf(done("Full", 3), done("Full", 4))))
+    }
+
+    @Test
+    fun `nothing is planned before the start and after the last week`() {
+        val short = plan.copy(startDate = monday.plusDays(3), weeks = 1)
+        assertEquals(listOf("Push B NOT_DONE", "Pull B DONE", "Push A TODAY"), short.shown())
+        assertEquals(
+            listOf("Pull A", "Legs A"),
+            short.week(monday.plusWeeks(1), done, saturday).map { it.routine.name },
+        )
+        assertEquals(emptyList<PlannedWorkout>(), short.week(monday.plusWeeks(2), done, saturday))
+    }
+
+    @Test
+    fun `the free day is the first one without a workout`() {
+        assertEquals("Sunday", monday.plusDays(6), plan.freeDay(done, saturday))
+        assertEquals("Tuesday, because Sunday was used", monday.plusDays(8), plan.freeDay(done, monday.plusDays(7)))
+        assertEquals(
+            "Not today, that is done",
+            monday.plusDays(8),
+            plan.freeDay(done + done("Quick", 6), monday.plusDays(6)),
+        )
+        val full = plan.copy(days = DayOfWeek.entries.associateWith { routine("Full") })
+        assertNull(full.freeDay(done, saturday))
+        val letGo = full.copy(changes = listOf(PlanChange(monday.plusDays(6), newDate = null)))
+        assertEquals(monday.plusDays(6), letGo.freeDay(done, saturday))
+    }
+
+    private fun Plan.shown(workouts: List<FinishedWorkout> = done) =
+        week(monday, workouts, saturday).map { "${it.routine.name} ${it.status}" }
+
+    private fun routine(name: String) = PlannedRoutine(id = name, name = name)
+
+    private fun done(
+        routine: String,
+        day: Long,
+    ) = FinishedWorkout("$routine $day", routine, monday.plusDays(day), minutes = 50, sets = 16, routineId = routine)
+}

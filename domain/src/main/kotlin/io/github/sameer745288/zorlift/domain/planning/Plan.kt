@@ -1,0 +1,31 @@
+package io.github.sameer745288.zorlift.domain.planning
+
+import java.time.DayOfWeek
+import java.time.LocalDate
+
+/** The same week again and again. A single week can still differ, see [changes]. */
+data class Plan(
+    val id: String,
+    val name: String,
+    val startDate: LocalDate,
+    /** Null means until the user changes it. */
+    val weeks: Int?,
+    /** A day that is missing is a rest day. */
+    val days: Map<DayOfWeek, PlannedRoutine>,
+    val changes: List<PlanChange> = emptyList(),
+) {
+    fun covers(date: LocalDate): Boolean =
+        date >= startDate && (weeks == null || date < startDate.plusWeeks(weeks.toLong()))
+}
+
+data class PlannedRoutine(
+    val id: String,
+    val name: String,
+)
+
+/** What the user decided about one workout. The plan itself stays as it is. */
+data class PlanChange(
+    val originalDate: LocalDate,
+    /** Null when the user let the workout go. */
+    val newDate: LocalDate?,
+)

@@ -14,6 +14,8 @@ data class FinishedWorkout(
     val minutes: Int,
     /** Working sets, as in the summary of a workout. */
     val sets: Int,
+    /** Null without a routine, and once the routine is gone. */
+    val routineId: String? = null,
 )
 
 data class WorkoutWeek(
