@@ -7,6 +7,7 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -281,9 +282,16 @@ private fun SectionHeading(section: ExerciseSection) =
         ) {
             Icon(painterResource(section.equipment.icon), contentDescription = null, Modifier.size(18.dp))
         }
-        Text(stringResource(section.equipment.label), style = ZorliftType.section, modifier = Modifier.weight(1f))
-        val count = section.exercises.size
-        Text(pluralStringResource(R.plurals.library_count, count, count), color = ZorliftTheme.colors.mut)
+        // Large text puts the count below, because a narrow name would break in the middle of a word.
+        FlowRow(
+            modifier = Modifier.weight(1f),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(stringResource(section.equipment.label), style = ZorliftType.section)
+            val count = section.exercises.size
+            Text(pluralStringResource(R.plurals.library_count, count, count), color = ZorliftTheme.colors.mut)
+        }
     }
 
 @Composable
