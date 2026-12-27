@@ -11,6 +11,7 @@ import io.github.sameer745288.zorlift.domain.planning.Schedule
 import io.github.sameer745288.zorlift.domain.planning.comingUp
 import io.github.sameer745288.zorlift.domain.planning.freeDay
 import io.github.sameer745288.zorlift.domain.planning.week
+import io.github.sameer745288.zorlift.domain.reminders.ReminderRepository
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
 import io.github.sameer745288.zorlift.domain.training.weekStart
@@ -114,6 +115,7 @@ class PlannerViewModel
     constructor(
         private val plans: PlanRepository,
         history: HistoryRepository,
+        reminders: ReminderRepository,
         private val clock: Clock,
         private val saved: SavedStateHandle,
     ) : ViewModel() {
@@ -140,6 +142,13 @@ class PlannerViewModel
                     schedule.toWeek(workouts, today).copy(lastChange = lastChange, saveFailed = failed)
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+        /** Only once, and only when there is a plan to remind of. */
+        val asksAboutReminders: StateFlow<Boolean> =
+            combine(plans.schedule, reminders.hasAsked, reminders.choices) { schedule, hasAsked, choices ->
+                val today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
+                !hasAsked && choices.on.isEmpty() && (schedule.now(today) ?: schedule.next(today)) != null
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
         fun showMonth(isShown: Boolean) {
             saved[SHOWS_MONTH] = isShown

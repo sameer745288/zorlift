@@ -27,7 +27,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -70,10 +74,19 @@ fun PlannerScreen(
     onMakePlan: () -> Unit,
     onEditPlan: (planId: String) -> Unit,
     onAllPlans: () -> Unit,
+    onAskAboutReminders: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlannerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val asksAboutReminders by viewModel.asksAboutReminders.collectAsStateWithLifecycle()
+    var hasAsked by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(asksAboutReminders) {
+        if (asksAboutReminders && !hasAsked) {
+            hasAsked = true
+            onAskAboutReminders()
+        }
+    }
     Surface(modifier.fillMaxSize()) {
         Column(
             modifier =

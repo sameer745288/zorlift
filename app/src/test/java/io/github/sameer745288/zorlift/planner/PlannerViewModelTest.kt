@@ -4,9 +4,12 @@ import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.planning.Schedule
+import io.github.sameer745288.zorlift.domain.reminders.ReminderChoices
+import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.history.FakeHistoryRepository
 import io.github.sameer745288.zorlift.planner.PlannerRow.Kind
+import io.github.sameer745288.zorlift.reminders.FakeReminderRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -56,6 +59,8 @@ class PlannerViewModelTest {
                 FinishedWorkout("2", "Quick workout", monday.plusDays(1), minutes = 20, sets = 6),
             ),
         )
+
+    private val reminders = FakeReminderRepository()
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -199,8 +204,29 @@ class PlannerViewModelTest {
             assertEquals(PlannerState.NoPlan, open().state.value)
         }
 
+    @Test
+    fun `the first plan brings the question about reminders, once`() =
+        runTest(dispatcher) {
+            fun asks(): Boolean {
+                val viewModel = open()
+                backgroundScope.launch { viewModel.asksAboutReminders.collect {} }
+                runCurrent()
+                return viewModel.asksAboutReminders.value
+            }
+            assertTrue(asks())
+            plans.plan = null
+            assertFalse(asks())
+            plans.plan = plan.copy(startDate = monday.plusWeeks(1))
+            assertTrue(asks())
+            reminders.change(ReminderChoices(on = setOf(ReminderKind.WEIGH_IN)))
+            assertFalse("They are known already", asks())
+            reminders.change(ReminderChoices())
+            reminders.asked()
+            assertFalse(asks())
+        }
+
     private fun TestScope.open(): PlannerViewModel {
-        val viewModel = PlannerViewModel(plans, history, clock, SavedStateHandle())
+        val viewModel = PlannerViewModel(plans, history, reminders, clock, SavedStateHandle())
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

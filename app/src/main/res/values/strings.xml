@@ -388,6 +388,14 @@
     <string name="reminders_blocked_text">Notifications for Zorlift are off in Android settings. Your choices below are kept and start working once you allow them.</string>
     <string name="reminders_open_settings">Open phone settings</string>
     <string name="profile_reminders">Two a day at most</string>
+    <string name="ask_reminders_title">Want a nudge on training days?</string>
+    <string name="ask_reminders_text">Zorlift can remind you before a workout, on weigh-in day and when it is time for a backup.</string>
+    <string name="ask_reminders_two">Two a day at most</string>
+    <string name="ask_reminders_quiet">Quiet from 10 pm to 7 am</string>
+    <string name="ask_reminders_kind">No adverts and no guilt</string>
+    <string name="ask_reminders_android">Android will ask you to confirm next.</string>
+    <string name="ask_reminders_yes">Yes, remind me</string>
+    <string name="ask_reminders_no">Not now</string>
     <string name="plans_title">Workout plans</string>
     <!-- For example "Your plan now, week 3" -->
     <string name="plans_now">Your plan now, week %1$d</string>

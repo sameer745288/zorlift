@@ -40,6 +40,7 @@ import io.github.sameer745288.zorlift.profile.SettingsScreen
 import io.github.sameer745288.zorlift.profile.UnitsScreen
 import io.github.sameer745288.zorlift.progress.ProgressScreen
 import io.github.sameer745288.zorlift.progress.RecordsScreen
+import io.github.sameer745288.zorlift.reminders.AskAboutRemindersScreen
 import io.github.sameer745288.zorlift.reminders.RemindersScreen
 import io.github.sameer745288.zorlift.routine.RoutineEditorState
 import io.github.sameer745288.zorlift.routine.RoutineScreen
@@ -127,6 +128,9 @@ data class Settings(
 
 @Serializable
 data object ChooseReminders : NavKey
+
+@Serializable
+data object AskAboutReminders : NavKey
 
 @Serializable
 data object ChooseUnits : NavKey
@@ -322,6 +326,16 @@ private fun Screens(
                         onMakePlan = { backStack.open(WeeklyPlan, from = key) },
                         onEditPlan = { backStack.open(BuildPlan(it), from = key) },
                         onAllPlans = { backStack.open(Plans, from = key) },
+                        onAskAboutReminders = { backStack.open(AskAboutReminders, from = key) },
+                    )
+                }
+                entry<AskAboutReminders> { key ->
+                    AskAboutRemindersScreen(
+                        onYes = {
+                            backStack.open(ChooseReminders, from = key)
+                            backStack.remove(key)
+                        },
+                        onNo = { backStack.remove(key) },
                     )
                 }
                 entry<ChooseReminders> { key ->

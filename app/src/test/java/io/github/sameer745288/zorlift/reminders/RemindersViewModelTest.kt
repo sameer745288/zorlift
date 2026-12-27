@@ -97,6 +97,26 @@ class RemindersViewModelTest {
             assertEquals(setOf(ReminderKind.BACKUP), viewModel.now().choices.on)
         }
 
+    @Test
+    fun `yes turns everything on, and not now nothing`() =
+        runTest(dispatcher) {
+            val no = AskAboutRemindersViewModel(repository, notifications)
+            no.answer(isYes = false)
+            runCurrent()
+            assertEquals(false, no.answer.value)
+            assertTrue(repository.hasAsked.value)
+            assertTrue(
+                repository.choices.value.on
+                    .isEmpty(),
+            )
+
+            val yes = AskAboutRemindersViewModel(repository, notifications)
+            yes.answer(isYes = true)
+            runCurrent()
+            assertEquals(true, yes.answer.value)
+            assertEquals(ReminderKind.entries.toSet(), repository.choices.value.on)
+        }
+
     private fun TestScope.open(): RemindersViewModel {
         val viewModel = RemindersViewModel(repository, FakePlanRepository(), notifications, Clock.systemUTC())
         backgroundScope.launch { viewModel.state.collect {} }
