@@ -1,7 +1,13 @@
 package io.github.sameer745288.zorlift.navigation
 
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
 import androidx.navigation3.runtime.NavKey
@@ -9,9 +15,14 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.ZorliftTab
+import io.github.sameer745288.zorlift.designsystem.ZorliftTabBar
 import io.github.sameer745288.zorlift.exercise.ExerciseScreen
 import io.github.sameer745288.zorlift.exercise.LibraryScreen
 import io.github.sameer745288.zorlift.history.HistoryScreen
+import io.github.sameer745288.zorlift.profile.ProfileScreen
+import io.github.sameer745288.zorlift.profile.SettingsScreen
 import io.github.sameer745288.zorlift.routine.RoutineScreen
 import io.github.sameer745288.zorlift.workout.FinishedScreen
 import io.github.sameer745288.zorlift.workout.LiveWorkoutScreen
@@ -19,6 +30,7 @@ import io.github.sameer745288.zorlift.workout.RecoverScreen
 import io.github.sameer745288.zorlift.workout.SwapScreen
 import io.github.sameer745288.zorlift.workout.WorkoutHomeScreen
 import kotlinx.serialization.Serializable
+import io.github.sameer745288.zorlift.designsystem.R as DesignR
 
 @Serializable
 data object WorkoutHome : NavKey
@@ -28,6 +40,12 @@ data object Library : NavKey
 
 @Serializable
 data object History : NavKey
+
+@Serializable
+data object Profile : NavKey
+
+@Serializable
+data object Settings : NavKey
 
 @Serializable
 data class ExerciseDemo(
@@ -60,6 +78,58 @@ data class Recover(
 @Composable
 fun ZorliftNavigation(modifier: Modifier = Modifier) {
     val backStack = rememberNavBackStack(WorkoutHome)
+    val tab = backStack.lastOrNull()?.tab
+    // The colour behind the round corners of the tab bar.
+    Surface(modifier) {
+        Column {
+            Screens(
+                backStack = backStack,
+                modifier =
+                    Modifier.weight(1f).consumeWindowInsets(
+                        if (tab == null) WindowInsets() else WindowInsets.navigationBars,
+                    ),
+            )
+            if (tab != null) Tabs(tab, onSelect = backStack::switchTo)
+        }
+    }
+}
+
+private enum class Tab { WORKOUT, PROFILE }
+
+/** Null on a screen that needs the whole phone, such as a workout. */
+private val NavKey.tab: Tab?
+    get() =
+        when (this) {
+            WorkoutHome, Library, History -> Tab.WORKOUT
+            Profile, Settings -> Tab.PROFILE
+            else -> null
+        }
+
+@Composable
+private fun Tabs(
+    selected: Tab,
+    onSelect: (Tab) -> Unit,
+) = ZorliftTabBar(
+    tabs =
+        listOf(
+            ZorliftTab(stringResource(R.string.workout_title), DesignR.drawable.ic_tab_workout),
+            ZorliftTab(stringResource(R.string.profile_title), DesignR.drawable.ic_tab_profile),
+        ),
+    selected = selected.ordinal,
+    onSelect = { onSelect(Tab.entries[it]) },
+)
+
+/** Workout stays at the bottom, so that Back always leads there before it leaves the app. */
+private fun NavBackStack<NavKey>.switchTo(tab: Tab) {
+    while (size > 1) removeAt(lastIndex)
+    if (tab == Tab.PROFILE) add(Profile)
+}
+
+@Composable
+private fun Screens(
+    backStack: NavBackStack<NavKey>,
+    modifier: Modifier,
+) {
     NavDisplay(
         backStack = backStack,
         modifier = modifier,
@@ -90,6 +160,12 @@ fun ZorliftNavigation(modifier: Modifier = Modifier) {
                 }
                 entry<History> { key ->
                     HistoryScreen(onBack = { backStack.remove(key) })
+                }
+                entry<Profile> { key ->
+                    ProfileScreen(onSettings = { backStack.open(Settings, from = key) })
+                }
+                entry<Settings> { key ->
+                    SettingsScreen(onBack = { backStack.remove(key) })
                 }
                 entry<ExerciseDemo> { key ->
                     ExerciseScreen(exerciseId = key.exerciseId, onBack = { backStack.remove(key) })

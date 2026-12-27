@@ -294,4 +294,27 @@
     <string name="finished_spoken_time">%1$s, %2$s</string>
     <string name="finished_save">Save workout</string>
     <string name="finished_not_saved">This workout isn’t saved yet, but your sets are safe. Your phone may be full. Free some space, then try again.</string>
+
+    <string name="profile_title">Profile</string>
+    <string name="profile_settings">Settings and backup</string>
+    <string name="settings_title">Settings</string>
+    <string name="settings_version">Zorlift %1$s</string>
+    <string name="backup_title">Your data is yours</string>
+    <string name="backup_text">Everything is stored on this phone. Save a backup file before you change phones.</string>
+    <string name="backup_not_locked">Anyone who has the file can read it, so keep it somewhere private.</string>
+    <string name="backup_never">No backup yet</string>
+    <string name="backup_last">Last backup %1$s</string>
+    <string name="backup_now">Back up now</string>
+    <string name="backup_saving">Saving…</string>
+    <string name="backup_saved">Saved and checked, with %1$s.</string>
+    <string name="backup_saved_two">Saved and checked, with %1$s and %2$s.</string>
+    <string name="backup_failed">No backup was saved. Choose another place or free some space, then try again.</string>
+    <plurals name="backup_workouts">
+        <item quantity="one">%1$d workout</item>
+        <item quantity="other">%1$d workouts</item>
+    </plurals>
+    <plurals name="backup_weigh_ins">
+        <item quantity="one">%1$d weigh-in</item>
+        <item quantity="other">%1$d weigh-ins</item>
+    </plurals>
 </resources>

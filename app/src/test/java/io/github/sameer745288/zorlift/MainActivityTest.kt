@@ -116,6 +116,16 @@ class MainActivityTest {
         waitFor("1 min, 1 set")
     }
 
+    @Test
+    fun `the tabs lead to the settings and back`() {
+        tap("Profile")
+        waitFor("No backup yet")
+        tap("Settings and backup")
+        waitFor("Your data is yours")
+        tap("Workout")
+        waitFor("No routines yet")
+    }
+
     private fun tap(text: String) {
         waitFor(text)
         compose.onNodeWithText(text).performClick()

@@ -6,17 +6,25 @@ import dagger.Provides
 import dagger.hilt.InstallIn
 import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
+import io.github.sameer745288.zorlift.data.backup.BackupWriter
+import io.github.sameer745288.zorlift.data.backup.FileBackupRepository
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.training.RoomExerciseRepository
 import io.github.sameer745288.zorlift.data.training.RoomHistoryRepository
 import io.github.sameer745288.zorlift.data.training.RoomRoutineRepository
 import io.github.sameer745288.zorlift.data.training.RoomWorkoutRepository
+import io.github.sameer745288.zorlift.domain.backup.BackupRepository
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import java.time.Clock
 import javax.inject.Singleton
+
+/** Such as "0.1.0". */
+data class AppVersion(
+    val name: String,
+)
 
 @Module
 @InstallIn(SingletonComponent::class)
@@ -29,6 +37,26 @@ object DataModule {
     fun database(
         @ApplicationContext context: Context,
     ): ZorliftDatabase = ZorliftDatabase.open(context)
+
+    @Provides
+    @Singleton
+    fun backups(
+        @ApplicationContext context: Context,
+        database: ZorliftDatabase,
+        clock: Clock,
+        version: AppVersion,
+    ): BackupRepository = FileBackupRepository(context, BackupWriter(database, version.name, clock))
+
+    @Provides
+    fun version(
+        @ApplicationContext context: Context,
+    ): AppVersion =
+        AppVersion(
+            context.packageManager
+                .getPackageInfo(context.packageName, 0)
+                .versionName
+                .orEmpty(),
+        )
 
     @Provides
     @Singleton
