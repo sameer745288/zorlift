@@ -1,0 +1,243 @@
+package io.github.sameer745288.zorlift.reminders
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.content.Context
+import android.content.Intent
+import android.graphics.drawable.Icon
+import android.text.format.DateFormat
+import androidx.annotation.StringRes
+import dagger.hilt.android.qualifiers.ApplicationContext
+import io.github.sameer745288.zorlift.MainActivity
+import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
+import io.github.sameer745288.zorlift.domain.reminders.Reminder
+import io.github.sameer745288.zorlift.domain.reminders.ReminderChoices
+import io.github.sameer745288.zorlift.domain.reminders.ReminderFacts
+import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
+import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
+import io.github.sameer745288.zorlift.domain.training.RoutineExercise
+import io.github.sameer745288.zorlift.domain.training.RoutineRepository
+import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
+import io.github.sameer745288.zorlift.history.format
+import io.github.sameer745288.zorlift.short
+import io.github.sameer745288.zorlift.symbolText
+import kotlinx.coroutines.flow.first
+import java.time.Duration
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+import java.time.format.DateTimeFormatter
+import javax.inject.Inject
+import javax.inject.Singleton
+
+@Singleton
+class ReminderNotifications
+    @Inject
+    constructor(
+        @param:ApplicationContext private val context: Context,
+        private val routines: RoutineRepository,
+        private val workouts: WorkoutRepository,
+        private val settings: SettingsRepository,
+    ) {
+        private val manager = checkNotNull(context.getSystemService(NotificationManager::class.java))
+
+        init {
+            // From the start, so that the phone's settings can list them.
+            manager.createNotificationChannels(
+                Channel.entries.map {
+                    NotificationChannel(it.id, context.getString(it.title), NotificationManager.IMPORTANCE_DEFAULT)
+                },
+            )
+        }
+
+        /** The user can turn off everything in the phone's settings, or only one channel. */
+        fun isBlocked(kind: ReminderKind): Boolean =
+            !manager.areNotificationsEnabled() ||
+                manager.getNotificationChannel(kind.channel.id)?.importance == NotificationManager.IMPORTANCE_NONE
+
+        fun remove(kind: ReminderKind) = manager.cancel(kind.name, ID)
+
+        suspend fun show(
+            reminder: Reminder,
+            now: LocalDateTime,
+            facts: ReminderFacts,
+            canAskAgain: Boolean,
+        ) {
+            val message =
+                when (reminder.kind) {
+                    ReminderKind.WORKOUT -> workout(checkNotNull(reminder.routine), now, facts.choices) ?: return
+                    ReminderKind.BACKUP -> backup(facts.lastBackup, now.toLocalDate())
+                    ReminderKind.WEIGH_IN -> weighIn()
+                }
+            val builder =
+                builder(reminder.kind, message.title, message.text)
+                    .setContentIntent(open(arrival = null))
+                    .setAutoCancel(true)
+                    // It must not lie there until tomorrow, when it is no longer true.
+                    .setTimeoutAfter(Duration.between(now, now.toLocalDate().atTime(LocalTime.MAX)).toMillis())
+            if (facts.choices.hidesNumbers) {
+                builder
+                    .setVisibility(Notification.VISIBILITY_PRIVATE)
+                    .setPublicVersion(builder(reminder.kind, message.publicTitle, message.publicText).build())
+            } else {
+                builder.setVisibility(Notification.VISIBILITY_PUBLIC)
+            }
+            when (reminder.kind) {
+                ReminderKind.WORKOUT -> {
+                    builder.button(R.string.reminder_start, open(Arrival.START_WORKOUT))
+                    if (!reminder.isSecond && canAskAgain) {
+                        val again = ReminderReceiver.intent(context, ReminderReceiver.IN_AN_HOUR)
+                        builder.button(R.string.reminder_in_an_hour, again)
+                    }
+                    val notToday = ReminderReceiver.intent(context, ReminderReceiver.NOT_TODAY)
+                    builder.button(R.string.reminder_not_today, notToday)
+                }
+
+                ReminderKind.BACKUP -> {
+                    builder.button(R.string.reminder_back_up, open(Arrival.BACK_UP))
+                }
+
+                ReminderKind.WEIGH_IN -> {
+                    builder.button(R.string.reminder_add_weight, open(Arrival.ADD_WEIGHT))
+                }
+            }
+            manager.notify(reminder.kind.name, ID, builder.build())
+        }
+
+        private fun builder(
+            kind: ReminderKind,
+            title: String,
+            text: String?,
+        ) = Notification
+            .Builder(context, kind.channel.id)
+            .setSmallIcon(R.drawable.ic_notification)
+            .setColor(context.getColor(R.color.notification))
+            .setCategory(Notification.CATEGORY_REMINDER)
+            .setContentTitle(title)
+            .setContentText(text)
+            .setStyle(Notification.BigTextStyle().bigText(text))
+
+        private fun Notification.Builder.button(
+            @StringRes text: Int,
+            intent: PendingIntent,
+        ) = addAction(Notification.Action.Builder(null as Icon?, context.getString(text), intent).build())
+
+        /** Null when the routine is gone. */
+        private suspend fun workout(
+            planned: PlannedRoutine,
+            now: LocalDateTime,
+            choices: ReminderChoices,
+        ): Message? {
+            val routine = routines.byId(planned.id) ?: return null
+            val first = routine.exercises.firstOrNull() ?: return null
+            val resources = context.resources
+            val minutes = estimatedMinutes(routine.sets)
+            val size =
+                context.getString(
+                    R.string.reminder_workout_size,
+                    resources.getQuantityString(
+                        R.plurals.library_count,
+                        routine.exercises.size,
+                        routine.exercises.size,
+                    ),
+                    resources.getQuantityString(R.plurals.minutes, minutes, minutes),
+                )
+            val firstText = context.getString(R.string.reminder_first, first.name)
+            // Many phones show the whole text on the lock screen whatever an app asks for, so the weight is left out.
+            val weight = if (choices.hidesNumbers) null else first.weight()
+            val firstWithWeight = weight?.let { context.getString(R.string.reminder_first_at, first.name, it) }
+            val today = context.getString(R.string.reminder_workout_today, planned.name)
+            return Message(
+                title =
+                    if (now.toLocalTime() < choices.workoutTime) {
+                        context.getString(R.string.reminder_workout_at, planned.name, choices.workoutTime.text(context))
+                    } else {
+                        today
+                    },
+                text = "$size ${firstWithWeight ?: firstText}",
+                publicTitle = today,
+                publicText = firstText,
+            )
+        }
+
+        /** The weight of the first set last time, or else what the user wants to start with. */
+        private suspend fun RoutineExercise.weight(): String? {
+            if (!usesWeight) return null
+            val last = workouts.lastTime(exerciseId).firstOrNull()?.weightGrams ?: targets.startWeightGrams
+            val grams = last?.takeIf { it > 0 } ?: return null
+            val unit = settings.units.first().weights
+            val number = unit.numberOf(grams.toLong(), decimals = 2).short()
+            return context.getString(R.string.number_and_unit, number, context.getString(unit.symbolText))
+        }
+
+        private fun backup(
+            last: LocalDate?,
+            today: LocalDate,
+        ): Message {
+            val title = context.getString(R.string.reminder_backup)
+            val date =
+                last?.format(
+                    if (last.year == today.year) "dMMMM" else "dMMMMyyyy",
+                    context.resources.configuration.locales[0],
+                )
+            val text =
+                if (date == null) {
+                    context.getString(R.string.reminder_backup_never)
+                } else {
+                    context.getString(R.string.reminder_backup_last, date)
+                }
+            return Message(title, text, publicTitle = title, publicText = null)
+        }
+
+        private fun weighIn(): Message {
+            val title = context.getString(R.string.reminder_weigh_in)
+            val text = context.getString(R.string.reminder_weigh_in_text)
+            return Message(title, text, publicTitle = title, publicText = text)
+        }
+
+        /** Opens the app where the user left it, or where a button leads. */
+        private fun open(arrival: Arrival?): PendingIntent {
+            val intent =
+                Intent(context, MainActivity::class.java)
+                    .setAction(arrival?.name ?: Intent.ACTION_MAIN)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            if (arrival == null) intent.addCategory(Intent.CATEGORY_LAUNCHER)
+            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            return PendingIntent.getActivity(context, 0, intent, flags)
+        }
+
+        private companion object {
+            /** The kind is the tag, so each kind has one notification. */
+            const val ID = 1
+        }
+    }
+
+private class Message(
+    val title: String,
+    val text: String,
+    /** For a lock screen that hides what is private. */
+    val publicTitle: String,
+    val publicText: String?,
+)
+
+private enum class Channel(
+    val id: String,
+    @param:StringRes val title: Int,
+) {
+    TRAINING("training", R.string.reminders_training),
+    BODY_AND_BACKUP("body_and_backup", R.string.reminders_body),
+}
+
+private val ReminderKind.channel: Channel
+    get() = if (this == ReminderKind.WORKOUT) Channel.TRAINING else Channel.BODY_AND_BACKUP
+
+/** As the phone shows the time, for example "6:30 pm" or "18:30". */
+internal fun LocalTime.text(context: Context): String {
+    val parts = if (DateFormat.is24HourFormat(context)) "Hm" else "hma"
+    val locale = context.resources.configuration.locales[0]
+    return format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, parts), locale))
+}

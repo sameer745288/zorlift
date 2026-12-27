@@ -1,0 +1,73 @@
+package io.github.sameer745288.zorlift.reminders
+
+import androidx.navigation3.runtime.NavKey
+import io.github.sameer745288.zorlift.domain.planning.Plan
+import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
+import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
+import io.github.sameer745288.zorlift.history.FakeHistoryRepository
+import io.github.sameer745288.zorlift.navigation.Body
+import io.github.sameer745288.zorlift.navigation.LiveWorkout
+import io.github.sameer745288.zorlift.navigation.Recover
+import io.github.sameer745288.zorlift.navigation.Settings
+import io.github.sameer745288.zorlift.planner.FakePlanRepository
+import io.github.sameer745288.zorlift.workout.StartWorkout
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Before
+import org.junit.Test
+import java.time.Clock
+import java.time.LocalDate
+import java.time.ZoneId
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class ArrivalViewModelTest {
+    private val dispatcher = StandardTestDispatcher()
+    private val today = LocalDate.of(2026, 12, 21)
+    private val history = FakeHistoryRepository()
+    private val workouts = FakeWorkoutRepository()
+    private val plan =
+        Plan("plan", "Plan", today, weeks = null, days = mapOf(today.dayOfWeek to PlannedRoutine("push", "Push A")))
+
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun `a button starts the workout of today once`() =
+        runTest(dispatcher) {
+            val zone = ZoneId.systemDefault()
+            val clock = Clock.fixed(today.atTime(18, 0).atZone(zone).toInstant(), zone)
+            val viewModel = ArrivalViewModel(FakePlanRepository(plan), history, StartWorkout(workouts), clock)
+            val screens = mutableListOf<NavKey>()
+            backgroundScope.launch { viewModel.screens.collect(screens::add) }
+
+            fun arrive(arrival: Arrival): NavKey? {
+                screens.clear()
+                viewModel.arrive(arrival)
+                runCurrent()
+                return screens.singleOrNull()
+            }
+            assertEquals(LiveWorkout, arrive(Arrival.START_WORKOUT))
+            assertEquals("push", workouts.live.value?.routineId)
+            assertEquals(Recover(wasClosed = false), arrive(Arrival.START_WORKOUT))
+
+            workouts.live.value = null
+            history.workouts.value =
+                listOf(FinishedWorkout("1", "Push A", today, minutes = 50, sets = 12, routineId = "push"))
+            assertEquals("It is done already", null, arrive(Arrival.START_WORKOUT))
+            assertEquals(null, workouts.live.value)
+
+            assertEquals(Body(startsAdding = true), arrive(Arrival.ADD_WEIGHT))
+            assertEquals(Settings(), arrive(Arrival.BACK_UP))
+        }
+}

@@ -6,6 +6,7 @@ import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -48,6 +49,7 @@ import io.github.sameer745288.zorlift.workout.PickExerciseScreen
 import io.github.sameer745288.zorlift.workout.RecoverScreen
 import io.github.sameer745288.zorlift.workout.SwapScreen
 import io.github.sameer745288.zorlift.workout.WorkoutHomeScreen
+import kotlinx.coroutines.flow.Flow
 import kotlinx.serialization.Serializable
 import io.github.sameer745288.zorlift.designsystem.R as DesignR
 
@@ -176,10 +178,19 @@ data class Recover(
 fun ZorliftNavigation(
     /** Only looked at when the app opens. */
     isNew: Boolean,
+    /** Screens that something outside the app asks for, such as a reminder. */
+    arrivals: Flow<NavKey>,
     modifier: Modifier = Modifier,
 ) {
     // One call for both, or the screens would start over as soon as the user is no longer new.
     val backStack = rememberNavBackStack(*if (isNew) arrayOf(Home, Welcome) else arrayOf(Home))
+    LaunchedEffect(arrivals) {
+        arrivals.collect {
+            // On top of whatever is open, because that can hold something unsaved.
+            backStack.remove(it)
+            backStack.add(it)
+        }
+    }
     val tab = backStack.lastOrNull()?.tab
     // The colour behind the round corners of the tab bar.
     Surface(modifier) {

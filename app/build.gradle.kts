@@ -169,8 +169,12 @@ androidComponents {
                 group = "verification"
                 description = "Checks the release manifest against the allowed permissions."
                 mergedManifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
+                allowed.addAll(
+                    "android.permission.POST_NOTIFICATIONS",
+                    "android.permission.RECEIVE_BOOT_COMPLETED",
+                    "android.permission.VIBRATE",
+                )
                 // AndroidX adds this one. It is private to the app and gives access to nothing.
-                allowed.add("android.permission.VIBRATE")
                 allowed.add(variant.applicationId.map { "$it.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" })
             }
         tasks.named("check") { dependsOn(checkPermissions) }

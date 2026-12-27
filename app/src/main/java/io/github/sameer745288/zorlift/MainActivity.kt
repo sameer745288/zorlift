@@ -1,6 +1,7 @@
 package io.github.sameer745288.zorlift
 
 import android.app.UiModeManager
+import android.content.Intent
 import android.graphics.Color
 import android.os.Build
 import android.os.Bundle
@@ -15,17 +16,29 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import dagger.hilt.android.AndroidEntryPoint
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.domain.settings.Look
 import io.github.sameer745288.zorlift.navigation.ZorliftNavigation
+import io.github.sameer745288.zorlift.reminders.Arrival
+import io.github.sameer745288.zorlift.reminders.ArrivalViewModel
+import io.github.sameer745288.zorlift.reminders.Reminders
+import kotlinx.coroutines.launch
+import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     private val viewModel: MainViewModel by viewModels()
+    private val arrivals: ArrivalViewModel by viewModels()
+
+    @Inject
+    lateinit var reminders: Reminders
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) arrive(intent)
+        lifecycleScope.launch { reminders.keepUpToDate() }
         enableEdgeToEdge()
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()
@@ -48,9 +61,20 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalUnits provides current.units,
                     LocalLargerNumbers provides current.lookAndFeel.largerNumbers,
-                ) { ZorliftNavigation(isNew = current.isNew) }
+                ) { ZorliftNavigation(isNew = current.isNew, arrivals.screens) }
             }
         }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        arrive(intent)
+    }
+
+    /** A start from the list of recent apps repeats the old intent, and that must not start a second workout. */
+    private fun arrive(intent: Intent) {
+        if (intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0) return
+        Arrival.entries.firstOrNull { it.name == intent.action }?.let(arrivals::arrive)
     }
 
     /** Android draws the first moment of a start by itself, and would do that in the look of the phone. */

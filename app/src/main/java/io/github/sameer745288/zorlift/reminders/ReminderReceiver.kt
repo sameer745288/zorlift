@@ -1,0 +1,64 @@
+package io.github.sameer745288.zorlift.reminders
+
+import android.app.PendingIntent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import javax.inject.Inject
+
+/** Works without opening the app: for the alarm, the buttons of a reminder, and whatever makes Android forget alarms. */
+@AndroidEntryPoint
+class ReminderReceiver : BroadcastReceiver() {
+    @Inject
+    lateinit var reminders: Reminders
+
+    override fun onReceive(
+        context: Context,
+        intent: Intent,
+    ) {
+        val work: suspend () -> Unit =
+            when (intent.action) {
+                IN_AN_HOUR -> reminders::askAgain
+
+                NOT_TODAY -> reminders::notToday
+
+                SHOW,
+                Intent.ACTION_BOOT_COMPLETED,
+                Intent.ACTION_MY_PACKAGE_REPLACED,
+                Intent.ACTION_TIME_CHANGED,
+                Intent.ACTION_TIMEZONE_CHANGED,
+                -> reminders::showDue
+
+                else -> return
+            }
+        val result = goAsync()
+        CoroutineScope(Dispatchers.Default).launch {
+            try {
+                work()
+            } finally {
+                result.finish()
+            }
+        }
+    }
+
+    companion object {
+        const val SHOW = "show"
+        const val IN_AN_HOUR = "in_an_hour"
+        const val NOT_TODAY = "not_today"
+
+        fun intent(
+            context: Context,
+            action: String,
+        ): PendingIntent =
+            PendingIntent.getBroadcast(
+                context,
+                0,
+                Intent(context, ReminderReceiver::class.java).setAction(action),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+            )
+    }
+}

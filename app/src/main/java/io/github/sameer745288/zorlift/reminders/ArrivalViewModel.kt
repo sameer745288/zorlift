@@ -1,0 +1,64 @@
+package io.github.sameer745288.zorlift.reminders
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import androidx.navigation3.runtime.NavKey
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.planning.PlanRepository
+import io.github.sameer745288.zorlift.domain.planning.PlannedStatus
+import io.github.sameer745288.zorlift.domain.planning.nextUp
+import io.github.sameer745288.zorlift.domain.training.HistoryRepository
+import io.github.sameer745288.zorlift.navigation.Body
+import io.github.sameer745288.zorlift.navigation.LiveWorkout
+import io.github.sameer745288.zorlift.navigation.Recover
+import io.github.sameer745288.zorlift.navigation.Settings
+import io.github.sameer745288.zorlift.workout.StartResult
+import io.github.sameer745288.zorlift.workout.StartWorkout
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.ZoneId
+import javax.inject.Inject
+
+/** Where a button of a reminder leads. */
+enum class Arrival { START_WORKOUT, ADD_WEIGHT, BACK_UP }
+
+@HiltViewModel
+class ArrivalViewModel
+    @Inject
+    constructor(
+        private val plans: PlanRepository,
+        private val history: HistoryRepository,
+        private val startWorkout: StartWorkout,
+        private val clock: Clock,
+    ) : ViewModel() {
+        private val ready = Channel<NavKey>(Channel.CONFLATED)
+
+        /** The screens to open, one after the other. */
+        val screens: Flow<NavKey> = ready.receiveAsFlow()
+
+        fun arrive(arrival: Arrival) {
+            viewModelScope.launch {
+                when (arrival) {
+                    Arrival.START_WORKOUT -> startToday()
+                    Arrival.ADD_WEIGHT -> Body(startsAdding = true)
+                    Arrival.BACK_UP -> Settings()
+                }?.let { ready.send(it) }
+            }
+        }
+
+        /** Null leaves the user where the app opens, for example when the workout has been done since. */
+        private suspend fun startToday(): NavKey? {
+            val today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
+            val next = plans.schedule.first().nextUp(history.workouts.first(), today)
+            if (next?.status != PlannedStatus.TODAY) return null
+            return when (startWorkout(next.routine.id)) {
+                StartResult.STARTED -> LiveWorkout
+                StartResult.ALREADY_OPEN -> Recover(wasClosed = false)
+                StartResult.NOT_SAVED -> null
+            }
+        }
+    }

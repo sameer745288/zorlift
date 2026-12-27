@@ -349,6 +349,27 @@
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
+    <!-- For example "Push A at 6:30 pm" -->
+    <string name="reminder_workout_at">%1$s at %2$s</string>
+    <string name="reminder_workout_today">%1$s today</string>
+    <!-- For example "5 exercises, about 55 minutes." -->
+    <string name="reminder_workout_size">%1$s, about %2$s.</string>
+    <string name="reminder_first">%1$s is first.</string>
+    <!-- For example "Bench press is first, at 72.5 kg." -->
+    <string name="reminder_first_at">%1$s is first, at %2$s.</string>
+    <string name="reminder_start">Start now</string>
+    <string name="reminder_in_an_hour">In an hour</string>
+    <string name="reminder_not_today">Not today</string>
+    <string name="reminder_weigh_in">Weigh-in day</string>
+    <string name="reminder_weigh_in_text">Before breakfast is best. One day up or down means little.</string>
+    <string name="reminder_add_weight">Add weight</string>
+    <string name="reminder_backup">Time for a backup</string>
+    <!-- For example "Your last one was on 20 December." -->
+    <string name="reminder_backup_last">Your last one was on %1$s.</string>
+    <string name="reminder_backup_never">Your training is only on this phone so far.</string>
+    <string name="reminder_back_up">Back up now</string>
+    <string name="reminders_training">Training</string>
+    <string name="reminders_body">Body and backup</string>
     <string name="plans_title">Workout plans</string>
     <!-- For example "Your plan now, week 3" -->
     <string name="plans_now">Your plan now, week %1$d</string>

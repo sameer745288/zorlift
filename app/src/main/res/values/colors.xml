@@ -2,6 +2,8 @@
 <resources>
     <!-- Same as the bg token. Shown for a moment before the first frame is drawn. -->
     <color name="window_background">#F1F5EC</color>
+    <!-- Same as the hi token. Android writes on it in white. -->
+    <color name="notification">#2F6B4A</color>
     <!-- Same as the acc token. -->
     <color name="launcher_background">#CDEB7A</color>
     <color name="splash_background">@color/launcher_background</color>
