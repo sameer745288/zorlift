@@ -53,7 +53,7 @@ class ReorderableColumnTest {
                     moves += from to to
                     items = items.toMutableList().apply { add(to, removeAt(from)) }
                 },
-            ) { _, item, handle -> Text(item, handle.size(50.dp)) }
+            ) { order, index, handle -> Text(order[index], handle.size(50.dp)) }
         }
 
     private fun drag(

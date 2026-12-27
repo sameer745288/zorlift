@@ -22,7 +22,7 @@ import kotlin.math.abs
 /**
  * A short list that the user can put in another order.
  *
- * Give the modifier that [row] receives to its handle. Also offer a menu, because dragging does not work with a
+ * [row] receives the list in its current order, so that it can look at its neighbours. Give the modifier to its handle. Also offer a menu, because dragging does not work with a
  * screen reader. [onMove] is called once, when the finger lifts.
  */
 @Composable
@@ -31,7 +31,7 @@ fun <T> ReorderableColumn(
     key: (T) -> String,
     onMove: (from: Int, to: Int) -> Unit,
     modifier: Modifier = Modifier,
-    row: @Composable (index: Int, item: T, handle: Modifier) -> Unit,
+    row: @Composable (items: List<T>, index: Int, handle: Modifier) -> Unit,
 ) {
     var order by remember(items) { mutableStateOf(items) }
     var dragged by remember { mutableStateOf<String?>(null) }
@@ -83,7 +83,7 @@ fun <T> ReorderableColumn(
                         .onSizeChanged { heights[id] = it.height }
                         .zIndex(if (isDragged) 1f else 0f)
                         .graphicsLayer { translationY = if (isDragged) offset else 0f },
-                ) { row(index, item, handle) }
+                ) { row(order, index, handle) }
             }
         }
     }

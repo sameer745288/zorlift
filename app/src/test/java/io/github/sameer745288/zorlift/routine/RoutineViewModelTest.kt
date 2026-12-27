@@ -63,6 +63,7 @@ class RoutineViewModelTest {
                     listOf(
                         exercise("bench", EquipmentGroup.BARBELL),
                         exercise("curl", EquipmentGroup.DUMBBELLS),
+                        exercise("press", EquipmentGroup.BARBELL),
                     ),
                 )
 
@@ -118,6 +119,39 @@ class RoutineViewModelTest {
             viewModel.changeTargets(bench.id, Targets(sets = 5))
             viewModel.removeExercise(curl.id)
             assertEquals(5, viewModel.now.routine.sets)
+        }
+
+    @Test
+    fun `a superset stays together until one of its exercises is removed`() =
+        runTest(dispatcher) {
+            val viewModel = viewModel(null)
+            viewModel.add(listOf("press"))
+            viewModel.add(listOf("curl", "bench"), asSuperset = true)
+            runCurrent()
+            val order = {
+                viewModel.now.routine.exercises
+                    .joinToString(" ") { it.exerciseId }
+            }
+            viewModel.move(1, 0)
+            assertEquals("curl bench press", order())
+            viewModel.turnSuperset(1)
+            assertEquals("bench curl press", order())
+            assertEquals(
+                listOf(1, 1, null),
+                viewModel.now.routine.exercises
+                    .map { it.supersetGroup },
+            )
+
+            viewModel.removeExercise(
+                viewModel.now.routine.exercises
+                    .first()
+                    .id,
+            )
+            assertEquals(
+                listOf(null, null),
+                viewModel.now.routine.exercises
+                    .map { it.supersetGroup },
+            )
         }
 
     @Test

@@ -17,6 +17,9 @@ fun <T> List<T>.blocks(group: (T) -> Int?): List<List<T>> =
 
 val Routine.blocks: List<List<RoutineExercise>> get() = exercises.blocks { it.supersetGroup }
 
+/** Inside a superset there is no rest, only after its last exercise. */
+fun Routine.hasRestAfter(exercise: RoutineExercise): Boolean = blocks.any { it.last().id == exercise.id }
+
 fun Routine.withBlockMoved(
     from: Int,
     to: Int,

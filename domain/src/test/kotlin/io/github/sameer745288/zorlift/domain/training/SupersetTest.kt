@@ -71,6 +71,7 @@ class SupersetTest {
         assertEquals("bench pushdown raise", turned.order())
         assertEquals(listOf(90, 0, 75), turned.exercises.map { it.targets.restSeconds })
 
+        assertEquals(listOf(true, false, true), routine.exercises.map(routine::hasRestAfter))
         assertEquals(3, routine.withSupersetSplit(1).blocks.size)
         assertEquals(listOf(null, null), routine.without("raise").exercises.map { it.supersetGroup })
         assertEquals(2, routine.nextSupersetGroup())

@@ -36,6 +36,8 @@ fun PickerScreen(
     routine: Routine,
     onBack: () -> Unit,
     onAdd: (exerciseIds: List<String>) -> Unit,
+    /** Picks exactly two. */
+    forSuperset: Boolean = false,
     viewModel: LibraryViewModel = hiltViewModel(),
 ) {
     // In the order of the taps, because that is the order they are added in.
@@ -48,7 +50,11 @@ fun PickerScreen(
         ExerciseList(
             viewModel = viewModel,
             chosen = chosen.toSet(),
-            onExercise = { id -> chosen = if (id in chosen) chosen - id else chosen + id },
+            onExercise = { id ->
+                val more = if (id in chosen) chosen - id else chosen + id
+                // A third tap takes the place of the first one.
+                chosen = if (forSuperset) more.takeLast(2) else more
+            },
             modifier = Modifier.weight(1f),
         ) {
             Column(Modifier.padding(horizontal = Spacing.screenEdge)) {
@@ -81,13 +87,14 @@ fun PickerScreen(
             Box(Modifier.navigationBarsPadding().padding(horizontal = Spacing.screenEdge, vertical = Spacing.l)) {
                 MainButton(
                     text =
-                        if (chosen.isEmpty()) {
-                            stringResource(R.string.picker_choose)
-                        } else {
-                            pluralStringResource(R.plurals.picker_add, chosen.size, chosen.size)
+                        when {
+                            forSuperset && chosen.size < 2 -> stringResource(R.string.picker_choose_two)
+                            forSuperset -> stringResource(R.string.routine_add_superset)
+                            chosen.isEmpty() -> stringResource(R.string.picker_choose)
+                            else -> pluralStringResource(R.plurals.picker_add, chosen.size, chosen.size)
                         },
                     onClick = { onAdd(chosen) },
-                    enabled = chosen.isNotEmpty(),
+                    enabled = if (forSuperset) chosen.size == 2 else chosen.isNotEmpty(),
                     large = true,
                     modifier = Modifier.fillMaxWidth(),
                 )

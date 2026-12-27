@@ -30,6 +30,7 @@ import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.STANDARD_BAR_GRAMS
 import io.github.sameer745288.zorlift.domain.training.Targets
+import io.github.sameer745288.zorlift.domain.training.hasRestAfter
 import io.github.sameer745288.zorlift.workout.TIME_STEP_SECONDS
 import io.github.sameer745288.zorlift.workout.clock
 
@@ -97,9 +98,11 @@ fun TargetsScreen(
                         targets = targets.withRepsMax(targets.repsMax + it)
                     }
                 }
-                HorizontalDivider(color = ZorliftTheme.colors.line)
-                Line(R.string.targets_rest, clock(targets.restSeconds)) {
-                    targets = targets.withRest(targets.restSeconds + it * REST_STEP_SECONDS)
+                if (routine.hasRestAfter(exercise)) {
+                    HorizontalDivider(color = ZorliftTheme.colors.line)
+                    Line(R.string.targets_rest, clock(targets.restSeconds)) {
+                        targets = targets.withRest(targets.restSeconds + it * REST_STEP_SECONDS)
+                    }
                 }
                 if (exercise.usesWeight) {
                     HorizontalDivider(color = ZorliftTheme.colors.line)

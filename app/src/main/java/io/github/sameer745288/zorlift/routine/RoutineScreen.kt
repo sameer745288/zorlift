@@ -1,12 +1,12 @@
 package io.github.sameer745288.zorlift.routine
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -60,7 +61,6 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
-import io.github.sameer745288.zorlift.MoveMenuItems
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.QuietButton
@@ -75,6 +75,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
+import io.github.sameer745288.zorlift.domain.training.blocks
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
 import io.github.sameer745288.zorlift.routine.RoutineEditorState.Page
 import io.github.sameer745288.zorlift.workout.clock
@@ -101,7 +102,17 @@ fun RoutineScreen(
 
             Page.Picker -> {
                 BackHandler(onBack = toOverview)
-                PickerScreen(current.routine, onBack = toOverview, onAdd = viewModel::add)
+                PickerScreen(current.routine, onBack = toOverview, onAdd = { viewModel.add(it) })
+            }
+
+            Page.SupersetPicker -> {
+                BackHandler(onBack = toOverview)
+                PickerScreen(
+                    routine = current.routine,
+                    onBack = toOverview,
+                    onAdd = { viewModel.add(it, asSuperset = true) },
+                    forSuperset = true,
+                )
             }
 
             is Page.ForTargets -> {
@@ -178,12 +189,11 @@ private fun Overview(
                 color = ZorliftTheme.colors.mut,
                 modifier = Modifier.padding(top = Spacing.s),
             )
-            ExerciseCard(routine, viewModel)
+            ExerciseCards(routine, viewModel)
         }
-        QuietButton(
-            text = stringResource(R.string.routine_add_exercise),
-            onClick = { viewModel.open(Page.Picker) },
-            modifier = Modifier.fillMaxWidth().padding(top = Spacing.l, bottom = Spacing.l),
+        AddButtons(
+            onExercise = { viewModel.open(Page.Picker) },
+            onSuperset = { viewModel.open(Page.SupersetPicker) },
         )
     }
 
@@ -276,35 +286,121 @@ private fun NameField(
     HorizontalDivider(thickness = 2.dp, color = ZorliftTheme.colors.line)
 }
 
+/** Side by side, or below each other when large text needs the width. */
 @Composable
-private fun ExerciseCard(
+private fun AddButtons(
+    onExercise: () -> Unit,
+    onSuperset: () -> Unit,
+) {
+    val exercise = stringResource(R.string.routine_add_exercise)
+    val superset = stringResource(R.string.routine_add_superset)
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(Modifier.padding(vertical = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            QuietButton(exercise, onExercise, Modifier.fillMaxWidth())
+            QuietButton(superset, onSuperset, Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(Modifier.padding(vertical = Spacing.l), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            QuietButton(exercise, onExercise, Modifier.weight(1f))
+            QuietButton(superset, onSuperset, Modifier.weight(1f))
+        }
+    }
+}
+
+/** Ordinary exercises that follow each other share a white card. Every superset has a blue one. */
+@Composable
+private fun ExerciseCards(
     routine: Routine,
     viewModel: RoutineViewModel,
+) = ReorderableColumn(
+    items = routine.blocks,
+    key = { it.first().id },
+    onMove = viewModel::move,
+    modifier = Modifier.padding(top = 16.dp),
+) { blocks, index, handle ->
+    val block = blocks[index]
+    val group = block.first().supersetGroup
+    val onOpen = { exercise: RoutineExercise -> viewModel.open(Page.ForTargets(exercise.id)) }
+    val up = R.string.move_up to { viewModel.move(index, index - 1) }
+    val down = R.string.move_down to { viewModel.move(index, index + 1) }
+    val moves = listOfNotNull(up.takeIf { index > 0 }, down.takeIf { index < blocks.lastIndex })
+    if (group != null && block.size > 1) {
+        Superset(
+            exercises = block,
+            handle = handle,
+            onOpen = onOpen,
+            menu = { exercise ->
+                moves +
+                    listOf(
+                        R.string.superset_turn to { viewModel.turnSuperset(group) },
+                        R.string.superset_split to { viewModel.splitSuperset(group) },
+                        R.string.remove to { viewModel.removeExercise(exercise.id) },
+                    )
+            },
+            modifier = Modifier.padding(top = if (index > 0) Spacing.m else 0.dp),
+        )
+    } else {
+        val startsCard = index == 0 || blocks[index - 1].size > 1
+        val endsCard = index == blocks.lastIndex || blocks[index + 1].size > 1
+        val exercise = block.first()
+        Surface(
+            shape = cardPart(startsCard, endsCard),
+            color = ZorliftTheme.colors.card,
+            modifier = Modifier.padding(top = if (startsCard && index > 0) Spacing.m else 0.dp),
+        ) {
+            Column(Modifier.padding(top = if (startsCard) 6.dp else 0.dp, bottom = if (endsCard) 6.dp else 0.dp)) {
+                if (!startsCard) {
+                    HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+                }
+                ExerciseRow(
+                    exercise = exercise,
+                    rest = restText(exercise.targets.restSeconds),
+                    handle = handle,
+                    onClick = { onOpen(exercise) },
+                    menu = moves + (R.string.remove to { viewModel.removeExercise(exercise.id) }),
+                )
+            }
+        }
+    }
+}
+
+private fun cardPart(
+    isTop: Boolean,
+    isBottom: Boolean,
+): Shape {
+    val top = if (isTop) Radius.cardLarge else 0.dp
+    val bottom = if (isBottom) Radius.cardLarge else 0.dp
+    return RoundedCornerShape(topStart = top, topEnd = top, bottomStart = bottom, bottomEnd = bottom)
+}
+
+@Composable
+private fun Superset(
+    exercises: List<RoutineExercise>,
+    handle: Modifier,
+    onOpen: (RoutineExercise) -> Unit,
+    menu: (RoutineExercise) -> List<Pair<Int, () -> Unit>>,
+    modifier: Modifier,
 ) = Surface(
     shape = RoundedCornerShape(Radius.cardLarge),
-    color = ZorliftTheme.colors.card,
-    modifier = Modifier.padding(top = 16.dp),
+    color = ZorliftTheme.colors.water,
+    contentColor = ZorliftTheme.colors.ink,
+    modifier = modifier,
 ) {
-    ReorderableColumn(
-        items = routine.exercises,
-        key = { it.id },
-        onMove = viewModel::move,
-        modifier = Modifier.padding(vertical = 6.dp),
-    ) { index, exercise, handle ->
-        // The background hides the rows below while this one is dragged over them.
-        Column(Modifier.background(ZorliftTheme.colors.card)) {
-            if (index >
-                0
-            ) {
-                HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
-            }
+    Column(Modifier.padding(top = Spacing.l, bottom = 4.dp)) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xl).semantics(mergeDescendants = true) {},
+            horizontalArrangement = Arrangement.SpaceBetween,
+        ) {
+            Text(stringResource(R.string.superset), fontWeight = FontWeight.SemiBold)
+            Text(stringResource(R.string.superset_no_rest))
+        }
+        exercises.forEach { exercise ->
             ExerciseRow(
                 exercise = exercise,
+                rest = if (exercise == exercises.last()) restText(exercise.targets.restSeconds) else null,
                 handle = handle,
-                onClick = { viewModel.open(Page.ForTargets(exercise.id)) },
-                onMoveUp = { viewModel.move(index, index - 1) }.takeIf { index > 0 },
-                onMoveDown = { viewModel.move(index, index + 1) }.takeIf { index < routine.exercises.lastIndex },
-                onRemove = { viewModel.removeExercise(exercise.id) },
+                onClick = { onOpen(exercise) },
+                menu = menu(exercise),
             )
         }
     }
@@ -313,11 +409,10 @@ private fun ExerciseCard(
 @Composable
 private fun ExerciseRow(
     exercise: RoutineExercise,
+    rest: String?,
     handle: Modifier,
     onClick: () -> Unit,
-    onMoveUp: (() -> Unit)?,
-    onMoveDown: (() -> Unit)?,
-    onRemove: () -> Unit,
+    menu: List<Pair<Int, () -> Unit>>,
 ) = Row(
     modifier =
         Modifier
@@ -340,24 +435,24 @@ private fun ExerciseRow(
     ) {
         Icon(painterResource(R.drawable.ic_handle), contentDescription = null, tint = ZorliftTheme.colors.mut)
         ZorliftMenu(menuOpen, onDismiss = { menuOpen = false }) {
-            MoveMenuItems(onMoveUp, onMoveDown, onDone = { menuOpen = false })
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.remove)) },
-                onClick = {
-                    menuOpen = false
-                    onRemove()
-                },
-            )
+            menu.forEach { (text, action) ->
+                DropdownMenuItem(
+                    text = { Text(stringResource(text)) },
+                    onClick = {
+                        menuOpen = false
+                        action()
+                    },
+                )
+            }
         }
     }
     val largeText = LocalDensity.current.fontScale > 1.3f
-    val rest = restText(exercise.targets.restSeconds)
     Column(Modifier.weight(1f).padding(vertical = Spacing.s)) {
         Text(exercise.name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
         Text(exercise.setsAndGoal(), color = ZorliftTheme.colors.mut)
-        if (largeText) Text(rest, color = ZorliftTheme.colors.mut)
+        if (largeText && rest != null) Text(rest, color = ZorliftTheme.colors.mut)
     }
-    if (!largeText) Text(rest, color = ZorliftTheme.colors.mut)
+    if (!largeText && rest != null) Text(rest, color = ZorliftTheme.colors.mut)
 }
 
 @Composable

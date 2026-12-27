@@ -13,8 +13,13 @@ import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.Targets
-import io.github.sameer745288.zorlift.domain.training.moved
+import io.github.sameer745288.zorlift.domain.training.blocks
+import io.github.sameer745288.zorlift.domain.training.nextSupersetGroup
 import io.github.sameer745288.zorlift.domain.training.usesWeight
+import io.github.sameer745288.zorlift.domain.training.withBlockMoved
+import io.github.sameer745288.zorlift.domain.training.withSupersetSplit
+import io.github.sameer745288.zorlift.domain.training.withSupersetTurned
+import io.github.sameer745288.zorlift.domain.training.without
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -41,6 +46,11 @@ data class RoutineEditorState(
 
         data object Picker : Page {
             private fun readResolve(): Any = Picker
+        }
+
+        /** Picks two exercises that are done in turn. */
+        data object SupersetPicker : Page {
+            private fun readResolve(): Any = SupersetPicker
         }
 
         data class ForTargets(
@@ -77,13 +87,17 @@ class RoutineViewModel
 
         fun rename(name: String) = edit { it.copy(name = name.take(MAX_NAME)) }
 
+        /** A superset moves as one, so these are places in [Routine.blocks]. */
         fun move(
             from: Int,
             to: Int,
-        ) = edit { if (to in it.exercises.indices) it.copy(exercises = it.exercises.moved(from, to)) else it }
+        ) = edit { it.withBlockMoved(from, to) }
 
-        fun removeExercise(id: String) =
-            edit { routine -> routine.copy(exercises = routine.exercises.filterNot { it.id == id }) }
+        fun removeExercise(id: String) = edit { it.without(id) }
+
+        fun turnSuperset(group: Int) = edit { it.withSupersetTurned(group) }
+
+        fun splitSuperset(group: Int) = edit { it.withSupersetSplit(group) }
 
         fun changeTargets(
             id: String,
@@ -95,7 +109,10 @@ class RoutineViewModel
         fun open(page: RoutineEditorState.Page) = update { it.copy(page = page) }
 
         /** Adds the exercises at the end, in the order they were chosen. */
-        fun add(exerciseIds: List<String>) {
+        fun add(
+            exerciseIds: List<String>,
+            asSuperset: Boolean = false,
+        ) {
             viewModelScope.launch {
                 val all = exercises.all.first().associateBy { it.id }
                 val new =
@@ -109,7 +126,10 @@ class RoutineViewModel
                             usesWeight = usesWeight(it.logType, it.loadType),
                         )
                     }
-                edit { it.copy(exercises = it.exercises + new) }
+                edit { routine ->
+                    val group = if (asSuperset) routine.nextSupersetGroup() else null
+                    routine.copy(exercises = routine.exercises + new.map { it.copy(supersetGroup = group) })
+                }
                 open(RoutineEditorState.Page.Overview)
             }
         }

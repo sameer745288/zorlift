@@ -185,6 +185,11 @@
     <string name="routine_rest">Rest %1$s</string>
     <string name="routine_no_rest">No rest</string>
     <string name="routine_add_exercise">Add exercise</string>
+    <string name="routine_add_superset">Add superset</string>
+    <string name="superset">Superset</string>
+    <string name="superset_no_rest">No rest between these</string>
+    <string name="superset_turn">Do them the other way round</string>
+    <string name="superset_split">Split the superset</string>
     <string name="routine_save">Save routine</string>
     <string name="routine_needs_name">Give it a name first</string>
     <string name="routine_needs_exercise">Add an exercise first</string>
@@ -200,6 +205,7 @@
     <string name="picker_title">Add to %1$s</string>
     <string name="picker_title_no_name">Add exercises</string>
     <string name="picker_choose">Choose an exercise</string>
+    <string name="picker_choose_two">Choose two exercises</string>
     <plurals name="picker_add">
         <item quantity="one">Add %1$d exercise</item>
         <item quantity="other">Add %1$d exercises</item>
