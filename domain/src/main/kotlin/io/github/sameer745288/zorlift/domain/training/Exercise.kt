@@ -25,6 +25,16 @@ data class Exercise(
     val tip: String?,
     /** The animated figure. The user's own exercises have none. */
     val demoId: String?,
+    /** The logged weight is for one hand. */
+    val perHand: Boolean = false,
+    /** What can take its place, closest first. */
+    val swaps: List<Swap> = emptyList(),
+)
+
+data class Swap(
+    val exerciseId: String,
+    /** Written by hand for this pair, such as "The same push with no equipment." */
+    val reason: String,
 )
 
 /** False for a push-up or a plank, where there is no weight to fill in. */

@@ -2,6 +2,7 @@ package io.github.sameer745288.zorlift.data.catalogue
 
 import androidx.room3.withWriteTransaction
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.domain.training.Swap
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
@@ -20,6 +21,10 @@ internal class CatalogueImporter(
     private val mutex = Mutex()
     private var isDone = false
 
+    /** Never stored, because they only change with the app. Empty before the first [update]. */
+    var swaps: Map<String, List<Swap>> = emptyMap()
+        private set
+
     /** Does its work once. After a failure the next call tries again. */
     suspend fun update() =
         mutex.withLock {
@@ -28,6 +33,7 @@ internal class CatalogueImporter(
             database.withWriteTransaction {
                 catalogue.exercises.forEachIndexed { position, exercise -> save(exercise, position) }
             }
+            swaps = catalogue.exercises.associate { it.id to it.swaps.map { swap -> Swap(swap.id, swap.why) } }
             isDone = true
         }
 

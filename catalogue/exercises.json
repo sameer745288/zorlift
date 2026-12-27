@@ -20,6 +20,28 @@
         "Push the floor away until your arms are straight."
       ],
       "tip": "Hips sagging? Put your hands on a bench or do them on your knees.",
+      "swaps": [
+        {
+          "id": "machine-chest-press",
+          "why": "The same push, with a weight you can set."
+        },
+        {
+          "id": "bench-press",
+          "why": "The same push lying down, with a bar."
+        },
+        {
+          "id": "dips",
+          "why": "Harder. You lift your whole body."
+        },
+        {
+          "id": "dumbbell-fly",
+          "why": "Works the chest with little help from the arms."
+        },
+        {
+          "id": "cable-fly",
+          "why": "Keeps the chest working from start to finish."
+        }
+      ],
       "demo": "push-up",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -45,6 +67,20 @@
         "Push up until your arms are straight."
       ],
       "tip": "Too hard? Do them on your knees and keep your body straight.",
+      "swaps": [
+        {
+          "id": "close-grip-bench-press",
+          "why": "The same push, with a weight you can set."
+        },
+        {
+          "id": "triceps-pushdown",
+          "why": "Works the triceps alone. Easy to make lighter."
+        },
+        {
+          "id": "overhead-extension",
+          "why": "One dumbbell is enough."
+        }
+      ],
       "demo": "close-grip-push-up",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -70,6 +106,28 @@
         "Hold for a second, then lower slowly."
       ],
       "tip": "Small lifts are enough. Look at the floor to keep your neck relaxed.",
+      "swaps": [
+        {
+          "id": "band-row",
+          "why": "Light and easy to set up. Adds your biceps."
+        },
+        {
+          "id": "one-arm-row",
+          "why": "One side at a time, with a bench to lean on."
+        },
+        {
+          "id": "lat-pulldown",
+          "why": "Seated, with a weight you can set."
+        },
+        {
+          "id": "barbell-row",
+          "why": "Much heavier. Your lower back holds you still."
+        },
+        {
+          "id": "pull-up",
+          "why": "Much harder. You lift your whole body."
+        }
+      ],
       "demo": "superman",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -95,6 +153,24 @@
         "Push through your whole foot and stand up."
       ],
       "tip": "New to squats? Sit down to a chair and stand up again.",
+      "swaps": [
+        {
+          "id": "split-squat",
+          "why": "Harder, because one leg does most of the work."
+        },
+        {
+          "id": "dumbbell-lunge",
+          "why": "A step instead of a squat, with a weight."
+        },
+        {
+          "id": "leg-press",
+          "why": "Seated, with a weight you can set."
+        },
+        {
+          "id": "back-squat",
+          "why": "The same movement with a bar on your back."
+        }
+      ],
       "demo": "bodyweight-squat",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -120,6 +196,24 @@
         "Push through your front foot to stand. Finish one side, then swap."
       ],
       "tip": "Wobbly? Hold a wall and set your feet wider apart.",
+      "swaps": [
+        {
+          "id": "dumbbell-lunge",
+          "why": "Closest match. You step, and hold a weight."
+        },
+        {
+          "id": "bodyweight-squat",
+          "why": "Easier, because both legs share the work."
+        },
+        {
+          "id": "leg-press",
+          "why": "Seated, so you do not need to balance."
+        },
+        {
+          "id": "back-squat",
+          "why": "Heavier, with both legs at once."
+        }
+      ],
       "demo": "split-squat",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -145,6 +239,16 @@
         "Squeeze your glutes at the top, then lower slowly."
       ],
       "tip": "Stop when your body is straight. Going higher only bends your back.",
+      "swaps": [
+        {
+          "id": "kettlebell-swing",
+          "why": "Faster and standing, with a weight."
+        },
+        {
+          "id": "deadlift",
+          "why": "Much heavier. Your back works too."
+        }
+      ],
       "demo": "glute-bridge",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -170,6 +274,20 @@
         "Push back up until your arms are straight."
       ],
       "tip": "Tight hamstrings? Bend your knees a little.",
+      "swaps": [
+        {
+          "id": "arnold-press",
+          "why": "The same push overhead, with a weight you can set."
+        },
+        {
+          "id": "kettlebell-press",
+          "why": "The same push overhead, one weight at a time."
+        },
+        {
+          "id": "overhead-press",
+          "why": "The same push overhead, with a bar."
+        }
+      ],
       "demo": "pike-push-up",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -194,6 +312,16 @@
         "Squeeze your belly and glutes, and keep breathing."
       ],
       "tip": "Stop when your hips start to sag. A short, good hold counts more.",
+      "swaps": [
+        {
+          "id": "mountain-climber",
+          "why": "The same position, with moving legs."
+        },
+        {
+          "id": "hanging-knee-raise",
+          "why": "Harder. You count reps instead of seconds."
+        }
+      ],
       "demo": "plank",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -218,6 +346,16 @@
         "Swap legs at a steady pace."
       ],
       "tip": "Keep your hips low and your hands under your shoulders.",
+      "swaps": [
+        {
+          "id": "plank",
+          "why": "The same position, held still."
+        },
+        {
+          "id": "hanging-knee-raise",
+          "why": "Slower and harder. You count reps instead of seconds."
+        }
+      ],
       "demo": "mountain-climber",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -247,6 +385,28 @@
         "Breathe out and press up until your arms are straight."
       ],
       "tip": "Training alone? Leave the collars off, or use the safety bars.",
+      "swaps": [
+        {
+          "id": "machine-chest-press",
+          "why": "Closest match. Easier to set up when you train alone."
+        },
+        {
+          "id": "push-up",
+          "why": "The same push with no equipment."
+        },
+        {
+          "id": "dips",
+          "why": "A heavy push with your own body weight."
+        },
+        {
+          "id": "dumbbell-fly",
+          "why": "Uses the same bench, with much lighter weights."
+        },
+        {
+          "id": "cable-fly",
+          "why": "No bench needed. Start much lighter."
+        }
+      ],
       "demo": "bench-press",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -276,6 +436,20 @@
         "Press up until your arms are straight."
       ],
       "tip": "Don’t bring your hands closer than your shoulders. It strains the wrists.",
+      "swaps": [
+        {
+          "id": "close-grip-push-up",
+          "why": "The same push with no equipment."
+        },
+        {
+          "id": "triceps-pushdown",
+          "why": "No bench needed. Start much lighter."
+        },
+        {
+          "id": "overhead-extension",
+          "why": "One dumbbell is enough. Start much lighter."
+        }
+      ],
       "demo": "close-grip-bench-press",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -303,6 +477,28 @@
         "Lower it slowly until your arms are straight."
       ],
       "tip": "If your body swings up with every rep, use less weight.",
+      "swaps": [
+        {
+          "id": "one-arm-row",
+          "why": "Closest match. The bench holds you up."
+        },
+        {
+          "id": "band-row",
+          "why": "The same pull with only a band."
+        },
+        {
+          "id": "lat-pulldown",
+          "why": "You pull down instead of towards you."
+        },
+        {
+          "id": "pull-up",
+          "why": "No weights. You lift your whole body."
+        },
+        {
+          "id": "superman",
+          "why": "No equipment, and much lighter."
+        }
+      ],
       "demo": "barbell-row",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -331,6 +527,16 @@
         "Push the floor away and stand up tall with the bar close to your legs."
       ],
       "tip": "Don’t round your back or pull with a jerk. Take the slack out first.",
+      "swaps": [
+        {
+          "id": "kettlebell-swing",
+          "why": "Lighter and faster, with the same bend at the hips."
+        },
+        {
+          "id": "glute-bridge",
+          "why": "No equipment, and much lighter."
+        }
+      ],
       "demo": "deadlift",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -358,6 +564,12 @@
         "Stop when your hamstrings feel tight, then stand up again."
       ],
       "tip": "Keep the knees only slightly bent. This is a hip move, not a squat.",
+      "swaps": [
+        {
+          "id": "leg-curl",
+          "why": "Lying or seated, with no load on your back."
+        }
+      ],
       "demo": "romanian-deadlift",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -386,6 +598,24 @@
         "Push through your whole foot and stand up."
       ],
       "tip": "Heels lifting? Go a little less deep, or stand a little wider.",
+      "swaps": [
+        {
+          "id": "leg-press",
+          "why": "Closest match for heavy sets. No bar on your back."
+        },
+        {
+          "id": "dumbbell-lunge",
+          "why": "One leg at a time, so lighter weights are enough."
+        },
+        {
+          "id": "split-squat",
+          "why": "No equipment. One leg does most of the work."
+        },
+        {
+          "id": "bodyweight-squat",
+          "why": "The same movement without a weight."
+        }
+      ],
       "demo": "back-squat",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -413,6 +643,20 @@
         "Finish with the bar over your head, then lower it slowly."
       ],
       "tip": "Don’t lean back to help. Squeeze your glutes to stay upright.",
+      "swaps": [
+        {
+          "id": "arnold-press",
+          "why": "Closest match. Each arm lifts its own weight."
+        },
+        {
+          "id": "kettlebell-press",
+          "why": "The same push with a kettlebell. Start lighter."
+        },
+        {
+          "id": "pike-push-up",
+          "why": "No equipment. Your body is the weight."
+        }
+      ],
       "demo": "overhead-press",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -441,6 +685,7 @@
         "Press up until your arms are straight above your shoulders."
       ],
       "tip": "A steeper bench turns this into a shoulder press.",
+      "swaps": [],
       "demo": "incline-dumbbell-press",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -468,6 +713,28 @@
         "Bring them back together as if you were hugging a tree."
       ],
       "tip": "Go light, and don’t let your elbows drop far below the bench.",
+      "swaps": [
+        {
+          "id": "cable-fly",
+          "why": "Closest match. The pull stays even all the way."
+        },
+        {
+          "id": "machine-chest-press",
+          "why": "Adds your triceps, so you can go heavier."
+        },
+        {
+          "id": "push-up",
+          "why": "No equipment. Adds your triceps."
+        },
+        {
+          "id": "bench-press",
+          "why": "Heavier, with help from your triceps."
+        },
+        {
+          "id": "dips",
+          "why": "A harder push that also works your triceps."
+        }
+      ],
       "demo": "dumbbell-fly",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -496,6 +763,28 @@
         "Lower it until your arm is straight. Finish one side, then swap."
       ],
       "tip": "Keep your shoulders level instead of twisting your body.",
+      "swaps": [
+        {
+          "id": "barbell-row",
+          "why": "Closest match, with both arms at once."
+        },
+        {
+          "id": "band-row",
+          "why": "The same pull with only a band."
+        },
+        {
+          "id": "lat-pulldown",
+          "why": "You pull down instead of towards you."
+        },
+        {
+          "id": "pull-up",
+          "why": "No weights. You lift your whole body."
+        },
+        {
+          "id": "superman",
+          "why": "No equipment, and much lighter."
+        }
+      ],
       "demo": "one-arm-row",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -523,6 +812,24 @@
         "Push off your front foot to come back."
       ],
       "tip": "Don’t let your front knee fall inwards. Point it at your toes.",
+      "swaps": [
+        {
+          "id": "split-squat",
+          "why": "Closest match, with no equipment and no step."
+        },
+        {
+          "id": "back-squat",
+          "why": "Heavier, with both legs at once."
+        },
+        {
+          "id": "leg-press",
+          "why": "Seated, so you do not need to balance."
+        },
+        {
+          "id": "bodyweight-squat",
+          "why": "Easier, because both legs share the work."
+        }
+      ],
       "demo": "dumbbell-lunge",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -549,6 +856,7 @@
         "Lower them slowly."
       ],
       "tip": "If you have to swing, the weight is too heavy.",
+      "swaps": [],
       "demo": "lateral-raise",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -576,6 +884,20 @@
         "Reverse the same path on the way down."
       ],
       "tip": "Turn smoothly through the whole press, not all at the start.",
+      "swaps": [
+        {
+          "id": "overhead-press",
+          "why": "Closest match, with both hands on one bar."
+        },
+        {
+          "id": "kettlebell-press",
+          "why": "The same push without the turn."
+        },
+        {
+          "id": "pike-push-up",
+          "why": "No equipment. Your body is the weight."
+        }
+      ],
       "demo": "arnold-press",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -602,6 +924,12 @@
         "Lower them slowly until your arms are straight."
       ],
       "tip": "Keep your elbows by your sides so your shoulders don’t take over.",
+      "swaps": [
+        {
+          "id": "band-curl",
+          "why": "The same movement with only a band."
+        }
+      ],
       "demo": "dumbbell-curl",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -628,6 +956,20 @@
         "Straighten your arms again."
       ],
       "tip": "Keep your ribs down. An arched lower back means it is too heavy.",
+      "swaps": [
+        {
+          "id": "triceps-pushdown",
+          "why": "Closest match, with your arms at your sides."
+        },
+        {
+          "id": "close-grip-push-up",
+          "why": "No equipment. Your chest helps."
+        },
+        {
+          "id": "close-grip-bench-press",
+          "why": "Heavier, with help from your chest."
+        }
+      ],
       "demo": "overhead-extension",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -655,6 +997,7 @@
         "Keep your shoulders back and breathe normally."
       ],
       "tip": "Put the weights down before your grip gives up.",
+      "swaps": [],
       "demo": "farmer-carry",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -681,6 +1024,28 @@
         "Open your arms slowly until your chest feels a stretch."
       ],
       "tip": "Keep the bend in your elbows the same. Bending more makes it a press.",
+      "swaps": [
+        {
+          "id": "dumbbell-fly",
+          "why": "Closest match. You need a bench."
+        },
+        {
+          "id": "machine-chest-press",
+          "why": "Adds your triceps, so you can go heavier."
+        },
+        {
+          "id": "push-up",
+          "why": "No equipment. Adds your triceps."
+        },
+        {
+          "id": "bench-press",
+          "why": "Heavier, with help from your triceps."
+        },
+        {
+          "id": "dips",
+          "why": "A harder push that also works your triceps."
+        }
+      ],
       "demo": "cable-fly",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -708,6 +1073,28 @@
         "Let it rise slowly until your arms are straight."
       ],
       "tip": "Don’t pull behind your neck or rock backwards.",
+      "swaps": [
+        {
+          "id": "pull-up",
+          "why": "Closest match. You lift your whole body."
+        },
+        {
+          "id": "band-row",
+          "why": "Only a band. You pull towards you instead of down."
+        },
+        {
+          "id": "one-arm-row",
+          "why": "One dumbbell. You pull towards you instead of down."
+        },
+        {
+          "id": "barbell-row",
+          "why": "Heavier. You pull towards you instead of down."
+        },
+        {
+          "id": "superman",
+          "why": "No equipment, and much lighter."
+        }
+      ],
       "demo": "lat-pulldown",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -735,6 +1122,16 @@
         "Squeeze your shoulder blades, then return slowly."
       ],
       "tip": "Use a light weight. Leaning back means it is too heavy.",
+      "swaps": [
+        {
+          "id": "band-pull-apart",
+          "why": "Only a band. Your arms stay straight."
+        },
+        {
+          "id": "rear-delt-fly",
+          "why": "The same cable. Start lighter."
+        }
+      ],
       "demo": "face-pull",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -762,6 +1159,16 @@
         "Return slowly until your hands cross."
       ],
       "tip": "Lead with your elbows and keep your shoulders away from your ears.",
+      "swaps": [
+        {
+          "id": "band-pull-apart",
+          "why": "Closest match with only a band."
+        },
+        {
+          "id": "face-pull",
+          "why": "The same cable, with bent arms."
+        }
+      ],
       "demo": "rear-delt-fly",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -788,6 +1195,20 @@
         "Let the bar rise until your elbows are bent again."
       ],
       "tip": "Only your forearms should move.",
+      "swaps": [
+        {
+          "id": "overhead-extension",
+          "why": "Closest match. One dumbbell is enough."
+        },
+        {
+          "id": "close-grip-push-up",
+          "why": "No equipment. Your chest helps."
+        },
+        {
+          "id": "close-grip-bench-press",
+          "why": "Heavier, with help from your chest."
+        }
+      ],
       "demo": "triceps-pushdown",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -815,6 +1236,28 @@
         "Come back slowly without letting the weights rest."
       ],
       "tip": "Don’t lift your shoulders. Keep them back against the pad.",
+      "swaps": [
+        {
+          "id": "bench-press",
+          "why": "Closest match. You balance the bar yourself."
+        },
+        {
+          "id": "push-up",
+          "why": "The same push with no equipment."
+        },
+        {
+          "id": "dips",
+          "why": "A heavy push with your own body weight."
+        },
+        {
+          "id": "cable-fly",
+          "why": "Works the chest with little help from the arms."
+        },
+        {
+          "id": "dumbbell-fly",
+          "why": "Works the chest with little help from the arms."
+        }
+      ],
       "demo": "machine-chest-press",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -842,6 +1285,24 @@
         "Push back up and stop just before your knees lock."
       ],
       "tip": "Keep your lower back on the pad. If it lifts, go less deep.",
+      "swaps": [
+        {
+          "id": "back-squat",
+          "why": "Closest match. You balance the bar yourself."
+        },
+        {
+          "id": "dumbbell-lunge",
+          "why": "One leg at a time, so lighter weights are enough."
+        },
+        {
+          "id": "split-squat",
+          "why": "No equipment. One leg does most of the work."
+        },
+        {
+          "id": "bodyweight-squat",
+          "why": "No equipment, and much lighter."
+        }
+      ],
       "demo": "leg-press",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -868,6 +1329,12 @@
         "Lower it slowly."
       ],
       "tip": "Keep your hips on the bench.",
+      "swaps": [
+        {
+          "id": "romanian-deadlift",
+          "why": "Heavier. You bend at the hips, not the knees."
+        }
+      ],
       "demo": "leg-curl",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -895,6 +1362,16 @@
         "Let it fall back between your legs and repeat."
       ],
       "tip": "Your hips do the work. Don’t lift it with your arms.",
+      "swaps": [
+        {
+          "id": "glute-bridge",
+          "why": "No equipment. Slow, and lying on your back."
+        },
+        {
+          "id": "deadlift",
+          "why": "Slower and much heavier, from the floor."
+        }
+      ],
       "demo": "kettlebell-swing",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -922,6 +1399,20 @@
         "Lower it slowly. Finish one side, then swap."
       ],
       "tip": "Don’t lean to the side to finish a rep.",
+      "swaps": [
+        {
+          "id": "arnold-press",
+          "why": "Closest match, with a dumbbell in each hand."
+        },
+        {
+          "id": "overhead-press",
+          "why": "The same push with a bar, so you can go heavier."
+        },
+        {
+          "id": "pike-push-up",
+          "why": "No equipment. Your body is the weight."
+        }
+      ],
       "demo": "kettlebell-press",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -949,6 +1440,28 @@
         "Let your arms straighten slowly."
       ],
       "tip": "Pull on the band before you start, to check that it can’t slip.",
+      "swaps": [
+        {
+          "id": "one-arm-row",
+          "why": "Closest match, with a weight you can set."
+        },
+        {
+          "id": "barbell-row",
+          "why": "The same pull, and much heavier."
+        },
+        {
+          "id": "lat-pulldown",
+          "why": "You pull down instead of towards you."
+        },
+        {
+          "id": "pull-up",
+          "why": "Much harder. You lift your whole body."
+        },
+        {
+          "id": "superman",
+          "why": "No equipment, and lighter on your arms."
+        }
+      ],
       "demo": "band-row",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -976,6 +1489,16 @@
         "Return slowly and keep some tension."
       ],
       "tip": "Don’t shrug. Keep your shoulders down.",
+      "swaps": [
+        {
+          "id": "rear-delt-fly",
+          "why": "Closest match, with a weight you can set."
+        },
+        {
+          "id": "face-pull",
+          "why": "On a cable, with bent arms."
+        }
+      ],
       "demo": "band-pull-apart",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -1002,6 +1525,12 @@
         "Lower slowly against the pull."
       ],
       "tip": "Too easy? Stand with your feet wider to tighten the band.",
+      "swaps": [
+        {
+          "id": "dumbbell-curl",
+          "why": "The same movement, with a weight you can set."
+        }
+      ],
       "demo": "band-curl",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -1029,6 +1558,28 @@
         "Lower all the way with control."
       ],
       "tip": "Can’t do one yet? Step up to the top and lower yourself slowly.",
+      "swaps": [
+        {
+          "id": "lat-pulldown",
+          "why": "Closest match, with a weight you can set."
+        },
+        {
+          "id": "band-row",
+          "why": "Only a band. You pull towards you instead of down."
+        },
+        {
+          "id": "one-arm-row",
+          "why": "One dumbbell. You pull towards you instead of down."
+        },
+        {
+          "id": "barbell-row",
+          "why": "Heavy. You pull towards you instead of down."
+        },
+        {
+          "id": "superman",
+          "why": "No equipment, and much lighter."
+        }
+      ],
       "demo": "pull-up",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -1056,6 +1607,28 @@
         "Push back up."
       ],
       "tip": "Stop higher if you feel it in the front of your shoulders.",
+      "swaps": [
+        {
+          "id": "push-up",
+          "why": "The same muscles, with less of your weight to lift."
+        },
+        {
+          "id": "bench-press",
+          "why": "A heavy push where you choose the weight."
+        },
+        {
+          "id": "machine-chest-press",
+          "why": "A steady push where you choose the weight."
+        },
+        {
+          "id": "cable-fly",
+          "why": "Works the chest without tiring your triceps."
+        },
+        {
+          "id": "dumbbell-fly",
+          "why": "Works the chest without tiring your triceps."
+        }
+      ],
       "demo": "dips",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",
@@ -1082,6 +1655,16 @@
         "Lower them slowly without swinging."
       ],
       "tip": "If you start to swing, pause at the bottom of every rep.",
+      "swaps": [
+        {
+          "id": "mountain-climber",
+          "why": "No bar. You bring your knees in from the floor."
+        },
+        {
+          "id": "plank",
+          "why": "No bar. You hold still and count seconds."
+        }
+      ],
       "demo": "hanging-knee-raise",
       "source": "Written and drawn for Zorlift with the help of AI",
       "licence": "GPL-3.0",

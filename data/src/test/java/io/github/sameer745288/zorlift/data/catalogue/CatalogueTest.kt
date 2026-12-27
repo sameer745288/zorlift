@@ -48,6 +48,7 @@ class CatalogueTest {
             assertEquals(listOf("glutes", "hamstrings", "back"), deadlift.muscles)
             assertEquals("You need a barbell and floor space.", deadlift.needs)
             assertEquals(3, deadlift.steps.size)
+            assertEquals(listOf("kettlebell-swing", "glute-bridge"), deadlift.swaps.map { it.exerciseId })
         }
 
     @Test
@@ -105,6 +106,14 @@ class CatalogueTest {
                 .toSet()
         assertEquals("Every demo belongs to an exercise", items.map { "${it.demo}.json" }.toSet(), demos)
     }
+
+    @Test
+    fun `every exercise with the same main muscle can take its place`() =
+        catalogue.exercises.forEach { exercise ->
+            val sameMuscle = catalogue.exercises.filter { it.muscles.first() == exercise.muscles.first() } - exercise
+            assertEquals(exercise.id, sameMuscle.map { it.id }.sorted(), exercise.swaps.map { it.id }.sorted())
+            assertTrue(exercise.id, exercise.swaps.none { it.why.isBlank() })
+        }
 
     private fun repository(at: Instant = Now) =
         RoomExerciseRepository(db, CatalogueImporter(db, Clock.fixed(at, ZoneOffset.UTC)) { file })

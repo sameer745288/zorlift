@@ -8,6 +8,7 @@ import io.github.sameer745288.zorlift.data.database.ExerciseMuscleEntity
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.domain.training.Exercise
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
+import io.github.sameer745288.zorlift.domain.training.Swap
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
@@ -33,10 +34,11 @@ class RoomExerciseRepository internal constructor(
     override val all: Flow<List<Exercise>> =
         observe {
             val muscles = exercises.muscles().groupBy { it.exerciseId }
-            exercises.library().map { it.toExercise(muscles[it.id].orEmpty()) }
+            exercises.library().map { it.toExercise(muscles[it.id].orEmpty(), catalogue.swaps[it.id].orEmpty()) }
         }
 
-    override fun byId(id: String): Flow<Exercise?> = observe { exercises.byId(id)?.toExercise(exercises.muscles(id)) }
+    override fun byId(id: String): Flow<Exercise?> =
+        observe { exercises.byId(id)?.toExercise(exercises.muscles(id), catalogue.swaps[id].orEmpty()) }
 
     private fun <T> observe(read: suspend () -> T): Flow<T> =
         flow {
@@ -54,17 +56,21 @@ class RoomExerciseRepository internal constructor(
     }
 }
 
-private fun ExerciseEntity.toExercise(muscles: List<ExerciseMuscleEntity>) =
-    Exercise(
-        id = id,
-        name = name,
-        equipment = equipmentGroup,
-        muscleGroup = muscleGroup,
-        logType = logType,
-        loadType = loadType,
-        muscles = muscles.map { it.muscle },
-        needs = needsText,
-        steps = steps.lines().filter { it.isNotBlank() },
-        tip = tip,
-        demoId = demoId,
-    )
+private fun ExerciseEntity.toExercise(
+    muscles: List<ExerciseMuscleEntity>,
+    swaps: List<Swap>,
+) = Exercise(
+    id = id,
+    name = name,
+    equipment = equipmentGroup,
+    muscleGroup = muscleGroup,
+    logType = logType,
+    loadType = loadType,
+    muscles = muscles.map { it.muscle },
+    needs = needsText,
+    steps = steps.lines().filter { it.isNotBlank() },
+    tip = tip,
+    demoId = demoId,
+    perHand = perHand,
+    swaps = swaps,
+)

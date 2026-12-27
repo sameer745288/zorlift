@@ -11,6 +11,13 @@ import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 import kotlinx.serialization.Serializable
 import java.time.Instant
 
+/** An exercise with the same main muscle. */
+@Serializable
+internal data class CatalogueSwap(
+    val id: String,
+    val why: String,
+)
+
 /** The built-in exercises, as written in `catalogue/exercises.json`. */
 @Serializable
 internal data class Catalogue(
@@ -31,6 +38,7 @@ internal data class CatalogueExercise(
     val needsText: String,
     val steps: List<String>,
     val tip: String,
+    val swaps: List<CatalogueSwap>,
     val demo: String,
     val source: String,
     val licence: String,
