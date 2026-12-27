@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.training.Exercise
+import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.LiveExercise
 import io.github.sameer745288.zorlift.domain.training.LiveWorkout
 import io.github.sameer745288.zorlift.domain.training.LogResult
@@ -15,6 +17,7 @@ import io.github.sameer745288.zorlift.domain.training.blockOf
 import io.github.sameer745288.zorlift.domain.training.nextInRound
 import io.github.sameer745288.zorlift.domain.training.nextNumbers
 import io.github.sameer745288.zorlift.domain.training.restAfter
+import io.github.sameer745288.zorlift.domain.training.swapOptions
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -25,6 +28,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
@@ -41,6 +45,7 @@ class LiveWorkoutViewModel
     @Inject
     constructor(
         private val repository: WorkoutRepository,
+        exercises: ExerciseRepository,
         private val clock: Clock,
         private val saved: SavedStateHandle,
     ) : ViewModel() {
@@ -49,6 +54,7 @@ class LiveWorkoutViewModel
 
         /** When the screen last changed under the user's thumb. */
         private var changedAt: Instant? = null
+        private var shownId: String? = null
 
         val events: Flow<LiveWorkoutEvent> = eventChannel.receiveAsFlow()
 
@@ -59,14 +65,20 @@ class LiveWorkoutViewModel
                 saved.getStateFlow<SetDraft?>(DRAFT, null),
                 saved.getStateFlow<Chosen?>(CHOSEN, null),
                 saveFailed,
+                // A set can be logged before the library has been read.
+                exercises.all.onStart { emit(emptyList()) },
                 ::Input,
-            ).transformLatest { (workout, draft, chosen, failed) ->
+            ).transformLatest { (workout, draft, chosen, failed, library) ->
                 if (workout == null) {
                     emit(LiveWorkoutState.NoWorkout)
                     return@transformLatest
                 }
                 val end = workout.restEndsAt
                 val exercise = workout.shown(chosen)
+                // "Swap exercise" sits where "Log set" is after it.
+                val isSwappedAway = shownId != null && workout.exercises.none { it.id == shownId && !it.isDone }
+                if (isSwappedAway) changedAt = clock.instant()
+                shownId = exercise?.id
                 if (end != null && exercise != null && end > clock.instant()) {
                     val total = workout.plannedRest ?: exercise.restSeconds
                     countdown(end).collect { emit(exercise.resting(it, total)) }
@@ -77,7 +89,7 @@ class LiveWorkoutViewModel
                 if (exercise != null && startedAt != null) {
                     time(startedAt, draft.goalSeconds).collect { emit(exercise.holding(it, draft.goalSeconds)) }
                 }
-                emit(exercise?.let { workout.logging(it, draft, failed) } ?: workout.allDone())
+                emit(exercise?.let { workout.logging(it, draft, failed, library) } ?: workout.allDone())
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveWorkoutState.Loading)
 
         fun changeWeight(grams: Int) = edit { it.copy(weightGrams = grams.coerceIn(0, MAX_WEIGHT_GRAMS)) }
@@ -218,6 +230,7 @@ private data class Input(
     val draft: SetDraft?,
     val chosen: Chosen?,
     val saveFailed: Boolean,
+    val library: List<Exercise>,
 )
 
 /** The exercise whose turn it is, or the other one of the same superset if the user chose that. */
@@ -271,9 +284,13 @@ private fun LiveWorkout.logging(
     exercise: LiveExercise,
     draft: SetDraft?,
     saveFailed: Boolean,
+    library: List<Exercise>,
 ): LiveWorkoutState.Logging {
     val state = exercise.logging(draft, saveFailed)
-    return state.copy(superset = superset(exercise, state.draft.type))
+    return state.copy(
+        canSwap = swapOptions(exercise, library).isNotEmpty(),
+        superset = superset(exercise, state.draft.type),
+    )
 }
 
 private fun LiveExercise.logging(
@@ -306,6 +323,7 @@ private fun LiveExercise.logging(
         canLog = shown.weightGrams > 0 || !needsWeight,
         rows = rows(),
         saveFailed = saveFailed,
+        canSwap = false,
         superset = null,
     )
 }

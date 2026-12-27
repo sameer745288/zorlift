@@ -20,6 +20,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 fun LiveWorkoutScreen(
     onBack: () -> Unit,
     onDemo: (exerciseId: String) -> Unit,
+    /** The place in the workout, not the exercise in the library. */
+    onSwap: (id: String) -> Unit,
     onFinish: () -> Unit,
     onNoWorkout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -53,6 +55,7 @@ fun LiveWorkoutScreen(
                     state = current,
                     onBack = onBack,
                     onDemo = { onDemo(current.exerciseId) },
+                    onSwap = { onSwap(current.draft.exerciseId) },
                     onChoose = viewModel::choose,
                     onSetType = viewModel::nextSetType,
                     onWeight = viewModel::changeWeight,

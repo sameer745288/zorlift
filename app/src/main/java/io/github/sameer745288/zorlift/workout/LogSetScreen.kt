@@ -56,6 +56,7 @@ fun LogSetScreen(
     state: LiveWorkoutState.Logging,
     onBack: () -> Unit,
     onDemo: () -> Unit,
+    onSwap: () -> Unit,
     onChoose: (id: String) -> Unit,
     onSetType: () -> Unit,
     onWeight: (Int) -> Unit,
@@ -69,7 +70,10 @@ fun LogSetScreen(
     val draft = state.draft
     WorkoutPage(
         onBack = onBack,
-        onDemo = onDemo,
+        actions = {
+            ZorliftChip(stringResource(R.string.demo), selected = false, onClick = onDemo)
+            if (state.canSwap) ZorliftChip(stringResource(R.string.swap), selected = false, onClick = onSwap)
+        },
         button = {
             if (state.saveFailed) {
                 ZorliftCard(
@@ -193,7 +197,7 @@ fun AllDoneScreen(
 @Composable
 private fun WorkoutPage(
     onBack: () -> Unit,
-    onDemo: (() -> Unit)? = null,
+    actions: @Composable () -> Unit = {},
     button: @Composable ColumnScope.() -> Unit,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -205,7 +209,7 @@ private fun WorkoutPage(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 BackButton(onBack)
-                onDemo?.let { ZorliftChip(stringResource(R.string.demo), selected = false, onClick = it) }
+                Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) { actions() }
             }
             content()
         }

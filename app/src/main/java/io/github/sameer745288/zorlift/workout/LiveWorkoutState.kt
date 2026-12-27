@@ -28,6 +28,8 @@ sealed interface LiveWorkoutState {
         val canLog: Boolean,
         val rows: List<SetRow>,
         val saveFailed: Boolean,
+        /** False when no other exercise has the same main muscle. */
+        val canSwap: Boolean,
         /** Null for an ordinary exercise. */
         val superset: SupersetState?,
     ) : LiveWorkoutState

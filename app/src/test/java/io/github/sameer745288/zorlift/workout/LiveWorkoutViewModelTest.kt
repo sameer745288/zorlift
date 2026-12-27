@@ -1,6 +1,8 @@
 package io.github.sameer745288.zorlift.workout
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.sameer745288.zorlift.domain.training.Exercise
+import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.LiveExercise
 import io.github.sameer745288.zorlift.domain.training.LiveWorkout
 import io.github.sameer745288.zorlift.domain.training.LogResult
@@ -11,6 +13,7 @@ import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -43,6 +46,12 @@ class LiveWorkoutViewModelTest {
         }
     private val lastTime = listOf(8, 8, 7, 6).map { LoggedSet(SetType.WORKING, 72_500, it) }
     private val repository = FakeRepository()
+    private val exercises =
+        object : ExerciseRepository {
+            override val all = flowOf(emptyList<Exercise>())
+
+            override fun byId(id: String) = flowOf(null)
+        }
     private val saved = SavedStateHandle()
     private val seen = mutableListOf<LiveWorkoutEvent>()
 
@@ -283,7 +292,7 @@ class LiveWorkoutViewModelTest {
             plank()
             startTimer()
             pass(20_000)
-            val reopened = LiveWorkoutViewModel(repository, clock, saved)
+            val reopened = LiveWorkoutViewModel(repository, exercises, clock, saved)
             scope.backgroundScope.launch { reopened.state.collect {} }
             pass(10_000)
             assertEquals(30, (reopened.state.value as LiveWorkoutState.Holding).seconds)
@@ -343,6 +352,21 @@ class LiveWorkoutViewModelTest {
         }
 
     @Test
+    fun `a double tap on Swap exercise does not log a set`() =
+        test {
+            pass(1_000)
+            repository.change { it.copy(id = "fly", exerciseId = "fly") }
+            pass(150)
+            logSet()
+            pass(0)
+            assertEquals(emptyList<LoggedSet>(), repository.sets)
+            pass(1_000)
+            logSet()
+            pass(0)
+            assertEquals(1, repository.sets.size)
+        }
+
+    @Test
     fun `after the last set there is no rest, only the end`() =
         test {
             repeat(3) {
@@ -360,7 +384,7 @@ class LiveWorkoutViewModelTest {
 
     private fun test(block: suspend LiveWorkoutViewModel.() -> Unit) =
         scope.runTest {
-            val viewModel = LiveWorkoutViewModel(repository, clock, saved)
+            val viewModel = LiveWorkoutViewModel(repository, exercises, clock, saved)
             backgroundScope.launch { viewModel.state.collect {} }
             backgroundScope.launch { viewModel.events.collect(seen::add) }
             runCurrent()
@@ -377,7 +401,7 @@ class LiveWorkoutViewModelTest {
             val exercise = list.single().copy(plannedSets = 2, supersetGroup = 1, restSeconds = 75)
             listOf("raise", "pushdown").map { exercise.copy(id = it, name = it, plannedExerciseId = it) }
         }
-        pass(0)
+        pass(1_000)
     }
 
     private fun plank() {

@@ -47,6 +47,23 @@
     <string name="hold_again">Start again</string>
     <string name="spoken_hold_started">Timer started. Your goal is %1$s.</string>
     <string name="spoken_hold_goal">You reached your goal</string>
+    <string name="swap">Swap</string>
+    <string name="swap_title">Instead of %1$s</string>
+    <string name="swap_intro">These train the same muscles. What is free right now?</string>
+    <string name="swap_any">Any</string>
+    <string name="swap_last_time">Last time: %1$s kg.</string>
+    <string name="swap_last_time_per_hand">Last time: %1$s kg in each hand.</string>
+    <string name="swap_how_long">Swap it for</string>
+    <string name="swap_today">Just today</string>
+    <string name="swap_from_now_on">From now on</string>
+    <string name="swap_note_today">Your routine stays the same. %1$s is back next time.</string>
+    <string name="swap_note_routine">%1$s will use the new exercise. Your history with %2$s is kept.</string>
+    <plurals name="swap_note_logged">
+        <item quantity="one">The set you logged stays with %2$s.</item>
+        <item quantity="other">The %1$d sets you logged stay with %2$s.</item>
+    </plurals>
+    <string name="swap_confirm">Swap exercise</string>
+    <string name="swap_failed">Nothing was swapped. Your phone may be full. Free some space, then try again.</string>
     <string name="finish_workout">Finish workout</string>
 
     <string name="table_set">Set</string>

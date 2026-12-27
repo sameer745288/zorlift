@@ -16,6 +16,7 @@ import io.github.sameer745288.zorlift.routine.RoutineScreen
 import io.github.sameer745288.zorlift.workout.FinishedScreen
 import io.github.sameer745288.zorlift.workout.LiveWorkoutScreen
 import io.github.sameer745288.zorlift.workout.RecoverScreen
+import io.github.sameer745288.zorlift.workout.SwapScreen
 import io.github.sameer745288.zorlift.workout.WorkoutHomeScreen
 import kotlinx.serialization.Serializable
 
@@ -41,6 +42,12 @@ data class EditRoutine(
 
 @Serializable
 data object LiveWorkout : NavKey
+
+@Serializable
+data class SwapExercise(
+    /** The place in the workout, not the exercise in the library. */
+    val id: String,
+) : NavKey
 
 @Serializable
 data object FinishedWorkout : NavKey
@@ -98,9 +105,13 @@ fun ZorliftNavigation(modifier: Modifier = Modifier) {
                     LiveWorkoutScreen(
                         onBack = { backStack.remove(key) },
                         onDemo = { id -> backStack.open(ExerciseDemo(id), from = key) },
+                        onSwap = { id -> backStack.open(SwapExercise(id), from = key) },
                         onFinish = { backStack.open(FinishedWorkout, from = key) },
                         onNoWorkout = { backStack.remove(key) },
                     )
+                }
+                entry<SwapExercise> { key ->
+                    SwapScreen(id = key.id, onClose = { backStack.remove(key) })
                 }
                 entry<FinishedWorkout> {
                     FinishedScreen(onDone = { backStack.removeAll { it != WorkoutHome } })
