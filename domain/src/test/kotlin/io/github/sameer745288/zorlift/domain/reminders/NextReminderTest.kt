@@ -1,0 +1,173 @@
+package io.github.sameer745288.zorlift.domain.reminders
+
+import io.github.sameer745288.zorlift.domain.planning.Plan
+import io.github.sameer745288.zorlift.domain.planning.PlanChange
+import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
+import io.github.sameer745288.zorlift.domain.planning.Schedule
+import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import java.time.DayOfWeek
+import java.time.LocalDate
+import java.time.LocalDateTime
+import java.time.LocalTime
+
+class NextReminderTest {
+    private val monday = LocalDate.of(2026, 12, 21)
+    private val sunday = monday.plusDays(6)
+    private val push = PlannedRoutine("push", "Push A")
+    private val plan =
+        Plan("plan", "Plan", monday, weeks = null, days = mapOf(DayOfWeek.MONDAY to push, DayOfWeek.SUNDAY to push))
+    private val facts =
+        ReminderFacts(
+            choices = ReminderChoices(on = ReminderKind.entries.toSet()),
+            memory = ReminderMemory(),
+            schedule = Schedule(listOf(plan)),
+            workouts = emptyList(),
+            isTraining = false,
+            lastWeighIn = null,
+            lastBackup = null,
+        )
+
+    @Test
+    fun `a workout is announced 45 minutes before the usual time`() {
+        val next = checkNotNull(facts.next(monday.at(9)))
+        assertEquals(ReminderKind.WORKOUT to monday.at(17, 45), next.kind to next.from)
+        assertEquals(push, next.routine)
+
+        assertEquals("An hour late is still fine", next, facts.next(monday.at(18, 45)))
+        assertEquals("Later it is not", sunday, facts.next(monday.at(18, 46))?.from?.toLocalDate())
+    }
+
+    @Test
+    fun `nothing comes before the user said yes`() {
+        assertNull(facts.copy(choices = ReminderChoices()).next(monday.at(9)))
+    }
+
+    @Test
+    fun `there is no reminder in the quiet hours`() {
+        assertEquals(LocalTime.of(7, 0), workoutReminderTime(LocalTime.of(7, 45)))
+        assertNull(workoutReminderTime(LocalTime.of(7, 44)))
+        assertEquals(LocalTime.of(21, 59), workoutReminderTime(LocalTime.of(22, 44)))
+        assertNull(workoutReminderTime(LocalTime.of(22, 45)))
+        assertNull("The evening before is not the day of the workout", workoutReminderTime(LocalTime.of(0, 15)))
+
+        val early = facts.only(ReminderKind.WORKOUT, LocalTime.of(6, 0))
+        assertNull(early.next(monday.at(1)))
+        val late = checkNotNull(facts.only(ReminderKind.WORKOUT, LocalTime.of(22, 30)).next(monday.at(9)))
+        assertEquals(monday.at(21, 45) to monday.at(22), late.from to late.until)
+    }
+
+    @Test
+    fun `a workout that is done, open, let go or not wanted today is not announced`() {
+        val only = facts.only(ReminderKind.WORKOUT)
+        val now = monday.at(17, 50)
+        val done = FinishedWorkout("1", "Push A", monday, minutes = 50, sets = 12, routineId = "push")
+        val letGo = plan.copy(changes = listOf(PlanChange(monday, newDate = null)))
+        listOf(
+            only.copy(workouts = listOf(done)),
+            only.copy(workouts = listOf(done.copy(routineId = null))),
+            only.copy(isTraining = true),
+            only.copy(schedule = Schedule(listOf(letGo))),
+            only.copy(memory = ReminderMemory(notToday = monday)),
+        ).forEach {
+            assertEquals(sunday.at(17, 45), it.next(now)?.from)
+            assertFalse(it.stillApplies(ReminderKind.WORKOUT, monday))
+        }
+        assertTrue(only.stillApplies(ReminderKind.WORKOUT, monday))
+    }
+
+    @Test
+    fun `a moved workout is announced on its new day, and a missed one never`() {
+        val moved = plan.copy(changes = listOf(PlanChange(monday, newDate = monday.plusDays(2))))
+        val only = facts.only(ReminderKind.WORKOUT)
+        assertEquals(
+            monday.plusDays(2).at(17, 45),
+            only.copy(schedule = Schedule(listOf(moved))).next(monday.at(9))?.from,
+        )
+        assertEquals(sunday.at(17, 45), only.next(monday.plusDays(1).at(9))?.from)
+    }
+
+    @Test
+    fun `a plan that starts far away is not forgotten`() {
+        val start = monday.plusWeeks(20)
+        val later = facts.only(ReminderKind.WORKOUT).copy(schedule = Schedule(listOf(plan.copy(startDate = start))))
+        assertEquals(start.at(17, 45), later.next(monday.at(9))?.from)
+    }
+
+    @Test
+    fun `in an hour comes once more, also as the third one of the day`() {
+        val shown = ReminderMemory(lastShown = mapOf(ReminderKind.WORKOUT to sunday, ReminderKind.BACKUP to sunday))
+        val now = sunday.at(17, 50)
+        assertEquals(
+            monday.plusWeeks(1),
+            facts
+                .copy(memory = shown)
+                .next(now)
+                ?.from
+                ?.toLocalDate(),
+        )
+
+        val again = facts.copy(memory = shown.copy(againAt = againFrom(now)))
+        val next = checkNotNull(again.next(now))
+        assertTrue(next.isSecond)
+        assertEquals(sunday.at(18, 50), next.from)
+        assertFalse(checkNotNull(again.copy(isTraining = true).next(now)).isSecond)
+        assertNull("Quiet by then", againFrom(sunday.at(21)))
+    }
+
+    @Test
+    fun `two a day at most, and the most important ones`() {
+        val old = facts.copy(lastBackup = sunday.minusMonths(1))
+        val first = checkNotNull(old.next(sunday.at(6)))
+        assertEquals("No weigh-in on this day", ReminderKind.BACKUP to sunday.at(12), first.kind to first.from)
+
+        val made = old.copy(lastBackup = sunday)
+        assertEquals(ReminderKind.WEIGH_IN to sunday.at(8), made.next(sunday.at(6))?.let { it.kind to it.from })
+        val both = ReminderMemory(lastShown = mapOf(ReminderKind.BACKUP to sunday, ReminderKind.WEIGH_IN to sunday))
+        assertEquals(
+            monday.plusWeeks(1),
+            made
+                .copy(memory = both)
+                .next(sunday.at(17, 45))
+                ?.from
+                ?.toLocalDate(),
+        )
+    }
+
+    @Test
+    fun `weigh-in is on Sunday morning, unless there is a weight already`() {
+        val only = facts.only(ReminderKind.WEIGH_IN)
+        assertEquals(sunday.at(8), only.next(monday.at(9))?.from)
+        assertEquals(sunday.at(8), only.next(sunday.at(12))?.from)
+        assertEquals(sunday.plusWeeks(1).at(8), only.next(sunday.at(12, 1))?.from)
+        assertEquals(sunday.plusWeeks(1).at(8), only.copy(lastWeighIn = sunday).next(sunday.at(7))?.from)
+    }
+
+    @Test
+    fun `a backup is due after a month, and asked for once a month`() {
+        val only = facts.only(ReminderKind.BACKUP)
+        assertNull("Nothing to lose yet", only.next(monday.at(9)))
+
+        val first = FinishedWorkout("1", "Push A", monday, minutes = 50, sets = 12)
+        assertEquals(monday.plusMonths(1).at(12), only.copy(workouts = listOf(first)).next(monday.at(9))?.from)
+
+        val old = only.copy(lastBackup = monday.minusMonths(3))
+        assertEquals(monday.at(12), old.next(monday.at(9))?.from)
+        val shown = old.copy(memory = ReminderMemory(lastShown = mapOf(ReminderKind.BACKUP to monday)))
+        assertEquals(monday.plusMonths(1).at(12), shown.next(monday.at(13))?.from)
+    }
+
+    private fun ReminderFacts.only(
+        kind: ReminderKind,
+        time: LocalTime = LocalTime.of(18, 30),
+    ) = copy(choices = ReminderChoices(on = setOf(kind), workoutTime = time))
+
+    private fun LocalDate.at(
+        hour: Int,
+        minute: Int = 0,
+    ): LocalDateTime = atTime(hour, minute)
+}
