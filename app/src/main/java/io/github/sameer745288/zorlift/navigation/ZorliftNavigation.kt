@@ -40,6 +40,7 @@ import io.github.sameer745288.zorlift.profile.SettingsScreen
 import io.github.sameer745288.zorlift.profile.UnitsScreen
 import io.github.sameer745288.zorlift.progress.ProgressScreen
 import io.github.sameer745288.zorlift.progress.RecordsScreen
+import io.github.sameer745288.zorlift.reminders.RemindersScreen
 import io.github.sameer745288.zorlift.routine.RoutineEditorState
 import io.github.sameer745288.zorlift.routine.RoutineScreen
 import io.github.sameer745288.zorlift.welcome.WelcomeScreen
@@ -123,6 +124,9 @@ data class Settings(
     /** A backup to ask about, after another file could not be restored. */
     val backup: String? = null,
 ) : NavKey
+
+@Serializable
+data object ChooseReminders : NavKey
 
 @Serializable
 data object ChooseUnits : NavKey
@@ -320,6 +324,9 @@ private fun Screens(
                         onAllPlans = { backStack.open(Plans, from = key) },
                     )
                 }
+                entry<ChooseReminders> { key ->
+                    RemindersScreen(onBack = { backStack.remove(key) })
+                }
                 entry<Plans> { key ->
                     PlansScreen(
                         onBack = { backStack.remove(key) },
@@ -369,6 +376,7 @@ private fun Screens(
                         onRecords = { backStack.open(Records, from = key) },
                         onEquipment = { backStack.open(ChooseEquipment, from = key) },
                         onBody = { backStack.open(Body(), from = key) },
+                        onReminders = { backStack.open(ChooseReminders, from = key) },
                         onSettings = { backStack.open(Settings(), from = key) },
                     )
                 }

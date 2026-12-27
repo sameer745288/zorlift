@@ -1,0 +1,108 @@
+package io.github.sameer745288.zorlift.reminders
+
+import android.app.NotificationManager
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
+import io.github.sameer745288.zorlift.domain.training.Routine
+import io.github.sameer745288.zorlift.domain.training.RoutineRepository
+import io.github.sameer745288.zorlift.domain.training.RoutineSummary
+import io.github.sameer745288.zorlift.planner.FakePlanRepository
+import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
+import java.time.Clock
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
+class RemindersViewModelTest {
+    private val dispatcher = StandardTestDispatcher()
+    private val context = ApplicationProvider.getApplicationContext<Context>()
+    private val phone = shadowOf(context.getSystemService(NotificationManager::class.java))
+    private val repository = FakeReminderRepository()
+    private val routines =
+        object : RoutineRepository {
+            override val all = flowOf(emptyList<RoutineSummary>())
+
+            override val withExercises = flowOf(emptyList<Routine>())
+
+            override suspend fun byId(id: String) = error("Not used here")
+
+            override suspend fun save(routine: Routine) = error("Not used here")
+
+            override suspend fun remove(id: String) = error("Not used here")
+
+            override suspend fun reorder(ids: List<String>) = error("Not used here")
+        }
+    private val notifications =
+        ReminderNotifications(context, routines, FakeWorkoutRepository(), FakeSettingsRepository())
+
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun `a blocked reminder keeps its choice until the phone lets it through`() =
+        runTest(dispatcher) {
+            phone.setNotificationsEnabled(false)
+            val viewModel = open()
+            assertFalse("Nothing is wanted yet", viewModel.now().isBlocked)
+
+            viewModel.turn(ReminderKind.WORKOUT, isOn = true)
+            runCurrent()
+            assertTrue(viewModel.now().isBlocked)
+            assertEquals(setOf(ReminderKind.WORKOUT), repository.choices.value.on)
+
+            phone.setNotificationsEnabled(true)
+            viewModel.lookAgain()
+            runCurrent()
+            assertFalse(viewModel.now().isBlocked)
+        }
+
+    @Test
+    fun `each switch is kept on its own, and a failure is said`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            viewModel.turn(ReminderKind.WORKOUT, isOn = true)
+            viewModel.turn(ReminderKind.BACKUP, isOn = true)
+            viewModel.turn(ReminderKind.WORKOUT, isOn = false)
+            viewModel.hideNumbers(false)
+            runCurrent()
+            assertEquals(setOf(ReminderKind.BACKUP), viewModel.now().choices.on)
+            assertFalse(viewModel.now().choices.hidesNumbers)
+
+            repository.isFull = true
+            viewModel.turn(ReminderKind.BACKUP, isOn = false)
+            runCurrent()
+            assertTrue(viewModel.now().saveFailed)
+            assertEquals(setOf(ReminderKind.BACKUP), viewModel.now().choices.on)
+        }
+
+    private fun TestScope.open(): RemindersViewModel {
+        val viewModel = RemindersViewModel(repository, FakePlanRepository(), notifications, Clock.systemUTC())
+        backgroundScope.launch { viewModel.state.collect {} }
+        runCurrent()
+        return viewModel
+    }
+
+    private fun RemindersViewModel.now() = checkNotNull(state.value)
+}

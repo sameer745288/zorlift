@@ -12,6 +12,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
@@ -26,11 +27,13 @@ fun SwitchRow(
     text: String,
     isOn: Boolean,
     onChange: (Boolean) -> Unit,
+    isEnabled: Boolean = true,
 ) = Row(
     modifier =
         Modifier
             .fillMaxWidth()
-            .toggleable(isOn, role = Role.Switch, onValueChange = onChange)
+            .alpha(if (isEnabled) 1f else 0.55f)
+            .toggleable(isOn, enabled = isEnabled, role = Role.Switch, onValueChange = onChange)
             .padding(horizontal = Spacing.xl, vertical = Spacing.s),
     horizontalArrangement = Arrangement.spacedBy(Spacing.l),
     verticalAlignment = Alignment.CenterVertically,

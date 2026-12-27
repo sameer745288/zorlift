@@ -1,0 +1,225 @@
+package io.github.sameer745288.zorlift.reminders
+
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.sameer745288.zorlift.BackButton
+import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.SwitchRow
+import io.github.sameer745288.zorlift.designsystem.Radius
+import io.github.sameer745288.zorlift.designsystem.Spacing
+import io.github.sameer745288.zorlift.designsystem.StrongButton
+import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
+import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.reminders.MINUTES_BEFORE
+import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
+
+@Composable
+fun RemindersScreen(
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: RemindersViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    LifecycleResumeEffect(viewModel) {
+        viewModel.lookAgain()
+        onPauseOrDispose {}
+    }
+    // Kept while Android asks, and turned on whatever the answer is. A no from Android is then shown on this screen.
+    var waiting by rememberSaveable { mutableStateOf<ReminderKind?>(null) }
+    val askAndroid =
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+            viewModel.lookAgain()
+            waiting?.let { viewModel.turn(it, isOn = true) }
+            waiting = null
+        }
+    Surface(modifier.fillMaxSize()) {
+        Column(
+            Modifier
+                .safeDrawingPadding()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = Spacing.screenEdge)
+                .padding(bottom = Spacing.xxl),
+        ) {
+            BackButton(onBack)
+            Text(
+                text = stringResource(R.string.reminders_title),
+                style = ZorliftType.title,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                text = stringResource(R.string.reminders_text),
+                style = ZorliftType.sub,
+                color = ZorliftTheme.colors.mut,
+                modifier = Modifier.padding(top = 6.dp),
+            )
+            val current = state ?: return@Column
+            if (current.isBlocked) Blocked(onOpenSettings = { context.openNotificationSettings() })
+            if (current.saveFailed) {
+                Text(stringResource(R.string.past_not_saved), Modifier.padding(top = Spacing.l))
+            }
+            Choices(
+                state = current,
+                onTurn = { kind, isOn ->
+                    if (isOn && kind in current.blocked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                        waiting = kind
+                        askAndroid.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        viewModel.turn(kind, isOn)
+                    }
+                },
+                onHideNumbers = viewModel::hideNumbers,
+            )
+            Text(
+                text = stringResource(R.string.reminders_about),
+                color = ZorliftTheme.colors.mut,
+                modifier = Modifier.padding(top = Spacing.xl),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Choices(
+    state: RemindersState,
+    onTurn: (ReminderKind, Boolean) -> Unit,
+    onHideNumbers: (Boolean) -> Unit,
+) {
+    val context = LocalContext.current
+    Group(stringResource(R.string.reminders_training)) {
+        KindRow(
+            kind = ReminderKind.WORKOUT,
+            title = stringResource(R.string.reminders_workout),
+            text =
+                if (state.hasPlan) {
+                    stringResource(
+                        R.string.reminders_workout_text,
+                        MINUTES_BEFORE.toInt(),
+                        state.choices.workoutTime.text(context),
+                    )
+                } else {
+                    stringResource(R.string.reminders_no_plan)
+                },
+            state = state,
+            onTurn = onTurn,
+        )
+    }
+    Group(stringResource(R.string.reminders_body)) {
+        KindRow(
+            kind = ReminderKind.WEIGH_IN,
+            title = stringResource(R.string.reminders_weigh_in),
+            text = stringResource(R.string.reminders_weigh_in_text),
+            state = state,
+            onTurn = onTurn,
+        )
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+        KindRow(
+            kind = ReminderKind.BACKUP,
+            title = stringResource(R.string.reminders_backup),
+            text = stringResource(R.string.reminders_backup_text),
+            state = state,
+            onTurn = onTurn,
+        )
+    }
+    Group(stringResource(R.string.reminders_privacy)) {
+        SwitchRow(
+            title = stringResource(R.string.reminders_hide_numbers),
+            text = stringResource(R.string.reminders_hide_numbers_text),
+            isOn = state.choices.hidesNumbers,
+            onChange = onHideNumbers,
+        )
+    }
+}
+
+@Composable
+private fun KindRow(
+    kind: ReminderKind,
+    title: String,
+    text: String,
+    state: RemindersState,
+    onTurn: (ReminderKind, Boolean) -> Unit,
+) {
+    val isOn = kind in state.choices.on
+    SwitchRow(
+        title = title,
+        text = text,
+        isOn = isOn,
+        onChange = { onTurn(kind, it) },
+        isEnabled = !isOn || kind !in state.blocked,
+    )
+}
+
+@Composable
+private fun Group(
+    title: String,
+    rows: @Composable ColumnScope.() -> Unit,
+) {
+    Text(
+        text = title,
+        style = ZorliftType.section,
+        modifier = Modifier.padding(top = Spacing.xl, bottom = Spacing.s).semantics { heading() },
+    )
+    Surface(
+        shape = RoundedCornerShape(Radius.cardLarge),
+        color = ZorliftTheme.colors.card,
+        modifier = Modifier.fillMaxWidth(),
+    ) { Column(Modifier.padding(vertical = 4.dp), content = rows) }
+}
+
+@Composable
+private fun Blocked(onOpenSettings: () -> Unit) =
+    Surface(
+        shape = RoundedCornerShape(Radius.cardLarge),
+        color = ZorliftTheme.colors.food,
+        contentColor = ZorliftTheme.colors.ink,
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.l),
+    ) {
+        Column(Modifier.padding(horizontal = Spacing.screenEdge, vertical = Spacing.xl)) {
+            Text(
+                text = stringResource(R.string.reminders_blocked),
+                style = ZorliftType.card,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                text = stringResource(R.string.reminders_blocked_text),
+                modifier = Modifier.padding(top = 6.dp, bottom = Spacing.l),
+            )
+            StrongButton(stringResource(R.string.reminders_open_settings), onOpenSettings)
+        }
+    }
+
+private fun Context.openNotificationSettings() =
+    startActivity(
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, packageName),
+    )

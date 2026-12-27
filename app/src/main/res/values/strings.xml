@@ -370,6 +370,24 @@
     <string name="reminder_back_up">Back up now</string>
     <string name="reminders_training">Training</string>
     <string name="reminders_body">Body and backup</string>
+    <string name="reminders_title">Reminders</string>
+    <string name="reminders_text">Two a day at most, and none from 10 pm to 7 am.</string>
+    <string name="reminders_workout">Workout today</string>
+    <!-- For example "About 45 minutes before 6:30 pm" -->
+    <string name="reminders_workout_text">About %1$d minutes before %2$s</string>
+    <string name="reminders_no_plan">Comes once you have a weekly plan</string>
+    <string name="reminders_weigh_in">Weigh-in</string>
+    <string name="reminders_weigh_in_text">Sunday morning</string>
+    <string name="reminders_backup">Backup</string>
+    <string name="reminders_backup_text">Once a month</string>
+    <string name="reminders_privacy">Privacy</string>
+    <string name="reminders_hide_numbers">Hide numbers on the lock screen</string>
+    <string name="reminders_hide_numbers_text">Open Zorlift to see weights</string>
+    <string name="reminders_about">Android can hold a reminder back to save battery, sometimes by up to an hour. That is why the times say about.</string>
+    <string name="reminders_blocked">Your phone is blocking these</string>
+    <string name="reminders_blocked_text">Notifications for Zorlift are off in Android settings. Your choices below are kept and start working once you allow them.</string>
+    <string name="reminders_open_settings">Open phone settings</string>
+    <string name="profile_reminders">Two a day at most</string>
     <string name="plans_title">Workout plans</string>
     <!-- For example "Your plan now, week 3" -->
     <string name="plans_now">Your plan now, week %1$d</string>

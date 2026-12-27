@@ -47,6 +47,7 @@ fun ProfileScreen(
     onRecords: () -> Unit,
     onBody: () -> Unit,
     onEquipment: () -> Unit,
+    onReminders: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
@@ -86,6 +87,13 @@ fun ProfileScreen(
                     title = stringResource(R.string.profile_equipment),
                     text = state?.let { equipmentText(it.equipment) }.orEmpty(),
                     onClick = onEquipment,
+                )
+                HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+                LinkRow(
+                    icon = R.drawable.ic_clock,
+                    title = stringResource(R.string.reminders_title),
+                    text = stringResource(R.string.profile_reminders),
+                    onClick = onReminders,
                 )
                 HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
                 LinkRow(
