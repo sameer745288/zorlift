@@ -53,6 +53,19 @@ class SupersetTest {
     }
 
     @Test
+    fun `a swap in the middle does not upset the turns`() {
+        val before = raise.copy(id = "before", plannedSets = 1, supersetGroup = null)
+        val swapped = live("fly", group = 1, rest = 30).copy(plannedSets = 1, plannedExerciseId = "raise")
+        val workout = workout(before, swapped, pushdown).log("before").log("pushdown")
+        assertEquals("fly", workout.current?.id)
+        assertEquals("pushdown", workout.nextInRound(swapped)?.id)
+
+        val second = workout.log("fly")
+        assertEquals("pushdown", second.current?.id)
+        assertNull("The round ends here", second.nextInRound(pushdown))
+    }
+
+    @Test
     fun `a longer exercise goes on alone, with a rest`() {
         val workout = workout(raise.copy(plannedSets = 1), pushdown).log("raise").log("pushdown")
         assertEquals("pushdown", workout.current?.id)
@@ -94,7 +107,7 @@ class SupersetTest {
     }
 
     private fun workout(vararg exercises: LiveExercise) =
-        LiveWorkout("w", "Push A", Instant.EPOCH, null, lastLoggedId = null, exercises.toList())
+        LiveWorkout("w", "push-a", "Push A", Instant.EPOCH, null, lastLoggedId = null, exercises.toList())
 
     private fun live(
         id: String,

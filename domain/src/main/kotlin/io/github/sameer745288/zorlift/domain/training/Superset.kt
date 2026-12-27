@@ -59,4 +59,4 @@ fun LiveWorkout.blockOf(exercise: LiveExercise): List<LiveExercise> =
 
 /** The exercise that follows a set of [exercise] without a rest. Null at the end of a round. */
 fun LiveWorkout.nextInRound(exercise: LiveExercise): LiveExercise? =
-    blockOf(exercise).firstOrNull { it.id != exercise.id && !it.isDone && it.workingSets <= exercise.workingSets }
+    blockOf(exercise).firstOrNull { it.id != exercise.id && !it.isDone && rounds(it) <= rounds(exercise) }

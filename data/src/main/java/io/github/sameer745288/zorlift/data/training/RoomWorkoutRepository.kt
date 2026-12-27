@@ -9,14 +9,18 @@ import io.github.sameer745288.zorlift.data.database.SessionExerciseWithName
 import io.github.sameer745288.zorlift.data.database.SetEntryEntity
 import io.github.sameer745288.zorlift.data.database.WorkoutSessionEntity
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.domain.training.DEFAULT_SECONDS
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LiveExercise
 import io.github.sameer745288.zorlift.domain.training.LiveWorkout
 import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogResult
+import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.RecordedExercise
 import io.github.sameer745288.zorlift.domain.training.RecordedSet
+import io.github.sameer745288.zorlift.domain.training.SetType
+import io.github.sameer745288.zorlift.domain.training.Targets
 import io.github.sameer745288.zorlift.domain.training.WorkoutRecord
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import io.github.sameer745288.zorlift.domain.training.WorkoutSummary
@@ -105,6 +109,89 @@ class RoomWorkoutRepository(
 
     override suspend fun changeRestEnd(end: Instant?) = workouts.changeRestEnd(end, clock.instant())
 
+    override suspend fun swap(
+        exerciseId: String,
+        newExerciseId: String,
+        inRoutine: Boolean,
+    ): Boolean =
+        try {
+            database.withWriteTransaction { swapNow(exerciseId, newExerciseId, inRoutine) }
+            true
+        } catch (_: SQLException) {
+            false
+        }
+
+    private suspend fun swapNow(
+        id: String,
+        newExerciseId: String,
+        inRoutine: Boolean,
+    ) {
+        val session = workouts.openSession() ?: return
+        val all = workouts.exercises(session.id).map { it.target }
+        val old = all.firstOrNull { it.id == id } ?: return
+        val logged = workouts.sets(id)
+        val done = logged.count { it.type == SetType.WORKING }
+        val logType = checkNotNull(database.exercises().byId(newExerciseId)) { "No exercise $newExerciseId" }.logType
+
+        // Swapping back to an exercise that has sets goes on with those.
+        val earlier =
+            all.firstOrNull {
+                it.id != id && it.exerciseId == newExerciseId && it.plannedExerciseId == old.plannedExerciseId
+            }
+        val doneEarlier = earlier?.let { workouts.sets(it.id) }.orEmpty().count { it.type == SetType.WORKING }
+        val new =
+            (earlier ?: old.copy(id = newId(), startWeightGrams = null)).copy(
+                exerciseId = newExerciseId,
+                sets = doneEarlier + old.sets - done,
+                repsMin = repsFor(logType, old.repsMin, Targets().repsMin),
+                repsMax = repsFor(logType, old.repsMax, Targets().repsMax),
+                secondsTarget = secondsFor(logType, old.secondsTarget),
+                supersetGroup = old.supersetGroup,
+                swappedFromId = old.plannedExerciseId.takeIf { it != newExerciseId },
+            )
+
+        val order = all.toMutableList()
+        order[order.indexOf(old)] = new
+        if (earlier != null) order.remove(earlier)
+        if (logged.isEmpty()) {
+            workouts.deleteExercise(id)
+        } else {
+            // In front of the whole superset, so that its exercises stay next to each other.
+            val start = order.indexOfFirst { it.id == new.id || sharesSuperset(it, new) }
+            order.add(start, old.copy(sets = done, supersetGroup = null))
+        }
+        workouts.save(order.mapIndexed { position, exercise -> exercise.copy(position = position) })
+        workouts.touch(clock.instant())
+        if (inRoutine) session.routineId?.let { swapInRoutine(it, old, newExerciseId, logType) }
+    }
+
+    /** The routine has the exercise on screen after an earlier swap for good, and otherwise the planned one. */
+    private suspend fun swapInRoutine(
+        routineId: String,
+        old: SessionExerciseEntity,
+        newExerciseId: String,
+        logType: LogType,
+    ) {
+        val exercises = database.routines().exercises(routineId)
+        val target =
+            exercises.firstOrNull { it.exerciseId == old.exerciseId }
+                ?: exercises.firstOrNull { it.exerciseId == old.plannedExerciseId }
+                ?: return
+        val swapped =
+            target.copy(
+                exerciseId = newExerciseId,
+                repsMin = repsFor(logType, target.repsMin, Targets().repsMin),
+                repsMax = repsFor(logType, target.repsMax, Targets().repsMax),
+                secondsTarget = secondsFor(logType, target.secondsTarget),
+                startWeightGrams = null,
+                updatedAt = clock.instant(),
+            )
+        database.routines().save(listOf(swapped))
+    }
+
+    override suspend fun lastTime(exerciseId: String): List<LoggedSet> =
+        workouts.lastTime(exerciseId).map { it.toLogged() }
+
     override suspend fun summary(): WorkoutSummary? =
         database.withReadTransaction {
             val session = workouts.openSession() ?: return@withReadTransaction null
@@ -140,6 +227,7 @@ class RoomWorkoutRepository(
         val session = workouts.openSession() ?: return null
         return LiveWorkout(
             id = session.id,
+            routineId = session.routineId,
             routineName = session.routineName,
             changedAt = session.updatedAt,
             restEndsAt = session.restEndsAt,
@@ -173,6 +261,24 @@ class RoomWorkoutRepository(
         )
 }
 
+private val SessionExerciseEntity.plannedExerciseId: String get() = swappedFromId ?: exerciseId
+
+private fun sharesSuperset(
+    a: SessionExerciseEntity,
+    b: SessionExerciseEntity,
+) = a.supersetGroup != null && a.supersetGroup == b.supersetGroup
+
+private fun repsFor(
+    logType: LogType,
+    reps: Int?,
+    usual: Int,
+): Int? = if (logType == LogType.TIME) null else reps ?: usual
+
+private fun secondsFor(
+    logType: LogType,
+    seconds: Int?,
+): Int? = if (logType == LogType.TIME) seconds ?: DEFAULT_SECONDS else null
+
 private fun SessionExerciseWithName.toLive(
     logged: List<SetEntryEntity>,
     lastTime: List<SetEntryEntity>,
@@ -193,6 +299,7 @@ private fun SessionExerciseWithName.toLive(
     supersetGroup = target.supersetGroup,
     logged = logged.map { it.toLogged() },
     lastTime = lastTime.map { it.toLogged() },
+    plannedExerciseId = target.plannedExerciseId,
 )
 
 private fun SessionExerciseWithName.toRecord(sets: List<SetEntryEntity>) =

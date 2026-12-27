@@ -76,7 +76,10 @@ class LiveWorkoutViewModelTest {
     fun `the rest before another exercise keeps its own length`() =
         test {
             repository.edit { list ->
-                listOf(list.single().copy(plannedSets = 1), list.single().copy(id = "press", restSeconds = 90))
+                listOf(
+                    list.single().copy(plannedSets = 1),
+                    list.single().copy(id = "press", plannedExerciseId = "press", restSeconds = 90),
+                )
             }
             pass(0)
             logSet()
@@ -372,7 +375,7 @@ class LiveWorkoutViewModelTest {
     private fun superset() {
         repository.edit { list ->
             val exercise = list.single().copy(plannedSets = 2, supersetGroup = 1, restSeconds = 75)
-            listOf("raise", "pushdown").map { exercise.copy(id = it, name = it) }
+            listOf("raise", "pushdown").map { exercise.copy(id = it, name = it, plannedExerciseId = it) }
         }
         pass(0)
     }
@@ -407,6 +410,7 @@ class LiveWorkoutViewModelTest {
             MutableStateFlow<LiveWorkout?>(
                 LiveWorkout(
                     id = "workout",
+                    routineId = "push-a",
                     routineName = "Push A",
                     changedAt = Instant.EPOCH,
                     restEndsAt = null,
@@ -462,6 +466,14 @@ class LiveWorkoutViewModelTest {
                 )
             return LogResult.Logged
         }
+
+        override suspend fun swap(
+            exerciseId: String,
+            newExerciseId: String,
+            inRoutine: Boolean,
+        ) = error("Not used here")
+
+        override suspend fun lastTime(exerciseId: String) = emptyList<LoggedSet>()
 
         override suspend fun changeRestEnd(end: Instant?) {
             live.value = live.value?.copy(restEndsAt = end)

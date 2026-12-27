@@ -6,6 +6,7 @@ import androidx.room3.Embedded
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import androidx.room3.Upsert
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogType
@@ -44,6 +45,16 @@ interface WorkoutDao {
     /** Returns -1 when this position is already taken. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     suspend fun insertIfNew(set: SetEntryEntity): Long
+
+    @Upsert
+    suspend fun save(exercises: List<SessionExerciseEntity>)
+
+    /** Its sets go with it, so only for one without any. */
+    @Query("DELETE FROM session_exercise WHERE id = :id")
+    suspend fun deleteExercise(id: String)
+
+    @Query("UPDATE workout_session SET updated_at = :now WHERE ended_at IS NULL")
+    suspend fun touch(now: Instant)
 
     @Query("SELECT * FROM workout_session WHERE id = :id")
     suspend fun session(id: String): WorkoutSessionEntity?

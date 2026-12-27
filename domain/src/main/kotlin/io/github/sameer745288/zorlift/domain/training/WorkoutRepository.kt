@@ -37,6 +37,22 @@ interface WorkoutRepository {
 
     suspend fun changeRestEnd(end: Instant?)
 
+    /**
+     * Does the sets that are left with another exercise. The ones that are logged stay with the old exercise.
+     *
+     * @param exerciseId the place in the workout, as in [log].
+     * @param inRoutine also changes the routine, for the next workouts.
+     * @return false when it could not be written. Nothing has changed then.
+     */
+    suspend fun swap(
+        exerciseId: String,
+        newExerciseId: String,
+        inRoutine: Boolean,
+    ): Boolean
+
+    /** The working sets of the latest finished workout with this exercise in the library. */
+    suspend fun lastTime(exerciseId: String): List<LoggedSet>
+
     /** The open workout next to the one before it with the same routine. Null when none is open. */
     suspend fun summary(): WorkoutSummary?
 

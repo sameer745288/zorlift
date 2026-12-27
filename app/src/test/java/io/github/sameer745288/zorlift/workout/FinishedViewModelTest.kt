@@ -55,6 +55,14 @@ class FinishedViewModelTest {
                 restSeconds: Int?,
             ) = LogResult.Logged
 
+            override suspend fun swap(
+                exerciseId: String,
+                newExerciseId: String,
+                inRoutine: Boolean,
+            ) = error("Not used here")
+
+            override suspend fun lastTime(exerciseId: String) = error("Not used here")
+
             override suspend fun changeRestEnd(end: Instant?) = Unit
 
             override suspend fun summary() = summary

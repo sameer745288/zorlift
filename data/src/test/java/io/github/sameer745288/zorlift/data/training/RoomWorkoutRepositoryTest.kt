@@ -126,6 +126,100 @@ class RoomWorkoutRepositoryTest {
         }
 
     @Test
+    fun `a swap before the first set replaces the exercise for today`() =
+        runTest {
+            startPushA()
+            addFlyAndPlank()
+            assertEquals(true, repository.swap(bench().id, "fly", inRoutine = false))
+
+            val fly = bench()
+            assertEquals(listOf("fly", BenchPress.id), listOf(fly.exerciseId, fly.plannedExerciseId))
+            assertEquals(listOf(4, 8, 150), listOf(fly.plannedSets, fly.repsMax, fly.restSeconds))
+            assertNull("A bench weight says nothing about a fly", fly.startWeightGrams)
+            assertEquals(listOf(PushABench), db.routines().exercises(PushA.id))
+        }
+
+    @Test
+    fun `logged sets stay with the old exercise, and swapping back goes on with them`() =
+        runTest {
+            startPushA()
+            addFlyAndPlank()
+            repository.log(bench().id, position = 0, set, restSeconds = null)
+            repository.swap(bench().id, "fly", inRoutine = false)
+            assertEquals(listOf(BenchPress.id to 1, "fly" to 3), plan())
+            assertEquals(
+                "fly",
+                repository.live
+                    .first()
+                    ?.current
+                    ?.exerciseId,
+            )
+
+            val fly = checkNotNull(repository.live.first()?.current)
+            repository.log(fly.id, position = 0, set, restSeconds = null)
+            repository.swap(fly.id, BenchPress.id, inRoutine = false)
+            assertEquals(listOf("fly" to 1, BenchPress.id to 3), plan())
+            val bench = checkNotNull(repository.live.first()?.current)
+            assertEquals(listOf(set), bench.logged)
+            assertEquals("No longer a swap", BenchPress.id, bench.plannedExerciseId)
+        }
+
+    @Test
+    fun `a swap keeps a superset together`() =
+        runTest {
+            db.exercises().insert(BenchPress)
+            addFlyAndPlank()
+            db.routines().insert(PushA)
+            db.routines().insert(PushABench.copy(id = "first", exerciseId = "plank", supersetGroup = 1))
+            db.routines().insert(PushABench.copy(position = 1, supersetGroup = 1))
+            repository.start(PushA.id)
+            val bench = checkNotNull(repository.live.first()).exercises.last()
+            repository.log(bench.id, position = 0, set, restSeconds = null)
+            repository.swap(bench.id, "fly", inRoutine = false)
+
+            val blocks = checkNotNull(repository.live.first()).blocks
+            assertEquals(
+                listOf(listOf(BenchPress.id), listOf("plank", "fly")),
+                blocks.map { b ->
+                    b.map { it.exerciseId }
+                },
+            )
+        }
+
+    @Test
+    fun `from now on also changes the routine, with targets that fit`() =
+        runTest {
+            startPushA()
+            addFlyAndPlank()
+            repository.swap(bench().id, "fly", inRoutine = false)
+            repository.swap(bench().id, "plank", inRoutine = true)
+
+            assertEquals(BenchPress.id, bench().plannedExerciseId)
+            assertEquals(listOf(null, 30), listOf(bench().repsMax, bench().secondsTarget))
+            val target = db.routines().exercises(PushA.id).single()
+            assertEquals(listOf(PushABench.id, "plank", 4), listOf(target.id, target.exerciseId, target.sets))
+            assertEquals(
+                listOf(null, null, 30, null),
+                target.run { listOf(repsMin, repsMax, secondsTarget, startWeightGrams) },
+            )
+        }
+
+    @Test
+    fun `a swap that cannot be written changes nothing`() =
+        runTest {
+            startPushA()
+            addFlyAndPlank()
+            repository.log(bench().id, position = 0, set, restSeconds = null)
+            db.useWriterConnection {
+                it.executeSQL(
+                    "CREATE TRIGGER full_disk BEFORE UPDATE ON routine_exercise BEGIN SELECT RAISE(ABORT, 'full'); END",
+                )
+            }
+            assertEquals(false, repository.swap(bench().id, "fly", inRoutine = true))
+            assertEquals(listOf(BenchPress.id to 4), plan())
+        }
+
+    @Test
     fun `a workout without a set leaves nothing behind`() =
         runTest {
             startPushA()
@@ -223,6 +317,15 @@ class RoomWorkoutRepositoryTest {
         db.routines().insert(PushABench)
         repository.start(PushA.id)
     }
+
+    private suspend fun addFlyAndPlank() {
+        db.exercises().insert(BenchPress.copy(id = "fly", name = "Dumbbell fly"))
+        db.exercises().insert(
+            BenchPress.copy(id = "plank", name = "Plank", logType = LogType.TIME, loadType = LoadType.NONE),
+        )
+    }
+
+    private suspend fun plan() = checkNotNull(repository.live.first()).exercises.map { it.exerciseId to it.plannedSets }
 
     private suspend fun bench(): LiveExercise = checkNotNull(repository.live.first()).exercises.single()
 }

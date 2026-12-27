@@ -38,6 +38,8 @@ data class LiveExercise(
     val logged: List<LoggedSet>,
     /** The working sets of the latest finished workout with this exercise. */
     val lastTime: List<LoggedSet>,
+    /** What the routine had here. Another exercise only after a swap. */
+    val plannedExerciseId: String = exerciseId,
 ) {
     /** Warm-ups and drop sets do not use up a planned set. */
     val workingSets: Int get() = logged.count { it.type == SetType.WORKING }
@@ -46,6 +48,8 @@ data class LiveExercise(
 
 data class LiveWorkout(
     val id: String,
+    /** Null once the routine is gone. */
+    val routineId: String?,
     val routineName: String,
     /** When something was last saved, such as a set. */
     val changedAt: Instant,
@@ -61,7 +65,7 @@ data class LiveWorkout(
         get() =
             blocks
                 .firstNotNullOfOrNull { block -> block.filterNot { it.isDone }.ifEmpty { null } }
-                ?.minByOrNull { it.workingSets }
+                ?.minByOrNull(::rounds)
 
     /** How long the rest after the latest set is meant to be. */
     val plannedRest: Int?
@@ -91,6 +95,10 @@ fun LiveExercise.nextNumbers(): SetNumbers {
         seconds = secondsTarget ?: before?.seconds ?: DEFAULT_SECONDS,
     )
 }
+
+/** The working sets here, together with those from before a swap. */
+fun LiveWorkout.rounds(exercise: LiveExercise): Int =
+    exercises.filter { it.plannedExerciseId == exercise.plannedExerciseId }.sumOf { it.workingSets }
 
 /** Null after the very last set, and before the next exercise of a superset. */
 fun LiveWorkout.restAfter(

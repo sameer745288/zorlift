@@ -74,6 +74,7 @@ data class SessionExerciseEntity(
     @ColumnInfo("rest_seconds") val restSeconds: Int,
     @ColumnInfo("start_weight_g") val startWeightGrams: Int?,
     @ColumnInfo("superset_group") val supersetGroup: Int?,
+    /** What the routine had here, also after a second swap. Null when that is what was done. */
     @ColumnInfo("swapped_from_id") val swappedFromId: String?,
 )
 
