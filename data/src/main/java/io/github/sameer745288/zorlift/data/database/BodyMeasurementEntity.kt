@@ -4,10 +4,9 @@ import androidx.room3.ColumnInfo
 import androidx.room3.Entity
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
+import io.github.sameer745288.zorlift.domain.body.MeasurementKind
 import java.time.Instant
 import java.time.LocalDate
-
-enum class MeasurementKind { WEIGHT, CHEST, WAIST, UPPER_ARM, THIGH }
 
 @Entity(tableName = "body_measurement", indices = [Index("local_date")])
 data class BodyMeasurementEntity(

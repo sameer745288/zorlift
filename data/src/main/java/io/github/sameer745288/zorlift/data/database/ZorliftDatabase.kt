@@ -35,6 +35,8 @@ abstract class ZorliftDatabase : RoomDatabase() {
 
     abstract fun workouts(): WorkoutDao
 
+    abstract fun body(): BodyDao
+
     internal abstract fun everyRow(): EveryRowDao
 
     companion object {
