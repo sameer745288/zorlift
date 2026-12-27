@@ -1,16 +1,22 @@
 package io.github.sameer745288.zorlift.designsystem
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
 
 /** The one main action of a screen. */
 @Composable
@@ -29,6 +35,24 @@ fun MainButton(
     enabled = enabled,
     modifier = modifier,
 )
+
+/** The main action when it sits at the top of a screen, next to Back. */
+@Composable
+fun SmallMainButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) = Surface(
+    onClick = onClick,
+    modifier = modifier,
+    shape = CircleShape,
+    color = ZorliftTheme.colors.acc,
+    contentColor = ZorliftTheme.colors.on,
+) {
+    Box(Modifier.heightIn(min = Sizes.chip).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
+        Text(text, style = ZorliftType.body, fontWeight = FontWeight.SemiBold)
+    }
+}
 
 /** The main action where lime would be lost, for example below a lime area. */
 @Composable

@@ -1,6 +1,8 @@
 package io.github.sameer745288.zorlift.profile
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -14,6 +16,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -37,6 +40,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftType
 
 @Composable
 fun ProfileScreen(
+    onBody: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -57,35 +61,52 @@ fun ProfileScreen(
                 modifier = Modifier.semantics { heading() },
             )
             Surface(
-                onClick = onSettings,
                 shape = RoundedCornerShape(Radius.cardLarge),
                 color = ZorliftTheme.colors.card,
                 modifier = Modifier.fillMaxWidth(),
             ) {
-                Row(
-                    modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.m),
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.l),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Box(
-                        modifier = Modifier.size(48.dp).background(ZorliftTheme.colors.surf, CircleShape),
-                        contentAlignment = Alignment.Center,
-                    ) { Icon(painterResource(R.drawable.ic_settings), contentDescription = null) }
-                    Column(Modifier.weight(1f)) {
-                        Text(
-                            text = stringResource(R.string.profile_settings),
-                            style = ZorliftType.sub,
-                            fontWeight = FontWeight.SemiBold,
-                        )
-                        state?.let { Text(lastBackupText(it.lastBackup, it.today), color = ZorliftTheme.colors.mut) }
-                    }
-                    Icon(
-                        painter = painterResource(R.drawable.ic_forward),
-                        contentDescription = null,
-                        tint = ZorliftTheme.colors.mut,
+                Column(Modifier.padding(vertical = 6.dp)) {
+                    ProfileRow(
+                        icon = R.drawable.ic_ruler,
+                        title = stringResource(R.string.body_title),
+                        text = stringResource(R.string.profile_body),
+                        onClick = onBody,
+                    )
+                    HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+                    ProfileRow(
+                        icon = R.drawable.ic_settings,
+                        title = stringResource(R.string.profile_settings),
+                        text = state?.let { lastBackupText(it.lastBackup, it.today) }.orEmpty(),
+                        onClick = onSettings,
                     )
                 }
             }
         }
     }
+}
+
+@Composable
+private fun ProfileRow(
+    @DrawableRes icon: Int,
+    title: String,
+    text: String,
+    onClick: () -> Unit,
+) = Row(
+    modifier =
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = Spacing.xl, vertical = Spacing.s),
+    horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Box(
+        modifier = Modifier.size(48.dp).background(ZorliftTheme.colors.surf, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) { Icon(painterResource(icon), contentDescription = null) }
+    Column(Modifier.weight(1f)) {
+        Text(title, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
+        Text(text, color = ZorliftTheme.colors.mut)
+    }
+    Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)
 }

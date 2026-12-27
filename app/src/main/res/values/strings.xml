@@ -4,6 +4,7 @@
 
     <string name="back">Back</string>
     <string name="unit_kg">kg</string>
+    <string name="unit_cm">cm</string>
     <string name="unit_reps">reps</string>
 
     <string name="set_type_working">Working set</string>
@@ -308,6 +309,7 @@
     <string name="finished_not_saved">This workout isn’t saved yet, but your sets are safe. Your phone may be full. Free some space, then try again.</string>
 
     <string name="profile_title">Profile</string>
+    <string name="profile_body">Weight and measurements</string>
     <string name="profile_settings">Settings and backup</string>
     <string name="settings_title">Settings</string>
     <string name="settings_version">Zorlift %1$s</string>
@@ -362,4 +364,44 @@
     <string name="restore_closed_text">Nothing on this phone was changed. Copy the file to this phone, then try again.</string>
     <string name="restore_full">Your backup isn’t restored</string>
     <string name="restore_full_text">Nothing on this phone was changed. It may be full. Free some space, then try again.</string>
+
+    <string name="body_title">Body</string>
+    <string name="body_add">Add entry</string>
+    <string name="body_kg">%1$s kg</string>
+    <string name="body_cm">%1$s cm</string>
+    <string name="body_average">7-day average</string>
+    <!-- For example "7-day average, up 0.6 since 28 November" -->
+    <string name="body_average_change">7-day average, %1$s %2$s</string>
+    <string name="body_weighed_on">Weighed on %1$s</string>
+    <string name="body_no_weight">No weigh-ins yet</string>
+    <string name="body_no_weight_text">Add your weight to start the trend.</string>
+    <string name="body_chart">Weight from %1$s to %2$s kilograms since %3$s</string>
+    <string name="body_measurements">Measurements</string>
+    <string name="body_nothing_measured">Nothing measured yet. Add your chest, waist, upper arm or thigh to follow them here.</string>
+    <string name="body_since">Since %1$s</string>
+    <string name="body_since_date">since %1$s</string>
+    <string name="body_up">up %1$s</string>
+    <string name="body_down">down %1$s</string>
+    <string name="body_no_change">no change</string>
+    <string name="body_weight">Weight</string>
+    <string name="body_chest">Chest</string>
+    <string name="body_waist">Waist</string>
+    <string name="body_upper_arm">Upper arm</string>
+    <string name="body_thigh">Thigh</string>
+    <string name="body_less">Less</string>
+    <string name="body_more">More</string>
+    <string name="body_type">Type the number</string>
+    <string name="body_first">Tap the number to type your %1$s.</string>
+    <string name="body_last_time">Last time %1$s on %2$s</string>
+    <string name="body_replaces">This day already has %1$s. Saving replaces it.</string>
+    <string name="body_when">When</string>
+    <string name="body_today">Today</string>
+    <string name="body_yesterday">Yesterday</string>
+    <string name="body_another_day">Another day</string>
+    <string name="body_choose_day">Choose</string>
+    <string name="body_save">Save entry</string>
+    <string name="body_needs_number">Set the number first</string>
+    <string name="body_delete">Delete this entry</string>
+    <!-- For example "Waist of 20 December deleted" -->
+    <string name="body_deleted">%1$s of %2$s deleted</string>
 </resources>

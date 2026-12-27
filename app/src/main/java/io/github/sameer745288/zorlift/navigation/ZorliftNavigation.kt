@@ -16,6 +16,7 @@ import androidx.navigation3.runtime.rememberNavBackStack
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.body.BodyScreen
 import io.github.sameer745288.zorlift.designsystem.ZorliftTab
 import io.github.sameer745288.zorlift.designsystem.ZorliftTabBar
 import io.github.sameer745288.zorlift.exercise.ExerciseScreen
@@ -50,6 +51,9 @@ data class PastWorkout(
 
 @Serializable
 data object Profile : NavKey
+
+@Serializable
+data object Body : NavKey
 
 @Serializable
 data class Settings(
@@ -183,7 +187,13 @@ private fun Screens(
                     PastWorkoutScreen(id = key.id, onClose = { backStack.remove(key) })
                 }
                 entry<Profile> { key ->
-                    ProfileScreen(onSettings = { backStack.open(Settings(), from = key) })
+                    ProfileScreen(
+                        onBody = { backStack.open(Body, from = key) },
+                        onSettings = { backStack.open(Settings(), from = key) },
+                    )
+                }
+                entry<Body> { key ->
+                    BodyScreen(onBack = { backStack.remove(key) })
                 }
                 entry<Settings> { key ->
                     SettingsScreen(

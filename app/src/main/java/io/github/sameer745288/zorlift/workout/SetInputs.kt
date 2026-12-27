@@ -108,12 +108,18 @@ internal fun RepsLeft(
     }
 }
 
-/** Accepts a comma as well, because many keyboards offer only that. Returns grams. */
-internal fun parseKilograms(text: String): Int? =
+/** Returns grams. */
+internal fun parseKilograms(text: String): Int? = parseDecimal(text, decimals = 3)
+
+/** Accepts a comma as well, because many keyboards offer only that. "1.5" with one decimal is 15. */
+internal fun parseDecimal(
+    text: String,
+    decimals: Int,
+): Int? =
     text
         .trim()
         .replace(',', '.')
         .toBigDecimalOrNull()
         ?.takeIf { it.signum() >= 0 && it.precision() - it.scale() <= 4 }
-        ?.movePointRight(3)
+        ?.movePointRight(decimals)
         ?.toInt()
