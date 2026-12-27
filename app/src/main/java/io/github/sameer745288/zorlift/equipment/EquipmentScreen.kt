@@ -1,0 +1,190 @@
+package io.github.sameer745288.zorlift.equipment
+
+import androidx.annotation.DrawableRes
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.Spacing
+import io.github.sameer745288.zorlift.designsystem.StrongButton
+import io.github.sameer745288.zorlift.designsystem.ZorliftCard
+import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
+import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.training.Equipment
+import io.github.sameer745288.zorlift.exercise.ChoiceRing
+import io.github.sameer745288.zorlift.routine.EditorPage
+
+@Composable
+fun EquipmentScreen(
+    onClose: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: EquipmentViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    Surface(modifier.fillMaxSize()) {
+        val current = state ?: return@Surface
+        LaunchedEffect(current.isDone) { if (current.isDone) onClose() }
+        EditorPage(
+            onBack = onClose,
+            action = {},
+            button = {
+                if (current.saveFailed) {
+                    ZorliftCard(
+                        color = ZorliftTheme.colors.food,
+                        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
+                    ) { Text(stringResource(R.string.past_not_saved)) }
+                }
+                StrongButton(
+                    text = stringResource(R.string.equipment_save),
+                    onClick = viewModel::save,
+                    large = true,
+                    enabled = current.owned != null,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            },
+        ) {
+            Text(
+                text = stringResource(R.string.equipment_title),
+                style = ZorliftType.title,
+                modifier = Modifier.semantics { heading() },
+            )
+            Text(
+                text = stringResource(R.string.equipment_text),
+                style = ZorliftType.sub,
+                color = ZorliftTheme.colors.mut,
+                modifier = Modifier.padding(top = 6.dp, bottom = Spacing.l),
+            )
+            Choices(current, viewModel::chooseNothing, viewModel::toggleFullGym, viewModel::toggle)
+        }
+    }
+}
+
+@Composable
+private fun Choices(
+    state: EquipmentState,
+    onNothing: () -> Unit,
+    onFullGym: () -> Unit,
+    onItem: (Equipment) -> Unit,
+) = BoxWithConstraints {
+    // As many as fit without breaking a word.
+    val columns = (maxWidth / (112.dp * LocalDensity.current.fontScale)).toInt().coerceIn(1, 3)
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        val nothing: @Composable (Modifier) -> Unit = {
+            WideTile(
+                text = stringResource(R.string.equipment_none),
+                icon = R.drawable.ic_equipment_no_equipment,
+                isChosen = state.owned?.isEmpty() == true,
+                onClick = onNothing,
+                modifier = it,
+            )
+        }
+        val fullGym: @Composable (Modifier) -> Unit = {
+            WideTile(
+                text = stringResource(R.string.equipment_full_gym),
+                icon = R.drawable.ic_equipment_all,
+                isChosen = state.hasFullGym,
+                onClick = onFullGym,
+                modifier = it,
+            )
+        }
+        if (columns == 3) {
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                nothing(Modifier.weight(1.25f))
+                fullGym(Modifier.weight(1f))
+            }
+        } else {
+            nothing(Modifier.fillMaxWidth())
+            fullGym(Modifier.fillMaxWidth())
+        }
+        Equipment.entries.chunked(columns).forEach { row ->
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                row.forEach { Tile(it, it in state.owned.orEmpty(), onClick = { onItem(it) }, Modifier.weight(1f)) }
+                // Keeps the last ones as wide as the others.
+                repeat(columns - row.size) { Box(Modifier.weight(1f)) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun WideTile(
+    text: String,
+    @DrawableRes icon: Int,
+    isChosen: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+) = Row(
+    modifier =
+        modifier
+            .choice(isChosen, ZorliftTheme.colors.food, onClick)
+            .heightIn(min = 60.dp)
+            .padding(horizontal = 14.dp, vertical = Spacing.xs),
+    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Icon(painterResource(icon), contentDescription = null, Modifier.size(26.dp))
+    Text(text, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+    ChoiceRing(isChosen, size = 26.dp)
+}
+
+@Composable
+private fun Tile(
+    item: Equipment,
+    isChosen: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier,
+) = Column(
+    modifier =
+        modifier
+            .choice(isChosen, ZorliftTheme.colors.card, onClick)
+            .heightIn(min = 88.dp)
+            .padding(start = 15.dp, end = 13.dp, top = 13.dp, bottom = 13.dp),
+    verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+) {
+    Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+        Icon(painterResource(item.icon), contentDescription = null, Modifier.size(30.dp))
+        ChoiceRing(isChosen, size = 26.dp)
+    }
+    Text(stringResource(item.label), fontWeight = FontWeight.SemiBold)
+}
+
+private fun Modifier.choice(
+    isChosen: Boolean,
+    color: Color,
+    onClick: () -> Unit,
+) = clip(RoundedCornerShape(26.dp))
+    .background(color)
+    .toggleable(isChosen, role = Role.Checkbox) { onClick() }

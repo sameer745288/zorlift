@@ -1,6 +1,8 @@
 package io.github.sameer745288.zorlift.home
 
 import android.icu.text.MessageFormat
+import androidx.annotation.DrawableRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -79,6 +81,7 @@ fun HomeScreen(
     onBody: () -> Unit,
     onName: () -> Unit,
     onRecords: () -> Unit,
+    onEquipment: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -114,6 +117,7 @@ fun HomeScreen(
             if (current.isFirstDay) {
                 SetUp(
                     onAddWeight = onAddWeight.takeIf { current.weight == null },
+                    onEquipment = onEquipment.takeIf { !current.knowsEquipment },
                     onName = onName.takeIf { current.name == null },
                 )
             } else {
@@ -238,13 +242,36 @@ private fun Hero(
     }
 }
 
+private class Step(
+    @DrawableRes val icon: Int,
+    @StringRes val title: Int,
+    @StringRes val text: Int,
+    val onClick: () -> Unit,
+)
+
 /** Null leaves a step out, because it is done. */
 @Composable
 private fun SetUp(
     onAddWeight: (() -> Unit)?,
+    onEquipment: (() -> Unit)?,
     onName: (() -> Unit)?,
 ) {
-    if (onAddWeight == null && onName == null) return
+    val steps =
+        listOfNotNull(
+            onAddWeight?.let { Step(R.drawable.ic_ruler, R.string.home_add_weight, R.string.home_add_weight_text, it) },
+            onEquipment?.let {
+                Step(R.drawable.ic_equipment_dumbbells, R.string.home_equipment, R.string.equipment_why, it)
+            },
+            onName?.let {
+                Step(
+                    DesignR.drawable.ic_tab_profile,
+                    R.string.home_add_name,
+                    R.string.home_add_name_text,
+                    it,
+                )
+            },
+        )
+    if (steps.isEmpty()) return
     Column(Modifier.padding(top = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
         Text(
             text = stringResource(R.string.home_set_up),
@@ -253,24 +280,11 @@ private fun SetUp(
         )
         Surface(shape = RoundedCornerShape(Radius.cardLarge), color = ZorliftTheme.colors.card) {
             Column(Modifier.padding(vertical = 6.dp)) {
-                onAddWeight?.let {
-                    LinkRow(
-                        icon = R.drawable.ic_ruler,
-                        title = stringResource(R.string.home_add_weight),
-                        text = stringResource(R.string.home_add_weight_text),
-                        onClick = it,
-                    )
-                }
-                if (onAddWeight != null && onName != null) {
-                    HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
-                }
-                onName?.let {
-                    LinkRow(
-                        icon = DesignR.drawable.ic_tab_profile,
-                        title = stringResource(R.string.home_add_name),
-                        text = stringResource(R.string.home_add_name_text),
-                        onClick = it,
-                    )
+                steps.forEachIndexed { index, step ->
+                    if (index > 0) {
+                        HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+                    }
+                    LinkRow(step.icon, stringResource(step.title), stringResource(step.text), step.onClick)
                 }
             }
         }

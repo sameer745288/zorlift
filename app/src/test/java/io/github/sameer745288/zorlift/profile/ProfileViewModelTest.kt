@@ -4,6 +4,8 @@ import io.github.sameer745288.zorlift.body.FakeBodyRepository
 import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
+import io.github.sameer745288.zorlift.domain.training.FullGym
+import io.github.sameer745288.zorlift.equipment.FakeEquipmentRepository
 import io.github.sameer745288.zorlift.history.FakeHistoryRepository
 import io.github.sameer745288.zorlift.history.weekly
 import kotlinx.coroutines.Dispatchers
@@ -41,11 +43,26 @@ class ProfileViewModelTest {
         runTest(dispatcher) {
             val body = FakeBodyRepository()
             val viewModel =
-                ProfileViewModel(FakeSettingsRepository("Asha"), FakeBackupRepository(), body, history, clock)
+                ProfileViewModel(
+                    FakeSettingsRepository("Asha"),
+                    FakeBackupRepository(),
+                    body,
+                    history,
+                    FakeEquipmentRepository(FullGym),
+                    clock,
+                )
             backgroundScope.launch { viewModel.state.collect {} }
             runCurrent()
             assertEquals(
-                ProfileState("Asha", lastBackup = null, today, weightGrams = null, weeksInARow = 0, records = 0),
+                ProfileState(
+                    "Asha",
+                    lastBackup = null,
+                    today,
+                    weightGrams = null,
+                    weeksInARow = 0,
+                    records = 0,
+                    FullGym,
+                ),
                 viewModel.state.value,
             )
 
@@ -55,7 +72,15 @@ class ProfileViewModelTest {
                 listOf(today, today.minusWeeks(1)).map { FinishedWorkout("w", "Push A", it, minutes = 50, sets = 16) }
             runCurrent()
             assertEquals(
-                ProfileState("Asha", lastBackup = null, today, weightGrams = 71_400, weeksInARow = 2, records = 2),
+                ProfileState(
+                    "Asha",
+                    lastBackup = null,
+                    today,
+                    weightGrams = 71_400,
+                    weeksInARow = 2,
+                    records = 2,
+                    FullGym,
+                ),
                 viewModel.state.value,
             )
         }

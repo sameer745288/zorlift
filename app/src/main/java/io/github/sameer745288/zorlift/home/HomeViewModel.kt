@@ -9,6 +9,7 @@ import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.body.weightTrend
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
+import io.github.sameer745288.zorlift.domain.training.EquipmentRepository
 import io.github.sameer745288.zorlift.domain.training.ExerciseHistory
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
@@ -52,6 +53,8 @@ data class HomeState(
     val today: LocalDate,
     /** Null before the first record. */
     val latestRecord: LiftRecord? = null,
+    /** Whether the user said what there is to train with. */
+    val knowsEquipment: Boolean = false,
     val startFailed: Boolean = false,
 )
 
@@ -92,6 +95,7 @@ class HomeViewModel
         workouts: WorkoutRepository,
         history: HistoryRepository,
         body: BodyRepository,
+        equipment: EquipmentRepository,
         private val startWorkout: StartWorkout,
         private val clock: Clock,
         saved: SavedStateHandle,
@@ -106,6 +110,7 @@ class HomeViewModel
         val state: StateFlow<HomeState?> =
             combine(settings.name, routines.all, workouts.live, history.workouts, body.entries, ::home)
                 .combine(startFailed) { home, failed -> home.copy(startFailed = failed) }
+                .combine(equipment.owned) { home, owned -> home.copy(knowsEquipment = owned != null) }
                 // Every set of every year is read for this, so the rest of the screen does not wait for it.
                 .combine(history.exercises.map { it.latestRecord() }.onStart { emit(null) }) { home, record ->
                     home.copy(latestRecord = record)

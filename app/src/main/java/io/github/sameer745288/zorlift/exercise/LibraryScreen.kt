@@ -47,6 +47,7 @@ import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -309,7 +310,10 @@ private fun ExerciseRow(
 }
 
 @Composable
-private fun ChoiceRing(isChosen: Boolean) {
+internal fun ChoiceRing(
+    isChosen: Boolean,
+    size: Dp = 30.dp,
+) {
     val colors = ZorliftTheme.colors
     val look =
         if (isChosen) {
@@ -320,7 +324,7 @@ private fun ChoiceRing(isChosen: Boolean) {
         } else {
             Modifier.border(2.dp, colors.mut, CircleShape)
         }
-    Box(Modifier.size(30.dp).then(look), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).then(look), contentAlignment = Alignment.Center) {
         if (isChosen) Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = colors.on)
     }
 }

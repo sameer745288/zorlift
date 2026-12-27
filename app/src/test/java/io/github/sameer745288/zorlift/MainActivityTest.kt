@@ -148,7 +148,7 @@ class MainActivityTest {
     fun `the tabs lead to the settings and back`() {
         tap("Profile")
         waitFor("No backup yet")
-        tap("Settings and backup")
+        scrollAndTap("Settings and backup")
         waitFor("Your data is yours")
         tap("Workout")
         waitFor("No routines yet")

@@ -132,6 +132,13 @@
     <string name="equipment_bands">Bands</string>
     <string name="equipment_bars">Bars</string>
     <string name="equipment_other">Other</string>
+    <string name="equipment_bench">Bench</string>
+    <string name="equipment_pull_up_bar">Pull-up bar</string>
+    <string name="equipment_full_gym">Full gym</string>
+    <string name="equipment_title">What can you train with?</string>
+    <string name="equipment_text">Pick everything you have. Exercises with no equipment are always included.</string>
+    <string name="equipment_why">Puts what you have first</string>
+    <string name="equipment_save">Save</string>
 
     <string name="muscle_chest">Chest</string>
     <string name="muscle_back">Back</string>
@@ -178,6 +185,7 @@
     <!-- For example "71.4 kg, up 0.6 since 28 November" -->
     <string name="home_weight">%1$s, %2$s</string>
 
+    <string name="home_equipment">Choose your equipment</string>
     <string name="home_latest_record">Latest record</string>
     <!-- For example "Deadlift, 110 kg × 5" -->
     <string name="home_record">%1$s, %2$s</string>
@@ -388,6 +396,7 @@
         <item quantity="one">record</item>
         <item quantity="other">records</item>
     </plurals>
+    <string name="profile_equipment">Equipment</string>
     <string name="profile_change_name">Change your name</string>
     <string name="profile_body">Weight and measurements</string>
     <string name="profile_settings">Settings and backup</string>

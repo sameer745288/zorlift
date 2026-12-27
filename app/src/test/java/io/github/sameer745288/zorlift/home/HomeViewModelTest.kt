@@ -12,6 +12,7 @@ import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import io.github.sameer745288.zorlift.equipment.FakeEquipmentRepository
 import io.github.sameer745288.zorlift.history.FakeHistoryRepository
 import io.github.sameer745288.zorlift.history.weekly
 import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
@@ -29,6 +30,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -52,6 +54,7 @@ class HomeViewModelTest {
     private val settings = FakeSettingsRepository()
     private val history = FakeHistoryRepository()
     private val body = FakeBodyRepository()
+    private val equipment = FakeEquipmentRepository()
     private val events = mutableListOf<HomeEvent>()
 
     private val routines =
@@ -154,6 +157,14 @@ class HomeViewModelTest {
         }
 
     @Test
+    fun `asks for the equipment once`() =
+        runTest(dispatcher) {
+            assertFalse(open().home().knowsEquipment)
+            equipment.change(emptySet())
+            assertTrue(open().home().knowsEquipment)
+        }
+
+    @Test
     fun `shows the latest record`() =
         runTest(dispatcher) {
             assertNull(open().home().latestRecord)
@@ -204,7 +215,17 @@ class HomeViewModelTest {
 
     private fun TestScope.open(saved: SavedStateHandle = SavedStateHandle()): HomeViewModel {
         val viewModel =
-            HomeViewModel(settings, routines, workouts, history, body, StartWorkout(workouts), clock, saved)
+            HomeViewModel(
+                settings,
+                routines,
+                workouts,
+                history,
+                body,
+                equipment,
+                StartWorkout(workouts),
+                clock,
+                saved,
+            )
         backgroundScope.launch { viewModel.state.collect {} }
         backgroundScope.launch { viewModel.events.toList(events) }
         runCurrent()

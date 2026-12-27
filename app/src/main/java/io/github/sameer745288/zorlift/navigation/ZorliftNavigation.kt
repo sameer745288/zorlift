@@ -19,6 +19,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.body.BodyScreen
 import io.github.sameer745288.zorlift.designsystem.ZorliftTab
 import io.github.sameer745288.zorlift.designsystem.ZorliftTabBar
+import io.github.sameer745288.zorlift.equipment.EquipmentScreen
 import io.github.sameer745288.zorlift.exercise.ExerciseScreen
 import io.github.sameer745288.zorlift.exercise.LibraryScreen
 import io.github.sameer745288.zorlift.history.HistoryScreen
@@ -70,6 +71,9 @@ data object YourName : NavKey
 
 @Serializable
 data object Records : NavKey
+
+@Serializable
+data object ChooseEquipment : NavKey
 
 @Serializable
 data class Progress(
@@ -206,10 +210,14 @@ private fun Screens(
                         onBody = { backStack.open(Body(), from = key) },
                         onName = { backStack.open(YourName, from = key) },
                         onRecords = { backStack.open(Records, from = key) },
+                        onEquipment = { backStack.open(ChooseEquipment, from = key) },
                     )
                 }
                 entry<YourName> { key ->
                     NameScreen(onClose = { backStack.remove(key) })
+                }
+                entry<ChooseEquipment> { key ->
+                    EquipmentScreen(onClose = { backStack.remove(key) })
                 }
                 entry<WorkoutHome> { key ->
                     WorkoutHomeScreen(
@@ -240,6 +248,7 @@ private fun Screens(
                     ProfileScreen(
                         onName = { backStack.open(YourName, from = key) },
                         onRecords = { backStack.open(Records, from = key) },
+                        onEquipment = { backStack.open(ChooseEquipment, from = key) },
                         onBody = { backStack.open(Body(), from = key) },
                         onSettings = { backStack.open(Settings(), from = key) },
                     )

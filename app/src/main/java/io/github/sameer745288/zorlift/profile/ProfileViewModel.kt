@@ -7,6 +7,8 @@ import io.github.sameer745288.zorlift.domain.backup.BackupRepository
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.body.weightTrend
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
+import io.github.sameer745288.zorlift.domain.training.Equipment
+import io.github.sameer745288.zorlift.domain.training.EquipmentRepository
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
 import io.github.sameer745288.zorlift.domain.training.records
 import io.github.sameer745288.zorlift.domain.training.weeksInARow
@@ -28,6 +30,8 @@ data class ProfileState(
     val weightGrams: Int?,
     val weeksInARow: Int,
     val records: Int,
+    /** Null when the user did not say. */
+    val equipment: Set<Equipment>? = null,
 )
 
 @HiltViewModel
@@ -38,6 +42,7 @@ class ProfileViewModel
         backups: BackupRepository,
         body: BodyRepository,
         history: HistoryRepository,
+        equipment: EquipmentRepository,
         clock: Clock,
     ) : ViewModel() {
         /** Null until everything has been read. */
@@ -58,5 +63,6 @@ class ProfileViewModel
                     weeksInARow = workouts.weeksInARow(today),
                     records = exercises.sumOf { it.records().size },
                 )
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+            }.combine(equipment.owned) { profile, owned -> profile.copy(equipment = owned) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }

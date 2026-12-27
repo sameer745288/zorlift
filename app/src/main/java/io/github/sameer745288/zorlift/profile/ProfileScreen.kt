@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,12 +39,14 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.equipment.equipmentText
 
 @Composable
 fun ProfileScreen(
     onName: () -> Unit,
     onRecords: () -> Unit,
     onBody: () -> Unit,
+    onEquipment: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProfileViewModel = hiltViewModel(),
@@ -62,37 +65,47 @@ fun ProfileScreen(
                 Header(it.name, onName)
                 Tiles(it)
             }
-            Surface(
-                shape = RoundedCornerShape(Radius.cardLarge),
-                color = ZorliftTheme.colors.card,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Column(Modifier.padding(vertical = 6.dp)) {
-                    LinkRow(
-                        icon = R.drawable.ic_star,
-                        title = stringResource(R.string.records_title),
-                        text = stringResource(R.string.profile_records),
-                        onClick = onRecords,
-                    )
-                    HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
-                    LinkRow(
-                        icon = R.drawable.ic_ruler,
-                        title = stringResource(R.string.body_title),
-                        text = stringResource(R.string.profile_body),
-                        onClick = onBody,
-                    )
-                    HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
-                    LinkRow(
-                        icon = R.drawable.ic_settings,
-                        title = stringResource(R.string.profile_settings),
-                        text = state?.let { lastBackupText(it.lastBackup, it.today) }.orEmpty(),
-                        onClick = onSettings,
-                    )
-                }
+            Links {
+                LinkRow(
+                    icon = R.drawable.ic_star,
+                    title = stringResource(R.string.records_title),
+                    text = stringResource(R.string.profile_records),
+                    onClick = onRecords,
+                )
+                HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+                LinkRow(
+                    icon = R.drawable.ic_ruler,
+                    title = stringResource(R.string.body_title),
+                    text = stringResource(R.string.profile_body),
+                    onClick = onBody,
+                )
+            }
+            Links {
+                LinkRow(
+                    icon = R.drawable.ic_equipment_dumbbells,
+                    title = stringResource(R.string.profile_equipment),
+                    text = state?.let { equipmentText(it.equipment) }.orEmpty(),
+                    onClick = onEquipment,
+                )
+                HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+                LinkRow(
+                    icon = R.drawable.ic_settings,
+                    title = stringResource(R.string.profile_settings),
+                    text = state?.let { lastBackupText(it.lastBackup, it.today) }.orEmpty(),
+                    onClick = onSettings,
+                )
             }
         }
     }
 }
+
+@Composable
+private fun Links(content: @Composable ColumnScope.() -> Unit) =
+    Surface(
+        shape = RoundedCornerShape(Radius.cardLarge),
+        color = ZorliftTheme.colors.card,
+        modifier = Modifier.fillMaxWidth(),
+    ) { Column(Modifier.padding(vertical = 6.dp), content = content) }
 
 @Composable
 private fun Header(
