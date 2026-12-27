@@ -65,7 +65,9 @@ class RoutineViewModel
     @AssistedInject
     constructor(
         /** Null makes a new routine. */
-        @Assisted routineId: String?,
+        @Assisted("routine") routineId: String?,
+        /** An exercise that is not in the routine yet. */
+        @Assisted("adding") addingId: String?,
         private val routines: RoutineRepository,
         private val exercises: ExerciseRepository,
         private val savedState: SavedStateHandle,
@@ -80,7 +82,9 @@ class RoutineViewModel
                 viewModelScope.launch {
                     val saved = routineId?.let { routines.byId(it) }
                     val routine = saved ?: Routine(id = newId(), name = "", exercises = emptyList())
-                    savedState[STATE] = RoutineEditorState(routine, saved)
+                    val added = newExercises(listOfNotNull(addingId))
+                    savedState[STATE] =
+                        RoutineEditorState(routine.copy(exercises = routine.exercises + added), saved)
                 }
             }
         }
@@ -114,23 +118,27 @@ class RoutineViewModel
             asSuperset: Boolean = false,
         ) {
             viewModelScope.launch {
-                val all = exercises.all.first().associateBy { it.id }
-                val new =
-                    exerciseIds.mapNotNull(all::get).map {
-                        RoutineExercise(
-                            id = newId(),
-                            exerciseId = it.id,
-                            name = it.name,
-                            logType = it.logType,
-                            usesBarbell = it.equipment == EquipmentGroup.BARBELL,
-                            usesWeight = usesWeight(it.logType, it.loadType),
-                        )
-                    }
+                val new = newExercises(exerciseIds)
                 edit { routine ->
                     val group = if (asSuperset) routine.nextSupersetGroup() else null
                     routine.copy(exercises = routine.exercises + new.map { it.copy(supersetGroup = group) })
                 }
                 open(RoutineEditorState.Page.Overview)
+            }
+        }
+
+        private suspend fun newExercises(ids: List<String>): List<RoutineExercise> {
+            if (ids.isEmpty()) return emptyList()
+            val all = exercises.all.first().associateBy { it.id }
+            return ids.mapNotNull(all::get).map {
+                RoutineExercise(
+                    id = newId(),
+                    exerciseId = it.id,
+                    name = it.name,
+                    logType = it.logType,
+                    usesBarbell = it.equipment == EquipmentGroup.BARBELL,
+                    usesWeight = usesWeight(it.logType, it.loadType),
+                )
             }
         }
 
@@ -163,7 +171,10 @@ class RoutineViewModel
 
         @AssistedFactory
         interface Factory {
-            fun create(routineId: String?): RoutineViewModel
+            fun create(
+                @Assisted("routine") routineId: String?,
+                @Assisted("adding") addingId: String?,
+            ): RoutineViewModel
         }
 
         private companion object {

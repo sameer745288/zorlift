@@ -154,6 +154,12 @@
     <string name="demo_hold">Hold still and breathe slowly.</string>
     <string name="demo_how">How to do it</string>
     <string name="demo_good_to_know">Good to know.</string>
+    <string name="demo_add">Add to a routine</string>
+    <string name="demo_add_title">Add to which routine?</string>
+    <!-- For example "Bench press goes at the end. …" -->
+    <string name="demo_add_text">%1$s goes at the end. Nothing changes until you save.</string>
+    <string name="demo_add_already">%1$s is already in it</string>
+    <string name="demo_add_new">New routine</string>
 
     <string name="demo">Demo</string>
     <string name="home_title">Home</string>

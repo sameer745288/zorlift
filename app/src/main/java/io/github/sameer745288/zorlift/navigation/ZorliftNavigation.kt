@@ -101,12 +101,16 @@ data class Restore(
 @Serializable
 data class ExerciseDemo(
     val exerciseId: String,
+    /** Not from within a routine or a workout, where a second routine would only confuse. */
+    val canAddToRoutine: Boolean = false,
 ) : NavKey
 
 @Serializable
 data class EditRoutine(
     /** Null makes a new one. */
     val routineId: String?,
+    /** An exercise to start with, or to add at the end. */
+    val addingId: String? = null,
 ) : NavKey
 
 @Serializable
@@ -249,7 +253,9 @@ private fun Screens(
                 entry<Library> { key ->
                     LibraryScreen(
                         onBack = { backStack.remove(key) },
-                        onExercise = { id -> backStack.open(ExerciseDemo(id), from = key) },
+                        onExercise = { id ->
+                            backStack.open(ExerciseDemo(id, canAddToRoutine = true), from = key)
+                        },
                     )
                 }
                 entry<History> { key ->
@@ -305,6 +311,10 @@ private fun Screens(
                         exerciseId = key.exerciseId,
                         onBack = { backStack.remove(key) },
                         onProgress = { backStack.open(Progress(key.exerciseId), from = key) },
+                        onAddToRoutine =
+                            { routineId: String? ->
+                                backStack.open(EditRoutine(routineId, addingId = key.exerciseId), from = key)
+                            }.takeIf { key.canAddToRoutine },
                     )
                 }
                 entry<Progress> { key ->
@@ -319,6 +329,7 @@ private fun Screens(
                 entry<EditRoutine> { key ->
                     RoutineScreen(
                         routineId = key.routineId,
+                        addingId = key.addingId,
                         onClose = { backStack.remove(key) },
                         onDemo = { id -> backStack.open(ExerciseDemo(id), from = key) },
                     )

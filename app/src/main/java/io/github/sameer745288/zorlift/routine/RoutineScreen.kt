@@ -72,11 +72,14 @@ import io.github.sameer745288.zorlift.workout.clock
 @Composable
 fun RoutineScreen(
     routineId: String?,
+    addingId: String?,
     onClose: () -> Unit,
     onDemo: (exerciseId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RoutineViewModel =
-        hiltViewModel<RoutineViewModel, RoutineViewModel.Factory>(creationCallback = { it.create(routineId) }),
+        hiltViewModel<RoutineViewModel, RoutineViewModel.Factory>(
+            creationCallback = { it.create(routineId, addingId) },
+        ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Surface(modifier.fillMaxSize()) {

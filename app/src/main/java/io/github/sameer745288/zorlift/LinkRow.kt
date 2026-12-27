@@ -18,24 +18,25 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 
-/** A row of a card that leads to another screen. */
+/** A row of a card that leads to another screen, or that only says something without [onClick]. */
 @Composable
 fun LinkRow(
     @DrawableRes icon: Int?,
     title: String,
     text: String,
-    onClick: () -> Unit,
+    onClick: (() -> Unit)?,
 ) = Row(
     modifier =
         Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier.semantics(true) {})
             .padding(horizontal = Spacing.xl, vertical = Spacing.s),
     horizontalArrangement = Arrangement.spacedBy(Spacing.l),
     verticalAlignment = Alignment.CenterVertically,
@@ -51,5 +52,7 @@ fun LinkRow(
         Text(title, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
         Text(text, color = ZorliftTheme.colors.mut)
     }
-    Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)
+    if (onClick != null) {
+        Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)
+    }
 }

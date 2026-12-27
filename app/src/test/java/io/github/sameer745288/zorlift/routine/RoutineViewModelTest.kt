@@ -155,6 +155,29 @@ class RoutineViewModelTest {
         }
 
     @Test
+    fun `an exercise from the library goes to the end, but only once`() =
+        runTest(dispatcher) {
+            val first = viewModel(null, adding = "bench")
+            first.rename("Push A")
+            first.save()
+            runCurrent()
+            val id = stored.keys.single()
+
+            val saved = SavedStateHandle()
+            val second = viewModel(id, saved, adding = "curl")
+            assertEquals(
+                listOf("bench", "curl"),
+                second.now.routine.exercises
+                    .map { it.exerciseId },
+            )
+            assertTrue("Leaving asks first", second.now.isChanged)
+            assertEquals("Not saved yet", 1, stored.getValue(id).exercises.size)
+
+            val again = viewModel(id, saved, adding = "curl")
+            assertEquals(2, again.now.routine.exercises.size)
+        }
+
+    @Test
     fun `a full phone keeps the changes on screen`() =
         runTest(dispatcher) {
             val viewModel = viewModel(null)
@@ -224,7 +247,8 @@ class RoutineViewModelTest {
     private fun TestScope.viewModel(
         id: String?,
         saved: SavedStateHandle = SavedStateHandle(),
-    ) = RoutineViewModel(id, routines, exercises, saved).also { runCurrent() }
+        adding: String? = null,
+    ) = RoutineViewModel(id, adding, routines, exercises, saved).also { runCurrent() }
 
     @Suppress("UNCHECKED_CAST")
     private fun <T> throughBytes(value: T): T {

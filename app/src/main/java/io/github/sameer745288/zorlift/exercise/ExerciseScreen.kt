@@ -20,6 +20,7 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -32,6 +33,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -43,10 +45,15 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
+import io.github.sameer745288.zorlift.LinkRow
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Figure
 import io.github.sameer745288.zorlift.designsystem.FigureCanvas
+import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.MovingFigure
+import io.github.sameer745288.zorlift.designsystem.PlainButton
+import io.github.sameer745288.zorlift.designsystem.QuestionSheet
+import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Sizes
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
@@ -59,6 +66,8 @@ fun ExerciseScreen(
     exerciseId: String,
     onBack: () -> Unit,
     onProgress: () -> Unit,
+    /** Null where the user is busy with a routine already. A routine without an id is a new one. */
+    onAddToRoutine: ((routineId: String?) -> Unit)?,
     modifier: Modifier = Modifier,
     viewModel: ExerciseViewModel =
         hiltViewModel<ExerciseViewModel, ExerciseViewModel.Factory>(
@@ -66,27 +75,92 @@ fun ExerciseScreen(
         ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var choosesRoutine by rememberSaveable { mutableStateOf(false) }
     Surface(modifier.fillMaxSize()) {
-        Column(
-            Modifier
-                .safeDrawingPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = Spacing.screenEdge)
-                .padding(bottom = Spacing.xxl),
-        ) {
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween,
-                itemVerticalAlignment = Alignment.CenterVertically,
+        Column(Modifier.safeDrawingPadding()) {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = Spacing.screenEdge)
+                    .padding(bottom = Spacing.xxl),
             ) {
-                BackButton(onBack)
-                if (state?.hasHistory == true) {
-                    ZorliftChip(stringResource(R.string.demo_progress), selected = false, onClick = onProgress)
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    itemVerticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BackButton(onBack)
+                    if (state?.hasHistory == true) {
+                        ZorliftChip(stringResource(R.string.demo_progress), selected = false, onClick = onProgress)
+                    }
+                }
+                state?.let { ExerciseContent(it) }
+            }
+            val current = state
+            if (onAddToRoutine != null && current != null) {
+                MainButton(
+                    text = stringResource(R.string.demo_add),
+                    onClick = { if (current.routines.isEmpty()) onAddToRoutine(null) else choosesRoutine = true },
+                    large = true,
+                    modifier =
+                        Modifier.fillMaxWidth().padding(horizontal = Spacing.screenEdge, vertical = Spacing.m),
+                )
+                if (choosesRoutine) {
+                    RoutineChoices(
+                        exercise = current.exercise.name,
+                        routines = current.routines,
+                        onDismiss = { choosesRoutine = false },
+                        onChoose = {
+                            choosesRoutine = false
+                            onAddToRoutine(it)
+                        },
+                    )
                 }
             }
-            state?.let { ExerciseContent(it) }
         }
     }
+}
+
+@Composable
+private fun RoutineChoices(
+    exercise: String,
+    routines: List<RoutineChoice>,
+    onDismiss: () -> Unit,
+    onChoose: (routineId: String?) -> Unit,
+) = QuestionSheet(
+    title = stringResource(R.string.demo_add_title),
+    text = stringResource(R.string.demo_add_text, exercise),
+    onDismiss = onDismiss,
+) {
+    Surface(
+        shape = RoundedCornerShape(Radius.cardLarge),
+        color = ZorliftTheme.colors.card,
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(vertical = 6.dp)) {
+            routines.forEachIndexed { index, routine ->
+                if (index > 0) {
+                    HorizontalDivider(
+                        modifier = Modifier.padding(horizontal = Spacing.xl),
+                        color = ZorliftTheme.colors.line,
+                    )
+                }
+                LinkRow(
+                    icon = null,
+                    title = routine.name,
+                    text =
+                        if (routine.hasExercise) {
+                            stringResource(R.string.demo_add_already, exercise)
+                        } else {
+                            pluralStringResource(R.plurals.library_count, routine.exercises, routine.exercises)
+                        },
+                    onClick = if (routine.hasExercise) null else ({ onChoose(routine.id) }),
+                )
+            }
+        }
+    }
+    PlainButton(stringResource(R.string.demo_add_new), { onChoose(null) }, Modifier.fillMaxWidth())
 }
 
 @Composable
