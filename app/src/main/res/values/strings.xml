@@ -189,6 +189,18 @@
     </plurals>
     <!-- For example "49 min, 15 sets" -->
     <string name="history_minutes_and_sets">%1$d min, %2$s</string>
+    <string name="undo">Undo</string>
+    <string name="past_summary">%1$s. %2$s.</string>
+    <string name="past_hint">Tap a set to correct it.</string>
+    <string name="past_nothing_left">No sets left, so this workout is no longer in your history.</string>
+    <string name="past_correct">Correct</string>
+    <string name="past_left">%1$s left</string>
+    <string name="past_set_on">%1$s on %2$s.</string>
+    <string name="past_kind">Kind of set</string>
+    <string name="past_save">Save changes</string>
+    <string name="past_delete">Delete this set</string>
+    <string name="past_deleted">%1$s of %2$s deleted</string>
+    <string name="past_not_saved">This change isn’t saved. Your phone may be full. Free some space, then try again.</string>
     <string name="history_nothing">No workouts yet</string>
     <string name="history_nothing_text">Each workout you save shows up here.</string>
 

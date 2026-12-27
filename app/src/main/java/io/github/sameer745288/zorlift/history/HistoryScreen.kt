@@ -5,6 +5,7 @@ import android.icu.util.DateInterval
 import android.icu.util.TimeZone
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
@@ -24,6 +25,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -31,6 +33,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -59,6 +62,7 @@ import java.util.Locale
 @Composable
 fun HistoryScreen(
     onBack: () -> Unit,
+    onWorkout: (id: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HistoryViewModel = hiltViewModel(),
 ) {
@@ -96,7 +100,7 @@ fun HistoryScreen(
                             modifier = Modifier.padding(top = 6.dp),
                         )
                     }
-                    items(state.weeks, key = { it.monday.toString() }) { Week(it, state.today) }
+                    items(state.weeks, key = { it.monday.toString() }) { Week(it, state.today, onWorkout) }
                 }
             }
         }
@@ -118,6 +122,7 @@ private fun NoWorkouts() =
 private fun Week(
     week: WorkoutWeek,
     today: LocalDate,
+    onWorkout: (id: String) -> Unit,
 ) = Column(Modifier.padding(top = Spacing.xxl), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
     FlowRow(
         modifier = Modifier.fillMaxWidth().semantics(mergeDescendants = true) { heading() },
@@ -145,37 +150,42 @@ private fun Week(
         color = ZorliftTheme.colors.card,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.padding(horizontal = Spacing.xl, vertical = 6.dp)) {
+        Column(Modifier.padding(vertical = 6.dp)) {
             week.workouts.forEachIndexed { index, workout ->
-                if (index > 0) HorizontalDivider(color = ZorliftTheme.colors.line)
-                WorkoutRow(workout)
+                if (index > 0) {
+                    HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+                }
+                WorkoutRow(workout, onClick = { onWorkout(workout.id) })
             }
         }
     }
 }
 
 @Composable
-private fun WorkoutRow(workout: FinishedWorkout) =
-    Row(
-        modifier = Modifier.padding(vertical = 9.dp).semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(Spacing.l),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        DateBadge(workout.date)
-        Column {
-            Text(workout.routineName, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
-            Text(
-                text =
-                    stringResource(
-                        R.string.history_minutes_and_sets,
-                        workout.minutes,
-                        pluralStringResource(R.plurals.sets, workout.sets, workout.sets),
-                    ),
-                color = ZorliftTheme.colors.mut,
-                modifier = Modifier.padding(top = 2.dp),
-            )
-        }
+private fun WorkoutRow(
+    workout: FinishedWorkout,
+    onClick: () -> Unit,
+) = Row(
+    modifier = Modifier.clickable(onClick = onClick).padding(horizontal = Spacing.xl, vertical = 9.dp),
+    horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    DateBadge(workout.date)
+    Column(Modifier.weight(1f)) {
+        Text(workout.routineName, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
+        Text(
+            text =
+                stringResource(
+                    R.string.history_minutes_and_sets,
+                    workout.minutes,
+                    pluralStringResource(R.plurals.sets, workout.sets, workout.sets),
+                ),
+            color = ZorliftTheme.colors.mut,
+            modifier = Modifier.padding(top = 2.dp),
+        )
     }
+    Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)
+}
 
 @Composable
 private fun DateBadge(date: LocalDate) {
@@ -225,10 +235,10 @@ private fun WorkoutWeek.dates(today: LocalDate): String {
 
 private fun LocalDate.utcMillis() = atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli()
 
-private fun LocalDate.format(
+internal fun LocalDate.format(
     parts: String,
     locale: Locale,
 ): String = format(DateTimeFormatter.ofPattern(DateFormat.getBestDateTimePattern(locale, parts), locale))
 
 @Composable
-private fun currentLocale(): Locale = LocalConfiguration.current.locales[0]
+internal fun currentLocale(): Locale = LocalConfiguration.current.locales[0]

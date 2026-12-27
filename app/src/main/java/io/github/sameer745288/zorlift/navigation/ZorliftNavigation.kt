@@ -21,6 +21,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTabBar
 import io.github.sameer745288.zorlift.exercise.ExerciseScreen
 import io.github.sameer745288.zorlift.exercise.LibraryScreen
 import io.github.sameer745288.zorlift.history.HistoryScreen
+import io.github.sameer745288.zorlift.history.PastWorkoutScreen
 import io.github.sameer745288.zorlift.profile.ProfileScreen
 import io.github.sameer745288.zorlift.profile.SettingsScreen
 import io.github.sameer745288.zorlift.routine.RoutineScreen
@@ -40,6 +41,11 @@ data object Library : NavKey
 
 @Serializable
 data object History : NavKey
+
+@Serializable
+data class PastWorkout(
+    val id: String,
+) : NavKey
 
 @Serializable
 data object Profile : NavKey
@@ -159,7 +165,13 @@ private fun Screens(
                     )
                 }
                 entry<History> { key ->
-                    HistoryScreen(onBack = { backStack.remove(key) })
+                    HistoryScreen(
+                        onBack = { backStack.remove(key) },
+                        onWorkout = { id -> backStack.open(PastWorkout(id), from = key) },
+                    )
+                }
+                entry<PastWorkout> { key ->
+                    PastWorkoutScreen(id = key.id, onClose = { backStack.remove(key) })
                 }
                 entry<Profile> { key ->
                     ProfileScreen(onSettings = { backStack.open(Settings, from = key) })

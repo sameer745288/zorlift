@@ -113,7 +113,13 @@ class MainActivityTest {
 
         tap("History")
         waitFor("This week")
-        waitFor("1 min, 1 set")
+        tap("1 min, 1 set")
+        waitFor("Bench press")
+        compose.onNodeWithContentDescription("Set 1, 20 kilograms", substring = true).performClick()
+        tap("Delete this set")
+        waitFor("Set 1 of Bench press deleted")
+        tap("Undo")
+        waitFor("Tap a set to correct it.")
     }
 
     @Test

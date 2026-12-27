@@ -79,7 +79,7 @@ private fun SetRow.name(): String =
     }
 
 @Composable
-private fun LoggedSet.short(): String {
+internal fun LoggedSet.short(): String {
     val weight = weightGrams?.let(::formatKilograms)
     val time = seconds?.let(::clock)
     return when {
@@ -110,7 +110,7 @@ private fun SetRow.spoken(): String {
 }
 
 @Composable
-private fun LoggedSet.spoken(): String {
+internal fun LoggedSet.spoken(): String {
     val weight = weightGrams?.let(::formatKilograms)
     val time = seconds?.let { spokenDuration(it) }
     val count = reps ?: 0
