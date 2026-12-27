@@ -10,6 +10,7 @@ import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -54,6 +55,8 @@ class LiveWorkoutViewModelTest {
         }
     private val saved = SavedStateHandle()
     private val seen = mutableListOf<LiveWorkoutEvent>()
+
+    private val settings = FakeSettingsRepository()
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -292,7 +295,7 @@ class LiveWorkoutViewModelTest {
             plank()
             startTimer()
             pass(20_000)
-            val reopened = LiveWorkoutViewModel(repository, exercises, clock, saved)
+            val reopened = LiveWorkoutViewModel(repository, exercises, settings, clock, saved)
             scope.backgroundScope.launch { reopened.state.collect {} }
             pass(10_000)
             assertEquals(30, (reopened.state.value as LiveWorkoutState.Holding).seconds)
@@ -384,7 +387,7 @@ class LiveWorkoutViewModelTest {
 
     private fun test(block: suspend LiveWorkoutViewModel.() -> Unit) =
         scope.runTest {
-            val viewModel = LiveWorkoutViewModel(repository, exercises, clock, saved)
+            val viewModel = LiveWorkoutViewModel(repository, exercises, settings, clock, saved)
             backgroundScope.launch { viewModel.state.collect {} }
             backgroundScope.launch { viewModel.events.collect(seen::add) }
             runCurrent()

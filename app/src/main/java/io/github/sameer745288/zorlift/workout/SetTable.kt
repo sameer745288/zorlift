@@ -19,9 +19,11 @@ import androidx.compose.ui.text.font.FontWeight
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
-import io.github.sameer745288.zorlift.designsystem.formatKilograms
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.SetType
+import io.github.sameer745288.zorlift.spokenWeight
+import io.github.sameer745288.zorlift.weightNumber
+import io.github.sameer745288.zorlift.weightText
 
 @Composable
 fun SetTable(
@@ -80,12 +82,12 @@ private fun SetRow.name(): String =
 
 @Composable
 internal fun LoggedSet.short(): String {
-    val weight = weightGrams?.let(::formatKilograms)
+    val grams = weightGrams
     val time = seconds?.let(::clock)
     return when {
-        weight != null && time != null -> stringResource(R.string.table_weight_time, weight, time)
+        grams != null && time != null -> stringResource(R.string.table_weight_time, weightText(grams), time)
         time != null -> time
-        weight != null -> stringResource(R.string.table_weight_reps, weight, reps ?: 0)
+        grams != null -> stringResource(R.string.table_weight_reps, weightNumber(grams), reps ?: 0)
         else -> (reps ?: 0).toString()
     }
 }
@@ -111,7 +113,7 @@ private fun SetRow.spoken(): String {
 
 @Composable
 internal fun LoggedSet.spoken(): String {
-    val weight = weightGrams?.let(::formatKilograms)
+    val weight = weightGrams?.let { spokenWeight(it) }
     val time = seconds?.let { spokenDuration(it) }
     val count = reps ?: 0
     return when {

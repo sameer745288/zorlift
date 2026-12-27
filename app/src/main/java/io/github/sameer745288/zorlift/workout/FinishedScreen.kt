@@ -48,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.DarkStatusBarIcons
+import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -58,6 +59,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.training.ExerciseTotal
 import io.github.sameer745288.zorlift.domain.training.WorkoutSummary
+import io.github.sameer745288.zorlift.symbol
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -98,7 +100,12 @@ private fun Summary(
             Totals(summary)
             if (summary.withoutVolume.isNotEmpty()) {
                 Text(
-                    text = stringResource(R.string.finished_without_volume, summary.withoutVolume.joinToString()),
+                    text =
+                        stringResource(
+                            R.string.finished_without_volume,
+                            LocalUnits.current.weights.symbol(),
+                            summary.withoutVolume.joinToString(),
+                        ),
                     color = ZorliftTheme.colors.mut,
                 )
             }
@@ -189,7 +196,11 @@ private fun Totals(summary: WorkoutSummary) =
         Total(summary.minutes.toLong(), pluralStringResource(R.plurals.finished_minutes, summary.minutes))
         Total(summary.sets.toLong(), pluralStringResource(R.plurals.finished_sets, summary.sets))
         if (summary.volumeGrams > 0) {
-            Total((summary.volumeGrams + 500) / 1_000, stringResource(R.string.finished_kilograms))
+            val unit = LocalUnits.current.weights
+            Total(
+                unit.numberOf(summary.volumeGrams, decimals = 0).toLong(),
+                stringResource(R.string.finished_lifted, unit.symbol()),
+            )
         }
     }
 

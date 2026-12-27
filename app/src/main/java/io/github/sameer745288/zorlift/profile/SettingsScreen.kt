@@ -25,6 +25,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.pluralStringResource
@@ -33,10 +34,12 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
+import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.CardButton
 import io.github.sameer745288.zorlift.designsystem.PlainButton
@@ -49,6 +52,8 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.backup.BackupCounts
+import io.github.sameer745288.zorlift.domain.settings.WeightUnit
+import io.github.sameer745288.zorlift.symbol
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
@@ -58,6 +63,7 @@ fun SettingsScreen(
     source: String?,
     onBack: () -> Unit,
     onRestore: (source: String) -> Unit,
+    onUnits: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -99,6 +105,7 @@ fun SettingsScreen(
                 style = ZorliftType.title,
                 modifier = Modifier.semantics { heading() },
             )
+            UnitsCard(onUnits)
             BackupCard(
                 state = current,
                 onBackUp = backUp,
@@ -157,6 +164,46 @@ private fun ReplaceQuestion(
         PlainButton(stringResource(R.string.cancel), viewModel::keepEverything, Modifier.fillMaxWidth())
     }
 }
+
+@Composable
+private fun UnitsCard(onClick: () -> Unit) =
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(Radius.cardLarge),
+        color = ZorliftTheme.colors.card,
+        modifier = Modifier.padding(top = Spacing.xl),
+    ) {
+        val units = LocalUnits.current
+        val isMetric = units.weights == WeightUnit.KILOGRAMS
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.xl, vertical = Spacing.l),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column {
+                Text(
+                    text = stringResource(if (isMetric) R.string.settings_kilograms else R.string.settings_pounds),
+                    style = ZorliftType.sub,
+                    fontWeight = FontWeight.SemiBold,
+                )
+                Text(
+                    text =
+                        stringResource(
+                            if (units.plates ==
+                                units.weights
+                            ) {
+                                R.string.settings_plates_too
+                            } else {
+                                R.string.settings_plates
+                            },
+                            units.plates.symbol(),
+                        ),
+                    color = ZorliftTheme.colors.mut,
+                )
+            }
+            Text(stringResource(R.string.settings_change), color = ZorliftTheme.colors.mut)
+        }
+    }
 
 @Composable
 private fun BackupCard(

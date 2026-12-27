@@ -31,7 +31,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
-import io.github.sameer745288.zorlift.designsystem.LoadedBar
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.Sizes
@@ -41,9 +40,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.training.LogType
-import io.github.sameer745288.zorlift.domain.training.STANDARD_BAR_GRAMS
 import io.github.sameer745288.zorlift.domain.training.SetType
-import io.github.sameer745288.zorlift.domain.training.loadBar
 
 @Composable
 fun LogSetScreen(
@@ -261,14 +258,7 @@ private fun SetTypeButton(
 @Composable
 private fun Load(state: LiveWorkoutState.Logging) {
     if (state.usesBarbell) {
-        loadBar(total = state.draft.weightGrams, bar = STANDARD_BAR_GRAMS)?.let { load ->
-            LoadedBar(
-                platesPerSide = load.platesPerSide,
-                bar = STANDARD_BAR_GRAMS,
-                leftover = load.leftover,
-                modifier = Modifier.padding(top = Spacing.xl),
-            )
-        }
+        PlatesOnBar(state.draft.weightGrams, Modifier.padding(top = Spacing.xl))
     } else if (state.perHand) {
         Text(
             text = stringResource(R.string.weight_in_each_hand),

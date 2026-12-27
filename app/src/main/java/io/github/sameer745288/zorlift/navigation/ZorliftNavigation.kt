@@ -28,6 +28,7 @@ import io.github.sameer745288.zorlift.profile.NameScreen
 import io.github.sameer745288.zorlift.profile.ProfileScreen
 import io.github.sameer745288.zorlift.profile.RestoreScreen
 import io.github.sameer745288.zorlift.profile.SettingsScreen
+import io.github.sameer745288.zorlift.profile.UnitsScreen
 import io.github.sameer745288.zorlift.routine.RoutineScreen
 import io.github.sameer745288.zorlift.workout.FinishedScreen
 import io.github.sameer745288.zorlift.workout.LiveWorkoutScreen
@@ -70,6 +71,9 @@ data class Settings(
     /** A backup to ask about, after another file could not be restored. */
     val backup: String? = null,
 ) : NavKey
+
+@Serializable
+data object ChooseUnits : NavKey
 
 @Serializable
 data class Restore(
@@ -234,9 +238,13 @@ private fun Screens(
                 entry<Settings> { key ->
                     SettingsScreen(
                         source = key.backup,
+                        onUnits = { backStack.open(ChooseUnits, from = key) },
                         onBack = { backStack.remove(key) },
                         onRestore = { backup -> backStack.open(Restore(backup), from = key) },
                     )
+                }
+                entry<ChooseUnits> { key ->
+                    UnitsScreen(onBack = { backStack.remove(key) })
                 }
                 entry<Restore> { key ->
                     RestoreScreen(

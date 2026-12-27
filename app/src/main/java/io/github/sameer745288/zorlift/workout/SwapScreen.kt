@@ -44,11 +44,11 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
-import io.github.sameer745288.zorlift.designsystem.formatKilograms
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.exercise.icon
 import io.github.sameer745288.zorlift.exercise.label
 import io.github.sameer745288.zorlift.routine.EditorPage
+import io.github.sameer745288.zorlift.weightText
 
 /** Offers other exercises for the same main muscle, for when a bench is taken. */
 @Composable
@@ -155,7 +155,7 @@ private fun ChoiceCard(
                 Text(choice.option.reason)
                 choice.lastWeightGrams?.let { grams ->
                     val text = if (exercise.perHand) R.string.swap_last_time_per_hand else R.string.swap_last_time
-                    Text(stringResource(text, formatKilograms(grams)), fontWeight = FontWeight.SemiBold)
+                    Text(stringResource(text, weightText(grams)), fontWeight = FontWeight.SemiBold)
                 }
             }
         }

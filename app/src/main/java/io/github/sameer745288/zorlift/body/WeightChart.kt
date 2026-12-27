@@ -17,9 +17,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
-import io.github.sameer745288.zorlift.designsystem.formatKilograms
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.profile.shortDate
+import io.github.sameer745288.zorlift.spokenWeight
 import java.time.LocalDate
 import kotlin.math.max
 
@@ -36,8 +36,8 @@ internal fun WeightChart(
     val description =
         stringResource(
             R.string.body_chart,
-            formatKilograms(weight.points.first().grams),
-            formatKilograms(weight.points.last().grams),
+            spokenWeight(weight.points.first().grams, decimals = 1),
+            spokenWeight(weight.points.last().grams, decimals = 1),
             shortDate(weight.points.first().date, today),
         )
     val ink = ZorliftTheme.colors.ink

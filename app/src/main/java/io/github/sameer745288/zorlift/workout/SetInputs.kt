@@ -11,6 +11,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.KeyboardType
+import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.NumberStepper
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -18,9 +19,9 @@ import io.github.sameer745288.zorlift.designsystem.StepperLabels
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
-import io.github.sameer745288.zorlift.designsystem.formatKilograms
-
-private const val WEIGHT_STEP_GRAMS = 2_500
+import io.github.sameer745288.zorlift.parseNumber
+import io.github.sameer745288.zorlift.symbol
+import io.github.sameer745288.zorlift.weightNumber
 
 internal const val MAX_WEIGHT_GRAMS = 1_000_000
 internal const val MAX_REPS = 999
@@ -30,20 +31,23 @@ internal const val MAX_SECONDS = 3_599
 internal fun WeightStepper(
     grams: Int,
     onWeight: (Int) -> Unit,
-) = NumberStepper(
-    value = formatKilograms(grams),
-    unit = stringResource(R.string.unit_kg),
-    labels =
-        StepperLabels(
-            decrease = stringResource(R.string.weight_less),
-            increase = stringResource(R.string.weight_more),
-            type = stringResource(R.string.weight_type),
-        ),
-    onDecrease = { onWeight(grams - WEIGHT_STEP_GRAMS) },
-    onIncrease = { onWeight(grams + WEIGHT_STEP_GRAMS) },
-    onTyped = { text -> parseKilograms(text)?.let(onWeight) },
-    keyboardType = KeyboardType.Decimal,
-)
+) {
+    val unit = LocalUnits.current.weights
+    NumberStepper(
+        value = weightNumber(grams),
+        unit = unit.symbol(),
+        labels =
+            StepperLabels(
+                decrease = stringResource(R.string.weight_less),
+                increase = stringResource(R.string.weight_more),
+                type = stringResource(R.string.weight_type),
+            ),
+        onDecrease = { onWeight(unit.add(-unit.step, grams)) },
+        onIncrease = { onWeight(unit.add(unit.step, grams)) },
+        onTyped = { text -> parseNumber(text)?.let { onWeight(unit.grams(it)) } },
+        keyboardType = KeyboardType.Decimal,
+    )
+}
 
 @Composable
 internal fun RepsStepper(
@@ -107,19 +111,3 @@ internal fun RepsLeft(
         }
     }
 }
-
-/** Returns grams. */
-internal fun parseKilograms(text: String): Int? = parseDecimal(text, decimals = 3)
-
-/** Accepts a comma as well, because many keyboards offer only that. "1.5" with one decimal is 15. */
-internal fun parseDecimal(
-    text: String,
-    decimals: Int,
-): Int? =
-    text
-        .trim()
-        .replace(',', '.')
-        .toBigDecimalOrNull()
-        ?.takeIf { it.signum() >= 0 && it.precision() - it.scale() <= 4 }
-        ?.movePointRight(decimals)
-        ?.toInt()

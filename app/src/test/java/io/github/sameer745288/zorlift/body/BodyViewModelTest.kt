@@ -3,6 +3,7 @@ package io.github.sameer745288.zorlift.body
 import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
+import io.github.sameer745288.zorlift.domain.settings.Units
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -74,7 +75,7 @@ class BodyViewModelTest {
             viewModel.changeDate(yesterday.date)
             runCurrent()
             assertEquals(yesterday, viewModel.adding().sameDay)
-            viewModel.step(up = true)
+            viewModel.step(up = true, Units())
             runCurrent()
             assertEquals(71_300, viewModel.adding().value)
 

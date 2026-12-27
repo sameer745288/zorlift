@@ -28,6 +28,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.NumberStepper
@@ -37,14 +38,14 @@ import io.github.sameer745288.zorlift.designsystem.StepperLabels
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
-import io.github.sameer745288.zorlift.designsystem.formatCentimetres
-import io.github.sameer745288.zorlift.designsystem.formatKilograms
 import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
+import io.github.sameer745288.zorlift.lengthNumber
+import io.github.sameer745288.zorlift.parseNumber
 import io.github.sameer745288.zorlift.profile.shortDate
 import io.github.sameer745288.zorlift.routine.EditorPage
-import io.github.sameer745288.zorlift.workout.parseDecimal
-import io.github.sameer745288.zorlift.workout.parseKilograms
+import io.github.sameer745288.zorlift.symbol
+import io.github.sameer745288.zorlift.weightNumber
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneOffset
@@ -112,20 +113,22 @@ private fun Number(
     viewModel: BodyViewModel,
 ) {
     val isWeight = state.draft.kind == MeasurementKind.WEIGHT
+    val units = LocalUnits.current
     NumberStepper(
         value = format(state.draft.kind, state.value ?: 0),
-        unit = stringResource(if (isWeight) R.string.unit_kg else R.string.unit_cm),
+        unit = if (isWeight) units.weights.symbol() else units.lengths.symbol(),
         labels =
             StepperLabels(
                 decrease = stringResource(R.string.body_less),
                 increase = stringResource(R.string.body_more),
                 type = stringResource(R.string.body_type),
             ),
-        onDecrease = { viewModel.step(up = false) },
-        onIncrease = { viewModel.step(up = true) },
+        onDecrease = { viewModel.step(up = false, units) },
+        onIncrease = { viewModel.step(up = true, units) },
         onTyped = { text ->
-            val value = if (isWeight) parseKilograms(text) else parseDecimal(text, decimals = 1)
-            value?.let(viewModel::changeValue)
+            parseNumber(text)?.let {
+                viewModel.changeValue(if (isWeight) units.weights.grams(it) else units.lengths.millimetres(it))
+            }
         },
         keyboardType = KeyboardType.Decimal,
         style = ZorliftType.soloNumber,
@@ -146,12 +149,14 @@ private fun hint(
     }
 }
 
+@Composable
 private fun BodyEntry.format() = format(kind, value)
 
+@Composable
 private fun format(
     kind: MeasurementKind,
     value: Int,
-) = if (kind == MeasurementKind.WEIGHT) formatKilograms(value) else formatCentimetres(value)
+) = if (kind == MeasurementKind.WEIGHT) weightNumber(value) else lengthNumber(value)
 
 @Composable
 private fun Days(

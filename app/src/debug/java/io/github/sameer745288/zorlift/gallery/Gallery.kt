@@ -27,7 +27,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
-import io.github.sameer745288.zorlift.designsystem.LoadedBar
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.NumberStepper
 import io.github.sameer745288.zorlift.designsystem.QuietButton
@@ -40,8 +39,8 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTab
 import io.github.sameer745288.zorlift.designsystem.ZorliftTabBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
-import io.github.sameer745288.zorlift.designsystem.formatKilograms
-import io.github.sameer745288.zorlift.domain.training.loadBar
+import io.github.sameer745288.zorlift.weightNumber
+import io.github.sameer745288.zorlift.workout.PlatesOnBar
 import io.github.sameer745288.zorlift.designsystem.R as DesignR
 
 private const val BAR = 20_000
@@ -90,12 +89,10 @@ private fun LoggingParts() {
     var weight by rememberSaveable { mutableIntStateOf(72_500) }
     var reps by rememberSaveable { mutableIntStateOf(8) }
 
-    loadBar(total = weight, bar = BAR)?.let { load ->
-        LoadedBar(platesPerSide = load.platesPerSide, bar = BAR, leftover = load.leftover)
-    }
+    PlatesOnBar(weight)
     Section {
         NumberStepper(
-            value = formatKilograms(weight),
+            value = weightNumber(weight),
             unit = "kg",
             labels = StepperLabels(decrease = "Less weight", increase = "More weight", type = "Type the weight"),
             onDecrease = { weight = (weight - 2_500).coerceAtLeast(BAR) },

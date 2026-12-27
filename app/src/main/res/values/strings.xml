@@ -4,7 +4,13 @@
 
     <string name="back">Back</string>
     <string name="unit_kg">kg</string>
+    <string name="unit_lb">lb</string>
     <string name="unit_cm">cm</string>
+    <string name="unit_in">in</string>
+    <!-- For example "72.5 kg" -->
+    <string name="number_and_unit">%1$s %2$s</string>
+    <string name="spoken_kilograms">%1$s kilograms</string>
+    <string name="spoken_pounds">%1$s pounds</string>
     <string name="unit_reps">reps</string>
 
     <string name="set_type_working">Working set</string>
@@ -52,8 +58,8 @@
     <string name="swap_title">Instead of %1$s</string>
     <string name="swap_intro">These train the same muscles. What is free right now?</string>
     <string name="swap_any">Any</string>
-    <string name="swap_last_time">Last time: %1$s kg.</string>
-    <string name="swap_last_time_per_hand">Last time: %1$s kg in each hand.</string>
+    <string name="swap_last_time">Last time: %1$s.</string>
+    <string name="swap_last_time_per_hand">Last time: %1$s in each hand.</string>
     <string name="swap_how_long">Swap it for</string>
     <string name="swap_today">Just today</string>
     <string name="swap_from_now_on">From now on</string>
@@ -76,25 +82,25 @@
     <string name="table_drop">D</string>
     <string name="table_weight_reps">%1$s × %2$d</string>
     <!-- For example "24 kg, 0:40" -->
-    <string name="table_weight_time">%1$s kg, %2$s</string>
+    <string name="table_weight_time">%1$s, %2$s</string>
     <string name="spoken_set">Set %1$d</string>
     <string name="spoken_now">now</string>
     <string name="spoken_not_yet">not done yet</string>
     <string name="spoken_last_time">Last time %1$s</string>
     <plurals name="spoken_weight_reps">
-        <item quantity="one">%1$s kilograms, %2$d rep</item>
-        <item quantity="other">%1$s kilograms, %2$d reps</item>
+        <item quantity="one">%1$s, %2$d rep</item>
+        <item quantity="other">%1$s, %2$d reps</item>
     </plurals>
     <plurals name="spoken_reps">
         <item quantity="one">%1$d rep</item>
         <item quantity="other">%1$d reps</item>
     </plurals>
-    <string name="spoken_weight_time">%1$s kilograms, %2$s</string>
+    <string name="spoken_weight_time">%1$s, %2$s</string>
 
     <string name="rest_title">Take a breather</string>
     <string name="rest_of">of %1$s</string>
     <string name="rest_next">Next, set %1$d of %2$d</string>
-    <string name="rest_exercise">%1$s, %2$s kg</string>
+    <string name="rest_exercise">%1$s, %2$s</string>
     <string name="rest_last_time_aim">Last time you got %1$s. Aim for %2$s.</string>
     <string name="rest_last_time_aim_timed">Last time you did %1$s. Aim for %2$s.</string>
     <string name="rest_last_time">Last time you got %1$s.</string>
@@ -290,7 +296,7 @@
     <string name="targets_reps_max">Most reps</string>
     <string name="targets_time">Time</string>
     <string name="targets_rest">Rest</string>
-    <string name="targets_start_weight">Start at, kg</string>
+    <string name="targets_start_weight">Start at, %1$s</string>
     <string name="targets_less">Less, %1$s</string>
     <string name="targets_more">More, %1$s</string>
     <string name="targets_save">Save targets</string>
@@ -304,7 +310,6 @@
     </plurals>
     <string name="recover_nothing">You hadn’t logged a set yet.</string>
     <string name="recover_progress">%1$d of %2$d</string>
-    <string name="recover_weight">%1$s kg</string>
     <string name="recover_next">Next</string>
     <string name="recover_continue">Continue %1$s</string>
     <string name="recover_finish">Finish it here</string>
@@ -328,8 +333,8 @@
         <item quantity="one">set</item>
         <item quantity="other">sets</item>
     </plurals>
-    <string name="finished_kilograms">kg lifted</string>
-    <string name="finished_without_volume">Not counted in kg: %1$s. That needs your body weight.</string>
+    <string name="finished_lifted">%1$s lifted</string>
+    <string name="finished_without_volume">Not counted in %1$s: %2$s. That needs your body weight.</string>
     <string name="finished_reps">Reps</string>
     <string name="finished_time">Time</string>
     <string name="finished_today">Today</string>
@@ -348,6 +353,22 @@
     <string name="profile_change_name">Change your name</string>
     <string name="profile_body">Weight and measurements</string>
     <string name="profile_settings">Settings and backup</string>
+    <string name="units_title">Units</string>
+    <string name="units_weights">Weights</string>
+    <string name="units_plates">Plates and bar</string>
+    <string name="units_plates_text">For the drawing of the bar. The bar weighs %1$s.</string>
+    <string name="units_lengths">Body measurements</string>
+    <string name="units_kilograms">Kilograms</string>
+    <string name="units_pounds">Pounds</string>
+    <string name="units_centimetres">Centimetres</string>
+    <string name="units_inches">Inches</string>
+    <string name="units_nothing_changes">Nothing you logged changes. It is only shown in another unit.</string>
+
+    <string name="settings_kilograms">Weight in kilograms</string>
+    <string name="settings_pounds">Weight in pounds</string>
+    <string name="settings_plates_too">Plates in %1$s too</string>
+    <string name="settings_plates">Plates in %1$s</string>
+    <string name="settings_change">Change</string>
     <string name="settings_title">Settings</string>
     <string name="settings_version">Zorlift %1$s</string>
     <string name="backup_title">Your data is yours</string>
@@ -404,15 +425,13 @@
 
     <string name="body_title">Body</string>
     <string name="body_add">Add entry</string>
-    <string name="body_kg">%1$s kg</string>
-    <string name="body_cm">%1$s cm</string>
     <string name="body_average">7-day average</string>
     <!-- For example "7-day average, up 0.6 since 28 November" -->
     <string name="body_average_change">7-day average, %1$s %2$s</string>
     <string name="body_weighed_on">Weighed on %1$s</string>
     <string name="body_no_weight">No weigh-ins yet</string>
     <string name="body_no_weight_text">Add your weight to start the trend.</string>
-    <string name="body_chart">Weight from %1$s to %2$s kilograms since %3$s</string>
+    <string name="body_chart">Weight from %1$s to %2$s since %3$s</string>
     <string name="body_measurements">Measurements</string>
     <string name="body_nothing_measured">Nothing measured yet. Add your chest, waist, upper arm or thigh to follow them here.</string>
     <string name="body_since">Since %1$s</string>

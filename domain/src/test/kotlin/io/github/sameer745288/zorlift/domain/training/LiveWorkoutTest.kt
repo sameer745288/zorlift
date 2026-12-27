@@ -42,6 +42,7 @@ class LiveWorkoutTest {
     fun `a first time starts with the routine, then with the empty bar`() {
         assertEquals(SetNumbers(40_000, 8), bench.copy(startWeightGrams = 40_000).nextNumbers())
         assertEquals(SetNumbers(20_000, 8), bench.nextNumbers())
+        assertEquals(SetNumbers(20_412, 8), bench.nextNumbers(barGrams = 20_412))
         assertEquals(SetNumbers(0, 8), bench.copy(usesBarbell = false).nextNumbers())
     }
 

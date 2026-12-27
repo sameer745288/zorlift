@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.domain.training
 
+import io.github.sameer745288.zorlift.domain.settings.WeightUnit
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -7,43 +8,55 @@ import org.junit.Test
 class BarLoadTest {
     @Test
     fun `72_5 kg on a 20 kg bar is 25 and 1_25 on each side`() {
-        assertEquals(BarLoad(listOf(25_000, 1_250), leftover = 0), loadBar(total = 72_500, bar = 20_000))
+        assertEquals(BarLoad(listOf(25_00, 1_25), leftover = 0), loadBar(72_500))
     }
 
     @Test
     fun `the bar alone needs no plates`() {
-        assertEquals(BarLoad(emptyList(), leftover = 0), loadBar(total = 20_000, bar = 20_000))
+        assertEquals(BarLoad(emptyList(), leftover = 0), loadBar(20_000))
+        assertEquals(BarLoad(emptyList(), leftover = 0), loadBar(WeightUnit.POUNDS.barGrams, WeightUnit.POUNDS))
     }
 
     @Test
     fun `a heavy plate can be used more than once`() {
-        assertEquals(
-            BarLoad(listOf(25_000, 25_000, 10_000), leftover = 0),
-            loadBar(total = 140_000, bar = 20_000),
-        )
+        assertEquals(BarLoad(listOf(25_00, 25_00, 10_00), leftover = 0), loadBar(140_000))
     }
 
     @Test
     fun `weight the plates cannot make is reported for the whole bar`() {
-        assertEquals(BarLoad(listOf(25_000, 1_250), leftover = 500), loadBar(total = 73_000, bar = 20_000))
+        assertEquals(BarLoad(listOf(25_00, 1_25), leftover = 50), loadBar(73_000))
     }
 
     @Test
-    fun `an odd gram is not lost`() {
-        assertEquals(BarLoad(emptyList(), leftover = 1), loadBar(total = 20_001, bar = 20_000))
+    fun `the smallest weight on the screen is not lost`() {
+        assertEquals(BarLoad(emptyList(), leftover = 1), loadBar(20_010))
     }
 
     @Test
     fun `less than the bar cannot be loaded`() {
-        assertNull(loadBar(total = 17_500, bar = 20_000))
+        assertNull(loadBar(17_500))
+        assertNull(loadBar(20_000, WeightUnit.POUNDS))
     }
 
     @Test
-    fun `every 2_5 kg step up to 300 kg can be made exactly`() {
-        for (total in 20_000..300_000 step 2_500) {
-            val load = checkNotNull(loadBar(total, bar = 20_000))
-            assertEquals("$total g", 0, load.leftover)
-            assertEquals("$total g", total, 20_000 + 2 * load.platesPerSide.sum())
+    fun `135 pounds is one plate of 45 on each side`() {
+        val grams = WeightUnit.POUNDS.grams(135_00)
+        assertEquals(BarLoad(listOf(45_00), leftover = 0), loadBar(grams, WeightUnit.POUNDS))
+    }
+
+    @Test
+    fun `kilograms on plates in pounds say what is left`() {
+        assertEquals(BarLoad(listOf(35_00, 5_00, 2_50), leftover = 2_28), loadBar(60_000, WeightUnit.POUNDS))
+    }
+
+    @Test
+    fun `every step from the empty bar up can be made exactly`() {
+        WeightUnit.entries.forEach { unit ->
+            for (total in unit.bar..unit.bar + 100 * unit.step step unit.step) {
+                val load = checkNotNull(loadBar(unit.grams(total), unit))
+                assertEquals("$total $unit", 0, load.leftover)
+                assertEquals("$total $unit", total, unit.bar + 2 * load.platesPerSide.sum())
+            }
         }
     }
 }

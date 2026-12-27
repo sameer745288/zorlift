@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.Exercise
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.LiveExercise
@@ -46,6 +47,7 @@ class LiveWorkoutViewModel
     constructor(
         private val repository: WorkoutRepository,
         exercises: ExerciseRepository,
+        settings: SettingsRepository,
         private val clock: Clock,
         private val saved: SavedStateHandle,
     ) : ViewModel() {
@@ -68,7 +70,10 @@ class LiveWorkoutViewModel
                 // A set can be logged before the library has been read.
                 exercises.all.onStart { emit(emptyList()) },
                 ::Input,
-            ).transformLatest { (workout, draft, chosen, failed, library) ->
+            ).combine(settings.units) { input, units ->
+                input to units.plates.barGrams
+            }.transformLatest { (input, barGrams) ->
+                val (workout, draft, chosen, failed, library) = input
                 if (workout == null) {
                     emit(LiveWorkoutState.NoWorkout)
                     return@transformLatest
@@ -81,7 +86,7 @@ class LiveWorkoutViewModel
                 shownId = exercise?.id
                 if (end != null && exercise != null && end > clock.instant()) {
                     val total = workout.plannedRest ?: exercise.restSeconds
-                    countdown(end).collect { emit(exercise.resting(it, total)) }
+                    countdown(end).collect { emit(exercise.resting(it, total, barGrams)) }
                     changedAt = clock.instant()
                     eventChannel.send(LiveWorkoutEvent.RestOver)
                 }
@@ -89,7 +94,7 @@ class LiveWorkoutViewModel
                 if (exercise != null && startedAt != null) {
                     time(startedAt, draft.goalSeconds).collect { emit(exercise.holding(it, draft.goalSeconds)) }
                 }
-                emit(exercise?.let { workout.logging(it, draft, failed, library) } ?: workout.allDone())
+                emit(exercise?.let { workout.logging(it, draft, failed, library, barGrams) } ?: workout.allDone())
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveWorkoutState.Loading)
 
         fun changeWeight(grams: Int) = edit { it.copy(weightGrams = grams.coerceIn(0, MAX_WEIGHT_GRAMS)) }
@@ -282,8 +287,9 @@ private fun LiveWorkout.logging(
     draft: SetDraft?,
     saveFailed: Boolean,
     library: List<Exercise>,
+    barGrams: Int,
 ): LiveWorkoutState.Logging {
-    val state = exercise.logging(draft, saveFailed)
+    val state = exercise.logging(draft, saveFailed, barGrams)
     return state.copy(
         canSwap = swapOptions(exercise, library).isNotEmpty(),
         superset = superset(exercise, state.draft.type),
@@ -293,8 +299,9 @@ private fun LiveWorkout.logging(
 private fun LiveExercise.logging(
     draft: SetDraft?,
     saveFailed: Boolean,
+    barGrams: Int,
 ): LiveWorkoutState.Logging {
-    val numbers = nextNumbers()
+    val numbers = nextNumbers(barGrams)
     val shown =
         draft?.takeIf(::owns)
             ?: SetDraft(
@@ -328,11 +335,12 @@ private fun LiveExercise.logging(
 private fun LiveExercise.resting(
     secondsLeft: Int,
     totalSeconds: Int,
+    barGrams: Int,
 ) = LiveWorkoutState.Resting(
     secondsLeft = secondsLeft,
     totalSeconds = totalSeconds,
     nextExercise = name,
-    nextWeightGrams = nextNumbers().weightGrams.takeIf { usesWeight },
+    nextWeightGrams = nextNumbers(barGrams).weightGrams.takeIf { usesWeight },
     nextSet = workingSets + 1,
     plannedSets = plannedSets,
     last = lastTime.getOrNull(workingSets),

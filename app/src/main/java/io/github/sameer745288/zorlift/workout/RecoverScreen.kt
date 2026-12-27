@@ -44,8 +44,8 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
-import io.github.sameer745288.zorlift.designsystem.formatKilograms
 import io.github.sameer745288.zorlift.domain.training.LiveWorkout
+import io.github.sameer745288.zorlift.weightText
 
 /** Asks what to do with a workout that was left open. */
 @Composable
@@ -204,7 +204,7 @@ private fun Progress(
                 val note =
                     when {
                         exercise.id == workout.current?.id -> stringResource(R.string.recover_next)
-                        weight != null -> stringResource(R.string.recover_weight, formatKilograms(weight))
+                        weight != null -> weightText(weight)
                         else -> ""
                     }
                 Text(note, color = ZorliftTheme.colors.mut)

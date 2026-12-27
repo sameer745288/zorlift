@@ -45,14 +45,16 @@ import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
-import io.github.sameer745288.zorlift.designsystem.formatCentimetres
-import io.github.sameer745288.zorlift.designsystem.formatKilograms
 import io.github.sameer745288.zorlift.domain.body.MeasurementChange
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.history.currentLocale
 import io.github.sameer745288.zorlift.history.format
+import io.github.sameer745288.zorlift.lengthNumber
+import io.github.sameer745288.zorlift.lengthText
 import io.github.sameer745288.zorlift.profile.shortDate
+import io.github.sameer745288.zorlift.weightNumber
+import io.github.sameer745288.zorlift.weightText
 import java.time.LocalDate
 import kotlin.math.abs
 
@@ -136,7 +138,7 @@ private fun WeightCard(
             Text(stringResource(R.string.body_no_weight), style = ZorliftType.card)
             Text(stringResource(R.string.body_no_weight_text), Modifier.padding(top = 4.dp))
         } else {
-            Text(stringResource(R.string.body_kg, formatKilograms(weight.grams)), style = ZorliftType.bigNumber)
+            Text(weightText(weight.grams, decimals = 1), style = ZorliftType.bigNumber)
             Text(weight.explanation(today), Modifier.padding(top = 4.dp))
             if (weight.points.size > 1) WeightChart(weight, today, Modifier.padding(top = Spacing.m))
         }
@@ -155,7 +157,7 @@ internal fun WeightTrend.explanation(
     val first = points.first().date
     val date = if (isShort) first.format("dMMM", currentLocale()) else shortDate(first, today)
     val since = stringResource(R.string.body_since_date, date)
-    val difference = changeText(change, formatKilograms(abs(change)))
+    val difference = changeText(change, weightNumber(abs(change), decimals = 1))
     return if (isShort) "$difference $since" else stringResource(R.string.body_average_change, difference, since)
 }
 
@@ -216,8 +218,8 @@ private fun MeasurementRow(
     verticalArrangement = Arrangement.Center,
     itemVerticalAlignment = Alignment.CenterVertically,
 ) {
-    val value = stringResource(R.string.body_cm, formatCentimetres(change.value))
-    val difference = change.change?.let { changeText(it, formatCentimetres(abs(it))) }
+    val value = lengthText(change.value)
+    val difference = change.change?.let { changeText(it, lengthNumber(abs(it))) }
     val sinceText = since?.let { stringResource(R.string.body_since_date, it) }
     Text(kindName(change.kind), fontWeight = FontWeight.SemiBold)
     Text(

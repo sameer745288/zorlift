@@ -17,6 +17,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.Radius
@@ -25,16 +26,15 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
-import io.github.sameer745288.zorlift.designsystem.formatKilograms
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.Routine
-import io.github.sameer745288.zorlift.domain.training.STANDARD_BAR_GRAMS
 import io.github.sameer745288.zorlift.domain.training.Targets
 import io.github.sameer745288.zorlift.domain.training.hasRestAfter
+import io.github.sameer745288.zorlift.symbol
+import io.github.sameer745288.zorlift.weightNumber
 import io.github.sameer745288.zorlift.workout.TIME_STEP_SECONDS
 import io.github.sameer745288.zorlift.workout.clock
 
-private const val WEIGHT_STEP_GRAMS = 2_500
 private const val REST_STEP_SECONDS = 15
 
 @Composable
@@ -83,39 +83,44 @@ fun TargetsScreen(
             modifier = Modifier.padding(vertical = Spacing.xl),
         ) {
             Column(Modifier.padding(horizontal = Spacing.xl, vertical = 6.dp)) {
-                Line(R.string.targets_sets, targets.sets.toString()) { targets = targets.withSets(targets.sets + it) }
+                Line(stringResource(R.string.targets_sets), targets.sets.toString()) {
+                    targets =
+                        targets.withSets(targets.sets + it)
+                }
                 HorizontalDivider(color = ZorliftTheme.colors.line)
                 if (exercise.logType == LogType.TIME) {
-                    Line(R.string.targets_time, clock(targets.seconds)) {
+                    Line(stringResource(R.string.targets_time), clock(targets.seconds)) {
                         targets = targets.withSeconds(targets.seconds + it * TIME_STEP_SECONDS)
                     }
                 } else {
-                    Line(R.string.targets_reps_min, targets.repsMin.toString()) {
+                    Line(stringResource(R.string.targets_reps_min), targets.repsMin.toString()) {
                         targets = targets.withRepsMin(targets.repsMin + it)
                     }
                     HorizontalDivider(color = ZorliftTheme.colors.line)
-                    Line(R.string.targets_reps_max, targets.repsMax.toString()) {
+                    Line(stringResource(R.string.targets_reps_max), targets.repsMax.toString()) {
                         targets = targets.withRepsMax(targets.repsMax + it)
                     }
                 }
                 if (routine.hasRestAfter(exercise)) {
                     HorizontalDivider(color = ZorliftTheme.colors.line)
-                    Line(R.string.targets_rest, clock(targets.restSeconds)) {
+                    Line(stringResource(R.string.targets_rest), clock(targets.restSeconds)) {
                         targets = targets.withRest(targets.restSeconds + it * REST_STEP_SECONDS)
                     }
                 }
                 if (exercise.usesWeight) {
                     HorizontalDivider(color = ZorliftTheme.colors.line)
                     val weight = targets.startWeightGrams
+                    val unit = LocalUnits.current.weights
+                    val barGrams = LocalUnits.current.plates.barGrams
                     Line(
-                        name = R.string.targets_start_weight,
-                        value = weight?.let(::formatKilograms) ?: stringResource(R.string.table_nothing),
+                        name = stringResource(R.string.targets_start_weight, unit.symbol()),
+                        value = weight?.let { weightNumber(it) } ?: stringResource(R.string.table_nothing),
                     ) { step ->
                         targets =
                             if (weight == null && step > 0 && exercise.usesBarbell) {
-                                targets.withStartWeight(STANDARD_BAR_GRAMS)
+                                targets.withStartWeight(barGrams)
                             } else {
-                                targets.withStartWeight((weight ?: 0) + step * WEIGHT_STEP_GRAMS)
+                                targets.withStartWeight(unit.add(step * unit.step, weight ?: 0))
                             }
                     }
                 }
@@ -127,14 +132,13 @@ fun TargetsScreen(
 /** [onStep] gets −1 or 1. */
 @Composable
 private fun Line(
-    name: Int,
+    name: String,
     value: String,
     onStep: (Int) -> Unit,
 ) {
-    val text = stringResource(name)
-    val spoken = text.lowercase()
+    val spoken = name.lowercase()
     SmallStepper(
-        name = text,
+        name = name,
         value = value,
         decreaseLabel = stringResource(R.string.targets_less, spoken),
         increaseLabel = stringResource(R.string.targets_more, spoken),

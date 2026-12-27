@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="loaded_bar_each_side">Each side: %1$s kg</string>
+    <string name="loaded_bar_each_side">Each side: %1$s</string>
     <string name="loaded_bar_empty">Empty bar</string>
-    <string name="loaded_bar_bar">%1$s kg bar</string>
-    <string name="loaded_bar_leftover">%1$s kg can’t be made with these plates.</string>
+    <string name="loaded_bar_bar">%1$s bar</string>
+    <string name="loaded_bar_leftover">%1$s can’t be made with these plates.</string>
 </resources>

@@ -11,6 +11,7 @@ import io.github.sameer745288.zorlift.domain.body.MeasurementKind
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.body.measurementChanges
 import io.github.sameer745288.zorlift.domain.body.weightTrend
+import io.github.sameer745288.zorlift.domain.settings.Units
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -98,10 +99,31 @@ class BodyViewModel
         fun changeValue(value: Int) = edit { it.copy(value = value.coerceIn(0, it.kind.limit)) }
 
         /** Without a number yet, the first step goes to an ordinary one that is quick to correct from. */
-        fun step(up: Boolean) {
+        fun step(
+            up: Boolean,
+            units: Units,
+        ) {
             val adding = state.value?.adding ?: return
-            val kind = adding.draft.kind
-            changeValue(adding.value?.let { if (up) it + kind.step else it - kind.step } ?: kind.start)
+            val sign = if (up) 1 else -1
+            val value = adding.value
+            changeValue(
+                when {
+                    value == null -> {
+                        adding.draft.kind.start
+                    }
+
+                    adding.draft.kind == MeasurementKind.WEIGHT -> {
+                        units.weights.add(
+                            sign * units.weights.bodyStep,
+                            value,
+                        )
+                    }
+
+                    else -> {
+                        units.lengths.add(sign * units.lengths.step, value)
+                    }
+                },
+            )
         }
 
         fun stopAdding() {
@@ -166,8 +188,6 @@ private fun List<BodyEntry>.adding(draft: EntryDraft): Adding {
 }
 
 /** Grams for weight and millimetres for the rest, as in the database. */
-private val MeasurementKind.step: Int get() = if (this == MeasurementKind.WEIGHT) 100 else 5
-
 private val MeasurementKind.limit: Int get() = if (this == MeasurementKind.WEIGHT) 500_000 else 3_000
 
 private val MeasurementKind.start: Int

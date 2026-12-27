@@ -56,9 +56,9 @@ import io.github.sameer745288.zorlift.designsystem.TiltedDumbbell
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
-import io.github.sameer745288.zorlift.designsystem.formatKilograms
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
+import io.github.sameer745288.zorlift.weightText
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -345,8 +345,8 @@ private fun Bodyweight(
                     if (weight == null) {
                         stringResource(R.string.home_add_weight)
                     } else {
-                        val kilograms = stringResource(R.string.body_kg, formatKilograms(weight.grams))
-                        stringResource(R.string.home_weight, kilograms, weight.explanation(today, isShort = true))
+                        val average = weightText(weight.grams, decimals = 1)
+                        stringResource(R.string.home_weight, average, weight.explanation(today, isShort = true))
                     },
                 color = ZorliftTheme.colors.mut,
                 modifier = Modifier.padding(top = 2.dp),

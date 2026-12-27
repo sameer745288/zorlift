@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.domain.training
 
+import io.github.sameer745288.zorlift.domain.settings.WeightUnit
 import java.time.Duration
 import java.time.Instant
 
@@ -83,13 +84,11 @@ data class SetNumbers(
     val seconds: Int = DEFAULT_SECONDS,
 )
 
-const val STANDARD_BAR_GRAMS = 20_000
-
 /** The numbers to start the next set with, so that repeating a set takes one tap. */
-fun LiveExercise.nextNumbers(): SetNumbers {
+fun LiveExercise.nextNumbers(barGrams: Int = WeightUnit.KILOGRAMS.barGrams): SetNumbers {
     val before = logged.lastOrNull() ?: lastTime.firstOrNull()
     return SetNumbers(
-        weightGrams = before?.weightGrams ?: startWeightGrams ?: if (usesBarbell) STANDARD_BAR_GRAMS else 0,
+        weightGrams = before?.weightGrams ?: startWeightGrams ?: if (usesBarbell) barGrams else 0,
         reps = before?.reps ?: repsMax ?: 0,
         // The goal, and not the time of the set before, which is rarely a round number.
         seconds = secondsTarget ?: before?.seconds ?: DEFAULT_SECONDS,

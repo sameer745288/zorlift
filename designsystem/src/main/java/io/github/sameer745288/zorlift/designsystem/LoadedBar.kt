@@ -28,14 +28,17 @@ import androidx.compose.ui.unit.dp
  * One side of a barbell with its plates, and the same in words.
  * Give it the full width of the screen: the drawing runs to the edge and the words keep the side padding.
  *
- * @param platesPerSide plate weights in grams, from the inside out.
- * @param leftover grams that the plates cannot make.
+ * @param platesPerSide plate weights in grams, from the inside out. They set the size of the drawn plates.
+ * @param plates the same in words, for example "25 + 1.25 kg". Not used for an empty bar.
+ * @param bar the weight of the bar in words.
+ * @param leftover what the plates cannot make, in words. Null when there is none.
  */
 @Composable
 fun LoadedBar(
     platesPerSide: List<Int>,
-    bar: Int,
-    leftover: Int,
+    plates: String,
+    bar: String,
+    leftover: String?,
     modifier: Modifier = Modifier,
 ) {
     val colors = ZorliftTheme.colors
@@ -52,19 +55,16 @@ fun LoadedBar(
                     if (platesPerSide.isEmpty()) {
                         stringResource(R.string.loaded_bar_empty)
                     } else {
-                        stringResource(
-                            R.string.loaded_bar_each_side,
-                            platesPerSide.joinToString(" + ", transform = ::formatKilograms),
-                        )
+                        stringResource(R.string.loaded_bar_each_side, plates)
                     },
                 fontWeight = FontWeight.SemiBold,
                 color = colors.ink,
             )
-            Text(stringResource(R.string.loaded_bar_bar, formatKilograms(bar)), color = colors.mut)
+            Text(stringResource(R.string.loaded_bar_bar, bar), color = colors.mut)
         }
-        if (leftover > 0) {
+        if (leftover != null) {
             Text(
-                text = stringResource(R.string.loaded_bar_leftover, formatKilograms(leftover)),
+                text = stringResource(R.string.loaded_bar_leftover, leftover),
                 color = colors.mut,
                 modifier = Modifier.padding(horizontal = Spacing.screenEdge),
             )
@@ -128,10 +128,17 @@ private val PlateMaxHeight: Dp = 132.dp
 private fun plateSize(grams: Int): DpSize =
     when {
         grams >= 25_000 -> DpSize(34.dp, PlateMaxHeight)
+
         grams >= 20_000 -> DpSize(30.dp, PlateMaxHeight)
+
         grams >= 15_000 -> DpSize(26.dp, 112.dp)
+
         grams >= 10_000 -> DpSize(22.dp, 92.dp)
-        grams >= 5_000 -> DpSize(18.dp, 70.dp)
-        grams >= 2_500 -> DpSize(14.dp, 54.dp)
+
+        // From here on the plates in pounds are a little lighter than the ones in kilograms.
+        grams >= 4_500 -> DpSize(18.dp, 70.dp)
+
+        grams >= 2_200 -> DpSize(14.dp, 54.dp)
+
         else -> DpSize(11.dp, 42.dp)
     }
