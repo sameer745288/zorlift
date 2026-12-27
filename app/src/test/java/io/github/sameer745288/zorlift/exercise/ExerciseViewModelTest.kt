@@ -63,6 +63,8 @@ class ExerciseViewModelTest {
             override val all =
                 flowOf(stored.map { RoutineSummary(it.id, it.name, it.exercises.size, it.sets, lastDone = null) })
 
+            override val withExercises get() = error("Not used here")
+
             override suspend fun byId(id: String) = stored.find { it.id == id }
 
             override suspend fun save(routine: Routine) = false
@@ -107,6 +109,7 @@ class ExerciseViewModelTest {
                     logType = LogType.WEIGHT_REPS,
                     usesBarbell = false,
                     usesWeight = true,
+                    muscleGroup = MuscleGroup.CHEST,
                 )
             },
     )

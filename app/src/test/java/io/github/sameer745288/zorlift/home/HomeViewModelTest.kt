@@ -66,6 +66,8 @@ class HomeViewModelTest {
         object : RoutineRepository {
             override val all = MutableStateFlow(emptyList<RoutineSummary>())
 
+            override val withExercises get() = error("Not used here")
+
             override suspend fun byId(id: String) = error("Not used here")
 
             override suspend fun save(routine: Routine) = error("Not used here")

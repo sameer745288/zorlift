@@ -22,6 +22,7 @@ data class RoutineExercise(
     val logType: LogType,
     val usesBarbell: Boolean,
     val usesWeight: Boolean,
+    val muscleGroup: MuscleGroup,
     val targets: Targets = Targets(),
     /** Neighbours with the same number are done in turn. */
     val supersetGroup: Int? = null,

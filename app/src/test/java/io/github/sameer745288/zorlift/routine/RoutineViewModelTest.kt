@@ -42,6 +42,8 @@ class RoutineViewModelTest {
         object : RoutineRepository {
             override val all = flowOf(emptyList<RoutineSummary>())
 
+            override val withExercises get() = error("Not used here")
+
             override suspend fun byId(id: String) = stored[id]
 
             override suspend fun save(routine: Routine): Boolean {

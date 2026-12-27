@@ -16,6 +16,7 @@ import io.github.sameer745288.zorlift.data.database.logFirstSet
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogType
+import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.Targets
@@ -51,6 +52,7 @@ class RoomRoutineRepositoryTest {
                         LogType.WEIGHT_REPS,
                         usesBarbell = true,
                         usesWeight = true,
+                        muscleGroup = MuscleGroup.CHEST,
                         Targets(sets = 4, repsMin = 6, repsMax = 8, restSeconds = 150, startWeightGrams = 72_500),
                     ),
                     RoutineExercise(
@@ -60,6 +62,7 @@ class RoomRoutineRepositoryTest {
                         LogType.WEIGHT_REPS,
                         usesBarbell = false,
                         usesWeight = true,
+                        muscleGroup = MuscleGroup.CHEST,
                     ),
                 ),
         )
@@ -85,6 +88,7 @@ class RoomRoutineRepositoryTest {
             val shorter = changed.copy(exercises = changed.exercises.take(1))
             assertTrue(repository.save(shorter))
             assertEquals(shorter, repository.byId(pull.id))
+            assertEquals(listOf(shorter), repository.withExercises.first())
         }
 
     @Test

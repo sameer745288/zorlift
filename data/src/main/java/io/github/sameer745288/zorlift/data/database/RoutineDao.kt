@@ -9,6 +9,7 @@ import androidx.room3.Upsert
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogType
+import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 import java.time.Instant
 import java.time.LocalDate
 
@@ -24,6 +25,7 @@ data class RoutineSummaryRow(
 data class RoutineExerciseWithName(
     @Embedded val target: RoutineExerciseEntity,
     val name: String,
+    @ColumnInfo("muscle_group") val muscleGroup: MuscleGroup,
     @ColumnInfo("equipment_group") val equipmentGroup: EquipmentGroup,
     @ColumnInfo("log_type") val logType: LogType,
     @ColumnInfo("load_type") val loadType: LoadType,
@@ -51,7 +53,8 @@ interface RoutineDao {
 
     @Query(
         """
-        SELECT routine_exercise.*, exercise.name, exercise.equipment_group, exercise.log_type, exercise.load_type
+        SELECT routine_exercise.*, exercise.name, exercise.muscle_group, exercise.equipment_group,
+            exercise.log_type, exercise.load_type
         FROM routine_exercise JOIN exercise ON exercise.id = routine_exercise.exercise_id
         WHERE routine_id = :routineId ORDER BY routine_exercise.position
         """,

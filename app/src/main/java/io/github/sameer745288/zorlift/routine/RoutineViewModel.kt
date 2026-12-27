@@ -138,6 +138,7 @@ class RoutineViewModel
                     logType = it.logType,
                     usesBarbell = it.equipment == EquipmentGroup.BARBELL,
                     usesWeight = usesWeight(it.logType, it.loadType),
+                    muscleGroup = it.muscleGroup,
                 )
             }
         }

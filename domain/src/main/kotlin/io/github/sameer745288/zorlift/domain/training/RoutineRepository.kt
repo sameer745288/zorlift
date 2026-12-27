@@ -6,6 +6,9 @@ interface RoutineRepository {
     /** In the order the user chose, without removed ones. */
     val all: Flow<List<RoutineSummary>>
 
+    /** The same routines with everything in them. */
+    val withExercises: Flow<List<Routine>>
+
     suspend fun byId(id: String): Routine?
 
     /** Adds the routine or replaces it. Past workouts keep their own copy. Returns false when it could not be written. */

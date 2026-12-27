@@ -47,7 +47,10 @@ class SwapViewModelTest {
         Routine(
             id = "push-a",
             name = "Push A",
-            exercises = listOf(RoutineExercise("r", "bench", "Bench press", LogType.WEIGHT_REPS, true, true)),
+            exercises =
+                listOf(
+                    RoutineExercise("r", "bench", "Bench press", LogType.WEIGHT_REPS, true, true, MuscleGroup.CHEST),
+                ),
         )
 
     @Before
@@ -184,6 +187,8 @@ class SwapViewModelTest {
     private val routines =
         object : RoutineRepository {
             override val all = flowOf(emptyList<RoutineSummary>())
+
+            override val withExercises get() = error("Not used here")
 
             override suspend fun byId(id: String) = routine
 

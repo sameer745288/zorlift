@@ -96,7 +96,17 @@ class SupersetTest {
         id: String,
         group: Int? = null,
         rest: Int = 90,
-    ) = RoutineExercise(id, id, id, LogType.WEIGHT_REPS, false, true, Targets(restSeconds = rest), group)
+    ) = RoutineExercise(
+        id,
+        id,
+        id,
+        LogType.WEIGHT_REPS,
+        false,
+        true,
+        MuscleGroup.CHEST,
+        Targets(restSeconds = rest),
+        group,
+    )
 
     private fun LiveWorkout.log(id: String): LiveWorkout {
         val set = LoggedSet(SetType.WORKING, weightGrams = 10_000, reps = 12)

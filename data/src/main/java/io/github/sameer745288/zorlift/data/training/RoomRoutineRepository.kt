@@ -36,12 +36,19 @@ class RoomRoutineRepository(
             .map { routines.summaries().map(RoutineSummaryRow::toSummary) }
             .distinctUntilChanged()
 
+    override val withExercises: Flow<List<Routine>> =
+        database.invalidationTracker
+            .createFlow("routine", "routine_exercise", "exercise")
+            .map { database.withReadTransaction { routines.summaries().map { read(it.id, it.name) } } }
+            .distinctUntilChanged()
+
     override suspend fun byId(id: String): Routine? =
-        database.withReadTransaction {
-            routines.byId(id)?.let { routine ->
-                Routine(routine.id, routine.name, routines.exercisesWithNames(id).map { it.toExercise() })
-            }
-        }
+        database.withReadTransaction { routines.byId(id)?.let { read(it.id, it.name) } }
+
+    private suspend fun read(
+        id: String,
+        name: String,
+    ) = Routine(id, name, routines.exercisesWithNames(id).map { it.toExercise() })
 
     override suspend fun save(routine: Routine): Boolean =
         try {
@@ -102,6 +109,7 @@ private fun RoutineExerciseWithName.toExercise(): RoutineExercise {
         logType = logType,
         usesBarbell = equipmentGroup == EquipmentGroup.BARBELL,
         usesWeight = usesWeight(logType, loadType),
+        muscleGroup = muscleGroup,
         targets =
             Targets(
                 sets = target.sets,
