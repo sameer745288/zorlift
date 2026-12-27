@@ -6,6 +6,7 @@ import androidx.room3.Embedded
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
+import androidx.room3.Update
 import androidx.room3.Upsert
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LoadType
@@ -95,6 +96,25 @@ interface WorkoutDao {
 
     @Query("SELECT * FROM set_entry WHERE session_exercise_id = :sessionExerciseId ORDER BY position")
     suspend fun sets(sessionExerciseId: String): List<SetEntryEntity>
+
+    @Query("SELECT * FROM set_entry WHERE id = :id")
+    suspend fun set(id: String): SetEntryEntity?
+
+    @Update
+    suspend fun update(set: SetEntryEntity)
+
+    @Query("DELETE FROM set_entry WHERE id = :id")
+    suspend fun deleteSet(id: String)
+
+    /** The workout that a set belongs to. */
+    @Query(
+        """
+        SELECT workout_session.* FROM workout_session
+        JOIN session_exercise ON session_exercise.session_id = workout_session.id
+        WHERE session_exercise.id = :sessionExerciseId
+        """,
+    )
+    suspend fun sessionOf(sessionExerciseId: String): WorkoutSessionEntity?
 
     /** The working sets of the latest finished workout with this exercise, from any routine. */
     @Query(

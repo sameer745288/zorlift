@@ -312,4 +312,4 @@ private fun SessionExerciseWithName.toRecord(sets: List<SetEntryEntity>) =
         sets = sets.map { RecordedSet(it.type, it.weightGrams, it.reps, it.bodyweightGrams, it.seconds) },
     )
 
-private fun SetEntryEntity.toLogged() = LoggedSet(type, weightGrams, reps, repsLeft, seconds)
+internal fun SetEntryEntity.toLogged() = LoggedSet(type, weightGrams, reps, repsLeft, seconds)

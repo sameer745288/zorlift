@@ -23,9 +23,52 @@ data class WorkoutWeek(
     val sunday: LocalDate get() = monday.plusDays(6)
 }
 
+/** A finished workout with everything that was logged in it. */
+data class PastWorkout(
+    val summary: FinishedWorkout,
+    /** Only those with a set. */
+    val exercises: List<PastExercise>,
+)
+
+data class PastExercise(
+    /** Its place in the workout, not the exercise in the library. */
+    val id: String,
+    val name: String,
+    val logType: LogType,
+    val usesWeight: Boolean,
+    /** A set without a weight means nothing, unlike a pull-up with nothing added. */
+    val needsWeight: Boolean,
+    val sets: List<PastSet>,
+)
+
+data class PastSet(
+    val id: String,
+    /** Counts working sets from 1. Null for a warm-up or a drop set. */
+    val number: Int?,
+    val logged: LoggedSet,
+)
+
+/** Everything that is needed to put a deleted set back. */
+interface DeletedSet
+
 interface HistoryRepository {
     /** The latest comes first. */
     val workouts: Flow<List<FinishedWorkout>>
+
+    /** Null when it is not there, or not finished yet. */
+    fun workout(id: String): Flow<PastWorkout?>
+
+    /** Returns false when nothing was saved. */
+    suspend fun correct(
+        setId: String,
+        set: LoggedSet,
+    ): Boolean
+
+    /** A workout goes with its last set, because one without sets never happened. Null when nothing was deleted. */
+    suspend fun delete(setId: String): DeletedSet?
+
+    /** Returns false when nothing was put back. */
+    suspend fun putBack(deleted: DeletedSet): Boolean
 }
 
 /** Keeps the order. A week without a workout is left out, so a break is not pointed out. */

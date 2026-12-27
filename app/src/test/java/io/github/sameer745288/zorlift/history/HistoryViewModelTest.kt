@@ -1,12 +1,10 @@
 package io.github.sameer745288.zorlift.history
 
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
-import io.github.sameer745288.zorlift.domain.training.HistoryRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -46,10 +44,6 @@ class HistoryViewModelTest {
 
     private suspend fun state(vararg dates: LocalDate): HistoryState {
         val workouts = dates.map { FinishedWorkout(it.toString(), "Push A", it, minutes = 50, sets = 16) }
-        val repository =
-            object : HistoryRepository {
-                override val workouts = flowOf(workouts)
-            }
-        return HistoryViewModel(repository, clock).state.filterNotNull().first()
+        return HistoryViewModel(FakeHistoryRepository(workouts), clock).state.filterNotNull().first()
     }
 }

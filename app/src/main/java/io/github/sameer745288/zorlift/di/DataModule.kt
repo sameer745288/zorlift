@@ -67,7 +67,10 @@ object DataModule {
 
     @Provides
     @Singleton
-    fun history(database: ZorliftDatabase): HistoryRepository = RoomHistoryRepository(database)
+    fun history(
+        database: ZorliftDatabase,
+        clock: Clock,
+    ): HistoryRepository = RoomHistoryRepository(database, clock)
 
     @Provides
     @Singleton
