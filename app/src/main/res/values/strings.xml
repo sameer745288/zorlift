@@ -354,7 +354,7 @@
     <string name="recover_open">%1$s is still open.</string>
     <plurals name="recover_safe">
         <item quantity="one">The set you logged is safe.</item>
-        <item quantity="other">All %1$d sets you logged are safe.</item>
+        <item quantity="other">The %1$d sets you logged are safe.</item>
     </plurals>
     <string name="recover_nothing">You hadn’t logged a set yet.</string>
     <string name="recover_progress">%1$d of %2$d</string>
