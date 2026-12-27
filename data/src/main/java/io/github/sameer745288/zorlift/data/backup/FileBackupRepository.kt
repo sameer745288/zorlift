@@ -159,6 +159,20 @@ class FileBackupRepository internal constructor(
         }
     }
 
+    override suspend fun deleteEverything(): Boolean =
+        withContext(dispatcher + NonCancellable) {
+            try {
+                database.deleteEverything()
+                settings.edit { it.clear() }
+                updateExercises()
+                true
+            } catch (_: SQLException) {
+                false
+            } catch (_: IOException) {
+                false
+            }
+        }
+
     /** Some places report a full disk only by losing the end of the file. */
     private suspend fun writeAndCheck(destination: String): BackupResult.Good? =
         try {

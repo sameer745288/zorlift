@@ -72,6 +72,18 @@ class BackupRestorer(
     }
 }
 
+/** Also from the file itself, where SQLite would otherwise leave deleted rows until it needs the room. */
+internal suspend fun ZorliftDatabase.deleteEverything() {
+    useWriterConnection { connection ->
+        connection.usePrepared("PRAGMA secure_delete = ON") { it.step() }
+        connection.withTransaction(Transactor.SQLiteTransactionType.IMMEDIATE) {
+            replaceEverythingWith(tableNames().associateWith { emptyList() }, onSaved = { _, _ -> })
+        }
+        connection.usePrepared("PRAGMA wal_checkpoint(TRUNCATE)") { it.step() }
+    }
+    invalidationTracker.refreshAsync()
+}
+
 /** One transaction, so that a crash or a full disk in the middle leaves the old data in place. */
 private suspend fun ZorliftDatabase.replaceEverythingWith(
     tables: BackupTables,

@@ -48,6 +48,10 @@ class FakeBackupRepository : BackupRepository {
         return result
     }
 
+    var deleting = CompletableDeferred<Boolean>()
+
+    override suspend fun deleteEverything(): Boolean = deleting.await().also { if (it) onPhone = BackupCounts() }
+
     companion object {
         val Backup =
             OpenedBackup.Ready(

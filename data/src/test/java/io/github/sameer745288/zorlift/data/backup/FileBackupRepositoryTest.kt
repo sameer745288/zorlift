@@ -5,6 +5,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
+import androidx.room3.PooledConnection
+import androidx.room3.useReaderConnection
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.data.database.Now
@@ -29,6 +31,7 @@ import kotlinx.serialization.json.JsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
@@ -153,12 +156,37 @@ class FileBackupRepositoryTest {
         }
 
     @Test
+    fun `deleting everything leaves the app as on the first day`() =
+        runTest {
+            val store = settings()
+            val settings = DataStoreSettingsRepository(store)
+            val repository = repository(store)
+            db.logFirstSet()
+            settings.changeName("Asha")
+            repository.save("a")
+
+            assertTrue(repository.deleteEverything())
+            val rows = db.useReaderConnection { reader -> reader.tableNames().map { reader.count(it) } }
+            assertEquals("No table is forgotten", rows.map { 0L }, rows)
+            assertNull(settings.name.first())
+            assertNull(repository.lastBackup.first())
+            assertEquals("The built-in exercises come back", 1, exerciseUpdates)
+            assertEquals("The backup stays with the user", setOf("a"), files.keys)
+        }
+
+    @Test
     fun `a file that is something else is not opened`() =
         runTest {
             files["photo"] = ByteArrayOutputStream().apply { write(ByteArray(500) { 7 }) }
             assertEquals(OpenedBackup.NotABackup, repository().open("photo"))
             isGone = true
             assertEquals(OpenedBackup.CannotOpen, repository().open("photo"))
+        }
+
+    private suspend fun PooledConnection.count(table: String) =
+        usePrepared("SELECT COUNT(*) FROM `$table`") {
+            it.step()
+            it.getLong(0)
         }
 
     private fun TestScope.settings() =

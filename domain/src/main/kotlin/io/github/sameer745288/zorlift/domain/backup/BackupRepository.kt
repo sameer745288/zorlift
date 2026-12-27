@@ -70,4 +70,10 @@ interface BackupRepository {
         onProgress: (RestoreProgress) -> Unit,
         mayReplace: () -> Boolean,
     ): RestoreResult
+
+    /**
+     * Leaves the app as it was on the first day. Files that the user saved elsewhere stay.
+     * Returns false when something is still there. It can be tried again then.
+     */
+    suspend fun deleteEverything(): Boolean
 }
