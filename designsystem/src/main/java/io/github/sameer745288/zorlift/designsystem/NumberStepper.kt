@@ -45,6 +45,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -70,13 +71,14 @@ data class StepperLabels(
 @Composable
 fun NumberStepper(
     value: String,
-    unit: String,
+    unit: String?,
     labels: StepperLabels,
     onDecrease: () -> Unit,
     onIncrease: () -> Unit,
     onTyped: (String) -> Unit,
     modifier: Modifier = Modifier,
     keyboardType: KeyboardType = KeyboardType.Number,
+    style: TextStyle = ZorliftType.setNumber,
 ) {
     var typing by remember { mutableStateOf(false) }
     Row(
@@ -110,25 +112,27 @@ fun NumberStepper(
             } else {
                 BasicText(
                     text = value,
-                    style = ZorliftType.setNumber.copy(color = ZorliftTheme.colors.ink),
+                    style = style.copy(color = ZorliftTheme.colors.ink),
                     maxLines = 1,
                     softWrap = false,
                     // Large text settings and long numbers shrink to fit instead of being cut off.
                     autoSize =
                         TextAutoSize.StepBased(
                             minFontSize = 20.sp,
-                            maxFontSize = ZorliftType.setNumber.fontSize,
+                            maxFontSize = style.fontSize,
                         ),
                     modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
                 )
             }
-            Text(
-                text = unit,
-                style = ZorliftType.section,
-                fontWeight = FontWeight.Normal,
-                color = ZorliftTheme.colors.mut,
-                modifier = Modifier.alignByBaseline(),
-            )
+            unit?.let {
+                Text(
+                    text = it,
+                    style = ZorliftType.section,
+                    fontWeight = FontWeight.Normal,
+                    color = ZorliftTheme.colors.mut,
+                    modifier = Modifier.alignByBaseline(),
+                )
+            }
         }
         StepButton(plus = true, label = labels.increase) {
             typing = false

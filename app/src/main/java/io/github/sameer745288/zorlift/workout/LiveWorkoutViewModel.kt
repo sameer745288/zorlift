@@ -7,6 +7,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.domain.training.LiveExercise
 import io.github.sameer745288.zorlift.domain.training.LiveWorkout
 import io.github.sameer745288.zorlift.domain.training.LogResult
+import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
@@ -64,12 +65,41 @@ class LiveWorkoutViewModel
                         changedAt = clock.instant()
                         eventChannel.send(LiveWorkoutEvent.RestOver)
                     }
+                    val startedAt = draft?.takeIf { exercise?.owns(it) == true }?.timerStartedAt
+                    if (exercise != null && startedAt != null) {
+                        time(startedAt, draft.goalSeconds).collect { emit(exercise.holding(it, draft.goalSeconds)) }
+                    }
                     emit(exercise?.logging(draft, failed) ?: workout.allDone())
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveWorkoutState.Loading)
 
         fun changeWeight(grams: Int) = edit { it.copy(weightGrams = grams.coerceIn(0, MAX_WEIGHT_GRAMS)) }
 
         fun changeReps(reps: Int) = edit { it.copy(reps = reps.coerceIn(0, MAX_REPS)) }
+
+        fun changeSeconds(seconds: Int) =
+            edit {
+                val value = seconds.coerceIn(1, MAX_SECONDS)
+                if (it.timedSeconds == null) it.copy(goalSeconds = value) else it.copy(timedSeconds = value)
+            }
+
+        fun startTimer() {
+            if ((state.value as? LiveWorkoutState.Logging)?.canLog != true || justChanged()) return
+            changedAt = clock.instant()
+            edit { it.copy(timerStartedAt = clock.millis()) }
+        }
+
+        /** Nothing is logged yet, because reaching for the phone takes a few seconds that the user may take off. */
+        fun stopTimer() {
+            val holding = state.value as? LiveWorkoutState.Holding ?: return
+            val draft = saved.get<SetDraft>(DRAFT) ?: return
+            if (justChanged()) return
+            changedAt = clock.instant()
+            saved[DRAFT] = draft.copy(timerStartedAt = null, timedSeconds = holding.seconds.coerceAtLeast(1))
+        }
+
+        fun discardTime() {
+            if (!justChanged()) edit { it.copy(timedSeconds = null) }
+        }
 
         /** Tapping the chosen number again takes the answer back. */
         fun changeRepsLeft(value: Int) = edit { it.copy(repsLeft = if (it.repsLeft == value) null else value) }
@@ -88,7 +118,7 @@ class LiveWorkoutViewModel
                     repository.log(
                         exerciseId = draft.exerciseId,
                         position = draft.position,
-                        set = LoggedSet(draft.type, draft.weightGrams, draft.reps, draft.repsLeft),
+                        set = exercise.toSet(draft),
                         restSeconds = workout.restAfter(exercise, draft.type),
                     )
                 saveFailed.value = result == LogResult.NotSaved
@@ -129,6 +159,25 @@ class LiveWorkoutViewModel
             saved[DRAFT] = change(draft)
         }
 
+        /** Counts up and never ends by itself. The user stops it. */
+        private fun time(
+            startedAt: Long,
+            goalSeconds: Int,
+        ): Flow<Int> =
+            flow {
+                var before: Int? = null
+                while (true) {
+                    val passed = (clock.millis() - startedAt).coerceAtLeast(0)
+                    val seconds = (passed / 1_000).coerceAtMost(MAX_SECONDS.toLong()).toInt()
+                    emit(seconds)
+                    if (before != null && before < goalSeconds && seconds >= goalSeconds) {
+                        eventChannel.send(LiveWorkoutEvent.GoalReached)
+                    }
+                    before = seconds
+                    delay(1_000 - passed % 1_000)
+                }
+            }
+
         private fun countdown(end: Instant): Flow<Int> =
             flow {
                 while (true) {
@@ -143,8 +192,36 @@ class LiveWorkoutViewModel
             const val DRAFT = "draft"
             const val MAX_WEIGHT_GRAMS = 1_000_000
             const val MAX_REPS = 999
+            const val MAX_SECONDS = 3_599
         }
     }
+
+/** False for numbers that were meant for another set. */
+private fun LiveExercise.owns(draft: SetDraft) = draft.exerciseId == id && draft.position == logged.size
+
+/** Only what this exercise is logged by. A push-up has no weight, which is not the same as a weight of zero. */
+private fun LiveExercise.toSet(draft: SetDraft): LoggedSet {
+    val isTimed = logType == LogType.TIME
+    return LoggedSet(
+        type = draft.type,
+        weightGrams = draft.weightGrams.takeIf { usesWeight },
+        reps = draft.reps.takeIf { !isTimed },
+        repsLeft = draft.repsLeft.takeIf { !isTimed },
+        seconds = draft.seconds.takeIf { isTimed },
+    )
+}
+
+private fun LiveExercise.holding(
+    seconds: Int,
+    goalSeconds: Int,
+) = LiveWorkoutState.Holding(
+    exerciseName = name,
+    setNumber = workingSets + 1,
+    plannedSets = plannedSets,
+    seconds = seconds,
+    goalSeconds = goalSeconds,
+    lastSeconds = lastTime.getOrNull(workingSets)?.seconds,
+)
 
 private fun LiveExercise.logging(
     draft: SetDraft?,
@@ -152,16 +229,26 @@ private fun LiveExercise.logging(
 ): LiveWorkoutState.Logging {
     val numbers = nextNumbers()
     val shown =
-        draft?.takeIf { it.exerciseId == id && it.position == logged.size }
-            ?: SetDraft(id, logged.size, SetType.WORKING, numbers.weightGrams, numbers.reps, repsLeft = null)
+        draft?.takeIf(::owns)
+            ?: SetDraft(
+                exerciseId = id,
+                position = logged.size,
+                type = SetType.WORKING,
+                weightGrams = numbers.weightGrams,
+                reps = numbers.reps,
+                repsLeft = null,
+                goalSeconds = numbers.seconds,
+            )
     return LiveWorkoutState.Logging(
         exerciseId = exerciseId,
         exerciseName = name,
+        logType = logType,
         usesBarbell = usesBarbell,
+        usesWeight = usesWeight,
         perHand = perHand,
         setNumber = workingSets + 1,
         plannedSets = plannedSets,
-        lastReps = lastTime.getOrNull(workingSets)?.reps,
+        last = lastTime.getOrNull(workingSets),
         draft = shown,
         canLog = shown.weightGrams > 0 || !needsWeight,
         rows = rows(),
@@ -174,11 +261,12 @@ private fun LiveExercise.resting(secondsLeft: Int) =
         secondsLeft = secondsLeft,
         totalSeconds = restSeconds,
         nextExercise = name,
-        nextWeightGrams = nextNumbers().weightGrams,
+        nextWeightGrams = nextNumbers().weightGrams.takeIf { usesWeight },
         nextSet = workingSets + 1,
         plannedSets = plannedSets,
-        lastReps = lastTime.getOrNull(workingSets)?.reps,
+        last = lastTime.getOrNull(workingSets),
         aimReps = repsMax,
+        aimSeconds = secondsTarget,
     )
 
 private fun LiveWorkout.allDone(): LiveWorkoutState {

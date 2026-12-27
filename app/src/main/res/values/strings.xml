@@ -12,6 +12,7 @@
     <string name="set_type_change">Change the kind of set</string>
     <string name="set_of">Set %1$d of %2$d.</string>
     <string name="set_of_last_time">Set %1$d of %2$d. Last time you got %3$d here.</string>
+    <string name="set_of_last_time_timed">Set %1$d of %2$d. Last time you did %3$s here.</string>
     <string name="weight_in_each_hand">Weight in each hand</string>
     <string name="weight_less">Less weight</string>
     <string name="weight_more">More weight</string>
@@ -19,17 +20,33 @@
     <string name="reps_less">Fewer reps</string>
     <string name="reps_more">More reps</string>
     <string name="reps_type">Type the reps</string>
+    <string name="time_less">Less time</string>
+    <string name="time_more">More time</string>
+    <string name="time_type">Type the time</string>
     <string name="reps_left">Reps left in the tank</string>
     <string name="reps_left_three">3+</string>
     <string name="log_set">Log set %1$d</string>
     <string name="log_warmup">Log warm-up</string>
     <string name="log_drop">Log drop set</string>
     <string name="log_needs_weight">Set the weight first</string>
+    <string name="start_set">Start set %1$d</string>
+    <string name="start_warmup">Start warm-up</string>
+    <string name="start_drop">Start drop set</string>
+    <string name="log_without_timer">Log %1$s without the timer</string>
     <string name="log_failed">This set isn’t saved. Your phone may be full. Free some space, then log it again.</string>
     <plurals name="all_sets_logged">
         <item quantity="one">%1$d set logged.</item>
         <item quantity="other">All %1$d sets logged.</item>
     </plurals>
+    <string name="hold_goal">Your goal for this set</string>
+    <string name="hold_correct">Change it if you stopped sooner.</string>
+    <string name="hold_title">Keep going</string>
+    <string name="hold_set">%1$s, set %2$d of %3$d.</string>
+    <string name="hold_set_last_time">%1$s, set %2$d of %3$d. Last time you did %4$s.</string>
+    <string name="hold_stop">Stop</string>
+    <string name="hold_again">Start again</string>
+    <string name="spoken_hold_started">Timer started. Your goal is %1$s.</string>
+    <string name="spoken_hold_goal">You reached your goal</string>
     <string name="finish_workout">Finish workout</string>
 
     <string name="table_set">Set</string>
@@ -40,6 +57,8 @@
     <string name="table_warmup">W</string>
     <string name="table_drop">D</string>
     <string name="table_weight_reps">%1$s × %2$d</string>
+    <!-- For example "24 kg, 0:40" -->
+    <string name="table_weight_time">%1$s kg, %2$s</string>
     <string name="spoken_set">Set %1$d</string>
     <string name="spoken_now">now</string>
     <string name="spoken_not_yet">not done yet</string>
@@ -48,14 +67,20 @@
         <item quantity="one">%1$s kilograms, %2$d rep</item>
         <item quantity="other">%1$s kilograms, %2$d reps</item>
     </plurals>
+    <plurals name="spoken_reps">
+        <item quantity="one">%1$d rep</item>
+        <item quantity="other">%1$d reps</item>
+    </plurals>
+    <string name="spoken_weight_time">%1$s kilograms, %2$s</string>
 
     <string name="rest_title">Take a breather</string>
     <string name="rest_of">of %1$s</string>
     <string name="rest_next">Next, set %1$d of %2$d</string>
     <string name="rest_exercise">%1$s, %2$s kg</string>
-    <string name="rest_last_time_aim">Last time you got %1$d. Aim for %2$d.</string>
-    <string name="rest_last_time">Last time you got %1$d.</string>
-    <string name="rest_aim">Aim for %1$d.</string>
+    <string name="rest_last_time_aim">Last time you got %1$s. Aim for %2$s.</string>
+    <string name="rest_last_time_aim_timed">Last time you did %1$s. Aim for %2$s.</string>
+    <string name="rest_last_time">Last time you got %1$s.</string>
+    <string name="rest_aim">Aim for %1$s.</string>
     <string name="rest_less">−15 s</string>
     <string name="rest_more">+15 s</string>
     <string name="rest_skip">Skip rest</string>

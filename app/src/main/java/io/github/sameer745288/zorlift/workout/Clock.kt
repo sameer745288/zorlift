@@ -6,8 +6,18 @@ import android.icu.util.MeasureUnit
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalConfiguration
 
+/** One step of a time to hold. */
+const val TIME_STEP_SECONDS = 5
+
 /** Minutes and seconds, such as 2:30. */
 fun clock(seconds: Int) = "%d:%02d".format(seconds / 60, seconds % 60)
+
+/** Reads the digits as on a microwave, because number keyboards have no colon. Both 1:30 and 130 are 90 seconds. */
+internal fun parseClock(text: String): Int? {
+    val digits = text.trim().replace(":", "")
+    if (digits.length !in 1..4) return null
+    return digits.toIntOrNull()?.takeIf { it >= 0 }?.let { it / 100 * 60 + it % 100 }
+}
 
 /** For a screen reader, such as "1 minute, 30 seconds". */
 @Composable

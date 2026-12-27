@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -28,19 +29,22 @@ fun SetTable(
     modifier: Modifier = Modifier,
 ) {
     val colors = ZorliftTheme.colors
+    // Large text needs a wider first column, or "Set" touches "Today".
+    val number = if (LocalDensity.current.fontScale > 1.3f) 0.2f else 0.14f
+    val result = (1 - number) / 2
     Column(modifier.fillMaxWidth()) {
         // Every row says what its numbers mean, so a screen reader does not need the header.
         Row(Modifier.padding(vertical = Spacing.xs).clearAndSetSemantics {}) {
-            Cell(stringResource(R.string.table_set), NUMBER, colors.ink, FontWeight.Medium)
-            Cell(stringResource(R.string.table_today), RESULT, colors.ink, FontWeight.Medium)
-            Cell(stringResource(R.string.table_last_time), RESULT, colors.ink, FontWeight.Medium)
+            Cell(stringResource(R.string.table_set), number, colors.ink, FontWeight.Medium)
+            Cell(stringResource(R.string.table_today), result, colors.ink, FontWeight.Medium)
+            Cell(stringResource(R.string.table_last_time), result, colors.ink, FontWeight.Medium)
         }
         rows.forEach { row ->
             HorizontalDivider(color = colors.line)
             val spoken = row.spoken()
             Row(Modifier.padding(vertical = Spacing.xs).clearAndSetSemantics { contentDescription = spoken }) {
                 val reached = row.today != null || row.isNow
-                Cell(row.name(), NUMBER, colors.mut, FontWeight.Medium)
+                Cell(row.name(), number, colors.mut, FontWeight.Medium)
                 Cell(
                     text =
                         when {
@@ -48,11 +52,11 @@ fun SetTable(
                             row.isNow -> stringResource(R.string.table_now)
                             else -> stringResource(R.string.table_nothing)
                         },
-                    share = RESULT,
+                    share = result,
                     color = if (reached) colors.ink else colors.mut,
                     weight = if (reached) FontWeight.SemiBold else FontWeight.Normal,
                 )
-                Cell(row.last?.short().orEmpty(), RESULT, colors.mut, FontWeight.Normal)
+                Cell(row.last?.short().orEmpty(), result, colors.mut, FontWeight.Normal)
             }
         }
     }
@@ -75,8 +79,16 @@ private fun SetRow.name(): String =
     }
 
 @Composable
-private fun LoggedSet.short(): String =
-    stringResource(R.string.table_weight_reps, formatKilograms(weightGrams ?: 0), reps ?: 0)
+private fun LoggedSet.short(): String {
+    val weight = weightGrams?.let(::formatKilograms)
+    val time = seconds?.let(::clock)
+    return when {
+        weight != null && time != null -> stringResource(R.string.table_weight_time, weight, time)
+        time != null -> time
+        weight != null -> stringResource(R.string.table_weight_reps, weight, reps ?: 0)
+        else -> (reps ?: 0).toString()
+    }
+}
 
 /** One sentence for each row, such as "Set 3, now. Last time 72.5 kilograms, 7 reps". */
 @Composable
@@ -98,8 +110,14 @@ private fun SetRow.spoken(): String {
 }
 
 @Composable
-private fun LoggedSet.spoken(): String =
-    pluralStringResource(R.plurals.spoken_weight_reps, reps ?: 0, formatKilograms(weightGrams ?: 0), reps ?: 0)
-
-private const val NUMBER = 0.14f
-private const val RESULT = 0.43f
+private fun LoggedSet.spoken(): String {
+    val weight = weightGrams?.let(::formatKilograms)
+    val time = seconds?.let { spokenDuration(it) }
+    val count = reps ?: 0
+    return when {
+        weight != null && time != null -> stringResource(R.string.spoken_weight_time, weight, time)
+        time != null -> time
+        weight != null -> pluralStringResource(R.plurals.spoken_weight_reps, count, weight, count)
+        else -> pluralStringResource(R.plurals.spoken_reps, count, count)
+    }
+}

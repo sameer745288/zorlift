@@ -35,6 +35,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.LoadedBar
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.NumberStepper
+import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.Sizes
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StepperLabels
@@ -43,6 +44,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.formatKilograms
+import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.STANDARD_BAR_GRAMS
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.domain.training.loadBar
@@ -57,7 +59,10 @@ fun LogSetScreen(
     onSetType: () -> Unit,
     onWeight: (Int) -> Unit,
     onReps: (Int) -> Unit,
+    onSeconds: (Int) -> Unit,
     onRepsLeft: (Int) -> Unit,
+    onStartTimer: () -> Unit,
+    onDiscardTime: () -> Unit,
     onLog: () -> Unit,
 ) {
     val draft = state.draft
@@ -71,19 +76,24 @@ fun LogSetScreen(
                     modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
                 ) { Text(stringResource(R.string.log_failed)) }
             }
+            val isTimed = state.logType == LogType.TIME
+            val startsTimer = isTimed && draft.timedSeconds == null
             MainButton(
-                text =
-                    when (draft.type.takeIf { state.canLog }) {
-                        null -> stringResource(R.string.log_needs_weight)
-                        SetType.WORKING -> stringResource(R.string.log_set, state.setNumber)
-                        SetType.WARMUP -> stringResource(R.string.log_warmup)
-                        SetType.DROP -> stringResource(R.string.log_drop)
-                    },
-                onClick = onLog,
+                text = buttonText(draft.type.takeIf { state.canLog }, state.setNumber, startsTimer),
+                onClick = if (startsTimer) onStartTimer else onLog,
                 enabled = state.canLog,
                 large = true,
                 modifier = Modifier.fillMaxWidth(),
             )
+            if (startsTimer && state.canLog) {
+                PlainButton(
+                    text = stringResource(R.string.log_without_timer, clock(draft.seconds)),
+                    onClick = onLog,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            } else if (isTimed && !startsTimer) {
+                PlainButton(stringResource(R.string.hold_again), onDiscardTime, Modifier.fillMaxWidth())
+            }
         },
     ) {
         FlowRow(
@@ -95,17 +105,48 @@ fun LogSetScreen(
             SetTypeButton(draft.type, onSetType)
         }
         Text(
-            text =
-                state.lastReps?.let {
-                    stringResource(R.string.set_of_last_time, state.setNumber, state.plannedSets, it)
-                } ?: stringResource(R.string.set_of, state.setNumber, state.plannedSets),
+            text = place(state),
             color = ZorliftTheme.colors.mut,
             modifier = Modifier.padding(horizontal = Spacing.screenEdge),
         )
         Load(state)
-        Numbers(draft, onWeight, onReps)
-        RepsLeft(draft.repsLeft, onRepsLeft)
+        Numbers(state, onWeight, onReps, onSeconds)
+        if (state.logType != LogType.TIME) RepsLeft(draft.repsLeft, onRepsLeft)
         SetTable(state.rows, Modifier.padding(start = Spacing.screenEdge, end = Spacing.screenEdge, top = Spacing.l))
+    }
+}
+
+/** A [type] of null means that the weight is missing. */
+@Composable
+private fun buttonText(
+    type: SetType?,
+    setNumber: Int,
+    startsTimer: Boolean,
+): String =
+    when (type) {
+        null -> stringResource(R.string.log_needs_weight)
+        SetType.WORKING -> stringResource(if (startsTimer) R.string.start_set else R.string.log_set, setNumber)
+        SetType.WARMUP -> stringResource(if (startsTimer) R.string.start_warmup else R.string.log_warmup)
+        SetType.DROP -> stringResource(if (startsTimer) R.string.start_drop else R.string.log_drop)
+    }
+
+/** Such as "Set 3 of 4. Last time you got 7 here." */
+@Composable
+private fun place(state: LiveWorkoutState.Logging): String {
+    val seconds = state.last?.seconds
+    val reps = state.last?.reps
+    return when {
+        seconds != null -> {
+            stringResource(R.string.set_of_last_time_timed, state.setNumber, state.plannedSets, clock(seconds))
+        }
+
+        reps != null -> {
+            stringResource(R.string.set_of_last_time, state.setNumber, state.plannedSets, reps)
+        }
+
+        else -> {
+            stringResource(R.string.set_of, state.setNumber, state.plannedSets)
+        }
     }
 }
 
@@ -222,41 +263,80 @@ private fun Load(state: LiveWorkoutState.Logging) {
 
 @Composable
 private fun Numbers(
-    draft: SetDraft,
+    state: LiveWorkoutState.Logging,
     onWeight: (Int) -> Unit,
     onReps: (Int) -> Unit,
+    onSeconds: (Int) -> Unit,
 ) = Column(
-    modifier = Modifier.padding(horizontal = Spacing.screenEdge).padding(top = Spacing.xxl),
+    modifier =
+        Modifier
+            .padding(horizontal = Spacing.screenEdge)
+            .padding(
+                top = if (state.usesWeight) Spacing.xxl else 56.dp,
+                bottom = if (state.usesWeight) 0.dp else 28.dp,
+            ),
+    horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(Spacing.l),
 ) {
-    NumberStepper(
-        value = formatKilograms(draft.weightGrams),
-        unit = stringResource(R.string.unit_kg),
-        labels =
-            StepperLabels(
-                decrease = stringResource(R.string.weight_less),
-                increase = stringResource(R.string.weight_more),
-                type = stringResource(R.string.weight_type),
-            ),
-        onDecrease = { onWeight(draft.weightGrams - WEIGHT_STEP_GRAMS) },
-        onIncrease = { onWeight(draft.weightGrams + WEIGHT_STEP_GRAMS) },
-        onTyped = { text -> parseKilograms(text)?.let(onWeight) },
-        keyboardType = KeyboardType.Decimal,
-    )
-    NumberStepper(
-        value = draft.reps.toString(),
-        unit = stringResource(R.string.unit_reps),
-        labels =
-            StepperLabels(
-                decrease = stringResource(R.string.reps_less),
-                increase = stringResource(R.string.reps_more),
-                type = stringResource(R.string.reps_type),
-            ),
-        onDecrease = { onReps(draft.reps - 1) },
-        onIncrease = { onReps(draft.reps + 1) },
-        onTyped = { text -> text.trim().toIntOrNull()?.let(onReps) },
-    )
+    val draft = state.draft
+    // A number on its own has room to be larger.
+    val style = if (state.usesWeight) ZorliftType.setNumber else ZorliftType.soloNumber
+    if (state.usesWeight) WeightStepper(draft.weightGrams, onWeight)
+    if (state.logType == LogType.TIME) {
+        NumberStepper(
+            value = clock(draft.seconds),
+            unit = null,
+            labels =
+                StepperLabels(
+                    decrease = stringResource(R.string.time_less),
+                    increase = stringResource(R.string.time_more),
+                    type = stringResource(R.string.time_type),
+                ),
+            onDecrease = { onSeconds(draft.seconds - TIME_STEP_SECONDS) },
+            onIncrease = { onSeconds(draft.seconds + TIME_STEP_SECONDS) },
+            onTyped = { text -> parseClock(text)?.let(onSeconds) },
+            style = style,
+        )
+        Text(
+            text = stringResource(if (draft.timedSeconds == null) R.string.hold_goal else R.string.hold_correct),
+            color = ZorliftTheme.colors.mut,
+        )
+    } else {
+        NumberStepper(
+            value = draft.reps.toString(),
+            unit = stringResource(R.string.unit_reps),
+            labels =
+                StepperLabels(
+                    decrease = stringResource(R.string.reps_less),
+                    increase = stringResource(R.string.reps_more),
+                    type = stringResource(R.string.reps_type),
+                ),
+            onDecrease = { onReps(draft.reps - 1) },
+            onIncrease = { onReps(draft.reps + 1) },
+            onTyped = { text -> text.trim().toIntOrNull()?.let(onReps) },
+            style = style,
+        )
+    }
 }
+
+@Composable
+private fun WeightStepper(
+    grams: Int,
+    onWeight: (Int) -> Unit,
+) = NumberStepper(
+    value = formatKilograms(grams),
+    unit = stringResource(R.string.unit_kg),
+    labels =
+        StepperLabels(
+            decrease = stringResource(R.string.weight_less),
+            increase = stringResource(R.string.weight_more),
+            type = stringResource(R.string.weight_type),
+        ),
+    onDecrease = { onWeight(grams - WEIGHT_STEP_GRAMS) },
+    onIncrease = { onWeight(grams + WEIGHT_STEP_GRAMS) },
+    onTyped = { text -> parseKilograms(text)?.let(onWeight) },
+    keyboardType = KeyboardType.Decimal,
+)
 
 @Composable
 private fun RepsLeft(

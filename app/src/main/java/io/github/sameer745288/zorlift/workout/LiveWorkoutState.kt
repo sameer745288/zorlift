@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.workout
 
+import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.SetType
 import java.io.Serializable
@@ -13,12 +14,15 @@ sealed interface LiveWorkoutState {
         /** The exercise in the library, for its demo. */
         val exerciseId: String,
         val exerciseName: String,
+        val logType: LogType,
         val usesBarbell: Boolean,
+        val usesWeight: Boolean,
         val perHand: Boolean,
         /** Counts working sets from 1. */
         val setNumber: Int,
         val plannedSets: Int,
-        val lastReps: Int?,
+        /** The same set last time. */
+        val last: LoggedSet?,
         val draft: SetDraft,
         /** False while a weight is needed and not known yet. */
         val canLog: Boolean,
@@ -26,15 +30,27 @@ sealed interface LiveWorkoutState {
         val saveFailed: Boolean,
     ) : LiveWorkoutState
 
+    /** The timer of a plank or a carry is running. */
+    data class Holding(
+        val exerciseName: String,
+        val setNumber: Int,
+        val plannedSets: Int,
+        val seconds: Int,
+        val goalSeconds: Int,
+        val lastSeconds: Int?,
+    ) : LiveWorkoutState
+
     data class Resting(
         val secondsLeft: Int,
         val totalSeconds: Int,
         val nextExercise: String,
-        val nextWeightGrams: Int,
+        /** Null for an exercise without a weight. */
+        val nextWeightGrams: Int?,
         val nextSet: Int,
         val plannedSets: Int,
-        val lastReps: Int?,
+        val last: LoggedSet?,
         val aimReps: Int?,
+        val aimSeconds: Int?,
     ) : LiveWorkoutState
 
     data class AllDone(
@@ -53,7 +69,14 @@ data class SetDraft(
     val weightGrams: Int,
     val reps: Int,
     val repsLeft: Int?,
-) : Serializable
+    val goalSeconds: Int,
+    /** When the timer started, in UTC milliseconds. Null while it is not running. */
+    val timerStartedAt: Long? = null,
+    /** What the timer showed when it stopped, or what the user made of it. */
+    val timedSeconds: Int? = null,
+) : Serializable {
+    val seconds: Int get() = timedSeconds ?: goalSeconds
+}
 
 data class SetRow(
     /** Counts working sets from 1. Null for a warm-up or a drop set. */
@@ -64,4 +87,4 @@ data class SetRow(
     val last: LoggedSet?,
 )
 
-enum class LiveWorkoutEvent { SetLogged, RestOver, Finished }
+enum class LiveWorkoutEvent { SetLogged, GoalReached, RestOver, Finished }

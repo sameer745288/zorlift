@@ -23,6 +23,9 @@ object ZorliftType {
 
     /** Weight and reps while logging. */
     val setNumber = style(62.sp, FontWeight.SemiBold, lineHeight = 0.95.em, letterSpacing = (-0.025).em)
+
+    /** For the only number on the screen, such as the reps of a push-up. */
+    val soloNumber = style(96.sp, FontWeight.SemiBold, lineHeight = 0.95.em, letterSpacing = (-0.025).em)
     val bigNumber = style(40.sp, FontWeight.SemiBold, lineHeight = 1.1.em, letterSpacing = (-0.025).em)
 
     /** The numbers that sum up a workout. */

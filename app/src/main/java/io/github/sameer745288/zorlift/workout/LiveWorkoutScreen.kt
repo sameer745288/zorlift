@@ -33,7 +33,8 @@ fun LiveWorkoutScreen(
         viewModel.events.collect { event ->
             when (event) {
                 LiveWorkoutEvent.SetLogged -> haptics.performHapticFeedback(HapticFeedbackType.Confirm)
-                LiveWorkoutEvent.RestOver -> context.vibrateRestOver()
+                LiveWorkoutEvent.GoalReached -> context.vibrate(400)
+                LiveWorkoutEvent.RestOver -> context.vibrate(300, 150, 300, 150, 500)
                 LiveWorkoutEvent.Finished -> onFinish()
             }
         }
@@ -55,9 +56,16 @@ fun LiveWorkoutScreen(
                     onSetType = viewModel::nextSetType,
                     onWeight = viewModel::changeWeight,
                     onReps = viewModel::changeReps,
+                    onSeconds = viewModel::changeSeconds,
                     onRepsLeft = viewModel::changeRepsLeft,
+                    onStartTimer = viewModel::startTimer,
+                    onDiscardTime = viewModel::discardTime,
                     onLog = viewModel::logSet,
                 )
+            }
+
+            is LiveWorkoutState.Holding -> {
+                HoldScreen(current, onStop = viewModel::stopTimer)
             }
 
             is LiveWorkoutState.Resting -> {
@@ -76,7 +84,7 @@ fun LiveWorkoutScreen(
     }
 }
 
-private fun Context.vibrateRestOver() {
-    val pattern = longArrayOf(0, 300, 150, 300, 150, 500)
-    getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createWaveform(pattern, -1))
+/** Milliseconds on and off, in turn. */
+private fun Context.vibrate(vararg pattern: Long) {
+    getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, *pattern), -1))
 }

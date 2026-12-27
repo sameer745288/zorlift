@@ -201,6 +201,90 @@ class LiveWorkoutViewModelTest {
         }
 
     @Test
+    fun `a push-up is logged without a weight`() =
+        test {
+            repository.change { it.copy(logType = LogType.REPS, usesWeight = false, needsWeight = false) }
+            pass(0)
+            assertEquals(true, logging().canLog)
+            logSet()
+            pass(0)
+            assertEquals(LoggedSet(SetType.WORKING, weightGrams = null, reps = 8), repository.sets.single())
+            assertEquals(null, (state.value as LiveWorkoutState.Resting).nextWeightGrams)
+        }
+
+    @Test
+    fun `the timer counts up past the goal, and its time can be corrected before it is logged`() =
+        test {
+            plank()
+            startTimer()
+            pass(59_000)
+            assertEquals(59, holding().seconds)
+            assertEquals(emptyList<LiveWorkoutEvent>(), seen)
+            pass(5_000)
+            assertEquals(64, holding().seconds)
+            assertEquals(listOf(LiveWorkoutEvent.GoalReached), seen)
+
+            stopTimer()
+            pass(0)
+            assertEquals(64, logging().draft.seconds)
+            assertEquals("Stop does not log", emptyList<LoggedSet>(), repository.sets)
+            changeSeconds(61)
+            pass(1_000)
+            logSet()
+            pass(0)
+            assertEquals(LoggedSet(SetType.WORKING, null, reps = null, seconds = 61), repository.sets.single())
+
+            pass(151_000)
+            assertEquals("The next set starts with the goal", 60, logging().draft.seconds)
+        }
+
+    @Test
+    fun `a double tap on Stop neither logs nor loses the time`() =
+        test {
+            plank()
+            startTimer()
+            pass(100)
+            stopTimer()
+            pass(39_900)
+            assertEquals("Too soon after Start", 40, holding().seconds)
+            stopTimer()
+            pass(150)
+            logSet()
+            discardTime()
+            pass(0)
+            assertEquals(40, logging().draft.timedSeconds)
+            assertEquals(emptyList<LoggedSet>(), repository.sets)
+
+            pass(1_000)
+            discardTime()
+            pass(0)
+            assertEquals(60, logging().draft.seconds)
+        }
+
+    @Test
+    fun `the timer goes on when Android closes the app`() =
+        test {
+            plank()
+            startTimer()
+            pass(20_000)
+            val reopened = LiveWorkoutViewModel(repository, clock, saved)
+            scope.backgroundScope.launch { reopened.state.collect {} }
+            pass(10_000)
+            assertEquals(30, (reopened.state.value as LiveWorkoutState.Holding).seconds)
+        }
+
+    @Test
+    fun `a time can be logged without the timer`() =
+        test {
+            plank()
+            changeSeconds(45)
+            pass(0)
+            logSet()
+            pass(0)
+            assertEquals(45, repository.sets.single().seconds)
+        }
+
+    @Test
     fun `after the last set there is no rest, only the end`() =
         test {
             repeat(3) {
@@ -229,6 +313,22 @@ class LiveWorkoutViewModelTest {
         scope.advanceTimeBy(millis)
         scope.runCurrent()
     }
+
+    private fun plank() {
+        repository.change {
+            it.copy(
+                logType = LogType.TIME,
+                usesWeight = false,
+                needsWeight = false,
+                repsMax = null,
+                secondsTarget = 60,
+                lastTime = emptyList(),
+            )
+        }
+        pass(0)
+    }
+
+    private fun LiveWorkoutViewModel.holding() = state.value as LiveWorkoutState.Holding
 
     private fun LiveWorkoutViewModel.logging() = state.value as LiveWorkoutState.Logging
 
@@ -270,6 +370,10 @@ class LiveWorkoutViewModelTest {
                         ),
                 ),
             )
+
+        fun change(edit: (LiveExercise) -> LiveExercise) {
+            live.value = live.value?.let { it.copy(exercises = it.exercises.map(edit)) }
+        }
 
         override suspend fun start(routineId: String) = true
 
