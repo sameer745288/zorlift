@@ -31,7 +31,18 @@ class MainActivityTest {
     private lateinit var app: ActivityScenario<MainActivity>
 
     @Before
-    fun open() {
+    fun start() {
+        open()
+        // The settings outlive a test, so only the first one is welcomed.
+        val welcome = hasText("Get started")
+        compose.waitUntilAtLeastOneExists(welcome or hasText("Welcome", substring = true), WAIT_MS)
+        if (compose.onAllNodes(welcome).fetchSemanticsNodes().isEmpty()) return
+        tap("Get started")
+        waitFor("What can you train with?")
+        tap("Back")
+    }
+
+    private fun open() {
         app = ActivityScenario.launch(MainActivity::class.java)
     }
 

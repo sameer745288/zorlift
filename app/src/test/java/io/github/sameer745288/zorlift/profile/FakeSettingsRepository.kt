@@ -19,6 +19,12 @@ class FakeSettingsRepository(
         return canSave
     }
 
+    override val hasStarted = MutableStateFlow(false)
+
+    override suspend fun start() {
+        hasStarted.value = true
+    }
+
     override val lookAndFeel = MutableStateFlow(LookAndFeel())
 
     override suspend fun changeLookAndFeel(lookAndFeel: LookAndFeel): Boolean {

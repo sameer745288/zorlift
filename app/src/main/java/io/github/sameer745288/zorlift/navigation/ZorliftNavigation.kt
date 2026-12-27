@@ -33,6 +33,7 @@ import io.github.sameer745288.zorlift.profile.UnitsScreen
 import io.github.sameer745288.zorlift.progress.ProgressScreen
 import io.github.sameer745288.zorlift.progress.RecordsScreen
 import io.github.sameer745288.zorlift.routine.RoutineScreen
+import io.github.sameer745288.zorlift.welcome.WelcomeScreen
 import io.github.sameer745288.zorlift.workout.FinishedScreen
 import io.github.sameer745288.zorlift.workout.LiveWorkoutScreen
 import io.github.sameer745288.zorlift.workout.RecoverScreen
@@ -65,6 +66,9 @@ data object Profile : NavKey
 data class Body(
     val startsAdding: Boolean = false,
 ) : NavKey
+
+@Serializable
+data object Welcome : NavKey
 
 @Serializable
 data object YourName : NavKey
@@ -123,8 +127,13 @@ data class Recover(
 ) : NavKey
 
 @Composable
-fun ZorliftNavigation(modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(Home)
+fun ZorliftNavigation(
+    /** Only looked at when the app opens. */
+    isNew: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    // One call for both, or the screens would start over as soon as the user is no longer new.
+    val backStack = rememberNavBackStack(*if (isNew) arrayOf(Home, Welcome) else arrayOf(Home))
     val tab = backStack.lastOrNull()?.tab
     // The colour behind the round corners of the tab bar.
     Surface(modifier) {
@@ -213,6 +222,14 @@ private fun Screens(
                         onEquipment = { backStack.open(ChooseEquipment, from = key) },
                     )
                 }
+                entry<Welcome> { key ->
+                    WelcomeScreen(
+                        onStart = {
+                            if (backStack.remove(key)) backStack.add(ChooseEquipment)
+                        },
+                        onBackup = { backup -> backStack.open(Restore(backup), from = key) },
+                    )
+                }
                 entry<YourName> { key ->
                     NameScreen(onClose = { backStack.remove(key) })
                 }
@@ -262,7 +279,10 @@ private fun Screens(
                         onUnits = { backStack.open(ChooseUnits, from = key) },
                         onBack = { backStack.remove(key) },
                         onRestore = { backup -> backStack.open(Restore(backup), from = key) },
-                        onDeleted = { backStack.removeAll { it != Home } },
+                        onDeleted = {
+                            backStack.removeAll { it != Home }
+                            backStack.add(Welcome)
+                        },
                     )
                 }
                 entry<ChooseUnits> { key ->
@@ -274,7 +294,8 @@ private fun Screens(
                         onClose = { backStack.remove(key) },
                         onOtherFile = { backup ->
                             backStack.removeAll { it is Restore || it is Settings }
-                            backStack.add(Settings(backup))
+                            // There is nothing to lose yet, so nothing to ask.
+                            backStack.add(if (Welcome in backStack) Restore(backup) else Settings(backup))
                         },
                         onDone = { backStack.removeAll { it != Home } },
                     )

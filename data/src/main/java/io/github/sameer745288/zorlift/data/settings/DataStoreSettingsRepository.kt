@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.MutablePreferences
 import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
@@ -55,6 +56,13 @@ class DataStoreSettingsRepository internal constructor(
             it[SettingKeys.Lengths] = units.lengths.name
         }
 
+    override val hasStarted: Flow<Boolean> =
+        settings.readable.map { it[SettingKeys.HasStarted] ?: false }.distinctUntilChanged()
+
+    override suspend fun start() {
+        change { it[SettingKeys.HasStarted] = true }
+    }
+
     override val lookAndFeel: Flow<LookAndFeel> =
         settings.readable
             .map {
@@ -91,6 +99,9 @@ internal object SettingKeys {
     val Look = stringPreferencesKey("look")
     val VibratesAfterRest = stringPreferencesKey("vibrates_after_rest")
     val LargerNumbers = stringPreferencesKey("larger_numbers")
+
+    /** Stays on this phone. */
+    val HasStarted = booleanPreferencesKey("has_started")
 
     /** What moves to a new phone. A new setting has to be added here. */
     val InBackup = listOf(Name, Weights, Plates, Lengths, Look, VibratesAfterRest, LargerNumbers)

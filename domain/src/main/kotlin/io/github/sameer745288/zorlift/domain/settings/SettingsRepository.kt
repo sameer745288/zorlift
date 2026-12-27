@@ -14,6 +14,12 @@ interface SettingsRepository {
     /** Returns false when nothing was saved. */
     suspend fun changeUnits(units: Units): Boolean
 
+    /** Whether the user has been welcomed on this phone. */
+    val hasStarted: Flow<Boolean>
+
+    /** At worst the user is welcomed again. */
+    suspend fun start()
+
     val lookAndFeel: Flow<LookAndFeel>
 
     /** Returns false when nothing was saved. */

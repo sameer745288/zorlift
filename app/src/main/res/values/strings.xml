@@ -185,6 +185,11 @@
     <!-- For example "71.4 kg, up 0.6 since 28 November" -->
     <string name="home_weight">%1$s, %2$s</string>
 
+    <string name="welcome_title">Get stronger, one set at a time</string>
+    <string name="welcome_text">Plan your training and see what is working. No account needed, and your data stays on this phone.</string>
+    <string name="welcome_start">Get started</string>
+    <string name="welcome_backup">I have a backup</string>
+    <string name="welcome_no_files">This phone has no app to choose a file with.</string>
     <string name="home_equipment">Choose your equipment</string>
     <string name="home_latest_record">Latest record</string>
     <!-- For example "Deadlift, 110 kg × 5" -->
@@ -510,7 +515,7 @@
     <string name="restore_done_text">Your whole backup is on this phone.</string>
     <string name="restore_go_on">Go to Home</string>
     <string name="restore_other_file">Choose another file</string>
-    <string name="restore_back">Back to settings</string>
+    <string name="restore_back">Go back</string>
     <string name="restore_other">That file isn’t a Zorlift backup</string>
     <string name="restore_other_text">Nothing on this phone was changed. Backup files end in .zorlift.</string>
     <string name="restore_damaged">This backup is damaged</string>

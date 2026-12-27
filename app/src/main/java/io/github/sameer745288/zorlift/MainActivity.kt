@@ -48,7 +48,7 @@ class MainActivity : ComponentActivity() {
                 CompositionLocalProvider(
                     LocalUnits provides current.units,
                     LocalLargerNumbers provides current.lookAndFeel.largerNumbers,
-                ) { ZorliftNavigation() }
+                ) { ZorliftNavigation(isNew = current.isNew) }
             }
         }
     }
