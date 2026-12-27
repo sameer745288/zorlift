@@ -167,7 +167,11 @@ class RestoreTest {
 
     private suspend fun backup(): BackupResult.Good {
         val out = ByteArrayOutputStream()
-        BackupWriter(db, appVersion = "0.0.1", clock = Clock.fixed(Now, ZoneOffset.UTC)).write(out)
+        BackupWriter(
+            db,
+            appVersion = "0.0.1",
+            clock = Clock.fixed(Now, ZoneOffset.UTC),
+        ).write(out, JsonObject(emptyMap()))
         return BackupReader(ZorliftDatabase.VERSION).read(ByteArrayInputStream(out.toByteArray())) as BackupResult.Good
     }
 }

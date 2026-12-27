@@ -13,6 +13,8 @@ sealed interface BackupResult {
     data class Good(
         val manifest: BackupManifest,
         val tables: Map<String, List<JsonObject>>,
+        /** Null in a backup from before there were settings. */
+        val settings: JsonObject? = null,
     ) : BackupResult
 
     /** Made by a newer Zorlift. The app has to be updated first. */
@@ -65,7 +67,13 @@ class BackupReader(
                 if (rows.size != file.rows) return BackupResult.Damaged
                 table to rows.map { it as? JsonObject ?: return BackupResult.Damaged }
             }
-        return BackupResult.Good(manifest, tables)
+        val settings =
+            manifest.settingsSha256?.let { sha256 ->
+                val bytes = files[SETTINGS_PATH] ?: return BackupResult.Damaged
+                if (bytes.sha256() != sha256) return BackupResult.Damaged
+                BackupJson.decodeFromString<JsonObject>(bytes.decodeToString())
+            }
+        return BackupResult.Good(manifest, tables, settings)
     }
 
     /** Keeps the files in memory, so a path inside the ZIP can never point to a place on the phone. */

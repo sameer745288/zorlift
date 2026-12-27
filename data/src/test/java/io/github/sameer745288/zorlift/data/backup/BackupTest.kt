@@ -9,6 +9,8 @@ import io.github.sameer745288.zorlift.data.database.logFirstSet
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -78,6 +80,16 @@ class BackupTest {
         }
 
     @Test
+    fun `the settings are in the file and are checked too`() =
+        runTest {
+            assertEquals(Settings, (read(backup()) as BackupResult.Good).settings)
+            val changed = rewrite(backup()) { path, text -> if (path == SETTINGS_PATH) "{}" else text }
+            assertEquals(BackupResult.Damaged, read(changed))
+            val missing = rewrite(backup()) { path, text -> text.takeUnless { path == SETTINGS_PATH } }
+            assertEquals(BackupResult.Damaged, read(missing))
+        }
+
+    @Test
     fun `a missing table is noticed`() =
         runTest {
             val changed = rewrite(backup()) { path, text -> text.takeUnless { path == "training/routine.json" } }
@@ -114,7 +126,7 @@ class BackupTest {
 
     private fun read(bytes: ByteArray) = reader.read(ByteArrayInputStream(bytes))
 
-    private suspend fun backup(): ByteArray = ByteArrayOutputStream().also { writer.write(it) }.toByteArray()
+    private suspend fun backup(): ByteArray = ByteArrayOutputStream().also { writer.write(it, Settings) }.toByteArray()
 
     /** Copies the ZIP with changed text. A file is left out when [change] returns null. */
     private fun rewrite(
@@ -134,5 +146,9 @@ class BackupTest {
             }
         }
         return out.toByteArray()
+    }
+
+    private companion object {
+        val Settings = buildJsonObject { put("name", "Asha") }
     }
 }

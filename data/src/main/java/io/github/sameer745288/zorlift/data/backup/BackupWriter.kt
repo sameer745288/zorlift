@@ -25,7 +25,10 @@ class BackupWriter(
     private val clock: Clock,
 ) {
     /** Writes every table to [output] as one moment in time, then closes it. */
-    suspend fun write(output: OutputStream): BackupManifest {
+    suspend fun write(
+        output: OutputStream,
+        settings: JsonObject,
+    ): BackupManifest {
         var databaseVersion = 0
         val tables =
             database.useReaderConnection { connection ->
@@ -35,6 +38,7 @@ class BackupWriter(
                 }
             }
         val contents = tables.map { (table, rows) -> "training/$table.json" to rows.toString().toByteArray() }
+        val settingsBytes = settings.toString().toByteArray()
         val manifest =
             BackupManifest(
                 formatVersion = BACKUP_FORMAT_VERSION,
@@ -45,10 +49,12 @@ class BackupWriter(
                     contents.zip(tables.values) { (path, bytes), rows ->
                         BackupFile(path = path, rows = rows.size, sha256 = bytes.sha256())
                     },
+                settingsSha256 = settingsBytes.sha256(),
             )
 
         ZipOutputStream(output).use { zip ->
             zip.add(MANIFEST_PATH, BackupJson.encodeToString(manifest).toByteArray())
+            zip.add(SETTINGS_PATH, settingsBytes)
             contents.forEach { (path, bytes) -> zip.add(path, bytes) }
         }
         return manifest

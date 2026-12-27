@@ -13,6 +13,8 @@ data class BackupManifest(
     /** UTC milliseconds. */
     val createdAt: Long,
     val files: List<BackupFile>,
+    /** Null in a backup from before there were settings. */
+    val settingsSha256: String? = null,
 )
 
 /** One table, saved as a JSON list with one object for each row. */
@@ -25,6 +27,7 @@ data class BackupFile(
 
 internal const val BACKUP_FORMAT_VERSION = 1
 internal const val MANIFEST_PATH = "manifest.json"
+internal const val SETTINGS_PATH = "settings.json"
 
 /** Newer apps may add fields to the manifest without making the file unreadable. */
 internal val BackupJson = Json { ignoreUnknownKeys = true }

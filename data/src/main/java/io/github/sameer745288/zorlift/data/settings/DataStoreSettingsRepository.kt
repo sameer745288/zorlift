@@ -14,6 +14,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.put
 import java.io.IOException
 
 internal val Context.settings by preferencesDataStore("settings")
@@ -27,27 +31,27 @@ class DataStoreSettingsRepository internal constructor(
 ) : SettingsRepository {
     constructor(context: Context) : this(context.settings)
 
-    override val name: Flow<String?> = settings.readable.map { it[Name] }.distinctUntilChanged()
+    override val name: Flow<String?> = settings.readable.map { it[SettingKeys.Name] }.distinctUntilChanged()
 
     override suspend fun changeName(name: String): Boolean =
-        change { if (name.isBlank()) it -= Name else it[Name] = name.trim() }
+        change { if (name.isBlank()) it -= SettingKeys.Name else it[SettingKeys.Name] = name.trim() }
 
     override val units: Flow<Units> =
         settings.readable
             .map {
                 val usual = Units()
                 Units(
-                    weights = it.oneOf(Weights, usual.weights),
-                    plates = it.oneOf(Plates, usual.plates),
-                    lengths = it.oneOf(Lengths, usual.lengths),
+                    weights = it.oneOf(SettingKeys.Weights, usual.weights),
+                    plates = it.oneOf(SettingKeys.Plates, usual.plates),
+                    lengths = it.oneOf(SettingKeys.Lengths, usual.lengths),
                 )
             }.distinctUntilChanged()
 
     override suspend fun changeUnits(units: Units): Boolean =
         change {
-            it[Weights] = units.weights.name
-            it[Plates] = units.plates.name
-            it[Lengths] = units.lengths.name
+            it[SettingKeys.Weights] = units.weights.name
+            it[SettingKeys.Plates] = units.plates.name
+            it[SettingKeys.Lengths] = units.lengths.name
         }
 
     private suspend fun change(change: (MutablePreferences) -> Unit): Boolean =
@@ -57,17 +61,33 @@ class DataStoreSettingsRepository internal constructor(
         } catch (_: IOException) {
             false
         }
-
-    private companion object {
-        val Name = stringPreferencesKey("name")
-        val Weights = stringPreferencesKey("weight_unit")
-        val Plates = stringPreferencesKey("plate_unit")
-        val Lengths = stringPreferencesKey("length_unit")
-
-        /** A name from a newer version of the app is the same as none. */
-        inline fun <reified T : Enum<T>> Preferences.oneOf(
-            key: Preferences.Key<String>,
-            usual: T,
-        ): T = enumValues<T>().firstOrNull { it.name == this[key] } ?: usual
-    }
 }
+
+internal object SettingKeys {
+    val Name = stringPreferencesKey("name")
+    val Weights = stringPreferencesKey("weight_unit")
+    val Plates = stringPreferencesKey("plate_unit")
+    val Lengths = stringPreferencesKey("length_unit")
+
+    /** What moves to a new phone. A new setting has to be added here. */
+    val InBackup = listOf(Name, Weights, Plates, Lengths)
+}
+
+/** A name from a newer version of the app is the same as none. */
+private inline fun <reified T : Enum<T>> Preferences.oneOf(
+    key: Preferences.Key<String>,
+    usual: T,
+): T = enumValues<T>().firstOrNull { it.name == this[key] } ?: usual
+
+internal fun Preferences.forBackup(): JsonObject =
+    buildJsonObject { SettingKeys.InBackup.forEach { key -> this@forBackup[key]?.let { put(key.name, it) } } }
+
+/** A setting that is not in the backup goes back to how it is on the first day. */
+internal fun MutablePreferences.restoreFrom(backup: JsonObject) =
+    SettingKeys.InBackup.forEach { key ->
+        val value = (backup[key.name] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        if (value.isNullOrBlank()) this -= key else this[key] = value.take(LONGEST_SETTING)
+    }
+
+/** A backup can come from anywhere, so a name in it can have any length. */
+private const val LONGEST_SETTING = 40

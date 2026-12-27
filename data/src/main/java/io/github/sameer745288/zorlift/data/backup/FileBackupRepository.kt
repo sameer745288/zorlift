@@ -10,7 +10,9 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.longPreferencesKey
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.data.settings.forBackup
 import io.github.sameer745288.zorlift.data.settings.readable
+import io.github.sameer745288.zorlift.data.settings.restoreFrom
 import io.github.sameer745288.zorlift.data.settings.settings
 import io.github.sameer745288.zorlift.domain.backup.BackupContent
 import io.github.sameer745288.zorlift.domain.backup.BackupCounts
@@ -22,6 +24,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonNull
@@ -142,19 +145,24 @@ class FileBackupRepository internal constructor(
     /** The data is already back, so a failure here must not look like a failed restore. */
     private suspend fun finishRestoring(file: BackupResult.Good) {
         try {
+            settings.edit { current ->
+                current[LastBackup] = file.manifest.createdAt
+                file.settings?.let(current::restoreFrom)
+            }
+        } catch (_: IOException) {
+            // The settings and the date of the last backup stay as they were.
+        }
+        try {
             updateExercises()
-            settings.edit { it[LastBackup] = file.manifest.createdAt }
         } catch (_: SQLException) {
             // The exercises are tried again when they are read.
-        } catch (_: IOException) {
-            // The date of the last backup stays as it was.
         }
     }
 
     /** Some places report a full disk only by losing the end of the file. */
     private suspend fun writeAndCheck(destination: String): BackupResult.Good? =
         try {
-            val manifest = writer.write(documents.write(destination))
+            val manifest = writer.write(documents.write(destination), settings.readable.first().forBackup())
             val result = BackupReader(ZorliftDatabase.VERSION).read(documents.read(destination))
             (result as? BackupResult.Good)?.takeIf { it.manifest == manifest }
         } catch (_: IOException) {

@@ -1,22 +1,31 @@
 package io.github.sameer745288.zorlift.data.backup
 
 import android.content.Context
+import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
+import androidx.datastore.preferences.core.Preferences
+import androidx.datastore.preferences.core.edit
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.Workout
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.database.logFirstSet
+import io.github.sameer745288.zorlift.data.settings.DataStoreSettingsRepository
+import io.github.sameer745288.zorlift.data.settings.restoreFrom
 import io.github.sameer745288.zorlift.domain.backup.BackupCounts
 import io.github.sameer745288.zorlift.domain.backup.OpenedBackup
 import io.github.sameer745288.zorlift.domain.backup.RestoreProgress
 import io.github.sameer745288.zorlift.domain.backup.RestoreResult
+import io.github.sameer745288.zorlift.domain.settings.LengthUnit
+import io.github.sameer745288.zorlift.domain.settings.Units
+import io.github.sameer745288.zorlift.domain.settings.WeightUnit
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.JsonObject
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -107,6 +116,29 @@ class FileBackupRepositoryTest {
         }
 
     @Test
+    fun `the name and the units come back`() =
+        runTest {
+            val store = settings()
+            val settings = DataStoreSettingsRepository(store)
+            val repository = repository(store)
+            val pounds = Units(weights = WeightUnit.POUNDS)
+            settings.changeName("Asha")
+            settings.changeUnits(pounds)
+            repository.save("a")
+
+            settings.changeName("Ravi")
+            settings.changeUnits(Units(lengths = LengthUnit.INCHES))
+            val backup = repository.open("a") as OpenedBackup.Ready
+            assertEquals(RestoreResult.Done, repository.restore(backup, onProgress = {}) { true })
+            assertEquals("Asha", settings.name.first())
+            assertEquals(pounds, settings.units.first())
+
+            store.edit { it.restoreFrom(JsonObject(emptyMap())) }
+            assertNull("The backup was made without a name", settings.name.first())
+            assertEquals(Units(), settings.units.first())
+        }
+
+    @Test
     fun `a restore that was cancelled changes nothing`() =
         runTest {
             db.logFirstSet()
@@ -129,17 +161,17 @@ class FileBackupRepositoryTest {
             assertEquals(OpenedBackup.CannotOpen, repository().open("photo"))
         }
 
-    private fun TestScope.repository() =
+    private fun TestScope.settings() =
+        PreferenceDataStoreFactory.create(scope = backgroundScope) { folder.root.resolve("s.preferences_pb") }
+
+    private fun TestScope.repository(settings: DataStore<Preferences> = settings()) =
         FileBackupRepository(
             database = db,
             restorer = BackupRestorer(context, db),
             updateExercises = { exerciseUpdates++ },
             writer = BackupWriter(db, appVersion = "0.0.1", clock = Clock.fixed(Now, ZoneOffset.UTC)),
             documents = documents,
-            settings =
-                PreferenceDataStoreFactory.create(
-                    scope = backgroundScope,
-                ) { folder.root.resolve("s.preferences_pb") },
+            settings = settings,
             dispatcher = UnconfinedTestDispatcher(testScheduler),
         )
 
