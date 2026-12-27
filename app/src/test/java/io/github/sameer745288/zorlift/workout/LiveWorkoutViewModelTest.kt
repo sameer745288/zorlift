@@ -26,6 +26,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -413,6 +414,54 @@ class LiveWorkoutViewModelTest {
             assertNull(rest.plannedSets)
         }
 
+    @Test
+    fun `without a routine the user says when an exercise is done, and can go back to it`() =
+        test {
+            quick()
+            repository.change { it.copy(logged = lastTime.take(2)) }
+            pass(0)
+            assertTrue(logging().canStop)
+
+            repository.isFull = true
+            stopExercise()
+            pass(DOUBLE_TAP_MS)
+            assertTrue(logging().changeFailed)
+            repository.isFull = false
+            stopExercise()
+            pass(0)
+            val next = state.value as LiveWorkoutState.WhatsNext
+            assertEquals(2, next.sets)
+            assertEquals(listOf(DoneExercise("bench", "Bench press", 2, lastTime.first())), next.done)
+
+            finish()
+            addExercise()
+            pass(DOUBLE_TAP_MS)
+            assertEquals("A double tap does nothing", emptyList<LiveWorkoutEvent>(), seen)
+            addExercise()
+            goOn("bench")
+            pass(0)
+            assertEquals(listOf(LiveWorkoutEvent.AddExercise), seen)
+            assertEquals(3, logging().setNumber)
+        }
+
+    @Test
+    fun `leaving a workout without a routine before the first set keeps nothing`() =
+        test {
+            assertFalse("A routine stays open", logging().leavesNothing)
+            quick()
+            assertTrue(logging().leavesNothing)
+            assertFalse(logging().canStop)
+
+            repository.isFull = true
+            leaveNothing()
+            pass(0)
+            assertEquals(listOf(LiveWorkoutEvent.Left), seen)
+            repository.isFull = false
+            leaveNothing()
+            pass(0)
+            assertEquals(LiveWorkoutState.NoWorkout, state.value)
+        }
+
     private fun test(block: suspend LiveWorkoutViewModel.() -> Unit) =
         scope.runTest {
             val viewModel = LiveWorkoutViewModel(repository, exercises, settings, clock, saved)
@@ -433,6 +482,12 @@ class LiveWorkoutViewModelTest {
             listOf("raise", "pushdown").map { exercise.copy(id = it, name = it, plannedExerciseId = it) }
         }
         pass(1_000)
+    }
+
+    private fun quick() {
+        repository.live.value = repository.live.value?.copy(routineId = null, routineName = "Quick workout")
+        repository.change { it.copy(plannedSets = null) }
+        pass(0)
     }
 
     private fun plank() {
@@ -508,9 +563,15 @@ class LiveWorkoutViewModelTest {
 
         override suspend fun add(exerciseId: String) = error("Not used here")
 
-        override suspend fun stop(id: String) = error("Not used here")
+        override suspend fun stop(id: String): Boolean {
+            if (!isFull) change { if (it.id == id) it.copy(plannedSets = it.workingSets) else it }
+            return !isFull
+        }
 
-        override suspend fun goOn(id: String) = error("Not used here")
+        override suspend fun goOn(id: String): Boolean {
+            if (!isFull) change { if (it.id == id) it.copy(plannedSets = null) else it }
+            return !isFull
+        }
 
         override suspend fun start(routineId: String) = true
 
@@ -548,6 +609,10 @@ class LiveWorkoutViewModelTest {
 
         override suspend fun summary() = null
 
-        override suspend fun finish() = error("Not from this screen")
+        override suspend fun finish(): Boolean {
+            check(sets.isEmpty()) { "Not from this screen" }
+            if (!isFull) live.value = null
+            return !isFull
+        }
     }
 }

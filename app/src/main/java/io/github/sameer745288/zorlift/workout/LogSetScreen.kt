@@ -57,6 +57,7 @@ fun LogSetScreen(
     onStartTimer: () -> Unit,
     onDiscardTime: () -> Unit,
     onLog: () -> Unit,
+    onStop: () -> Unit,
 ) {
     val draft = state.draft
     WorkoutPage(
@@ -66,12 +67,8 @@ fun LogSetScreen(
             if (state.canSwap) ZorliftChip(stringResource(R.string.swap), selected = false, onClick = onSwap)
         },
         button = {
-            if (state.saveFailed) {
-                ZorliftCard(
-                    color = ZorliftTheme.colors.food,
-                    modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
-                ) { Text(stringResource(R.string.log_failed)) }
-            }
+            if (state.saveFailed) Problem(stringResource(R.string.log_failed))
+            if (state.changeFailed) Problem(stringResource(R.string.change_failed))
             state.superset?.let { WhatFollows(it) }
             val isTimed = state.logType == LogType.TIME
             val startsTimer = isTimed && draft.timedSeconds == null
@@ -90,6 +87,13 @@ fun LogSetScreen(
                 )
             } else if (isTimed && !startsTimer) {
                 PlainButton(stringResource(R.string.hold_again), onDiscardTime, Modifier.fillMaxWidth())
+            }
+            if (state.canStop) {
+                PlainButton(
+                    text = stringResource(R.string.done_with, state.exerciseName.withinSentence()),
+                    onClick = onStop,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             }
         },
     ) {
@@ -200,7 +204,7 @@ fun AllDoneScreen(
 
 /** The content scrolls when it has to. The button always stays under the thumb. */
 @Composable
-private fun WorkoutPage(
+internal fun WorkoutPage(
     onBack: () -> Unit,
     actions: @Composable () -> Unit = {},
     button: @Composable ColumnScope.() -> Unit,
@@ -225,6 +229,18 @@ private fun WorkoutPage(
         )
     }
 }
+
+/** Says what could not be written, right above the button that was tapped. */
+@Composable
+internal fun Problem(text: String) =
+    ZorliftCard(
+        color = ZorliftTheme.colors.food,
+        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
+    ) { Text(text) }
+
+/** "Bench press" becomes "bench press", but a Romanian deadlift keeps its capital. */
+private fun String.withinSentence(): String =
+    if (substringBefore(' ') in setOf("Romanian", "Arnold")) this else replaceFirstChar(Char::lowercase)
 
 @Composable
 private fun ExerciseTitle(name: String) =

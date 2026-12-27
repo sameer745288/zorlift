@@ -107,6 +107,15 @@ class LiveWorkoutTest {
         assertEquals(150, workout(open).restAfter(open, SetType.WORKING))
     }
 
+    @Test
+    fun `the best set is the heaviest, and nothing is said where more weight can mean less work`() {
+        val sets = listOf(working(60_000, 8), working(62_500, 6), working(62_500, 7), working(50_000, 12))
+        val warmup = working(80_000, 1).copy(type = SetType.WARMUP)
+        assertEquals(working(62_500, 7), bench.copy(logged = sets + warmup).best())
+        assertNull(bench.copy(logged = sets, needsWeight = false).best())
+        assertNull(bench.copy(logged = listOf(warmup)).best())
+    }
+
     private fun working(
         grams: Int,
         reps: Int,

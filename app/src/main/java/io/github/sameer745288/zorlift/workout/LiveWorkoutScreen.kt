@@ -3,6 +3,7 @@ package io.github.sameer745288.zorlift.workout
 import android.content.Context
 import android.os.VibrationEffect
 import android.os.Vibrator
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
@@ -27,6 +28,7 @@ fun LiveWorkoutScreen(
     onDemo: (exerciseId: String) -> Unit,
     /** The place in the workout, not the exercise in the library. */
     onSwap: (id: String) -> Unit,
+    onAddExercise: () -> Unit,
     onFinish: () -> Unit,
     onNoWorkout: () -> Unit,
     modifier: Modifier = Modifier,
@@ -42,7 +44,9 @@ fun LiveWorkoutScreen(
                 LiveWorkoutEvent.SetLogged -> haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 LiveWorkoutEvent.GoalReached -> context.vibrate(400)
                 LiveWorkoutEvent.RestOver -> context.vibrate(300, 150, 300, 150, 500)
+                LiveWorkoutEvent.AddExercise -> onAddExercise()
                 LiveWorkoutEvent.Finished -> onFinish()
+                LiveWorkoutEvent.Left -> onBack()
             }
         }
     }
@@ -58,9 +62,10 @@ fun LiveWorkoutScreen(
                 }
 
                 is LiveWorkoutState.Logging -> {
+                    BackHandler(enabled = current.leavesNothing, onBack = viewModel::leaveNothing)
                     LogSetScreen(
                         state = current,
-                        onBack = onBack,
+                        onBack = if (current.leavesNothing) viewModel::leaveNothing else onBack,
                         onDemo = { onDemo(current.exerciseId) },
                         onSwap = { onSwap(current.draft.exerciseId) },
                         onChoose = viewModel::choose,
@@ -72,6 +77,7 @@ fun LiveWorkoutScreen(
                         onStartTimer = viewModel::startTimer,
                         onDiscardTime = viewModel::discardTime,
                         onLog = viewModel::logSet,
+                        onStop = viewModel::stopExercise,
                     )
                 }
 
@@ -85,6 +91,16 @@ fun LiveWorkoutScreen(
                         onLess = { viewModel.changeRest(-15) },
                         onMore = { viewModel.changeRest(15) },
                         onSkip = viewModel::skipRest,
+                    )
+                }
+
+                is LiveWorkoutState.WhatsNext -> {
+                    WhatsNextScreen(
+                        state = current,
+                        onBack = onBack,
+                        onExercise = viewModel::goOn,
+                        onAddExercise = viewModel::addExercise,
+                        onFinish = viewModel::finish,
                     )
                 }
 

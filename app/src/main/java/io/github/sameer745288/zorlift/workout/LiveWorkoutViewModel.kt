@@ -14,7 +14,9 @@ import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import io.github.sameer745288.zorlift.domain.training.best
 import io.github.sameer745288.zorlift.domain.training.blockOf
+import io.github.sameer745288.zorlift.domain.training.minutesBetween
 import io.github.sameer745288.zorlift.domain.training.nextInRound
 import io.github.sameer745288.zorlift.domain.training.nextNumbers
 import io.github.sameer745288.zorlift.domain.training.restAfter
@@ -51,7 +53,7 @@ class LiveWorkoutViewModel
         private val clock: Clock,
         private val saved: SavedStateHandle,
     ) : ViewModel() {
-        private val saveFailed = MutableStateFlow(false)
+        private val failure = MutableStateFlow<Failure?>(null)
         private val eventChannel = Channel<LiveWorkoutEvent>(Channel.BUFFERED)
 
         /** When the screen last changed under the user's thumb. */
@@ -66,14 +68,14 @@ class LiveWorkoutViewModel
                 repository.live,
                 saved.getStateFlow<SetDraft?>(DRAFT, null),
                 saved.getStateFlow<Chosen?>(CHOSEN, null),
-                saveFailed,
+                failure,
                 // A set can be logged before the library has been read.
                 exercises.all.onStart { emit(emptyList()) },
                 ::Input,
             ).combine(settings.units) { input, units ->
                 input to units.plates.barGrams
             }.transformLatest { (input, barGrams) ->
-                val (workout, draft, chosen, failed, library) = input
+                val (workout, draft, chosen, failure, library) = input
                 if (workout == null) {
                     emit(LiveWorkoutState.NoWorkout)
                     return@transformLatest
@@ -94,7 +96,13 @@ class LiveWorkoutViewModel
                 if (exercise != null && startedAt != null) {
                     time(startedAt, draft.goalSeconds).collect { emit(exercise.holding(it, draft.goalSeconds)) }
                 }
-                emit(exercise?.let { workout.logging(it, draft, failed, library, barGrams) } ?: workout.allDone())
+                emit(
+                    when {
+                        exercise != null -> workout.logging(exercise, draft, failure, library, barGrams)
+                        workout.isQuick -> workout.whatsNext(clock.instant(), failure)
+                        else -> workout.allDone()
+                    },
+                )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveWorkoutState.Loading)
 
         fun changeWeight(grams: Int) = edit { it.copy(weightGrams = grams.coerceIn(0, MAX_WEIGHT_GRAMS)) }
@@ -154,7 +162,7 @@ class LiveWorkoutViewModel
                         set = exercise.toSet(draft),
                         restSeconds = workout.restAfter(exercise, draft.type),
                     )
-                saveFailed.value = result == LogResult.NotSaved
+                failure.value = Failure.SET.takeIf { result == LogResult.NotSaved }
                 if (result == LogResult.Logged) eventChannel.send(LiveWorkoutEvent.SetLogged)
             }
         }
@@ -173,6 +181,35 @@ class LiveWorkoutViewModel
                 if (newEnd == null) changedAt = clock.instant()
                 repository.changeRestEnd(newEnd)
             }
+        }
+
+        /** No more sets of this exercise. */
+        fun stopExercise() {
+            val logging = state.value as? LiveWorkoutState.Logging ?: return
+            if (logging.canStop) change { repository.stop(logging.draft.exerciseId) }
+        }
+
+        /** More sets of an exercise that was done already. */
+        fun goOn(id: String) {
+            if (state.value is LiveWorkoutState.WhatsNext) change { repository.goOn(id) }
+        }
+
+        fun addExercise() {
+            if (!justChanged()) eventChannel.trySend(LiveWorkoutEvent.AddExercise)
+        }
+
+        /** Throws the workout away, because nothing was done in it. The screen closes even if that fails. */
+        fun leaveNothing() {
+            if ((state.value as? LiveWorkoutState.Logging)?.leavesNothing != true) return
+            viewModelScope.launch {
+                if (!repository.finish()) eventChannel.send(LiveWorkoutEvent.Left)
+            }
+        }
+
+        private fun change(write: suspend () -> Boolean) {
+            if (justChanged()) return
+            changedAt = clock.instant()
+            viewModelScope.launch { failure.value = Failure.CHANGE.takeIf { !write() } }
         }
 
         /** Only shows the summary. The workout is saved from there. */
@@ -227,11 +264,14 @@ class LiveWorkoutViewModel
         }
     }
 
+/** What could not be written, most likely because the phone is full. */
+private enum class Failure { SET, CHANGE }
+
 private data class Input(
     val workout: LiveWorkout?,
     val draft: SetDraft?,
     val chosen: Chosen?,
-    val saveFailed: Boolean,
+    val failure: Failure?,
     val library: List<Exercise>,
 )
 
@@ -290,14 +330,17 @@ private fun LiveExercise.holding(
 private fun LiveWorkout.logging(
     exercise: LiveExercise,
     draft: SetDraft?,
-    saveFailed: Boolean,
+    failure: Failure?,
     library: List<Exercise>,
     barGrams: Int,
 ): LiveWorkoutState.Logging {
-    val state = exercise.logging(draft, saveFailed, barGrams)
+    val state = exercise.logging(draft, saveFailed = failure == Failure.SET, barGrams)
     return state.copy(
         canSwap = swapOptions(exercise, library).isNotEmpty(),
         superset = superset(exercise, state.draft.type),
+        canStop = exercise.plannedSets == null && loggedSets > 0,
+        leavesNothing = isQuick && loggedSets == 0,
+        changeFailed = failure == Failure.CHANGE,
     )
 }
 
@@ -357,6 +400,16 @@ private fun LiveWorkout.allDone(): LiveWorkoutState {
     val last = exercises.lastOrNull() ?: return LiveWorkoutState.NoWorkout
     return LiveWorkoutState.AllDone(last.name, last.workingSets, last.rows())
 }
+
+private fun LiveWorkout.whatsNext(
+    now: Instant,
+    failure: Failure?,
+) = LiveWorkoutState.WhatsNext(
+    sets = exercises.sumOf { it.workingSets },
+    minutes = minutesBetween(startedAt, now),
+    done = exercises.map { DoneExercise(it.id, it.name, it.workingSets, it.best()) },
+    changeFailed = failure == Failure.CHANGE,
+)
 
 /** What was logged, in order, and then the planned sets that are left. Without a plan that is only the next one. */
 private fun LiveExercise.rows(): List<SetRow> {

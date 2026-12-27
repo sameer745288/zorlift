@@ -12,10 +12,18 @@ class StartWorkout
     constructor(
         private val workouts: WorkoutRepository,
     ) {
-        suspend operator fun invoke(routineId: String): StartResult =
+        suspend operator fun invoke(routineId: String): StartResult = unlessOpen { workouts.start(routineId) }
+
+        /** Without a routine. */
+        suspend fun with(
+            exerciseId: String,
+            name: String,
+        ): StartResult = unlessOpen { workouts.startWith(exerciseId, name) }
+
+        private suspend fun unlessOpen(start: suspend () -> Boolean): StartResult =
             when {
                 workouts.live.first() != null -> StartResult.ALREADY_OPEN
-                workouts.start(routineId) -> StartResult.STARTED
+                start() -> StartResult.STARTED
                 else -> StartResult.NOT_SAVED
             }
     }

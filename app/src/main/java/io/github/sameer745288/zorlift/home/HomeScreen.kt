@@ -56,6 +56,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.body.WeightLine
 import io.github.sameer745288.zorlift.body.explanation
 import io.github.sameer745288.zorlift.designsystem.OnLimeButton
+import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.TiltedDumbbell
@@ -77,6 +78,7 @@ fun HomeScreen(
     onWorkout: () -> Unit,
     onAskAboutOpen: (wasClosed: Boolean) -> Unit,
     onNewRoutine: () -> Unit,
+    onEmptyWorkout: () -> Unit,
     onAddWeight: () -> Unit,
     onBody: () -> Unit,
     onName: () -> Unit,
@@ -118,6 +120,9 @@ fun HomeScreen(
                 }
             }
             NowCard(current, onContinue = onWorkout, onStart = viewModel::start, onNewRoutine = onNewRoutine)
+            if (current.now == Now.MakeRoutine) {
+                QuietButton(stringResource(R.string.workout_empty), onEmptyWorkout, Modifier.fillMaxWidth())
+            }
             if (current.isFirstDay) {
                 SetUp(
                     onAddWeight = onAddWeight.takeIf { current.weight == null },

@@ -33,6 +33,11 @@ sealed interface LiveWorkoutState {
         val canSwap: Boolean,
         /** Null for an ordinary exercise. */
         val superset: SupersetState?,
+        /** The user says when this exercise is done, instead of a plan. */
+        val canStop: Boolean = false,
+        /** Nothing is logged yet in a workout without a routine, so leaving it keeps nothing. */
+        val leavesNothing: Boolean = false,
+        val changeFailed: Boolean = false,
     ) : LiveWorkoutState
 
     /** The timer of a plank or a carry is running. */
@@ -63,7 +68,23 @@ sealed interface LiveWorkoutState {
         val sets: Int,
         val rows: List<SetRow>,
     ) : LiveWorkoutState
+
+    /** Between two exercises of a workout without a routine. */
+    data class WhatsNext(
+        val sets: Int,
+        val minutes: Int,
+        val done: List<DoneExercise>,
+        val changeFailed: Boolean,
+    ) : LiveWorkoutState
 }
+
+data class DoneExercise(
+    /** Its place in the workout, not the exercise in the library. */
+    val id: String,
+    val name: String,
+    val sets: Int,
+    val best: LoggedSet?,
+)
 
 data class SupersetState(
     val exercises: List<SupersetExercise>,
@@ -117,4 +138,4 @@ data class SetRow(
     val last: LoggedSet?,
 )
 
-enum class LiveWorkoutEvent { SetLogged, GoalReached, RestOver, Finished }
+enum class LiveWorkoutEvent { SetLogged, GoalReached, RestOver, AddExercise, Finished, Left }

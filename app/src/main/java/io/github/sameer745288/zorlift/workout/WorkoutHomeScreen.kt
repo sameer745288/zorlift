@@ -73,6 +73,7 @@ fun WorkoutHomeScreen(
     onWorkout: () -> Unit,
     onAskAboutOpen: () -> Unit,
     onNewRoutine: () -> Unit,
+    onEmptyWorkout: () -> Unit,
     onRoutine: (id: String) -> Unit,
     onExercises: () -> Unit,
     onHistory: () -> Unit,
@@ -119,6 +120,7 @@ fun WorkoutHomeScreen(
                     onWorkout,
                     onAskAboutOpen,
                     onNewRoutine,
+                    onEmptyWorkout,
                     onRoutine,
                     onExercises,
                     onHistory,
@@ -135,6 +137,7 @@ private fun Content(
     onWorkout: () -> Unit,
     onFinishEarly: () -> Unit,
     onNewRoutine: () -> Unit,
+    onEmptyWorkout: () -> Unit,
     onRoutine: (String) -> Unit,
     onExercises: () -> Unit,
     onHistory: () -> Unit,
@@ -199,6 +202,9 @@ private fun Content(
                 }
             }
         }
+    }
+    if (state.open == null) {
+        QuietButton(stringResource(R.string.workout_empty), onEmptyWorkout, Modifier.fillMaxWidth())
     }
 }
 

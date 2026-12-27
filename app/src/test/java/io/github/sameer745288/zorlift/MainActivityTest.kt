@@ -4,6 +4,8 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToKeyAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
@@ -11,6 +13,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -142,6 +145,43 @@ class MainActivityTest {
     }
 
     @Test
+    fun `trains without a routine`() {
+        tap("Start an empty workout")
+        waitFor("What are you starting with?")
+        scrollTo("Bench press")
+        tap("Bench press")
+        waitFor("Set 1.")
+        tap("Back")
+        tap("Start an empty workout")
+        scrollTo("Bench press")
+        tap("Bench press")
+        tap("Log set 1")
+        waitFor("Next, set 2")
+        Thread.sleep(DOUBLE_TAP_MS)
+        tap("Skip rest")
+        waitFor("Log set 2")
+        Thread.sleep(DOUBLE_TAP_MS)
+        tap("Done with bench press")
+        waitFor("What’s next?")
+        waitFor("1 set, best 20 kg × 12")
+        Thread.sleep(DOUBLE_TAP_MS)
+        tap("Add exercise")
+        scrollTo("Push-up")
+        tap("Push-up")
+        waitFor("Set 1.")
+        tap("Done with push-up")
+        waitFor("1 set in 1 minute so far.")
+        Thread.sleep(DOUBLE_TAP_MS)
+        tap("Finish workout")
+        waitFor("Nice work")
+        Thread.sleep(DOUBLE_TAP_MS)
+        tap("Save workout")
+        tap("Workout")
+        tap("History")
+        waitFor("Quick workout")
+    }
+
+    @Test
     fun `greets by name once there is one`() {
         waitFor("Welcome")
         scrollAndTap("Add your name")
@@ -190,6 +230,11 @@ class MainActivityTest {
     private fun tap(text: String) {
         waitFor(text)
         compose.onNode(hasText(text) or hasContentDescription(text)).performClick()
+    }
+
+    private fun scrollTo(exercise: String) {
+        waitFor("All")
+        compose.onNode(hasScrollToNodeAction() and hasScrollToKeyAction()).performScrollToNode(hasText(exercise))
     }
 
     private fun scrollAndTap(text: String) {

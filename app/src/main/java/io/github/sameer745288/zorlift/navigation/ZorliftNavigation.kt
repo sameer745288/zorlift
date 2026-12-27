@@ -39,6 +39,7 @@ import io.github.sameer745288.zorlift.routine.RoutineScreen
 import io.github.sameer745288.zorlift.welcome.WelcomeScreen
 import io.github.sameer745288.zorlift.workout.FinishedScreen
 import io.github.sameer745288.zorlift.workout.LiveWorkoutScreen
+import io.github.sameer745288.zorlift.workout.PickExerciseScreen
 import io.github.sameer745288.zorlift.workout.RecoverScreen
 import io.github.sameer745288.zorlift.workout.SwapScreen
 import io.github.sameer745288.zorlift.workout.WorkoutHomeScreen
@@ -126,6 +127,12 @@ data class EditRoutine(
 
 @Serializable
 data object LiveWorkout : NavKey
+
+@Serializable
+data class PickExercise(
+    /** Otherwise the exercise is added to the open workout. */
+    val startsWorkout: Boolean,
+) : NavKey
 
 @Serializable
 data class SwapExercise(
@@ -230,6 +237,7 @@ private fun Screens(
                         onWorkout = { backStack.open(LiveWorkout, from = key) },
                         onAskAboutOpen = { wasClosed -> backStack.open(Recover(wasClosed), from = key) },
                         onNewRoutine = { backStack.open(EditRoutine(routineId = null), from = key) },
+                        onEmptyWorkout = { backStack.open(PickExercise(startsWorkout = true), from = key) },
                         onAddWeight = { backStack.open(Body(startsAdding = true), from = key) },
                         onBody = { backStack.open(Body(), from = key) },
                         onName = { backStack.open(YourName, from = key) },
@@ -256,6 +264,7 @@ private fun Screens(
                         onWorkout = { backStack.open(LiveWorkout, from = key) },
                         onAskAboutOpen = { backStack.open(Recover(wasClosed = false), from = key) },
                         onNewRoutine = { backStack.open(EditRoutine(routineId = null), from = key) },
+                        onEmptyWorkout = { backStack.open(PickExercise(startsWorkout = true), from = key) },
                         onRoutine = { id -> backStack.open(EditRoutine(id), from = key) },
                         onExercises = { backStack.open(Library, from = key) },
                         onHistory = { backStack.open(History, from = key) },
@@ -360,8 +369,23 @@ private fun Screens(
                         onBack = { backStack.remove(key) },
                         onDemo = { id -> backStack.open(ExerciseDemo(id), from = key) },
                         onSwap = { id -> backStack.open(SwapExercise(id), from = key) },
+                        onAddExercise = { backStack.open(PickExercise(startsWorkout = false), from = key) },
                         onFinish = { backStack.open(FinishedWorkout, from = key) },
                         onNoWorkout = { backStack.remove(key) },
+                    )
+                }
+                entry<PickExercise> { key ->
+                    PickExerciseScreen(
+                        startsWorkout = key.startsWorkout,
+                        onBack = { backStack.remove(key) },
+                        onPicked = {
+                            if (key.startsWorkout) backStack.open(LiveWorkout, from = key)
+                            backStack.remove(key)
+                        },
+                        onAskAboutOpen = {
+                            backStack.open(Recover(wasClosed = false), from = key)
+                            backStack.remove(key)
+                        },
                     )
                 }
                 entry<SwapExercise> { key ->

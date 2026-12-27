@@ -76,6 +76,20 @@
     </plurals>
     <string name="swap_confirm">Swap exercise</string>
     <string name="swap_failed">Nothing was swapped. Your phone may be full. Free some space, then try again.</string>
+    <string name="change_failed">Nothing was changed. Your phone may be full. Free some space, then try again.</string>
+    <!-- For example "Done with bench press" -->
+    <string name="done_with">Done with %1$s</string>
+    <string name="whats_next">What’s next?</string>
+    <!-- For example "6 sets in 24 minutes so far." -->
+    <string name="whats_next_so_far">%1$s in %2$s so far.</string>
+    <plurals name="minutes">
+        <item quantity="one">%1$d minute</item>
+        <item quantity="other">%1$d minutes</item>
+    </plurals>
+    <string name="whats_next_done">Done today</string>
+    <!-- For example "3 sets, best 60 kg × 8" -->
+    <string name="whats_next_best">%1$s, best %2$s</string>
+    <string name="whats_next_again">Tap one to do another set.</string>
     <string name="finish_workout">Finish workout</string>
 
     <string name="table_set">Set</string>
@@ -248,6 +262,11 @@
     <string name="workout_your_routines">Your routines</string>
     <string name="workout_no_routines">No routines yet</string>
     <string name="workout_no_routines_text">Make one, and your first workout is one tap away.</string>
+    <string name="workout_empty">Start an empty workout</string>
+    <!-- The name in the history of a workout without a routine -->
+    <string name="quick_workout">Quick workout</string>
+    <string name="pick_first">What are you starting with?</string>
+    <string name="pick_first_text">You can add more as you go.</string>
     <string name="workout_not_started">The workout didn’t start. Your phone may be full. Free some space, then try again.</string>
     <!-- For example "5 exercises, 16 sets" -->
     <string name="exercises_and_sets">%1$s, %2$s</string>
