@@ -3,6 +3,9 @@ package io.github.sameer745288.zorlift.workout
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.planning.PlanRepository
+import io.github.sameer745288.zorlift.domain.planning.nextUp
+import io.github.sameer745288.zorlift.domain.training.HistoryRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
@@ -49,6 +52,8 @@ class WorkoutHomeViewModel
     constructor(
         private val routines: RoutineRepository,
         workouts: WorkoutRepository,
+        plans: PlanRepository,
+        history: HistoryRepository,
         private val startWorkout: StartWorkout,
         private val clock: Clock,
     ) : ViewModel() {
@@ -60,12 +65,20 @@ class WorkoutHomeViewModel
 
         /** Null until the routines have been read. */
         val state: StateFlow<WorkoutHomeState?> =
-            combine(routines.all, workouts.live, startFailed) { routines, live, startFailed ->
+            combine(
+                routines.all,
+                workouts.live,
+                startFailed,
+                plans.active,
+                history.workouts,
+            ) { routines, live, startFailed, plan, done ->
+                val today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
+                val planned = plan?.nextUp(done, today)?.routine?.id
                 WorkoutHomeState(
                     routines = routines,
-                    upNext = routines.upNext(),
+                    upNext = routines.firstOrNull { it.id == planned } ?: routines.upNext(),
                     open = live?.let { OpenWorkout(it.routineName, it.loggedSets) },
-                    today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate(),
+                    today = today,
                     startFailed = startFailed,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

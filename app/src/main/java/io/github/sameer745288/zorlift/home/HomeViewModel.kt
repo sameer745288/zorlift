@@ -8,6 +8,10 @@ import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.body.weightTrend
+import io.github.sameer745288.zorlift.domain.planning.Plan
+import io.github.sameer745288.zorlift.domain.planning.PlanRepository
+import io.github.sameer745288.zorlift.domain.planning.PlannedWorkout
+import io.github.sameer745288.zorlift.domain.planning.nextUp
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.EquipmentRepository
 import io.github.sameer745288.zorlift.domain.training.ExerciseHistory
@@ -67,6 +71,15 @@ sealed interface Now {
 
     data class Start(
         val routine: RoutineSummary,
+        /** False when it is only a suggestion. */
+        val isPlanned: Boolean = false,
+    ) : Now
+
+    /** Nothing is planned for today, or it is done. */
+    data class Rest(
+        val isDoneForToday: Boolean,
+        /** Null when nothing is planned for the coming two weeks. */
+        val next: PlannedWorkout?,
     ) : Now
 
     data object MakeRoutine : Now
@@ -96,6 +109,7 @@ class HomeViewModel
         history: HistoryRepository,
         body: BodyRepository,
         equipment: EquipmentRepository,
+        plans: PlanRepository,
         private val startWorkout: StartWorkout,
         private val clock: Clock,
         saved: SavedStateHandle,
@@ -108,8 +122,14 @@ class HomeViewModel
 
         /** Null until everything has been read. */
         val state: StateFlow<HomeState?> =
-            combine(settings.name, routines.all, workouts.live, history.workouts, body.entries, ::home)
-                .combine(startFailed) { home, failed -> home.copy(startFailed = failed) }
+            combine(
+                settings.name,
+                routines.all.combine(plans.active, ::Pair),
+                workouts.live,
+                history.workouts,
+                body.entries,
+                ::home,
+            ).combine(startFailed) { home, failed -> home.copy(startFailed = failed) }
                 .combine(equipment.owned) { home, owned -> home.copy(knowsEquipment = owned != null) }
                 // Every set of every year is read for this, so the rest of the screen does not wait for it.
                 .combine(history.exercises.map { it.latestRecord() }.onStart { emit(null) }) { home, record ->
@@ -140,7 +160,7 @@ class HomeViewModel
 
         private fun home(
             name: String?,
-            routines: List<RoutineSummary>,
+            choices: Pair<List<RoutineSummary>, Plan?>,
             live: LiveWorkout?,
             history: List<FinishedWorkout>,
             body: List<BodyEntry>,
@@ -148,15 +168,13 @@ class HomeViewModel
             val today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
             val monday = today.weekStart()
             val thisWeek = history.filter { it.date in monday..monday.plusDays(6) }
-            val next = routines.upNext()
             return HomeState(
                 name = name,
                 isFirstDay = history.isEmpty(),
                 now =
                     when {
                         live != null -> Now.Continue(live.routineName, live.loggedSets)
-                        next != null -> Now.Start(next)
-                        else -> Now.MakeRoutine
+                        else -> now(choices.first, choices.second, history, today)
                     },
                 week =
                     (0L..6L).map { days ->
@@ -173,6 +191,22 @@ class HomeViewModel
             const val CHECKED = "checked"
         }
     }
+
+private fun now(
+    routines: List<RoutineSummary>,
+    plan: Plan?,
+    history: List<FinishedWorkout>,
+    today: LocalDate,
+): Now {
+    if (plan == null || !plan.isInUse(today)) return routines.upNext()?.let { Now.Start(it) } ?: Now.MakeRoutine
+    val next = plan.nextUp(history, today)
+    val routine = routines.firstOrNull { it.id == next?.routine?.id }
+    return if (routine != null && next?.date == today) {
+        Now.Start(routine, isPlanned = true)
+    } else {
+        Now.Rest(isDoneForToday = history.any { it.date == today }, next)
+    }
+}
 
 private fun List<ExerciseHistory>.latestRecord(): LiftRecord? =
     mapNotNull { it.records().lastOrNull() }.maxByOrNull { it.best.date }

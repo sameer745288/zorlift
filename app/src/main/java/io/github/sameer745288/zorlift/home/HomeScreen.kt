@@ -66,6 +66,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.training.LiftRecord
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
+import io.github.sameer745288.zorlift.planner.dayName
 import io.github.sameer745288.zorlift.progress.inWords
 import io.github.sameer745288.zorlift.weightText
 import java.time.LocalDate
@@ -79,6 +80,7 @@ fun HomeScreen(
     onAskAboutOpen: (wasClosed: Boolean) -> Unit,
     onNewRoutine: () -> Unit,
     onEmptyWorkout: () -> Unit,
+    onChooseWorkout: () -> Unit,
     onAddWeight: () -> Unit,
     onBody: () -> Unit,
     onName: () -> Unit,
@@ -122,6 +124,9 @@ fun HomeScreen(
             NowCard(current, onContinue = onWorkout, onStart = viewModel::start, onNewRoutine = onNewRoutine)
             if (current.now == Now.MakeRoutine) {
                 QuietButton(stringResource(R.string.workout_empty), onEmptyWorkout, Modifier.fillMaxWidth())
+            }
+            if ((current.now as? Now.Rest)?.isDoneForToday == false) {
+                QuietButton(stringResource(R.string.home_train_anyway), onChooseWorkout, Modifier.fillMaxWidth())
             }
             if (current.isFirstDay) {
                 SetUp(
@@ -196,7 +201,12 @@ private fun NowCard(
         is Now.Start -> {
             val routine = now.routine
             Hero(
-                label = if (state.isFirstDay) first else stringResource(R.string.workout_up_next),
+                label =
+                    when {
+                        state.isFirstDay -> first
+                        now.isPlanned -> stringResource(R.string.planner_today)
+                        else -> stringResource(R.string.workout_up_next)
+                    },
                 title = routine.name,
                 text =
                     pluralStringResource(R.plurals.library_count, routine.exercises, routine.exercises) + "\n" +
@@ -210,6 +220,10 @@ private fun NowCard(
             )
         }
 
+        is Now.Rest -> {
+            Rest(now, state.today)
+        }
+
         Now.MakeRoutine -> {
             Hero(
                 label = if (state.isFirstDay) first else stringResource(R.string.workout_up_next),
@@ -218,6 +232,37 @@ private fun NowCard(
                 button = stringResource(R.string.workout_new_routine),
                 onClick = onNewRoutine,
                 hasDumbbell = false,
+            )
+        }
+    }
+}
+
+/** Blue instead of lime, because there is nothing to do. */
+@Composable
+private fun Rest(
+    now: Now.Rest,
+    today: LocalDate,
+) = Surface(
+    shape = RoundedCornerShape(32.dp),
+    color = ZorliftTheme.colors.water,
+    modifier = Modifier.fillMaxWidth(),
+) {
+    Column(Modifier.padding(horizontal = Spacing.xxl, vertical = 22.dp)) {
+        Text(stringResource(R.string.planner_today))
+        Text(
+            text = stringResource(if (now.isDoneForToday) R.string.home_done_today else R.string.home_rest_day),
+            style = ZorliftType.bigNumber,
+        )
+        now.next?.let {
+            Text(
+                text =
+                    if (it.date == today.plusDays(1)) {
+                        stringResource(R.string.home_next_tomorrow, it.routine.name)
+                    } else {
+                        stringResource(R.string.home_next_on, it.routine.name, it.date.dayName(TextStyle.FULL))
+                    },
+                style = ZorliftType.sub,
+                modifier = Modifier.padding(top = Spacing.xs),
             )
         }
     }

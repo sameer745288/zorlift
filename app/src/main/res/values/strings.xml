@@ -326,6 +326,12 @@
     <string name="plan_needs_workout">Choose a routine for a day first</string>
     <string name="plan_save">Save plan</string>
     <string name="plan_not_saved">This plan isn’t saved. Your phone may be full. Free some space, then try again.</string>
+    <string name="home_rest_day">Rest day</string>
+    <string name="home_done_today">Done for today</string>
+    <string name="home_next_tomorrow">%1$s is next, tomorrow.</string>
+    <!-- For example "Legs A is next, on Wednesday." -->
+    <string name="home_next_on">%1$s is next, on %2$s.</string>
+    <string name="home_train_anyway">Train today anyway</string>
     <string name="history_title">History</string>
     <string name="history_this_week">This week</string>
     <plurals name="history_this_month">

@@ -4,6 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.body.FakeBodyRepository
 import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
+import io.github.sameer745288.zorlift.domain.planning.Plan
+import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.domain.training.LastDone
 import io.github.sameer745288.zorlift.domain.training.LiveWorkout
@@ -15,6 +17,7 @@ import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import io.github.sameer745288.zorlift.equipment.FakeEquipmentRepository
 import io.github.sameer745288.zorlift.history.FakeHistoryRepository
 import io.github.sameer745288.zorlift.history.weekly
+import io.github.sameer745288.zorlift.planner.FakePlanRepository
 import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import io.github.sameer745288.zorlift.workout.StartWorkout
 import kotlinx.coroutines.Dispatchers
@@ -36,6 +39,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.Clock
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -55,6 +59,7 @@ class HomeViewModelTest {
     private val history = FakeHistoryRepository()
     private val body = FakeBodyRepository()
     private val equipment = FakeEquipmentRepository()
+    private val plans = FakePlanRepository()
     private val events = mutableListOf<HomeEvent>()
 
     private val routines =
@@ -160,6 +165,31 @@ class HomeViewModelTest {
         }
 
     @Test
+    fun `a plan says what today is for`() =
+        runTest(dispatcher) {
+            val pull = push.copy(id = "pull", name = "Pull A")
+            routines.all.value = listOf(push, pull)
+            val sunday = PlannedRoutine("pull", "Pull A")
+            val plan = Plan("plan", "Weekly plan", today, weeks = null, days = mapOf(DayOfWeek.SUNDAY to sunday))
+            plans.active.value = plan
+            val viewModel = open()
+            assertEquals(Now.Start(pull, isPlanned = true), viewModel.home().now)
+
+            history.workouts.value = listOf(workout(today).copy(routineId = "pull"))
+            runCurrent()
+            val done = viewModel.home().now as Now.Rest
+            assertTrue(done.isDoneForToday)
+            assertEquals(today.plusWeeks(1), done.next?.date)
+
+            history.workouts.value = emptyList()
+            plans.active.value = plan.copy(days = mapOf(DayOfWeek.TUESDAY to sunday))
+            runCurrent()
+            val rest = viewModel.home().now as Now.Rest
+            assertFalse(rest.isDoneForToday)
+            assertEquals(today.plusDays(2), rest.next?.date)
+        }
+
+    @Test
     fun `follows the weight, not the other measurements`() =
         runTest(dispatcher) {
             body.save(BodyEntry(MeasurementKind.WAIST, 810, today))
@@ -233,6 +263,7 @@ class HomeViewModelTest {
                 history,
                 body,
                 equipment,
+                plans,
                 StartWorkout(workouts),
                 clock,
                 saved,

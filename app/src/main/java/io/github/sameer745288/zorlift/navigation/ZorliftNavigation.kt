@@ -252,6 +252,7 @@ private fun Screens(
                         onAskAboutOpen = { wasClosed -> backStack.open(Recover(wasClosed), from = key) },
                         onNewRoutine = { backStack.open(EditRoutine(routineId = null), from = key) },
                         onEmptyWorkout = { backStack.open(PickExercise(startsWorkout = true), from = key) },
+                        onChooseWorkout = { backStack.switchTo(Tab.WORKOUT) },
                         onAddWeight = { backStack.open(Body(startsAdding = true), from = key) },
                         onBody = { backStack.open(Body(), from = key) },
                         onName = { backStack.open(YourName, from = key) },
