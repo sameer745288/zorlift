@@ -196,6 +196,7 @@
     <string name="welcome_start">Get started</string>
     <string name="welcome_backup">I have a backup</string>
     <string name="welcome_no_files">This phone has no app to choose a file with.</string>
+    <string name="home_loading">Loading your day</string>
     <string name="home_equipment">Choose your equipment</string>
     <string name="home_latest_record">Latest record</string>
     <!-- For example "Deadlift, 110 kg × 5" -->

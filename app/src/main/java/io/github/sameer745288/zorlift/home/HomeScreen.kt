@@ -95,7 +95,11 @@ fun HomeScreen(
         }
     }
     Surface(modifier.fillMaxSize()) {
-        val current = state ?: return@Surface
+        val current = state
+        if (current == null) {
+            HomeLoading()
+            return@Surface
+        }
         Column(
             modifier =
                 Modifier
