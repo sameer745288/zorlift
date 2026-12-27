@@ -221,6 +221,17 @@ class MainActivityTest {
         scrollAndTap("Save plan")
         waitFor("0 of 1 workout done")
 
+        scrollAndTap("All plans")
+        waitFor("Your plan now, week 1 of 8")
+        scrollAndTap("Build my own")
+        waitFor("Nothing planned")
+        tap("Push A")
+        tap("Review")
+        scrollAndTap("Today")
+        waitFor("Weekly plan ends when this one starts.")
+        scrollAndTap("Start this plan")
+        waitFor("0 of 1 workout done")
+
         tap("Home")
         waitFor("Push A")
         tap("Start workout")

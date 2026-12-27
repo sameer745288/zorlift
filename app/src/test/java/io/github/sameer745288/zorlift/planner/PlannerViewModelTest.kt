@@ -3,6 +3,7 @@ package io.github.sameer745288.zorlift.planner
 import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
+import io.github.sameer745288.zorlift.domain.planning.Schedule
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.history.FakeHistoryRepository
 import io.github.sameer745288.zorlift.planner.PlannerRow.Kind
@@ -163,6 +164,12 @@ class PlannerViewModelTest {
             assertEquals(monday.plusWeeks(1), week.startsOn)
             assertEquals(5, week.rows.count { it.kind == Kind.BEFORE_PLAN })
             assertNull(week.missed)
+            assertNull(week.next)
+
+            val later = plan.copy(id = "later", name = "Later", startDate = monday.plusWeeks(1))
+            plans.schedule.value = Schedule(listOf(plan, later))
+            runCurrent()
+            assertEquals(ComingPlan("Later", monday.plusWeeks(1)), open().week().next)
         }
 
     @Test

@@ -69,6 +69,7 @@ import java.time.format.TextStyle
 fun PlannerScreen(
     onMakePlan: () -> Unit,
     onEditPlan: (planId: String) -> Unit,
+    onAllPlans: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlannerViewModel = hiltViewModel(),
 ) {
@@ -111,11 +112,13 @@ fun PlannerScreen(
                         onShowMonth = viewModel::showMonth,
                     )
                     Week(current, viewModel)
-                    QuietButton(
-                        text = stringResource(R.string.planner_edit),
-                        onClick = { onEditPlan(current.planId) },
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    current.next?.let {
+                        Text(
+                            text = stringResource(R.string.planner_next, it.name, it.startsOn.dayText(current.today)),
+                            color = ZorliftTheme.colors.mut,
+                        )
+                    }
+                    PlanButtons(onEdit = { onEditPlan(current.planId) }, onAll = onAllPlans)
                 }
 
                 is PlannerState.Month -> {
@@ -231,6 +234,27 @@ private fun Week(
                 if (index > 0) HorizontalDivider(color = ZorliftTheme.colors.line)
                 DayRow(row, isToday = row.date == state.today)
             }
+        }
+    }
+}
+
+/** Side by side, or below each other when large text needs the width. */
+@Composable
+private fun PlanButtons(
+    onEdit: () -> Unit,
+    onAll: () -> Unit,
+) {
+    val edit = stringResource(R.string.planner_edit)
+    val all = stringResource(R.string.plans_all)
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            QuietButton(edit, onEdit, Modifier.fillMaxWidth())
+            QuietButton(all, onAll, Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            QuietButton(edit, onEdit, Modifier.weight(1f))
+            QuietButton(all, onAll, Modifier.weight(1f))
         }
     }
 }

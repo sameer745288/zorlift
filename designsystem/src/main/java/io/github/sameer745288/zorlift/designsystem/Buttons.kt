@@ -100,6 +100,22 @@ fun OnLimeButton(
     modifier = modifier,
 )
 
+/** The second choice on a lime card. */
+@Composable
+fun OnLimeQuietButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) = PillButton(
+    text = text,
+    onClick = onClick,
+    fill = Color.White.copy(alpha = 0.5f),
+    textColor = ZorliftTheme.colors.on,
+    minHeight = Sizes.button,
+    enabled = true,
+    modifier = modifier,
+)
+
 /** The second choice next to a main action. */
 @Composable
 fun QuietButton(

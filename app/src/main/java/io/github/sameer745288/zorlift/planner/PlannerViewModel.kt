@@ -38,6 +38,8 @@ sealed interface PlannerState {
         val planId: String,
         /** Null once a plan has started. */
         val startsOn: LocalDate?,
+        /** The plan that takes over from the one of today. */
+        val next: ComingPlan?,
         val rows: List<PlannerRow>,
         val done: Int,
         /** Without workouts that the user let go. */
@@ -59,6 +61,11 @@ sealed interface PlannerState {
         val comingUp: List<ComingWorkout>,
     ) : PlannerState
 }
+
+data class ComingPlan(
+    val name: String,
+    val startsOn: LocalDate,
+)
 
 data class MonthDay(
     val date: LocalDate,
@@ -190,6 +197,7 @@ private fun Schedule.toWeek(
         today = today,
         planId = checkNotNull(now(today) ?: next(today)).id,
         startsOn = if (now(today) == null) next(today)?.startDate else null,
+        next = next(today)?.takeIf { now(today) != null }?.let { ComingPlan(it.name, it.startDate) },
         rows = (0L..6L).flatMap { rows(monday.plusDays(it), planned, workouts, today) },
         done = planned.count { it.status == PlannedStatus.DONE },
         total = planned.count { it.status != PlannedStatus.LET_GO },

@@ -30,6 +30,7 @@ import io.github.sameer745288.zorlift.licences.LicencesScreen
 import io.github.sameer745288.zorlift.licences.Work
 import io.github.sameer745288.zorlift.planner.PlanBuilderScreen
 import io.github.sameer745288.zorlift.planner.PlannerScreen
+import io.github.sameer745288.zorlift.planner.PlansScreen
 import io.github.sameer745288.zorlift.planner.WeeklyPlanScreen
 import io.github.sameer745288.zorlift.profile.NameScreen
 import io.github.sameer745288.zorlift.profile.ProfileScreen
@@ -72,6 +73,9 @@ data object Planner : NavKey
 
 @Serializable
 data object WeeklyPlan : NavKey
+
+@Serializable
+data object Plans : NavKey
 
 @Serializable
 data class BuildPlan(
@@ -199,7 +203,7 @@ private val NavKey.tab: Tab?
     get() =
         when (this) {
             Home -> Tab.HOME
-            WorkoutHome, Library, History -> Tab.WORKOUT
+            WorkoutHome, Library, History, Plans -> Tab.WORKOUT
             Planner -> Tab.PLANNER
             Profile, Records, is Settings -> Tab.PROFILE
             else -> null
@@ -295,12 +299,22 @@ private fun Screens(
                         onRoutine = { id -> backStack.open(EditRoutine(id), from = key) },
                         onExercises = { backStack.open(Library, from = key) },
                         onHistory = { backStack.open(History, from = key) },
+                        onPlans = { backStack.open(Plans, from = key) },
                     )
                 }
                 entry<Planner> { key ->
                     PlannerScreen(
                         onMakePlan = { backStack.open(WeeklyPlan, from = key) },
                         onEditPlan = { backStack.open(BuildPlan(it), from = key) },
+                        onAllPlans = { backStack.open(Plans, from = key) },
+                    )
+                }
+                entry<Plans> { key ->
+                    PlansScreen(
+                        onBack = { backStack.remove(key) },
+                        onEdit = { backStack.open(BuildPlan(it), from = key) },
+                        onWeek = { backStack.switchTo(Tab.PLANNER) },
+                        onBuild = { backStack.open(BuildPlan(planId = null), from = key) },
                     )
                 }
                 entry<BuildPlan> { key ->

@@ -324,6 +324,8 @@
     <string name="planner_rest">Rest</string>
     <string name="planner_before">Before this plan</string>
     <string name="planner_after">After this plan</string>
+    <!-- For example "Upper and lower starts on Monday." -->
+    <string name="planner_next">%1$s starts on %2$s.</string>
     <!-- For example "Your plan starts on Monday." -->
     <string name="planner_starts">Your plan starts on %1$s.</string>
     <string name="planner_today">Today</string>
@@ -347,6 +349,19 @@
         <item quantity="one">%1$d day</item>
         <item quantity="other">%1$d days</item>
     </plurals>
+    <string name="plans_title">Workout plans</string>
+    <!-- For example "Your plan now, week 3" -->
+    <string name="plans_now">Your plan now, week %1$d</string>
+    <string name="plans_now_of">Your plan now, week %1$d of %2$d</string>
+    <!-- For example "Starts on Monday" -->
+    <string name="plans_starts">Starts on %1$s</string>
+    <!-- For example "5 days, about 4 hours 30 a week" -->
+    <string name="plans_size">%1$s, about %2$s a week</string>
+    <string name="plans_see_week">See the week</string>
+    <string name="plans_new">Start a new one</string>
+    <string name="plans_build">Build my own</string>
+    <string name="plans_build_text">Pick days and exercises</string>
+    <string name="plans_all">All plans</string>
     <string name="builder_name">Plan name</string>
     <string name="builder_name_empty">My plan</string>
     <string name="builder_review">Review</string>
