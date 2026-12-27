@@ -99,16 +99,20 @@ class RoomWorkoutRepository(
 
     override suspend fun changeRestEnd(end: Instant?) = workouts.changeRestEnd(end, clock.instant())
 
-    override suspend fun finish(atLastSet: Boolean) =
-        database.withWriteTransaction {
-            val session = workouts.openSession() ?: return@withWriteTransaction
-            val lastSetAt = workouts.lastSetAt(session.id)
-            val now = clock.instant()
-            when {
-                lastSetAt == null -> workouts.delete(session.id)
-                atLastSet -> workouts.finish(session.id, end = lastSetAt, now = now)
-                else -> workouts.finish(session.id, end = now, now = now)
+    override suspend fun finish(): Boolean =
+        try {
+            database.withWriteTransaction {
+                val session = workouts.openSession() ?: return@withWriteTransaction
+                val lastSetAt = workouts.lastSetAt(session.id)
+                if (lastSetAt == null) {
+                    workouts.delete(session.id)
+                } else {
+                    workouts.finish(session.id, end = lastSetAt, now = clock.instant())
+                }
             }
+            true
+        } catch (_: SQLException) {
+            false
         }
 
     private suspend fun readLive(): LiveWorkout? {

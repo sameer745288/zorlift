@@ -38,9 +38,8 @@ interface WorkoutRepository {
     suspend fun changeRestEnd(end: Instant?)
 
     /**
-     * Closes the workout. One without any set is thrown away, because nothing was done.
-     *
-     * @param atLastSet for a workout that was forgotten, so that it does not seem to have lasted all night.
+     * Closes the workout at the moment of its last set. One without any set is thrown away, because nothing was done.
+     * Returns false when it could not be written. The workout is then still open.
      */
-    suspend fun finish(atLastSet: Boolean = false)
+    suspend fun finish(): Boolean
 }

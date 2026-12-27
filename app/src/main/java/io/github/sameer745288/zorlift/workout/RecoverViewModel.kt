@@ -52,7 +52,6 @@ class RecoverViewModel
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecoverState.Loading)
 
         fun finish() {
-            val open = state.value as? RecoverState.Open ?: return
-            viewModelScope.launch { repository.finish(atLastSet = open.isForgotten) }
+            viewModelScope.launch { repository.finish() }
         }
     }

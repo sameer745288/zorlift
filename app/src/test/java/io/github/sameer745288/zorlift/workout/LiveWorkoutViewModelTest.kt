@@ -290,8 +290,9 @@ class LiveWorkoutViewModelTest {
             live.value = live.value?.copy(restEndsAt = end)
         }
 
-        override suspend fun finish(atLastSet: Boolean) {
+        override suspend fun finish(): Boolean {
             live.value = null
+            return true
         }
     }
 }

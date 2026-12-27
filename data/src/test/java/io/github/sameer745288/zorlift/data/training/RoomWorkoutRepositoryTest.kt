@@ -122,8 +122,22 @@ class RoomWorkoutRepositoryTest {
             val id = checkNotNull(repository.live.first()).id
             repository.log(bench().id, position = 0, set, restSeconds = 150)
             repository = RoomWorkoutRepository(db, Clock.offset(clock, Duration.ofHours(14)))
-            repository.finish(atLastSet = true)
+            repository.finish()
             assertEquals(Now, db.workouts().session(id)?.endedAt)
+        }
+
+    @Test
+    fun `a workout that cannot be closed stays open`() =
+        runTest {
+            startPushA()
+            repository.log(bench().id, position = 0, set, restSeconds = null)
+            db.useWriterConnection {
+                it.executeSQL(
+                    "CREATE TRIGGER full_disk BEFORE UPDATE ON workout_session BEGIN SELECT RAISE(ABORT, 'disk full'); END",
+                )
+            }
+            assertEquals(false, repository.finish())
+            assertEquals(listOf(set), bench().logged)
         }
 
     @Test
