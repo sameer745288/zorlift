@@ -7,13 +7,7 @@ import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.SelectableDates
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +22,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.sameer745288.zorlift.ChooseDay
 import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
@@ -46,9 +41,7 @@ import io.github.sameer745288.zorlift.profile.shortDate
 import io.github.sameer745288.zorlift.routine.EditorPage
 import io.github.sameer745288.zorlift.symbol
 import io.github.sameer745288.zorlift.weightNumber
-import java.time.Instant
 import java.time.LocalDate
-import java.time.ZoneOffset
 
 @Composable
 internal fun AddEntry(
@@ -189,43 +182,5 @@ private fun Days(
             onClick = { isChoosing = true },
         )
     }
-    if (isChoosing) ChooseDay(date, today, onDate, onClose = { isChoosing = false })
+    if (isChoosing) ChooseDay(date, today.minusYears(10)..today, onDate, onClose = { isChoosing = false })
 }
-
-/** The calendar counts in UTC days, and so does [LocalDate.toEpochDay]. */
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun ChooseDay(
-    date: LocalDate,
-    today: LocalDate,
-    onDate: (LocalDate) -> Unit,
-    onClose: () -> Unit,
-) {
-    val state =
-        rememberDatePickerState(
-            initialSelectedDateMillis = date.atStartOfDay(ZoneOffset.UTC).toInstant().toEpochMilli(),
-            yearRange = today.year - 10..today.year,
-            selectableDates =
-                object : SelectableDates {
-                    override fun isSelectableDate(utcTimeMillis: Long) = utcTimeMillis.toUtcDate() <= today
-
-                    override fun isSelectableYear(year: Int) = year <= today.year
-                },
-        )
-    DatePickerDialog(
-        onDismissRequest = onClose,
-        confirmButton = {
-            TextButton(
-                onClick = {
-                    state.selectedDateMillis?.let { onDate(it.toUtcDate()) }
-                    onClose()
-                },
-            ) { Text(stringResource(R.string.body_choose_day), color = ZorliftTheme.colors.hi) }
-        },
-        dismissButton = {
-            TextButton(onClick = onClose) { Text(stringResource(R.string.cancel), color = ZorliftTheme.colors.hi) }
-        },
-    ) { DatePicker(state) }
-}
-
-private fun Long.toUtcDate(): LocalDate = Instant.ofEpochMilli(this).atZone(ZoneOffset.UTC).toLocalDate()
