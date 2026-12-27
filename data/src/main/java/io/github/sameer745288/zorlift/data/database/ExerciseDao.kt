@@ -34,9 +34,21 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercise_need WHERE exercise_id = :exerciseId ORDER BY item")
     suspend fun needs(exerciseId: String): List<ExerciseNeedEntity>
 
+    @Query("SELECT * FROM exercise_need")
+    suspend fun needs(): List<ExerciseNeedEntity>
+
     @Insert
     suspend fun insertNeeds(needs: List<ExerciseNeedEntity>)
 
     @Query("DELETE FROM exercise_need WHERE exercise_id = :exerciseId")
     suspend fun deleteNeeds(exerciseId: String)
+
+    @Query("SELECT item FROM owned_equipment")
+    suspend fun ownedEquipment(): List<String>
+
+    @Insert
+    suspend fun insertOwnedEquipment(equipment: List<OwnedEquipmentEntity>)
+
+    @Query("DELETE FROM owned_equipment")
+    suspend fun deleteOwnedEquipment()
 }

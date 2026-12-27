@@ -29,6 +29,7 @@ data class Exercise(
     val perHand: Boolean = false,
     /** What can take its place, closest first. */
     val swaps: List<Swap> = emptyList(),
+    val requires: Set<Equipment> = emptySet(),
 )
 
 data class Swap(

@@ -9,6 +9,8 @@ import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.database.logFirstSet
 import io.github.sameer745288.zorlift.data.training.RoomExerciseRepository
+import io.github.sameer745288.zorlift.data.training.toEquipment
+import io.github.sameer745288.zorlift.domain.training.Equipment
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.sections
 import kotlinx.coroutines.flow.first
@@ -48,6 +50,13 @@ class CatalogueTest {
             assertEquals(EquipmentGroup.BARBELL, deadlift.equipment)
             assertEquals(listOf("glutes", "hamstrings", "back"), deadlift.muscles)
             assertEquals("You need a barbell and floor space.", deadlift.needs)
+            assertEquals(setOf(Equipment.BARBELL), deadlift.requires)
+            assertEquals(
+                "Every item in the catalogue is known",
+                catalogue.exercises.filter { it.needs.isEmpty() }.map { it.id },
+                library.filter { it.requires.isEmpty() }.map { it.id },
+            )
+            assertTrue(catalogue.exercises.flatMap { it.needs }.all { listOf(it).toEquipment().size == 1 })
             assertEquals(3, deadlift.steps.size)
             assertEquals(listOf("kettlebell-swing", "glute-bridge"), deadlift.swaps.map { it.exerciseId })
         }
