@@ -47,14 +47,7 @@ class MainActivityTest {
         waitFor("Bench press")
         compose.onNodeWithText("Push-up").assertDoesNotExist()
 
-        // The figure never stops moving, so the clock is moved by hand.
-        compose.mainClock.autoAdvance = false
-        compose.onNodeWithText("Bench press").performClick()
-        compose.waitUntil(WAIT_MS) {
-            compose.mainClock.advanceTimeByFrame()
-            compose.onAllNodes(hasText("Works chest, triceps")).fetchSemanticsNodes().isNotEmpty()
-        }
-        compose.mainClock.advanceTimeBy(1_000)
+        openDemo("Bench press", waitFor = "Works chest, triceps")
         compose.onNodeWithContentDescription("Animated figure doing the bench press").assertIsDisplayed()
         compose.onNodeWithText("Top").performClick()
         compose.mainClock.advanceTimeBy(500)
@@ -123,6 +116,18 @@ class MainActivityTest {
         waitFor("Set 1 of Bench press deleted")
         tap("Undo")
         waitFor("Tap a set to correct it.")
+
+        tap("Back")
+        waitFor("This week")
+        tap("Workout")
+        tap("Exercises")
+        tap("Barbell")
+        openDemo("Bench press", waitFor = "Your progress")
+        compose.onNodeWithText("Your progress").performClick()
+        compose.mainClock.advanceTimeBy(1_000)
+        compose.mainClock.autoAdvance = true
+        waitFor("kg estimated one-rep max")
+        waitFor("One more workout with this exercise, and your line starts here.")
     }
 
     @Test
@@ -149,9 +154,24 @@ class MainActivityTest {
         waitFor("No routines yet")
     }
 
+    /** The figure never stops moving, so from here on the clock is moved by hand. */
+    private fun openDemo(
+        exercise: String,
+        waitFor: String,
+    ) {
+        waitFor(exercise)
+        compose.mainClock.autoAdvance = false
+        compose.onNodeWithText(exercise).performClick()
+        compose.waitUntil(WAIT_MS) {
+            compose.mainClock.advanceTimeByFrame()
+            compose.onAllNodes(hasText(waitFor)).fetchSemanticsNodes().isNotEmpty()
+        }
+        compose.mainClock.advanceTimeBy(1_000)
+    }
+
     private fun tap(text: String) {
         waitFor(text)
-        compose.onNodeWithText(text).performClick()
+        compose.onNode(hasText(text) or hasContentDescription(text)).performClick()
     }
 
     private fun scrollAndTap(text: String) {

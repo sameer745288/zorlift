@@ -29,6 +29,7 @@ import io.github.sameer745288.zorlift.profile.ProfileScreen
 import io.github.sameer745288.zorlift.profile.RestoreScreen
 import io.github.sameer745288.zorlift.profile.SettingsScreen
 import io.github.sameer745288.zorlift.profile.UnitsScreen
+import io.github.sameer745288.zorlift.progress.ProgressScreen
 import io.github.sameer745288.zorlift.routine.RoutineScreen
 import io.github.sameer745288.zorlift.workout.FinishedScreen
 import io.github.sameer745288.zorlift.workout.LiveWorkoutScreen
@@ -65,6 +66,11 @@ data class Body(
 
 @Serializable
 data object YourName : NavKey
+
+@Serializable
+data class Progress(
+    val exerciseId: String,
+) : NavKey
 
 @Serializable
 data class Settings(
@@ -258,7 +264,14 @@ private fun Screens(
                     )
                 }
                 entry<ExerciseDemo> { key ->
-                    ExerciseScreen(exerciseId = key.exerciseId, onBack = { backStack.remove(key) })
+                    ExerciseScreen(
+                        exerciseId = key.exerciseId,
+                        onBack = { backStack.remove(key) },
+                        onProgress = { backStack.open(Progress(key.exerciseId), from = key) },
+                    )
+                }
+                entry<Progress> { key ->
+                    ProgressScreen(exerciseId = key.exerciseId, onBack = { backStack.remove(key) })
                 }
                 entry<EditRoutine> { key ->
                     RoutineScreen(

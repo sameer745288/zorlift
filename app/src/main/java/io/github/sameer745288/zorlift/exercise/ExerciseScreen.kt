@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -57,6 +58,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftType
 fun ExerciseScreen(
     exerciseId: String,
     onBack: () -> Unit,
+    onProgress: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ExerciseViewModel =
         hiltViewModel<ExerciseViewModel, ExerciseViewModel.Factory>(
@@ -72,7 +74,16 @@ fun ExerciseScreen(
                 .padding(horizontal = Spacing.screenEdge)
                 .padding(bottom = Spacing.xxl),
         ) {
-            BackButton(onBack)
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                itemVerticalAlignment = Alignment.CenterVertically,
+            ) {
+                BackButton(onBack)
+                if (state?.hasHistory == true) {
+                    ZorliftChip(stringResource(R.string.demo_progress), selected = false, onClick = onProgress)
+                }
+            }
             state?.let { ExerciseContent(it) }
         }
     }

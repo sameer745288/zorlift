@@ -142,6 +142,7 @@
 
     <string name="demo_works">Works %1$s</string>
     <string name="demo_watch">Watch</string>
+    <string name="demo_progress">Your progress</string>
     <string name="demo_slow">Slow</string>
     <string name="demo_hold">Hold still and breathe slowly.</string>
     <string name="demo_how">How to do it</string>
@@ -176,6 +177,25 @@
     <string name="home_bodyweight">Bodyweight</string>
     <!-- For example "71.4 kg, up 0.6 since 28 November" -->
     <string name="home_weight">%1$s, %2$s</string>
+
+    <!-- The unit, for example "kg estimated one-rep max" after a large number -->
+    <string name="progress_max">%1$s estimated one-rep max</string>
+    <string name="progress_max_with_body">%1$s estimated one-rep max, your body included</string>
+    <string name="progress_most_reps">reps in your best set</string>
+    <string name="progress_longest">your longest set</string>
+    <string name="progress_gain">up %1$s since %2$s</string>
+    <string name="progress_one_workout">One more workout with this exercise, and your line starts here.</string>
+    <string name="progress_no_estimate">A one-rep max can only be estimated from sets of 12 reps or fewer.</string>
+    <string name="progress_chart">Best sets from %1$s to %2$s since %3$s</string>
+    <string name="progress_date">Date</string>
+    <string name="progress_weight">Weight</string>
+    <string name="progress_reps">Reps</string>
+    <string name="progress_time">Time</string>
+    <string name="progress_weight_reps">%1$s × %2$d</string>
+    <plurals name="progress_reps_count">
+        <item quantity="one">%1$d rep</item>
+        <item quantity="other">%1$d reps</item>
+    </plurals>
 
     <string name="name_title">What should we call you?</string>
     <string name="name_text">Only used to greet you. It stays on this phone.</string>
