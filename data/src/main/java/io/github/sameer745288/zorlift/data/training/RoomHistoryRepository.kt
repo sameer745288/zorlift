@@ -7,9 +7,12 @@ import io.github.sameer745288.zorlift.data.database.FinishedWorkoutRow
 import io.github.sameer745288.zorlift.data.database.SessionExerciseEntity
 import io.github.sameer745288.zorlift.data.database.SessionExerciseWithName
 import io.github.sameer745288.zorlift.data.database.SetEntryEntity
+import io.github.sameer745288.zorlift.data.database.WorkingSetRow
 import io.github.sameer745288.zorlift.data.database.WorkoutSessionEntity
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.domain.training.DeletedSet
+import io.github.sameer745288.zorlift.domain.training.ExerciseHistory
+import io.github.sameer745288.zorlift.domain.training.ExerciseWorkout
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
 import io.github.sameer745288.zorlift.domain.training.LoadType
@@ -17,6 +20,7 @@ import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.PastExercise
 import io.github.sameer745288.zorlift.domain.training.PastSet
 import io.github.sameer745288.zorlift.domain.training.PastWorkout
+import io.github.sameer745288.zorlift.domain.training.RecordedSet
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.domain.training.minutesBetween
 import io.github.sameer745288.zorlift.domain.training.usesWeight
@@ -41,6 +45,16 @@ class RoomHistoryRepository(
         database.invalidationTracker
             .createFlow("workout_session", "session_exercise", "set_entry", "exercise")
             .map { database.withReadTransaction { read(id) } }
+            .distinctUntilChanged()
+
+    override val exercises: Flow<List<ExerciseHistory>> = histories(exerciseId = null)
+
+    override fun exercise(id: String): Flow<ExerciseHistory?> = histories(id).map { it.firstOrNull() }
+
+    private fun histories(exerciseId: String?): Flow<List<ExerciseHistory>> =
+        database.invalidationTracker
+            .createFlow("workout_session", "session_exercise", "set_entry", "exercise")
+            .map { dao.workingSets(exerciseId).toHistories() }
             .distinctUntilChanged()
 
     private suspend fun read(id: String): PastWorkout? {
@@ -115,6 +129,23 @@ class RoomHistoryRepository(
         }
     }
 }
+
+private fun List<WorkingSetRow>.toHistories(): List<ExerciseHistory> =
+    groupBy { it.exerciseId }.map { (id, rows) ->
+        val exercise = rows.first()
+        ExerciseHistory(
+            exerciseId = id,
+            name = exercise.name,
+            logType = exercise.logType,
+            loadType = exercise.loadType,
+            workouts =
+                rows.groupBy { it.sessionId }.map { (workoutId, sets) ->
+                    ExerciseWorkout(workoutId, sets.first().localDate, sets.map(WorkingSetRow::toRecorded))
+                },
+        )
+    }
+
+private fun WorkingSetRow.toRecorded() = RecordedSet(SetType.WORKING, weightGrams, reps, bodyweightGrams, seconds)
 
 private data class DeletedRows(
     val set: SetEntryEntity,

@@ -117,7 +117,7 @@ fun RecordedExercise.volumeGrams(): Long? {
         }.sum()
 }
 
-private fun RecordedSet.loadGrams(loadType: LoadType): Int? =
+internal fun RecordedSet.loadGrams(loadType: LoadType): Int? =
     when (loadType) {
         LoadType.EXTERNAL -> weightGrams
         LoadType.BODYWEIGHT_PLUS -> bodyweightGrams?.plus(weightGrams ?: 0)

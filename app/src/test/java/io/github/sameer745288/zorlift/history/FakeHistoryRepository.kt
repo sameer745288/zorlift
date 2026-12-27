@@ -1,6 +1,7 @@
 package io.github.sameer745288.zorlift.history
 
 import io.github.sameer745288.zorlift.domain.training.DeletedSet
+import io.github.sameer745288.zorlift.domain.training.ExerciseHistory
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
@@ -19,6 +20,11 @@ class FakeHistoryRepository(
     var canSave = true
 
     override val workouts = MutableStateFlow(workouts)
+
+    override val exercises = MutableStateFlow(emptyList<ExerciseHistory>())
+
+    override fun exercise(id: String): Flow<ExerciseHistory?> =
+        exercises.map { all -> all.firstOrNull { it.exerciseId == id } }
 
     override fun workout(id: String): Flow<PastWorkout?> =
         past.map { workout -> workout?.takeIf { it.exercises.isNotEmpty() } }

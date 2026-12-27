@@ -32,6 +32,19 @@ data class FinishedWorkoutRow(
     val sets: Int,
 )
 
+data class WorkingSetRow(
+    @ColumnInfo("exercise_id") val exerciseId: String,
+    val name: String,
+    @ColumnInfo("log_type") val logType: LogType,
+    @ColumnInfo("load_type") val loadType: LoadType,
+    @ColumnInfo("session_id") val sessionId: String,
+    @ColumnInfo("local_date") val localDate: LocalDate,
+    @ColumnInfo("weight_g") val weightGrams: Int?,
+    val reps: Int?,
+    val seconds: Int?,
+    @ColumnInfo("bodyweight_g") val bodyweightGrams: Int?,
+)
+
 @Dao
 interface WorkoutDao {
     @Insert
@@ -133,6 +146,23 @@ interface WorkoutDao {
         """,
     )
     suspend fun lastTime(exerciseId: String): List<SetEntryEntity>
+
+    /** From finished workouts, the oldest first. For every exercise when [exerciseId] is null. */
+    @Query(
+        """
+        SELECT session_exercise.exercise_id, exercise.name, exercise.log_type, exercise.load_type,
+            session_exercise.session_id, workout_session.local_date,
+            set_entry.weight_g, set_entry.reps, set_entry.seconds, set_entry.bodyweight_g
+        FROM set_entry
+        JOIN session_exercise ON session_exercise.id = set_entry.session_exercise_id
+        JOIN workout_session ON workout_session.id = session_exercise.session_id
+        JOIN exercise ON exercise.id = session_exercise.exercise_id
+        WHERE set_entry.type = 'WORKING' AND workout_session.ended_at IS NOT NULL
+            AND (:exerciseId IS NULL OR session_exercise.exercise_id = :exerciseId)
+        ORDER BY workout_session.local_date, workout_session.started_at, session_exercise.position, set_entry.position
+        """,
+    )
+    suspend fun workingSets(exerciseId: String?): List<WorkingSetRow>
 
     @Query("UPDATE workout_session SET rest_ends_at = :end, updated_at = :now WHERE ended_at IS NULL")
     suspend fun changeRestEnd(

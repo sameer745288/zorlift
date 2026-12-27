@@ -9,8 +9,10 @@ import io.github.sameer745288.zorlift.data.database.PushA
 import io.github.sameer745288.zorlift.data.database.PushABench
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
+import io.github.sameer745288.zorlift.domain.training.LiftRecord
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.SetType
+import io.github.sameer745288.zorlift.domain.training.records
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -120,6 +122,35 @@ class RoomHistoryRepositoryTest {
             addPushA()
             train(minutes = 5, SetType.WORKING)
             assertNull(history.workout(checkNotNull(workouts.live.first()).id).first())
+        }
+
+    @Test
+    fun `records follow a correction, and leave out warm-ups and the open workout`() =
+        runTest {
+            addPushA()
+            assertNull(history.exercise(BenchPress.id).first())
+            repeat(2) {
+                train(minutes = 30, SetType.WARMUP, SetType.WORKING, SetType.DROP)
+                workouts.finish()
+                now = now.plusSeconds(7 * 24 * 3600)
+            }
+            train(minutes = 30, SetType.WORKING)
+
+            val bench = checkNotNull(history.exercise(BenchPress.id).first())
+            assertEquals(listOf(bench), history.exercises.first())
+            assertEquals(listOf(1, 1), bench.workouts.map { it.sets.size })
+            assertEquals("A tie", emptyList<LiftRecord>(), bench.records())
+
+            val latest =
+                history.workouts
+                    .first()
+                    .first()
+                    .id
+            val set = checkNotNull(history.workout(latest).first()).exercises.single().sets[1]
+            history.correct(set.id, set.logged.copy(weightGrams = 75_000))
+            val record = checkNotNull(history.exercise(BenchPress.id).first()).records().single()
+            assertEquals(75_000, record.best.set.weightGrams)
+            assertEquals(LocalDate.ofInstant(Now, ZoneOffset.UTC).plusDays(7), record.best.date)
         }
 
     private suspend fun trainOnce(vararg sets: SetType) {
