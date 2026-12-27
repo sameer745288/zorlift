@@ -190,6 +190,7 @@ private fun SessionExerciseWithName.toLive(
     secondsTarget = target.secondsTarget,
     restSeconds = target.restSeconds,
     startWeightGrams = target.startWeightGrams,
+    supersetGroup = target.supersetGroup,
     logged = logged.map { it.toLogged() },
     lastTime = lastTime.map { it.toLogged() },
 )

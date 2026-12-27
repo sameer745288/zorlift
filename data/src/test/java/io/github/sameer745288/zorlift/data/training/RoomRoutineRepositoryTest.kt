@@ -78,6 +78,10 @@ class RoomRoutineRepositoryTest {
             assertTrue(repository.save(changed))
             assertEquals(changed, repository.byId(pull.id))
 
+            val together = changed.copy(exercises = changed.exercises.map { it.copy(supersetGroup = 1) })
+            assertTrue(repository.save(together))
+            assertEquals(together, repository.byId(pull.id))
+
             val shorter = changed.copy(exercises = changed.exercises.take(1))
             assertTrue(repository.save(shorter))
             assertEquals(shorter, repository.byId(pull.id))

@@ -23,6 +23,8 @@ data class RoutineExercise(
     val usesBarbell: Boolean,
     val usesWeight: Boolean,
     val targets: Targets = Targets(),
+    /** Neighbours with the same number are done in turn. */
+    val supersetGroup: Int? = null,
 ) : Serializable
 
 const val DEFAULT_SECONDS = 30

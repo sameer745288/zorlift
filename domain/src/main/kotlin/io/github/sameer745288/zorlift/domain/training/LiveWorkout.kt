@@ -33,6 +33,8 @@ data class LiveExercise(
     val secondsTarget: Int?,
     val restSeconds: Int,
     val startWeightGrams: Int?,
+    /** Neighbours with the same number are done in turn. */
+    val supersetGroup: Int?,
     val logged: List<LoggedSet>,
     /** The working sets of the latest finished workout with this exercise. */
     val lastTime: List<LoggedSet>,
@@ -52,11 +54,18 @@ data class LiveWorkout(
     val lastLoggedId: String?,
     val exercises: List<LiveExercise>,
 ) {
-    /** The exercise to do now, or null when every planned set is logged. */
-    val current: LiveExercise? get() = exercises.firstOrNull { !it.isDone }
+    val blocks: List<List<LiveExercise>> get() = exercises.blocks { it.supersetGroup }
+
+    /** The exercise to do now, or null when every planned set is logged. In a superset it is the one that is behind. */
+    val current: LiveExercise?
+        get() =
+            blocks
+                .firstNotNullOfOrNull { block -> block.filterNot { it.isDone }.ifEmpty { null } }
+                ?.minByOrNull { it.workingSets }
 
     /** How long the rest after the latest set is meant to be. */
-    val plannedRest: Int? get() = exercises.firstOrNull { it.id == lastLoggedId }?.restSeconds
+    val plannedRest: Int?
+        get() = exercises.firstOrNull { it.id == lastLoggedId }?.let { blockOf(it).last().restSeconds }
 
     val loggedSets: Int get() = exercises.sumOf { it.logged.size }
 
@@ -83,12 +92,13 @@ fun LiveExercise.nextNumbers(): SetNumbers {
     )
 }
 
-/** Null after the very last set, because there is nothing left to rest for. */
+/** Null after the very last set, and before the next exercise of a superset. */
 fun LiveWorkout.restAfter(
     exercise: LiveExercise,
     type: SetType,
 ): Int? {
     val left = exercises.sumOf { (it.plannedSets - it.workingSets).coerceAtLeast(0) }
     val leftAfter = if (type == SetType.WORKING) left - 1 else left
-    return exercise.restSeconds.takeIf { leftAfter > 0 && it > 0 }
+    if (type == SetType.WORKING && nextInRound(exercise) != null) return null
+    return blockOf(exercise).last().restSeconds.takeIf { leftAfter > 0 && it > 0 }
 }

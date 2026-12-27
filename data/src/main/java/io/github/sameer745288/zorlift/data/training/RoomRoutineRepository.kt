@@ -111,6 +111,7 @@ private fun RoutineExerciseWithName.toExercise(): RoutineExercise {
                 restSeconds = target.restSeconds,
                 startWeightGrams = target.startWeightGrams,
             ),
+        supersetGroup = target.supersetGroup,
     )
 }
 
@@ -131,7 +132,7 @@ private fun RoutineExercise.toEntity(
     secondsTarget = targets.seconds.takeIf { logType == LogType.TIME },
     restSeconds = targets.restSeconds,
     startWeightGrams = targets.startWeightGrams,
-    supersetGroup = old?.supersetGroup,
+    supersetGroup = supersetGroup,
     progression = old?.progression ?: Progression.MANUAL,
     createdAt = old?.createdAt ?: now,
     updatedAt = now,

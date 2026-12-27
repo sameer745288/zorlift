@@ -22,6 +22,7 @@ class LiveWorkoutTest {
             secondsTarget = null,
             restSeconds = 150,
             startWeightGrams = null,
+            supersetGroup = null,
             logged = emptyList(),
             lastTime = emptyList(),
         )
