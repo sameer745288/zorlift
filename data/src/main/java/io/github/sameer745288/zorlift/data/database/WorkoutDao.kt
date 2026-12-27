@@ -9,6 +9,7 @@ import androidx.room3.Query
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LoadType
 import java.time.Instant
+import java.time.LocalDate
 
 data class SessionExerciseWithName(
     @Embedded val target: SessionExerciseEntity,
@@ -16,6 +17,15 @@ data class SessionExerciseWithName(
     @ColumnInfo("equipment_group") val equipmentGroup: EquipmentGroup,
     @ColumnInfo("per_hand") val perHand: Boolean,
     @ColumnInfo("load_type") val loadType: LoadType,
+)
+
+data class FinishedWorkoutRow(
+    val id: String,
+    @ColumnInfo("routine_name") val routineName: String,
+    @ColumnInfo("local_date") val localDate: LocalDate,
+    @ColumnInfo("started_at") val startedAt: Instant,
+    @ColumnInfo("ended_at") val endedAt: Instant,
+    val sets: Int,
 )
 
 @Dao
@@ -46,6 +56,19 @@ interface WorkoutDao {
         """,
     )
     suspend fun lastFinished(routineId: String): WorkoutSessionEntity?
+
+    @Query(
+        """
+        SELECT id, routine_name, local_date, started_at, ended_at, (
+            SELECT COUNT(*) FROM set_entry
+            JOIN session_exercise ON session_exercise.id = set_entry.session_exercise_id
+            WHERE session_exercise.session_id = workout_session.id AND set_entry.type = 'WORKING'
+        ) AS sets
+        FROM workout_session WHERE ended_at IS NOT NULL
+        ORDER BY local_date DESC, started_at DESC
+        """,
+    )
+    suspend fun finished(): List<FinishedWorkoutRow>
 
     @Query(
         """
