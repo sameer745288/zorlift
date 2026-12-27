@@ -23,6 +23,7 @@ import io.github.sameer745288.zorlift.exercise.LibraryScreen
 import io.github.sameer745288.zorlift.history.HistoryScreen
 import io.github.sameer745288.zorlift.history.PastWorkoutScreen
 import io.github.sameer745288.zorlift.profile.ProfileScreen
+import io.github.sameer745288.zorlift.profile.RestoreScreen
 import io.github.sameer745288.zorlift.profile.SettingsScreen
 import io.github.sameer745288.zorlift.routine.RoutineScreen
 import io.github.sameer745288.zorlift.workout.FinishedScreen
@@ -51,7 +52,15 @@ data class PastWorkout(
 data object Profile : NavKey
 
 @Serializable
-data object Settings : NavKey
+data class Settings(
+    /** A backup to ask about, after another file could not be restored. */
+    val backup: String? = null,
+) : NavKey
+
+@Serializable
+data class Restore(
+    val backup: String,
+) : NavKey
 
 @Serializable
 data class ExerciseDemo(
@@ -107,7 +116,7 @@ private val NavKey.tab: Tab?
     get() =
         when (this) {
             WorkoutHome, Library, History -> Tab.WORKOUT
-            Profile, Settings -> Tab.PROFILE
+            Profile, is Settings -> Tab.PROFILE
             else -> null
         }
 
@@ -174,10 +183,25 @@ private fun Screens(
                     PastWorkoutScreen(id = key.id, onClose = { backStack.remove(key) })
                 }
                 entry<Profile> { key ->
-                    ProfileScreen(onSettings = { backStack.open(Settings, from = key) })
+                    ProfileScreen(onSettings = { backStack.open(Settings(), from = key) })
                 }
                 entry<Settings> { key ->
-                    SettingsScreen(onBack = { backStack.remove(key) })
+                    SettingsScreen(
+                        source = key.backup,
+                        onBack = { backStack.remove(key) },
+                        onRestore = { backup -> backStack.open(Restore(backup), from = key) },
+                    )
+                }
+                entry<Restore> { key ->
+                    RestoreScreen(
+                        source = key.backup,
+                        onClose = { backStack.remove(key) },
+                        onOtherFile = { backup ->
+                            backStack.removeAll { it is Restore || it is Settings }
+                            backStack.add(Settings(backup))
+                        },
+                        onDone = { backStack.removeAll { it != WorkoutHome } },
+                    )
                 }
                 entry<ExerciseDemo> { key ->
                     ExerciseScreen(exerciseId = key.exerciseId, onBack = { backStack.remove(key) })

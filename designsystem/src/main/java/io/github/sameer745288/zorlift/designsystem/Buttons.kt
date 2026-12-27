@@ -83,6 +83,23 @@ fun QuietButton(
     modifier = modifier,
 )
 
+/** The second choice on a coloured card. */
+@Composable
+fun CardButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) = PillButton(
+    text = text,
+    onClick = onClick,
+    fill = ZorliftTheme.colors.card,
+    textColor = ZorliftTheme.colors.ink,
+    minHeight = Sizes.button,
+    enabled = enabled,
+    modifier = modifier,
+)
+
 /** The last choice, without a shape around it. */
 @Composable
 fun PlainButton(

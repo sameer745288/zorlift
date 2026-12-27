@@ -319,14 +319,47 @@
     <string name="backup_now">Back up now</string>
     <string name="backup_saving">Saving…</string>
     <string name="backup_saved">Saved and checked, with %1$s.</string>
-    <string name="backup_saved_two">Saved and checked, with %1$s and %2$s.</string>
     <string name="backup_failed">No backup was saved. Choose another place or free some space, then try again.</string>
     <plurals name="backup_workouts">
         <item quantity="one">%1$d workout</item>
         <item quantity="other">%1$d workouts</item>
     </plurals>
+    <plurals name="backup_routines">
+        <item quantity="one">%1$d routine</item>
+        <item quantity="other">%1$d routines</item>
+    </plurals>
     <plurals name="backup_weigh_ins">
         <item quantity="one">%1$d weigh-in</item>
         <item quantity="other">%1$d weigh-ins</item>
     </plurals>
+    <string name="backup_nothing">no training in it</string>
+
+    <string name="restore">Restore</string>
+    <string name="replace_title">Replace what is on this phone?</string>
+    <!-- For example "This phone has 14 workouts. Your backup of 20 December has 38 workouts. Only the backup stays." -->
+    <string name="replace_text">This phone has %1$s. Your backup of %2$s has %3$s. Only the backup stays.</string>
+    <string name="replace_back_up_first">Back up this phone first</string>
+    <string name="replace_confirm">Replace</string>
+    <string name="restore_percent">%1$d%%</string>
+    <string name="restore_running">Bringing your data back</string>
+    <string name="restore_running_text">From your backup of %1$s. Please keep Zorlift open.</string>
+    <string name="restore_workouts">Workouts</string>
+    <string name="restore_routines">Routines</string>
+    <string name="restore_weigh_ins">Weigh-ins</string>
+    <string name="restore_count">%1$d of %2$d</string>
+    <string name="restore_done">Welcome back</string>
+    <string name="restore_done_text">Your whole backup is on this phone.</string>
+    <string name="restore_go_on">Go to your workouts</string>
+    <string name="restore_other_file">Choose another file</string>
+    <string name="restore_back">Back to settings</string>
+    <string name="restore_other">That file isn’t a Zorlift backup</string>
+    <string name="restore_other_text">Nothing on this phone was changed. Backup files end in .zorlift.</string>
+    <string name="restore_damaged">This backup is damaged</string>
+    <string name="restore_damaged_text">Nothing on this phone was changed. If you have another backup, try that one.</string>
+    <string name="restore_new">Update Zorlift to open this backup</string>
+    <string name="restore_new_text">A newer version of the app made it. Nothing on this phone was changed.</string>
+    <string name="restore_closed">That file can’t be opened</string>
+    <string name="restore_closed_text">Nothing on this phone was changed. Copy the file to this phone, then try again.</string>
+    <string name="restore_full">Your backup isn’t restored</string>
+    <string name="restore_full_text">Nothing on this phone was changed. It may be full. Free some space, then try again.</string>
 </resources>

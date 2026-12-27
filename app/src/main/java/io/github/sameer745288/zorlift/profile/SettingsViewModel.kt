@@ -6,15 +6,20 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.di.AppVersion
 import io.github.sameer745288.zorlift.domain.backup.BackupCounts
 import io.github.sameer745288.zorlift.domain.backup.BackupRepository
+import io.github.sameer745288.zorlift.domain.backup.OpenedBackup
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import javax.inject.Inject
@@ -37,6 +42,16 @@ data class SettingsState(
     val today: LocalDate,
     val progress: BackupProgress,
     val version: String,
+    /** Set while the user is asked whether a backup may replace what is here. */
+    val replace: Replace?,
+)
+
+data class Replace(
+    /** The backup file. */
+    val source: String,
+    val createdAt: LocalDate,
+    val inBackup: BackupCounts,
+    val onPhone: BackupCounts,
 )
 
 @HiltViewModel
@@ -48,16 +63,22 @@ class SettingsViewModel
         version: AppVersion,
     ) : ViewModel() {
         private val progress = MutableStateFlow<BackupProgress>(BackupProgress.None)
+        private val replace = MutableStateFlow<Replace?>(null)
+        private val restoreChannel = Channel<String>(Channel.BUFFERED)
+        private var isOpening = false
+
+        /** Files to restore now. There is nothing left to ask. */
+        val restores: Flow<String> = restoreChannel.receiveAsFlow()
 
         /** Null until the last backup has been read. */
         val state: StateFlow<SettingsState?> =
-            combine(backups.lastBackup, progress) { last, progress ->
-                val zone = ZoneId.systemDefault()
+            combine(backups.lastBackup, progress, replace) { last, progress, replace ->
                 SettingsState(
-                    lastBackup = last?.atZone(zone)?.toLocalDate(),
+                    lastBackup = last?.localDate(),
                     today = today(),
                     progress = progress,
                     version = version.name,
+                    replace = replace,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -79,5 +100,35 @@ class SettingsViewModel
             progress.value = BackupProgress.NotSaved
         }
 
-        private fun today() = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
+        /** Asks first, unless there is nothing to lose. A file that is no good explains itself on the next screen. */
+        fun chooseBackup(source: String) {
+            if (isOpening) return
+            isOpening = true
+            viewModelScope.launch {
+                val backup = backups.open(source)
+                val onPhone = backups.counts()
+                if (backup is OpenedBackup.Ready && !onPhone.isEmpty) {
+                    progress.value = BackupProgress.None
+                    replace.value = Replace(source, backup.createdAt.localDate(), backup.counts, onPhone)
+                } else {
+                    restoreChannel.send(source)
+                }
+                isOpening = false
+            }
+        }
+
+        fun replaceEverything() {
+            if (progress.value == BackupProgress.Saving) return
+            val source = replace.value?.source ?: return
+            replace.value = null
+            restoreChannel.trySend(source)
+        }
+
+        fun keepEverything() {
+            replace.value = null
+        }
+
+        private fun today() = clock.instant().localDate()
     }
+
+internal fun Instant.localDate(): LocalDate = atZone(ZoneId.systemDefault()).toLocalDate()

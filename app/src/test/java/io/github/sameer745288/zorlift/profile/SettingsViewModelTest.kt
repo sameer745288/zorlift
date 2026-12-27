@@ -58,4 +58,36 @@ class SettingsViewModelTest {
             runCurrent()
             assertEquals(BackupProgress.NotSaved, viewModel.state.value?.progress)
         }
+
+    @Test
+    fun `a restore asks first when there is something to lose`() =
+        runTest(dispatcher) {
+            backups.file = FakeBackupRepository.Backup
+            backups.onPhone = BackupCounts(routines = 1)
+            val viewModel = SettingsViewModel(backups, Clock.fixed(now, ZoneOffset.UTC), AppVersion("0.1.0"))
+            val restores = mutableListOf<String>()
+            backgroundScope.launch { viewModel.state.collect {} }
+            backgroundScope.launch { viewModel.restores.collect(restores::add) }
+
+            viewModel.chooseBackup("a")
+            runCurrent()
+            val question = checkNotNull(viewModel.state.value?.replace)
+            assertEquals(backups.onPhone, question.onPhone)
+            assertEquals(FakeBackupRepository.Backup.counts, question.inBackup)
+            viewModel.keepEverything()
+            runCurrent()
+            assertNull(viewModel.state.value?.replace)
+            assertEquals(emptyList<String>(), restores)
+
+            viewModel.chooseBackup("a")
+            runCurrent()
+            viewModel.replaceEverything()
+            runCurrent()
+            assertEquals(listOf("a"), restores)
+
+            backups.onPhone = BackupCounts()
+            viewModel.chooseBackup("b")
+            runCurrent()
+            assertEquals("Nothing to lose on a new phone", listOf("a", "b"), restores)
+        }
 }
