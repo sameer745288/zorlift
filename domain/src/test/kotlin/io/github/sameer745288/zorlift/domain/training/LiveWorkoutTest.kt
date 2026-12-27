@@ -12,11 +12,14 @@ class LiveWorkoutTest {
             id = "bench",
             exerciseId = "bench-press",
             name = "Bench press",
+            logType = LogType.WEIGHT_REPS,
             usesBarbell = true,
+            usesWeight = true,
             perHand = false,
             needsWeight = true,
             plannedSets = 4,
             repsMax = 8,
+            secondsTarget = null,
             restSeconds = 150,
             startWeightGrams = null,
             logged = emptyList(),
@@ -39,6 +42,14 @@ class LiveWorkoutTest {
         assertEquals(SetNumbers(40_000, 8), bench.copy(startWeightGrams = 40_000).nextNumbers())
         assertEquals(SetNumbers(20_000, 8), bench.nextNumbers())
         assertEquals(SetNumbers(0, 8), bench.copy(usesBarbell = false).nextNumbers())
+    }
+
+    @Test
+    fun `a timed set starts with the goal and not with the time before`() {
+        val held = LoggedSet(SetType.WORKING, weightGrams = null, reps = null, seconds = 43)
+        val plank = bench.copy(logType = LogType.TIME, usesWeight = false, repsMax = null, logged = listOf(held))
+        assertEquals(60, plank.copy(secondsTarget = 60).nextNumbers().seconds)
+        assertEquals(43, plank.nextNumbers().seconds)
     }
 
     @Test

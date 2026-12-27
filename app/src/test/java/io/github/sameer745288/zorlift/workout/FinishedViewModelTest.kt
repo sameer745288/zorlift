@@ -38,7 +38,7 @@ class FinishedViewModelTest {
             override fun withZone(zone: ZoneId) = this
         }
     private var summary: WorkoutSummary? =
-        WorkoutSummary(LocalDate.EPOCH, 58, 16, 6_390_000, emptyList(), emptyList(), null, null)
+        WorkoutSummary(LocalDate.EPOCH, 58, 16, 6_390_000, emptyList(), emptyList(), emptyList(), null, null)
     private var isFull = false
     private var saves = 0
 

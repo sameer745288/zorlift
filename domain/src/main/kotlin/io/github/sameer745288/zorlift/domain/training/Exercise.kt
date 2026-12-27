@@ -16,6 +16,7 @@ data class Exercise(
     val equipment: EquipmentGroup,
     val muscleGroup: MuscleGroup,
     val logType: LogType,
+    val loadType: LoadType,
     /** The most important muscle comes first. */
     val muscles: List<String>,
     /** A sentence such as "You need a barbell and a rack." */
@@ -25,6 +26,12 @@ data class Exercise(
     /** The animated figure. The user's own exercises have none. */
     val demoId: String?,
 )
+
+/** False for a push-up or a plank, where there is no weight to fill in. */
+fun usesWeight(
+    logType: LogType,
+    loadType: LoadType,
+): Boolean = logType == LogType.WEIGHT_REPS || loadType != LoadType.NONE
 
 data class ExerciseSection(
     val equipment: EquipmentGroup,

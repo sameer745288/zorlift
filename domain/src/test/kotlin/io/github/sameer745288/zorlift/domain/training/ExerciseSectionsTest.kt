@@ -39,5 +39,5 @@ class ExerciseSectionsTest {
         id: String,
         equipment: EquipmentGroup,
         muscle: MuscleGroup,
-    ) = Exercise(id, id, equipment, muscle, LogType.REPS, emptyList(), null, emptyList(), null, null)
+    ) = Exercise(id, id, equipment, muscle, LogType.REPS, LoadType.NONE, emptyList(), null, emptyList(), null, null)
 }

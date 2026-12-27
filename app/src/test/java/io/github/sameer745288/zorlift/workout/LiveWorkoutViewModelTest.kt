@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.domain.training.LiveExercise
 import io.github.sameer745288.zorlift.domain.training.LiveWorkout
 import io.github.sameer745288.zorlift.domain.training.LogResult
+import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
@@ -253,11 +254,14 @@ class LiveWorkoutViewModelTest {
                                 id = "bench",
                                 exerciseId = "bench-press",
                                 name = "Bench press",
+                                logType = LogType.WEIGHT_REPS,
                                 usesBarbell = true,
+                                usesWeight = true,
                                 perHand = false,
                                 needsWeight = true,
                                 plannedSets = 4,
                                 repsMax = 8,
+                                secondsTarget = null,
                                 restSeconds = 150,
                                 startWeightGrams = null,
                                 logged = emptyList(),

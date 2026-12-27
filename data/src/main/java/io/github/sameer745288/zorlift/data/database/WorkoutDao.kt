@@ -8,6 +8,7 @@ import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LoadType
+import io.github.sameer745288.zorlift.domain.training.LogType
 import java.time.Instant
 import java.time.LocalDate
 
@@ -16,6 +17,7 @@ data class SessionExerciseWithName(
     val name: String,
     @ColumnInfo("equipment_group") val equipmentGroup: EquipmentGroup,
     @ColumnInfo("per_hand") val perHand: Boolean,
+    @ColumnInfo("log_type") val logType: LogType,
     @ColumnInfo("load_type") val loadType: LoadType,
 )
 
@@ -72,7 +74,8 @@ interface WorkoutDao {
 
     @Query(
         """
-        SELECT session_exercise.*, exercise.name, exercise.equipment_group, exercise.per_hand, exercise.load_type
+        SELECT session_exercise.*, exercise.name, exercise.equipment_group, exercise.per_hand, exercise.log_type,
+            exercise.load_type
         FROM session_exercise JOIN exercise ON exercise.id = session_exercise.exercise_id
         WHERE session_id = :sessionId ORDER BY position
         """,

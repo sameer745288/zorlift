@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.Exercise
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
+import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 import io.github.sameer745288.zorlift.domain.training.Routine
@@ -176,6 +177,7 @@ class RoutineViewModelTest {
         equipment = equipment,
         muscleGroup = MuscleGroup.ARMS,
         logType = LogType.WEIGHT_REPS,
+        loadType = LoadType.EXTERNAL,
         muscles = emptyList(),
         needs = null,
         steps = emptyList(),

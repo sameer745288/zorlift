@@ -56,7 +56,7 @@ import io.github.sameer745288.zorlift.designsystem.TiltedDumbbell
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
-import io.github.sameer745288.zorlift.domain.training.ExerciseReps
+import io.github.sameer745288.zorlift.domain.training.ExerciseTotal
 import io.github.sameer745288.zorlift.domain.training.WorkoutSummary
 import java.text.NumberFormat
 import java.time.LocalDate
@@ -101,7 +101,13 @@ private fun Summary(
                     color = ZorliftTheme.colors.mut,
                 )
             }
-            if (summary.exercises.isNotEmpty()) RepsTable(summary)
+            val hasLast = summary.lastDate != null
+            if (summary.reps.isNotEmpty()) {
+                TotalsTable(stringResource(R.string.finished_reps), summary.reps, hasLast) { RepsRow(it, hasLast) }
+            }
+            if (summary.times.isNotEmpty()) {
+                TotalsTable(stringResource(R.string.finished_time), summary.times, hasLast) { TimeRow(it, hasLast) }
+            }
         }
     }
     Column(
@@ -192,38 +198,68 @@ private fun Total(
 }
 
 @Composable
-private fun RepsTable(summary: WorkoutSummary) =
-    Surface(
-        shape = RoundedCornerShape(Radius.cardLarge),
-        color = ZorliftTheme.colors.card,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        val hasLast = summary.lastDate != null
-        Column(Modifier.padding(start = Spacing.xl, end = Spacing.xl, top = 16.dp, bottom = 6.dp)) {
-            TableRow(Modifier.padding(bottom = Spacing.xs)) {
-                NameCell(stringResource(R.string.finished_reps), FontWeight.Medium)
-                NumberCell(stringResource(R.string.finished_today))
-                if (hasLast) NumberCell(stringResource(R.string.finished_last))
-            }
-            summary.exercises.forEach { exercise ->
-                HorizontalDivider(color = ZorliftTheme.colors.line)
-                ExerciseRow(exercise, hasLast)
-            }
+private fun TotalsTable(
+    title: String,
+    exercises: List<ExerciseTotal>,
+    hasLast: Boolean,
+    row: @Composable (ExerciseTotal) -> Unit,
+) = Surface(
+    shape = RoundedCornerShape(Radius.cardLarge),
+    color = ZorliftTheme.colors.card,
+    modifier = Modifier.fillMaxWidth(),
+) {
+    Column(Modifier.padding(start = Spacing.xl, end = Spacing.xl, top = 16.dp, bottom = 6.dp)) {
+        TableRow(Modifier.padding(bottom = Spacing.xs)) {
+            NameCell(title, FontWeight.Medium)
+            NumberCell(stringResource(R.string.finished_today))
+            if (hasLast) NumberCell(stringResource(R.string.finished_last))
+        }
+        exercises.forEach { exercise ->
+            HorizontalDivider(color = ZorliftTheme.colors.line)
+            row(exercise)
         }
     }
+}
 
 @Composable
-private fun ExerciseRow(
-    exercise: ExerciseReps,
+private fun RepsRow(
+    exercise: ExerciseTotal,
     hasLast: Boolean,
+) = ExerciseRow(
+    exercise = exercise,
+    hasLast = hasLast,
+    today = pluralStringResource(R.plurals.finished_spoken_reps, exercise.today, exercise.name, exercise.today),
+    last = exercise.last?.toString(),
+    show = Int::toString,
+)
+
+@Composable
+private fun TimeRow(
+    exercise: ExerciseTotal,
+    hasLast: Boolean,
+) = ExerciseRow(
+    exercise = exercise,
+    hasLast = hasLast,
+    today = stringResource(R.string.finished_spoken_time, exercise.name, spokenDuration(exercise.today)),
+    last = exercise.last?.let { spokenDuration(it) },
+    show = ::clock,
+)
+
+/** [today] and [last] are for a screen reader. */
+@Composable
+private fun ExerciseRow(
+    exercise: ExerciseTotal,
+    hasLast: Boolean,
+    today: String,
+    last: String?,
+    show: (Int) -> String,
 ) {
-    val last = exercise.lastReps
-    val today = pluralStringResource(R.plurals.finished_spoken_reps, exercise.reps, exercise.name, exercise.reps)
     val spoken = if (last == null) today else stringResource(R.string.finished_spoken_last, today, last)
+    val isMore = exercise.last?.let { exercise.today > it } ?: false
     TableRow(Modifier.padding(vertical = 11.dp).semantics { contentDescription = spoken }) {
         NameCell(exercise.name, FontWeight.SemiBold)
-        NumberCell(exercise.reps.toString(), isBold = last != null && exercise.reps > last)
-        if (hasLast) NumberCell(last?.toString() ?: stringResource(R.string.table_nothing))
+        NumberCell(show(exercise.today), isBold = isMore)
+        if (hasLast) NumberCell(exercise.last?.let(show) ?: stringResource(R.string.table_nothing))
     }
 }
 

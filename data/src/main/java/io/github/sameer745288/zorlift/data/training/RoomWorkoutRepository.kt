@@ -21,6 +21,7 @@ import io.github.sameer745288.zorlift.domain.training.WorkoutRecord
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import io.github.sameer745288.zorlift.domain.training.WorkoutSummary
 import io.github.sameer745288.zorlift.domain.training.summary
+import io.github.sameer745288.zorlift.domain.training.usesWeight
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -88,7 +89,7 @@ class RoomWorkoutRepository(
                         type = set.type,
                         weightGrams = set.weightGrams,
                         reps = set.reps,
-                        seconds = null,
+                        seconds = set.seconds,
                         repsLeft = set.repsLeft,
                         bodyweightGrams = workouts.latestBodyweight(),
                         confirmedAt = now,
@@ -178,11 +179,14 @@ private fun SessionExerciseWithName.toLive(
     id = target.id,
     exerciseId = target.exerciseId,
     name = name,
+    logType = logType,
     usesBarbell = equipmentGroup == EquipmentGroup.BARBELL,
+    usesWeight = usesWeight(logType, loadType),
     perHand = perHand,
     needsWeight = loadType == LoadType.EXTERNAL,
     plannedSets = target.sets,
     repsMax = target.repsMax,
+    secondsTarget = target.secondsTarget,
     restSeconds = target.restSeconds,
     startWeightGrams = target.startWeightGrams,
     logged = logged.map { it.toLogged() },
@@ -193,9 +197,10 @@ private fun SessionExerciseWithName.toRecord(sets: List<SetEntryEntity>) =
     RecordedExercise(
         exerciseId = target.exerciseId,
         name = name,
+        logType = logType,
         loadType = loadType,
         perHand = perHand,
-        sets = sets.map { RecordedSet(it.type, it.weightGrams, it.reps, it.bodyweightGrams) },
+        sets = sets.map { RecordedSet(it.type, it.weightGrams, it.reps, it.bodyweightGrams, it.seconds) },
     )
 
-private fun SetEntryEntity.toLogged() = LoggedSet(type, weightGrams, reps, repsLeft)
+private fun SetEntryEntity.toLogged() = LoggedSet(type, weightGrams, reps, repsLeft, seconds)

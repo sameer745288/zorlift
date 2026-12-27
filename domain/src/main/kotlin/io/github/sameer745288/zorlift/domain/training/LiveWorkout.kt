@@ -12,6 +12,8 @@ data class LoggedSet(
     val reps: Int?,
     /** 0 to 3, where 3 means three or more. Null when the user did not say. */
     val repsLeft: Int? = null,
+    /** Only for exercises that are logged by time. */
+    val seconds: Int? = null,
 )
 
 data class LiveExercise(
@@ -19,13 +21,16 @@ data class LiveExercise(
     /** The exercise in the library, for its demo. */
     val exerciseId: String,
     val name: String,
+    val logType: LogType,
     val usesBarbell: Boolean,
+    val usesWeight: Boolean,
     /** The weight is for one hand. */
     val perHand: Boolean,
     /** A set without a weight means nothing, unlike a pull-up with nothing added. */
     val needsWeight: Boolean,
     val plannedSets: Int,
     val repsMax: Int?,
+    val secondsTarget: Int?,
     val restSeconds: Int,
     val startWeightGrams: Int?,
     val logged: List<LoggedSet>,
@@ -57,6 +62,7 @@ data class LiveWorkout(
 data class SetNumbers(
     val weightGrams: Int,
     val reps: Int,
+    val seconds: Int = DEFAULT_SECONDS,
 )
 
 const val STANDARD_BAR_GRAMS = 20_000
@@ -67,6 +73,8 @@ fun LiveExercise.nextNumbers(): SetNumbers {
     return SetNumbers(
         weightGrams = before?.weightGrams ?: startWeightGrams ?: if (usesBarbell) STANDARD_BAR_GRAMS else 0,
         reps = before?.reps ?: repsMax ?: 0,
+        // The goal, and not the time of the set before, which is rarely a round number.
+        seconds = secondsTarget ?: before?.seconds ?: DEFAULT_SECONDS,
     )
 }
 

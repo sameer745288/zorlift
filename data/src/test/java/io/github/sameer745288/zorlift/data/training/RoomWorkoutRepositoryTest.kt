@@ -10,9 +10,11 @@ import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.PushA
 import io.github.sameer745288.zorlift.data.database.PushABench
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
-import io.github.sameer745288.zorlift.domain.training.ExerciseReps
+import io.github.sameer745288.zorlift.domain.training.ExerciseTotal
 import io.github.sameer745288.zorlift.domain.training.LiveExercise
+import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogResult
+import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.SetType
 import kotlinx.coroutines.async
@@ -93,6 +95,21 @@ class RoomWorkoutRepositoryTest {
         }
 
     @Test
+    fun `a timed set keeps its seconds and has no reps`() =
+        runTest {
+            db.exercises().insert(BenchPress.copy(logType = LogType.TIME, loadType = LoadType.NONE))
+            db.routines().insert(PushA)
+            db.routines().insert(PushABench.copy(repsMin = null, repsMax = null, secondsTarget = 60))
+            repository.start(PushA.id)
+            assertEquals(60, bench().secondsTarget)
+            assertEquals(false, bench().usesWeight)
+
+            val held = LoggedSet(SetType.WORKING, weightGrams = null, reps = null, seconds = 64)
+            repository.log(bench().id, position = 0, held, restSeconds = null)
+            assertEquals(listOf(held), bench().logged)
+        }
+
+    @Test
     fun `last time is the latest finished workout, without warm-ups`() =
         runTest {
             startPushA()
@@ -140,7 +157,7 @@ class RoomWorkoutRepositoryTest {
             repository.log(bench().id, position = 0, set.copy(reps = 10), restSeconds = null)
             val open = repository.live.first()
             val summary = checkNotNull(repository.summary())
-            assertEquals(listOf(ExerciseReps("Bench press", reps = 10, lastReps = 8)), summary.exercises)
+            assertEquals(listOf(ExerciseTotal("Bench press", today = 10, last = 8)), summary.reps)
             assertEquals(2, summary.moreReps)
             assertEquals(725_000L, summary.volumeGrams)
             assertEquals(open, repository.live.first())

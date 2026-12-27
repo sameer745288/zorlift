@@ -19,15 +19,21 @@ data class RoutineExercise(
     val id: String,
     val exerciseId: String,
     val name: String,
+    val logType: LogType,
     val usesBarbell: Boolean,
+    val usesWeight: Boolean,
     val targets: Targets = Targets(),
 ) : Serializable
+
+const val DEFAULT_SECONDS = 30
 
 /** One set of targets for all sets of an exercise. Every change stays inside the limits. */
 data class Targets(
     val sets: Int = 3,
     val repsMin: Int = 8,
     val repsMax: Int = 12,
+    /** Used instead of the reps when an exercise is logged by time. */
+    val seconds: Int = DEFAULT_SECONDS,
     val restSeconds: Int = 90,
     /** Null while the user has not said. */
     val startWeightGrams: Int? = null,
@@ -36,7 +42,9 @@ data class Targets(
 
     fun withRepsMin(value: Int) = copy(repsMin = value.coerceIn(1, repsMax))
 
-    fun withRepsMax(value: Int) = copy(repsMax = value.coerceIn(repsMin, 30))
+    fun withRepsMax(value: Int) = copy(repsMax = value.coerceIn(repsMin, 100))
+
+    fun withSeconds(value: Int) = copy(seconds = value.coerceIn(5, 600))
 
     fun withRest(seconds: Int) = copy(restSeconds = seconds.coerceIn(0, 600))
 

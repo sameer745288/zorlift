@@ -14,6 +14,7 @@ import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.Targets
 import io.github.sameer745288.zorlift.domain.training.moved
+import io.github.sameer745288.zorlift.domain.training.usesWeight
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
@@ -99,7 +100,14 @@ class RoutineViewModel
                 val all = exercises.all.first().associateBy { it.id }
                 val new =
                     exerciseIds.mapNotNull(all::get).map {
-                        RoutineExercise(newId(), it.id, it.name, usesBarbell = it.equipment == EquipmentGroup.BARBELL)
+                        RoutineExercise(
+                            id = newId(),
+                            exerciseId = it.id,
+                            name = it.name,
+                            logType = it.logType,
+                            usesBarbell = it.equipment == EquipmentGroup.BARBELL,
+                            usesWeight = usesWeight(it.logType, it.loadType),
+                        )
                     }
                 edit { it.copy(exercises = it.exercises + new) }
                 open(RoutineEditorState.Page.Overview)

@@ -11,11 +11,13 @@ import io.github.sameer745288.zorlift.data.database.RoutineSummaryRow
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LastDone
+import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.domain.training.Targets
+import io.github.sameer745288.zorlift.domain.training.usesWeight
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -97,12 +99,15 @@ private fun RoutineExerciseWithName.toExercise(): RoutineExercise {
         id = target.id,
         exerciseId = target.exerciseId,
         name = name,
+        logType = logType,
         usesBarbell = equipmentGroup == EquipmentGroup.BARBELL,
+        usesWeight = usesWeight(logType, loadType),
         targets =
             Targets(
                 sets = target.sets,
                 repsMin = target.repsMin ?: usual.repsMin,
                 repsMax = target.repsMax ?: usual.repsMax,
+                seconds = target.secondsTarget ?: usual.seconds,
                 restSeconds = target.restSeconds,
                 startWeightGrams = target.startWeightGrams,
             ),
@@ -121,9 +126,9 @@ private fun RoutineExercise.toEntity(
     exerciseId = exerciseId,
     position = position,
     sets = targets.sets,
-    repsMin = targets.repsMin,
-    repsMax = targets.repsMax,
-    secondsTarget = old?.secondsTarget,
+    repsMin = targets.repsMin.takeIf { logType != LogType.TIME },
+    repsMax = targets.repsMax.takeIf { logType != LogType.TIME },
+    secondsTarget = targets.seconds.takeIf { logType == LogType.TIME },
     restSeconds = targets.restSeconds,
     startWeightGrams = targets.startWeightGrams,
     supersetGroup = old?.supersetGroup,

@@ -16,6 +16,7 @@ data class WorkoutRecord(
 data class RecordedExercise(
     val exerciseId: String,
     val name: String,
+    val logType: LogType,
     val loadType: LoadType,
     /** The weight is for one hand, so it counts twice. */
     val perHand: Boolean,
@@ -27,6 +28,7 @@ data class RecordedSet(
     val weightGrams: Int?,
     val reps: Int?,
     val bodyweightGrams: Int?,
+    val seconds: Int? = null,
 )
 
 data class WorkoutSummary(
@@ -36,24 +38,27 @@ data class WorkoutSummary(
     val volumeGrams: Long,
     /** Names of exercises that [volumeGrams] leaves out, because a weight is not known. */
     val withoutVolume: List<String>,
-    val exercises: List<ExerciseReps>,
+    val reps: List<ExerciseTotal>,
+    /** Exercises that are logged by time, in seconds. */
+    val times: List<ExerciseTotal>,
     /** When this routine was done before. Null the first time. */
     val lastDate: LocalDate?,
     /** Null when it was not more than last time. Fewer reps are never pointed out. */
     val moreReps: Int?,
 )
 
-data class ExerciseReps(
+/** All working sets of one exercise together. */
+data class ExerciseTotal(
     val name: String,
-    val reps: Int,
+    val today: Int,
     /** Null when this exercise was not part of the last workout. */
-    val lastReps: Int?,
+    val last: Int?,
 )
 
 /** Compares with [last], the workout before this one with the same routine. */
 fun WorkoutRecord.summary(last: WorkoutRecord?): WorkoutSummary {
-    val reps = repsByExercise()
-    val lastReps = last?.repsByExercise().orEmpty()
+    val reps = totals(last, isTimed = false)
+    val lastReps = last?.totals(last = null, isTimed = false).orEmpty()
     val volumes = exercises.filter { it.sets.isNotEmpty() }.map { it.name to it.volumeGrams() }
     return WorkoutSummary(
         date = date,
@@ -61,12 +66,10 @@ fun WorkoutRecord.summary(last: WorkoutRecord?): WorkoutSummary {
         sets = exercises.sumOf { exercise -> exercise.sets.count { it.type == SetType.WORKING } },
         volumeGrams = volumes.sumOf { (_, volume) -> volume ?: 0 },
         withoutVolume = volumes.filter { (_, volume) -> volume == null }.map { (name, _) -> name }.distinct(),
-        exercises =
-            reps.map { (id, count) ->
-                ExerciseReps(exercises.first { it.exerciseId == id }.name, count, lastReps[id])
-            },
+        reps = reps,
+        times = totals(last, isTimed = true),
         lastDate = last?.date,
-        moreReps = (reps.values.sum() - lastReps.values.sum()).takeIf { last != null && it > 0 },
+        moreReps = (reps.sumOf { it.today } - lastReps.sumOf { it.today }).takeIf { last != null && it > 0 },
     )
 }
 
@@ -79,20 +82,33 @@ fun minutesBetween(
     end: Instant,
 ): Int = ((Duration.between(start, end).seconds + 30) / 60).toInt().coerceAtLeast(1)
 
-/** Only working sets, and only exercises that have one. */
-private fun WorkoutRecord.repsByExercise(): Map<String, Int> =
+private fun WorkoutRecord.totals(
+    last: WorkoutRecord?,
+    isTimed: Boolean,
+): List<ExerciseTotal> {
+    val before = last?.totalsById(isTimed).orEmpty()
+    return totalsById(isTimed).map { (id, total) ->
+        ExerciseTotal(exercises.first { it.exerciseId == id }.name, total, before[id])
+    }
+}
+
+/** Reps or seconds of the working sets. Exercises without one are left out. */
+private fun WorkoutRecord.totalsById(isTimed: Boolean): Map<String, Int> =
     exercises
+        .filter { (it.logType == LogType.TIME) == isTimed }
         .flatMap { exercise ->
-            exercise.sets.filter { it.type == SetType.WORKING }.map { exercise.exerciseId to (it.reps ?: 0) }
+            exercise.sets
+                .filter { it.type == SetType.WORKING }
+                .map { exercise.exerciseId to ((if (isTimed) it.seconds else it.reps) ?: 0) }
         }.groupBy({ it.first }, { it.second })
-        .mapValues { (_, reps) -> reps.sum() }
+        .mapValues { (_, values) -> values.sum() }
 
 /**
  * Weight times reps, without warm-ups. Null when a weight is not known, because a guess would be wrong.
- * An exercise that has no weight at all, such as a push-up, has a volume of zero.
+ * Exercises that are logged by time or by reps only have no volume.
  */
 fun RecordedExercise.volumeGrams(): Long? {
-    if (loadType == LoadType.NONE) return 0
+    if (logType != LogType.WEIGHT_REPS || loadType == LoadType.NONE) return 0
     return sets
         .filter { it.type != SetType.WARMUP }
         .map { set ->

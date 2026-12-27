@@ -61,6 +61,7 @@ private fun ExerciseEntity.toExercise(muscles: List<ExerciseMuscleEntity>) =
         equipment = equipmentGroup,
         muscleGroup = muscleGroup,
         logType = logType,
+        loadType = loadType,
         muscles = muscles.map { it.muscle },
         needs = needsText,
         steps = steps.lines().filter { it.isNotBlank() },

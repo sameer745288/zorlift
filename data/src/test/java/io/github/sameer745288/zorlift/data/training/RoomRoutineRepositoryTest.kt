@@ -14,6 +14,8 @@ import io.github.sameer745288.zorlift.data.database.WorkoutBench
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.database.logFirstSet
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
+import io.github.sameer745288.zorlift.domain.training.LoadType
+import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.Targets
@@ -46,10 +48,19 @@ class RoomRoutineRepositoryTest {
                         "1",
                         BenchPress.id,
                         BenchPress.name,
+                        LogType.WEIGHT_REPS,
                         usesBarbell = true,
-                        Targets(4, 6, 8, 150, 72_500),
+                        usesWeight = true,
+                        Targets(sets = 4, repsMin = 6, repsMax = 8, restSeconds = 150, startWeightGrams = 72_500),
                     ),
-                    RoutineExercise("2", curl.id, curl.name, usesBarbell = false),
+                    RoutineExercise(
+                        "2",
+                        curl.id,
+                        curl.name,
+                        LogType.WEIGHT_REPS,
+                        usesBarbell = false,
+                        usesWeight = true,
+                    ),
                 ),
         )
 
@@ -70,6 +81,22 @@ class RoomRoutineRepositoryTest {
             val shorter = changed.copy(exercises = changed.exercises.take(1))
             assertTrue(repository.save(shorter))
             assertEquals(shorter, repository.byId(pull.id))
+        }
+
+    @Test
+    fun `a timed exercise keeps its time and stores no reps`() =
+        runTest {
+            db.exercises().insert(BenchPress.copy(logType = LogType.TIME, loadType = LoadType.NONE))
+            val plank =
+                pull.exercises.first().copy(
+                    logType = LogType.TIME,
+                    usesWeight = false,
+                    targets = Targets(seconds = 60),
+                )
+            repository.save(pull.copy(exercises = listOf(plank)))
+            assertEquals(listOf(plank), repository.byId(pull.id)?.exercises)
+            val saved = db.routines().exercises(pull.id).single()
+            assertEquals(listOf(null, null, 60), listOf(saved.repsMin, saved.repsMax, saved.secondsTarget))
         }
 
     @Test

@@ -7,6 +7,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.Exercise
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
+import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 import kotlinx.coroutines.Dispatchers
@@ -100,5 +101,17 @@ class LibraryViewModelTest {
         id: String,
         equipment: EquipmentGroup,
         muscle: MuscleGroup,
-    ) = Exercise(id, id, equipment, muscle, LogType.WEIGHT_REPS, emptyList(), null, emptyList(), null, null)
+    ) = Exercise(
+        id,
+        id,
+        equipment,
+        muscle,
+        LogType.WEIGHT_REPS,
+        LoadType.EXTERNAL,
+        emptyList(),
+        null,
+        emptyList(),
+        null,
+        null,
+    )
 }
