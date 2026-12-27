@@ -43,6 +43,15 @@ internal interface EveryRowDao {
     @Query("SELECT * FROM body_measurement")
     suspend fun measurements(): List<BodyMeasurementEntity>
 
+    @Query("SELECT * FROM `plan`")
+    suspend fun plans(): List<PlanEntity>
+
+    @Query("SELECT * FROM plan_day")
+    suspend fun planDays(): List<PlanDayEntity>
+
+    @Query("SELECT * FROM plan_change")
+    suspend fun planChanges(): List<PlanChangeEntity>
+
     /** Counted the same way as in a backup. */
     @Query(
         """

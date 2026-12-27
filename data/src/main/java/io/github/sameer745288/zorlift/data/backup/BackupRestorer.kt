@@ -8,6 +8,7 @@ import androidx.room3.executeSQL
 import androidx.room3.useReaderConnection
 import androidx.room3.useWriterConnection
 import io.github.sameer745288.zorlift.data.database.EveryRowDao
+import io.github.sameer745288.zorlift.data.database.PlanAction
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.domain.backup.RestoreResult
 import kotlinx.coroutines.NonCancellable
@@ -119,6 +120,9 @@ private val ReadTable: Map<String, suspend (EveryRowDao) -> Unit> =
         "exercise_muscle" to { it.exerciseMuscles() },
         "exercise_need" to { it.exerciseNeeds() },
         "owned_equipment" to { it.ownedEquipment() },
+        "plan" to { it.plans() },
+        "plan_change" to { it.planChanges() },
+        "plan_day" to { it.planDays() },
         "routine" to { it.routines() },
         "routine_exercise" to { it.routineExercises() },
         "session_exercise" to { it.sessionExercises() },
@@ -136,5 +140,8 @@ private suspend fun EveryRowDao.makesSense(): Boolean {
     val targets =
         routineExercises().all { it.sets >= 0 && it.restSeconds >= 0 } &&
             sessionExercises().all { it.sets >= 0 && it.restSeconds >= 0 }
-    return sets && targets && measurements().all { it.value >= 0 }
+    val plans =
+        plans().all { it.weeks == null || it.weeks > 0 } &&
+            planChanges().all { (it.action == PlanAction.MOVED) == (it.newDate != null) }
+    return sets && targets && plans && measurements().all { it.value >= 0 }
 }

@@ -25,6 +25,7 @@ data class SessionExerciseWithName(
 
 data class FinishedWorkoutRow(
     val id: String,
+    @ColumnInfo("routine_id") val routineId: String?,
     @ColumnInfo("routine_name") val routineName: String,
     @ColumnInfo("local_date") val localDate: LocalDate,
     @ColumnInfo("started_at") val startedAt: Instant,
@@ -94,7 +95,7 @@ interface WorkoutDao {
 
     @Query(
         """
-        SELECT id, routine_name, local_date, started_at, ended_at, (
+        SELECT id, routine_id, routine_name, local_date, started_at, ended_at, (
             SELECT COUNT(*) FROM set_entry
             JOIN session_exercise ON session_exercise.id = set_entry.session_exercise_id
             WHERE session_exercise.session_id = workout_session.id AND set_entry.type = 'WORKING'

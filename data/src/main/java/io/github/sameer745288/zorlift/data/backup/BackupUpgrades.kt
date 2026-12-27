@@ -32,6 +32,7 @@ internal val Upgrades: Map<Int, (BackupTables) -> BackupTables> =
                     .withColumns("exercise", "needs_text" to JsonNull, "position" to JsonPrimitive(0))
                     .withColumns("exercise_muscle", "position" to JsonPrimitive(0))
             },
+        3 to { tables -> tables + listOf("plan", "plan_day", "plan_change").associateWith { emptyList() } },
     )
 
 private fun BackupTables.withColumns(

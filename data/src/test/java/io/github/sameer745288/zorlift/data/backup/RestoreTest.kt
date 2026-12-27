@@ -7,8 +7,12 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.data.database.BenchPress
 import io.github.sameer745288.zorlift.data.database.FirstSet
+import io.github.sameer745288.zorlift.data.database.MondayPush
+import io.github.sameer745288.zorlift.data.database.MovedPush
 import io.github.sameer745288.zorlift.data.database.Now
+import io.github.sameer745288.zorlift.data.database.PushPlan
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.data.database.insertPlan
 import io.github.sameer745288.zorlift.data.database.logFirstSet
 import io.github.sameer745288.zorlift.domain.backup.RestoreResult
 import kotlinx.coroutines.test.runTest
@@ -115,6 +119,48 @@ class RestoreTest {
         }
 
     @Test
+    fun `a backup from version 3 has no plan yet`() =
+        runTest {
+            db.logFirstSet()
+            val now = backup()
+            val tables = now.tables - setOf("plan", "plan_day", "plan_change")
+            val old = now.copy(manifest = now.manifest.copy(databaseVersion = 3), tables = tables)
+            db.insertPlan()
+
+            assertEquals(RestoreResult.Done, restorer.restore(old))
+            assertEquals(now.tables, backup().tables)
+        }
+
+    @Test
+    fun `a plan comes back with its days and changes`() =
+        runTest {
+            db.logFirstSet()
+            db.insertPlan()
+            val saved = backup()
+            db.deleteEverything()
+
+            assertEquals(RestoreResult.Done, restorer.restore(saved))
+            assertEquals(listOf(PushPlan), db.everyRow().plans())
+            assertEquals(listOf(MondayPush), db.everyRow().planDays())
+            assertEquals(listOf(MovedPush), db.everyRow().planChanges())
+        }
+
+    @Test
+    fun `a moved workout without its new day is refused`() =
+        refuses { tables ->
+            val change =
+                mapOf(
+                    "id" to JsonPrimitive("change"),
+                    "plan_id" to JsonPrimitive("plan"),
+                    "original_date" to JsonPrimitive("2026-12-21"),
+                    "action" to JsonPrimitive("MOVED"),
+                    "new_date" to JsonNull,
+                    "updated_at" to JsonPrimitive(0),
+                )
+            tables + ("plan_change" to listOf(JsonObject(change)))
+        }
+
+    @Test
     fun `every older version can be upgraded`() {
         assertEquals((1 until ZorliftDatabase.VERSION).toSet(), Upgrades.keys)
     }
@@ -151,6 +197,7 @@ class RestoreTest {
     private fun refuses(damage: (BackupTables) -> BackupTables) =
         runTest {
             db.logFirstSet()
+            db.insertPlan()
             val before = backup()
 
             assertEquals(RestoreResult.Damaged, restorer.restore(before.copy(tables = damage(before.tables))))

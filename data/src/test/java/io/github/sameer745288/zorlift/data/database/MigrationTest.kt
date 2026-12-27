@@ -123,4 +123,37 @@ class MigrationTest {
                 db.close()
             }
         }
+
+    @Test
+    fun `3 to 4 keeps routines and workouts, and a plan can use them`() =
+        runTest {
+            val now = Now.toEpochMilli()
+            helper.createDatabase(3).apply {
+                execSQL(
+                    """
+                    INSERT INTO routine (id, name, position, created_at, updated_at)
+                    VALUES ('push-a', 'Push A', 0, $now, $now)
+                    """,
+                )
+                execSQL(
+                    """
+                    INSERT INTO workout_session (id, routine_id, routine_name, started_at, local_date, updated_at)
+                    VALUES ('workout', 'push-a', 'Push A', $now, '2026-12-26', $now)
+                    """,
+                )
+                close()
+            }
+
+            helper.runMigrationsAndValidate(version = 4, migrations = emptyList()).close()
+
+            val db = ZorliftDatabase.open(context)
+            try {
+                assertEquals(PushA, db.routines().byId(PushA.id))
+                assertEquals(Workout, db.workouts().session(Workout.id))
+                db.insertPlan()
+                assertEquals(listOf(MondayPush), db.everyRow().planDays())
+            } finally {
+                db.close()
+            }
+        }
 }

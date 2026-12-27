@@ -61,8 +61,11 @@ class RoomHistoryRepositoryTest {
 
             val (second, first) = history.workouts.first()
             val day = LocalDate.ofInstant(Now, ZoneOffset.UTC)
-            assertEquals(FinishedWorkout(first.id, PushA.name, day, minutes = 49, sets = 2), first)
-            assertEquals(FinishedWorkout(second.id, PushA.name, day.plusDays(2), minutes = 30, sets = 1), second)
+            assertEquals(FinishedWorkout(first.id, PushA.name, day, minutes = 49, sets = 2, PushA.id), first)
+            assertEquals(
+                FinishedWorkout(second.id, PushA.name, day.plusDays(2), minutes = 30, sets = 1, PushA.id),
+                second,
+            )
         }
 
     @Test

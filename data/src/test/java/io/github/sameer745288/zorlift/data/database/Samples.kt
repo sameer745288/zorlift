@@ -5,6 +5,7 @@ import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 import io.github.sameer745288.zorlift.domain.training.SetType
+import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 
@@ -104,3 +105,34 @@ internal val FirstSet =
         confirmedAt = Now,
         updatedAt = Now,
     )
+
+internal val PushPlan =
+    PlanEntity(
+        id = "plan",
+        name = "Push only",
+        startDate = LocalDate.parse("2026-12-21"),
+        weeks = 8,
+        isActive = true,
+        archivedAt = null,
+        createdAt = Now,
+        updatedAt = Now,
+    )
+
+internal val MondayPush = PlanDayEntity(PushPlan.id, DayOfWeek.MONDAY, PushA.id)
+
+internal val MovedPush =
+    PlanChangeEntity(
+        id = "change",
+        planId = PushPlan.id,
+        originalDate = LocalDate.parse("2026-12-21"),
+        action = PlanAction.MOVED,
+        newDate = LocalDate.parse("2026-12-23"),
+        updatedAt = Now,
+    )
+
+/** Needs [PushA]. */
+internal suspend fun ZorliftDatabase.insertPlan() {
+    plans().save(PushPlan)
+    plans().insert(listOf(MondayPush))
+    plans().save(MovedPush)
+}

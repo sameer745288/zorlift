@@ -11,6 +11,7 @@ import io.github.sameer745288.zorlift.data.backup.FileBackupRepository
 import io.github.sameer745288.zorlift.data.backup.FileExportRepository
 import io.github.sameer745288.zorlift.data.body.RoomBodyRepository
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.data.planning.RoomPlanRepository
 import io.github.sameer745288.zorlift.data.settings.DataStoreSettingsRepository
 import io.github.sameer745288.zorlift.data.training.RoomEquipmentRepository
 import io.github.sameer745288.zorlift.data.training.RoomExerciseRepository
@@ -20,6 +21,7 @@ import io.github.sameer745288.zorlift.data.training.RoomWorkoutRepository
 import io.github.sameer745288.zorlift.domain.backup.BackupRepository
 import io.github.sameer745288.zorlift.domain.backup.ExportRepository
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
+import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.EquipmentRepository
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
@@ -100,6 +102,13 @@ object DataModule {
         database: ZorliftDatabase,
         clock: Clock,
     ): HistoryRepository = RoomHistoryRepository(database, clock)
+
+    @Provides
+    @Singleton
+    fun plans(
+        database: ZorliftDatabase,
+        clock: Clock,
+    ): PlanRepository = RoomPlanRepository(database, clock)
 
     @Provides
     @Singleton

@@ -69,6 +69,7 @@ class RoomHistoryRepository(
                     date = session.localDate,
                     minutes = minutesBetween(session.startedAt, end),
                     sets = exercises.sumOf { exercise -> exercise.sets.count { it.number != null } },
+                    routineId = session.routineId,
                 ),
             exercises = exercises,
         )
@@ -161,6 +162,7 @@ private fun FinishedWorkoutRow.toWorkout() =
         date = localDate,
         minutes = minutesBetween(startedAt, endedAt),
         sets = sets,
+        routineId = routineId,
     )
 
 private fun SessionExerciseWithName.toPast(sets: List<SetEntryEntity>): PastExercise {
