@@ -109,6 +109,10 @@ class MainActivityTest {
         Thread.sleep(DOUBLE_TAP_MS)
         tap("Save workout")
         waitFor("Last done today")
+
+        tap("History")
+        waitFor("This week")
+        waitFor("1 min, 1 set")
     }
 
     private fun tap(text: String) {

@@ -11,6 +11,7 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.sameer745288.zorlift.exercise.ExerciseScreen
 import io.github.sameer745288.zorlift.exercise.LibraryScreen
+import io.github.sameer745288.zorlift.history.HistoryScreen
 import io.github.sameer745288.zorlift.routine.RoutineScreen
 import io.github.sameer745288.zorlift.workout.FinishedScreen
 import io.github.sameer745288.zorlift.workout.LiveWorkoutScreen
@@ -23,6 +24,9 @@ data object WorkoutHome : NavKey
 
 @Serializable
 data object Library : NavKey
+
+@Serializable
+data object History : NavKey
 
 @Serializable
 data class ExerciseDemo(
@@ -68,6 +72,7 @@ fun ZorliftNavigation(modifier: Modifier = Modifier) {
                         onNewRoutine = { backStack.open(EditRoutine(routineId = null), from = key) },
                         onRoutine = { id -> backStack.open(EditRoutine(id), from = key) },
                         onExercises = { backStack.open(Library, from = key) },
+                        onHistory = { backStack.open(History, from = key) },
                     )
                 }
                 entry<Library> { key ->
@@ -75,6 +80,9 @@ fun ZorliftNavigation(modifier: Modifier = Modifier) {
                         onBack = { backStack.remove(key) },
                         onExercise = { id -> backStack.open(ExerciseDemo(id), from = key) },
                     )
+                }
+                entry<History> { key ->
+                    HistoryScreen(onBack = { backStack.remove(key) })
                 }
                 entry<ExerciseDemo> { key ->
                     ExerciseScreen(exerciseId = key.exerciseId, onBack = { backStack.remove(key) })

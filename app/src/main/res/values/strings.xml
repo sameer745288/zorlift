@@ -134,6 +134,22 @@
     <string name="open_menu_for">Move %1$s</string>
     <string name="open_menu_move_remove">Move or remove %1$s</string>
 
+    <string name="history_title">History</string>
+    <string name="history_this_week">This week</string>
+    <plurals name="history_this_month">
+        <item quantity="one">%1$d workout in %2$s</item>
+        <item quantity="other">%1$d workouts in %2$s</item>
+    </plurals>
+    <string name="history_none_this_month">No workouts in %1$s yet</string>
+    <plurals name="history_done">
+        <item quantity="one">%1$d done</item>
+        <item quantity="other">%1$d done</item>
+    </plurals>
+    <!-- For example "49 min, 15 sets" -->
+    <string name="history_minutes_and_sets">%1$d min, %2$s</string>
+    <string name="history_nothing">No workouts yet</string>
+    <string name="history_nothing_text">Each workout you save shows up here.</string>
+
     <string name="routine_name">Routine name</string>
     <string name="routine_length">%1$s, about %2$d minutes. Drag to reorder.</string>
     <plurals name="routine_sets_of">

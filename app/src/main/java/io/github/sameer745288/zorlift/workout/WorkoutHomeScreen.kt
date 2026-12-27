@@ -1,17 +1,21 @@
 package io.github.sameer745288.zorlift.workout
 
 import android.text.format.DateFormat
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
@@ -34,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -70,6 +75,7 @@ fun WorkoutHomeScreen(
     onNewRoutine: () -> Unit,
     onRoutine: (id: String) -> Unit,
     onExercises: () -> Unit,
+    onHistory: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: WorkoutHomeViewModel = hiltViewModel(),
 ) {
@@ -115,6 +121,7 @@ fun WorkoutHomeScreen(
                     onNewRoutine,
                     onRoutine,
                     onExercises,
+                    onHistory,
                 )
             }
         }
@@ -130,6 +137,7 @@ private fun Content(
     onNewRoutine: () -> Unit,
     onRoutine: (String) -> Unit,
     onExercises: () -> Unit,
+    onHistory: () -> Unit,
 ) = Column(Modifier.padding(top = Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
     if (state.startFailed) {
         ZorliftCard(Modifier.fillMaxWidth(), color = ZorliftTheme.colors.food) {
@@ -163,7 +171,7 @@ private fun Content(
             NoRoutines(onNewRoutine)
         }
     }
-    ExercisesTile(onExercises)
+    Tiles(onExercises, onHistory)
     if (state.routines.isNotEmpty()) {
         Text(
             text = stringResource(R.string.workout_your_routines),
@@ -251,20 +259,49 @@ private fun NoRoutines(onNewRoutine: () -> Unit) =
         MainButton(stringResource(R.string.workout_new_routine), onNewRoutine, Modifier.fillMaxWidth())
     }
 
+/** Side by side, or below each other when large text needs the width. */
 @Composable
-private fun ExercisesTile(onClick: () -> Unit) =
-    Surface(
-        onClick = onClick,
-        shape = RoundedCornerShape(Radius.cardLarge),
-        color = ZorliftTheme.colors.food,
-        contentColor = ZorliftTheme.colors.ink,
-        modifier = Modifier.fillMaxWidth(),
-    ) {
-        Column(Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.screenEdge)) {
-            Icon(painterResource(R.drawable.ic_book), contentDescription = null)
-            Text(stringResource(R.string.workout_exercises), style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
+private fun Tiles(
+    onExercises: () -> Unit,
+    onHistory: () -> Unit,
+) {
+    val colors = ZorliftTheme.colors
+    val exercises = @Composable { modifier: Modifier ->
+        Tile(stringResource(R.string.workout_exercises), R.drawable.ic_book, colors.food, onExercises, modifier)
+    }
+    val history = @Composable { modifier: Modifier ->
+        Tile(stringResource(R.string.history_title), R.drawable.ic_clock, colors.water, onHistory, modifier)
+    }
+    if (LocalDensity.current.fontScale > 1.3f) {
+        exercises(Modifier.fillMaxWidth())
+        history(Modifier.fillMaxWidth())
+    } else {
+        Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            exercises(Modifier.weight(1f).fillMaxHeight())
+            history(Modifier.weight(1f).fillMaxHeight())
         }
     }
+}
+
+@Composable
+private fun Tile(
+    text: String,
+    @DrawableRes icon: Int,
+    color: Color,
+    onClick: () -> Unit,
+    modifier: Modifier,
+) = Surface(
+    onClick = onClick,
+    shape = RoundedCornerShape(Radius.cardLarge),
+    color = color,
+    contentColor = ZorliftTheme.colors.ink,
+    modifier = modifier,
+) {
+    Column(Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.screenEdge)) {
+        Icon(painterResource(icon), contentDescription = null)
+        Text(text, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
+    }
+}
 
 /** Tap to edit. Hold for a menu that changes the order. */
 @Composable
