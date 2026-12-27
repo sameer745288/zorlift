@@ -47,7 +47,16 @@ class SwapOptionsTest {
     ) = workout(other, exercise).swapOptions(exercise, library).map { it.exercise.id }
 
     private fun workout(vararg exercises: LiveExercise) =
-        LiveWorkout("w", "push-a", "Push A", Instant.EPOCH, null, lastLoggedId = null, exercises.toList())
+        LiveWorkout(
+            "w",
+            "push-a",
+            "Push A",
+            Instant.EPOCH,
+            Instant.EPOCH,
+            null,
+            lastLoggedId = null,
+            exercises.toList(),
+        )
 
     private fun exercise(
         id: String,

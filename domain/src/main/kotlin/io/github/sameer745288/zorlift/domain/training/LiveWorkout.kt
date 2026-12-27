@@ -50,9 +50,10 @@ data class LiveExercise(
 
 data class LiveWorkout(
     val id: String,
-    /** Null once the routine is gone. */
+    /** Null for a workout without a routine, and once the routine is gone. */
     val routineId: String?,
     val routineName: String,
+    val startedAt: Instant,
     /** When something was last saved, such as a set. */
     val changedAt: Instant,
     val restEndsAt: Instant?,
@@ -60,6 +61,9 @@ data class LiveWorkout(
     val lastLoggedId: String?,
     val exercises: List<LiveExercise>,
 ) {
+    /** Nothing says what comes next, so the user chooses the exercises on the way. */
+    val isQuick: Boolean get() = routineId == null
+
     val blocks: List<List<LiveExercise>> get() = exercises.blocks { it.supersetGroup }
 
     /** The exercise to do now, or null when every planned set is logged. In a superset it is the one that is behind. */

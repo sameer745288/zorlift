@@ -50,21 +50,110 @@ class RoomWorkoutRepository(
             .distinctUntilChanged()
 
     override suspend fun start(routineId: String): Boolean =
+        write {
+            if (workouts.openSession() == null) {
+                val routine = requireNotNull(database.routines().byId(routineId)) { "No routine $routineId" }
+                val session = startNew(routine.id, routine.name)
+                database.routines().exercises(routineId).forEach { workouts.insert(it.copyInto(session)) }
+            }
+        }
+
+    override suspend fun startWith(
+        exerciseId: String,
+        name: String,
+    ): Boolean =
+        write {
+            if (workouts.openSession() ==
+                null
+            ) {
+                insertOpenEnded(startNew(routineId = null, name), exerciseId, position = 0)
+            }
+        }
+
+    override suspend fun add(exerciseId: String): Boolean =
+        write {
+            val session = workouts.openSession() ?: return@write
+            val all = workouts.exercises(session.id).map { it.target }
+            val earlier = all.firstOrNull { it.exerciseId == exerciseId }
+            if (earlier == null) {
+                insertOpenEnded(session.id, exerciseId, position = (all.maxOfOrNull { it.position } ?: -1) + 1)
+            } else {
+                workouts.save(listOf(earlier.copy(sets = OPEN_ENDED)))
+            }
+            workouts.touch(clock.instant())
+        }
+
+    override suspend fun stop(id: String): Boolean =
+        write {
+            openExercise(id)?.let { close(it) }
+            workouts.touch(clock.instant())
+        }
+
+    private suspend fun close(exercise: SessionExerciseEntity) {
+        val logged = workouts.sets(exercise.id)
+        if (logged.isEmpty()) {
+            workouts.deleteExercise(exercise.id)
+        } else {
+            workouts.save(listOf(exercise.copy(sets = logged.count { it.type == SetType.WORKING })))
+        }
+    }
+
+    override suspend fun goOn(id: String): Boolean =
+        write {
+            openExercise(id)?.let { workouts.save(listOf(it.copy(sets = OPEN_ENDED))) }
+            workouts.touch(clock.instant())
+        }
+
+    private suspend fun openExercise(id: String): SessionExerciseEntity? =
+        workouts.openSession()?.let { session ->
+            workouts.exercises(session.id).map { it.target }.firstOrNull { it.id == id }
+        }
+
+    /** All of it or nothing. Returns false when it could not be written. */
+    private suspend fun write(change: suspend () -> Unit): Boolean =
         try {
-            database.withWriteTransaction { if (workouts.openSession() == null) startNew(routineId) }
+            database.withWriteTransaction { change() }
             true
         } catch (_: SQLException) {
             false
         }
 
-    private suspend fun startNew(routineId: String) {
-        val routine = requireNotNull(database.routines().byId(routineId)) { "No routine $routineId" }
+    private suspend fun insertOpenEnded(
+        sessionId: String,
+        exerciseId: String,
+        position: Int,
+    ) {
+        val logType = checkNotNull(database.exercises().byId(exerciseId)) { "No exercise $exerciseId" }.logType
+        val usual = Targets()
+        workouts.insert(
+            SessionExerciseEntity(
+                id = newId(),
+                sessionId = sessionId,
+                exerciseId = exerciseId,
+                position = position,
+                sets = OPEN_ENDED,
+                repsMin = repsFor(logType, null, usual.repsMin),
+                repsMax = repsFor(logType, null, usual.repsMax),
+                secondsTarget = secondsFor(logType, null),
+                restSeconds = usual.restSeconds,
+                startWeightGrams = null,
+                supersetGroup = null,
+                swappedFromId = null,
+            ),
+        )
+    }
+
+    /** Returns the id of the new workout. */
+    private suspend fun startNew(
+        routineId: String?,
+        name: String,
+    ): String {
         val now = clock.instant()
         val session =
             WorkoutSessionEntity(
                 id = newId(),
-                routineId = routine.id,
-                routineName = routine.name,
+                routineId = routineId,
+                routineName = name,
                 startedAt = now,
                 endedAt = null,
                 localDate = now.atZone(zone()).toLocalDate(),
@@ -73,7 +162,7 @@ class RoomWorkoutRepository(
                 updatedAt = now,
             )
         workouts.insert(session)
-        database.routines().exercises(routineId).forEach { workouts.insert(it.copyInto(session.id)) }
+        return session.id
     }
 
     override suspend fun log(
@@ -113,13 +202,7 @@ class RoomWorkoutRepository(
         exerciseId: String,
         newExerciseId: String,
         inRoutine: Boolean,
-    ): Boolean =
-        try {
-            database.withWriteTransaction { swapNow(exerciseId, newExerciseId, inRoutine) }
-            true
-        } catch (_: SQLException) {
-            false
-        }
+    ): Boolean = write { swapNow(exerciseId, newExerciseId, inRoutine) }
 
     private suspend fun swapNow(
         id: String,
@@ -142,7 +225,7 @@ class RoomWorkoutRepository(
         val new =
             (earlier ?: old.copy(id = newId(), startWeightGrams = null)).copy(
                 exerciseId = newExerciseId,
-                sets = doneEarlier + old.sets - done,
+                sets = if (old.sets == OPEN_ENDED) OPEN_ENDED else doneEarlier + old.sets - done,
                 repsMin = repsFor(logType, old.repsMin, Targets().repsMin),
                 repsMax = repsFor(logType, old.repsMax, Targets().repsMax),
                 secondsTarget = secondsFor(logType, old.secondsTarget),
@@ -200,19 +283,19 @@ class RoomWorkoutRepository(
         }
 
     override suspend fun finish(): Boolean =
-        try {
-            database.withWriteTransaction {
-                val session = workouts.openSession() ?: return@withWriteTransaction
-                val lastSetAt = workouts.lastSetAt(session.id)
-                if (lastSetAt == null) {
-                    workouts.delete(session.id)
-                } else {
-                    workouts.finish(session.id, end = lastSetAt, now = clock.instant())
-                }
+        write {
+            val session = workouts.openSession() ?: return@write
+            val lastSetAt = workouts.lastSetAt(session.id)
+            if (lastSetAt == null) {
+                workouts.delete(session.id)
+            } else {
+                workouts
+                    .exercises(session.id)
+                    .map { it.target }
+                    .filter { it.sets == OPEN_ENDED }
+                    .forEach { close(it) }
+                workouts.finish(session.id, end = lastSetAt, now = clock.instant())
             }
-            true
-        } catch (_: SQLException) {
-            false
         }
 
     private suspend fun WorkoutSessionEntity.toRecord() =
@@ -229,6 +312,7 @@ class RoomWorkoutRepository(
             id = session.id,
             routineId = session.routineId,
             routineName = session.routineName,
+            startedAt = session.startedAt,
             changedAt = session.updatedAt,
             restEndsAt = session.restEndsAt,
             lastLoggedId = workouts.lastLogged(session.id),
@@ -261,6 +345,12 @@ class RoomWorkoutRepository(
         )
 }
 
+/**
+ * Stands for "as many sets as the user likes" in an open workout. A routine never has this many.
+ * Not a negative number, because a restore refuses those.
+ */
+private const val OPEN_ENDED = 1_000
+
 private val SessionExerciseEntity.plannedExerciseId: String get() = swappedFromId ?: exerciseId
 
 private fun sharesSuperset(
@@ -291,7 +381,7 @@ private fun SessionExerciseWithName.toLive(
     usesWeight = usesWeight(logType, loadType),
     perHand = perHand,
     needsWeight = loadType == LoadType.EXTERNAL,
-    plannedSets = target.sets,
+    plannedSets = target.sets.takeIf { it != OPEN_ENDED },
     repsMax = target.repsMax,
     secondsTarget = target.secondsTarget,
     restSeconds = target.restSeconds,

@@ -273,6 +273,65 @@ class RoomWorkoutRepositoryTest {
         }
 
     @Test
+    fun `a workout without a routine goes on for as many sets as the user likes`() =
+        runTest {
+            db.exercises().insert(BenchPress)
+            addFlyAndPlank()
+            assertEquals(true, repository.startWith(BenchPress.id, "Quick workout"))
+            assertEquals(true, repository.live.first()?.isQuick)
+            assertNull(bench().plannedSets)
+            assertEquals(listOf(12, 90), listOf(bench().repsMax, bench().restSeconds))
+            val benchId = bench().id
+            repeat(5) { repository.log(benchId, position = it, set, restSeconds = 90) }
+            assertEquals(
+                benchId,
+                repository.live
+                    .first()
+                    ?.current
+                    ?.id,
+            )
+
+            repository.stop(benchId)
+            assertEquals(listOf(BenchPress.id to 5), plan())
+            assertNull("Now something else can follow", repository.live.first()?.current)
+
+            repository.add("plank")
+            val plank = checkNotNull(repository.live.first()?.current)
+            assertEquals(listOf("plank", null, 30), listOf(plank.exerciseId, plank.plannedSets, plank.secondsTarget))
+            repository.stop(plank.id)
+            assertEquals("Nothing was done, so it is gone", listOf(BenchPress.id to 5), plan())
+
+            repository.goOn(benchId)
+            repository.log(benchId, position = 5, set, restSeconds = null)
+            repository.finish()
+            assertNull(repository.live.first())
+            assertEquals("The history has no open end", listOf(6), db.everyRow().sessionExercises().map { it.sets })
+        }
+
+    @Test
+    fun `an exercise that is added again goes on where it was`() =
+        runTest {
+            db.exercises().insert(BenchPress)
+            repository.startWith(BenchPress.id, "Quick workout")
+            repository.log(bench().id, position = 0, set, restSeconds = null)
+            repository.stop(bench().id)
+            repository.add(BenchPress.id)
+            assertEquals(listOf(set), bench().logged)
+            assertNull(bench().plannedSets)
+        }
+
+    @Test
+    fun `a swap without a routine stays open-ended`() =
+        runTest {
+            db.exercises().insert(BenchPress)
+            addFlyAndPlank()
+            repository.startWith(BenchPress.id, "Quick workout")
+            repository.log(bench().id, position = 0, set, restSeconds = null)
+            repository.swap(bench().id, "fly", inRoutine = false)
+            assertEquals(listOf(BenchPress.id to 1, "fly" to null), plan())
+        }
+
+    @Test
     fun `starting again keeps the open workout`() =
         runTest {
             startPushA()

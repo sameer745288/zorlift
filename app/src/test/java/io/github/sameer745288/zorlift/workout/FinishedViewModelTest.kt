@@ -47,6 +47,17 @@ class FinishedViewModelTest {
         object : WorkoutRepository {
             override val live = flowOf<LiveWorkout?>(null)
 
+            override suspend fun startWith(
+                exerciseId: String,
+                name: String,
+            ) = error("Not used here")
+
+            override suspend fun add(exerciseId: String) = error("Not used here")
+
+            override suspend fun stop(id: String) = error("Not used here")
+
+            override suspend fun goOn(id: String) = error("Not used here")
+
             override suspend fun start(routineId: String) = true
 
             override suspend fun log(

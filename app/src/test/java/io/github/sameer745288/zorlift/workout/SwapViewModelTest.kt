@@ -125,7 +125,8 @@ class SwapViewModelTest {
 
     private val workouts =
         object : WorkoutRepository {
-            override val live = flowOf(LiveWorkout("w", "push-a", "Push A", Instant.EPOCH, null, null, listOf(bench)))
+            override val live =
+                flowOf(LiveWorkout("w", "push-a", "Push A", Instant.EPOCH, Instant.EPOCH, null, null, listOf(bench)))
 
             override suspend fun swap(
                 exerciseId: String,
@@ -138,6 +139,17 @@ class SwapViewModelTest {
 
             override suspend fun lastTime(exerciseId: String) =
                 listOf(LoggedSet(SetType.WORKING, 12_500, 10)).filter { exerciseId == "fly" }
+
+            override suspend fun startWith(
+                exerciseId: String,
+                name: String,
+            ) = error("Not used here")
+
+            override suspend fun add(exerciseId: String) = error("Not used here")
+
+            override suspend fun stop(id: String) = error("Not used here")
+
+            override suspend fun goOn(id: String) = error("Not used here")
 
             override suspend fun start(routineId: String) = error("Not used here")
 

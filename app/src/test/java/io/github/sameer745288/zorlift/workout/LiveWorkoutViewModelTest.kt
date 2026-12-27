@@ -467,6 +467,7 @@ class LiveWorkoutViewModelTest {
                     id = "workout",
                     routineId = "push-a",
                     routineName = "Push A",
+                    startedAt = Instant.EPOCH,
                     changedAt = Instant.EPOCH,
                     restEndsAt = null,
                     lastLoggedId = null,
@@ -499,6 +500,17 @@ class LiveWorkoutViewModelTest {
         fun edit(change: (List<LiveExercise>) -> List<LiveExercise>) {
             live.value = live.value?.let { it.copy(exercises = change(it.exercises)) }
         }
+
+        override suspend fun startWith(
+            exerciseId: String,
+            name: String,
+        ) = error("Not used here")
+
+        override suspend fun add(exerciseId: String) = error("Not used here")
+
+        override suspend fun stop(id: String) = error("Not used here")
+
+        override suspend fun goOn(id: String) = error("Not used here")
 
         override suspend fun start(routineId: String) = true
 

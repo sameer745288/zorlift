@@ -49,7 +49,7 @@ class HomeViewModelTest {
     private val clock =
         Clock.fixed(today.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault())
     private val push = RoutineSummary("push", "Push A", exercises = 5, sets = 16, lastDone = null)
-    private val open = LiveWorkout("w", "push", "Push A", Instant.EPOCH, null, null, emptyList())
+    private val open = LiveWorkout("w", "push", "Push A", Instant.EPOCH, Instant.EPOCH, null, null, emptyList())
 
     private val settings = FakeSettingsRepository()
     private val history = FakeHistoryRepository()
@@ -76,6 +76,17 @@ class HomeViewModelTest {
             var starts = 0
 
             override val live = MutableStateFlow<LiveWorkout?>(null)
+
+            override suspend fun startWith(
+                exerciseId: String,
+                name: String,
+            ) = error("Not used here")
+
+            override suspend fun add(exerciseId: String) = error("Not used here")
+
+            override suspend fun stop(id: String) = error("Not used here")
+
+            override suspend fun goOn(id: String) = error("Not used here")
 
             override suspend fun start(routineId: String): Boolean {
                 starts++

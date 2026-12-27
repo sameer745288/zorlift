@@ -107,7 +107,16 @@ class SupersetTest {
     }
 
     private fun workout(vararg exercises: LiveExercise) =
-        LiveWorkout("w", "push-a", "Push A", Instant.EPOCH, null, lastLoggedId = null, exercises.toList())
+        LiveWorkout(
+            "w",
+            "push-a",
+            "Push A",
+            Instant.EPOCH,
+            Instant.EPOCH,
+            null,
+            lastLoggedId = null,
+            exercises.toList(),
+        )
 
     private fun live(
         id: String,

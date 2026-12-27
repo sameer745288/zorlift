@@ -24,6 +24,26 @@ interface WorkoutRepository {
     suspend fun start(routineId: String): Boolean
 
     /**
+     * Starts a workout without a routine, with this exercise from the library.
+     * While another workout is open that one stays as it is. Returns false when it could not be written.
+     *
+     * @param name what the history calls it.
+     */
+    suspend fun startWith(
+        exerciseId: String,
+        name: String,
+    ): Boolean
+
+    /** Goes on with this exercise from the library, for as many sets as the user likes. False when not written. */
+    suspend fun add(exerciseId: String): Boolean
+
+    /** No more sets of this exercise. Without any set it leaves the workout. False when not written. */
+    suspend fun stop(id: String): Boolean
+
+    /** More sets of an exercise that was stopped. False when not written. */
+    suspend fun goOn(id: String): Boolean
+
+    /**
      * Saves the set and the end of the rest together.
      *
      * @param position how many sets of this exercise were logged before this one.
