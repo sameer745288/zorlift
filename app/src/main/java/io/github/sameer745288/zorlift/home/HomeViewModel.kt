@@ -1,0 +1,160 @@
+package io.github.sameer745288.zorlift.home
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.body.BodyEntry
+import io.github.sameer745288.zorlift.domain.body.BodyRepository
+import io.github.sameer745288.zorlift.domain.body.WeightTrend
+import io.github.sameer745288.zorlift.domain.body.weightTrend
+import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
+import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
+import io.github.sameer745288.zorlift.domain.training.HistoryRepository
+import io.github.sameer745288.zorlift.domain.training.LiveWorkout
+import io.github.sameer745288.zorlift.domain.training.RoutineRepository
+import io.github.sameer745288.zorlift.domain.training.RoutineSummary
+import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import io.github.sameer745288.zorlift.domain.training.upNext
+import io.github.sameer745288.zorlift.domain.training.weekStart
+import io.github.sameer745288.zorlift.workout.StartResult
+import io.github.sameer745288.zorlift.workout.StartWorkout
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.LocalDate
+import java.time.ZoneId
+import javax.inject.Inject
+
+data class HomeState(
+    /** Null when the user did not say. */
+    val name: String?,
+    /** Until the first workout is saved. */
+    val isFirstDay: Boolean,
+    val now: Now,
+    val week: List<Day>,
+    val workoutsThisWeek: Int,
+    /** Null before the first weigh-in. */
+    val weight: WeightTrend?,
+    val today: LocalDate,
+    val startFailed: Boolean = false,
+)
+
+/** The one thing to do now. */
+sealed interface Now {
+    data class Continue(
+        val name: String,
+        val loggedSets: Int,
+    ) : Now
+
+    data class Start(
+        val routine: RoutineSummary,
+    ) : Now
+
+    data object MakeRoutine : Now
+}
+
+data class Day(
+    val date: LocalDate,
+    val isDone: Boolean,
+)
+
+sealed interface HomeEvent {
+    data object Started : HomeEvent
+
+    /** A workout is still open, so ask about that one first. */
+    data class AskAboutOpen(
+        val wasClosed: Boolean,
+    ) : HomeEvent
+}
+
+@HiltViewModel
+class HomeViewModel
+    @Inject
+    constructor(
+        settings: SettingsRepository,
+        routines: RoutineRepository,
+        workouts: WorkoutRepository,
+        history: HistoryRepository,
+        body: BodyRepository,
+        private val startWorkout: StartWorkout,
+        private val clock: Clock,
+        saved: SavedStateHandle,
+    ) : ViewModel() {
+        private val startFailed = MutableStateFlow(false)
+        private val eventChannel = Channel<HomeEvent>(Channel.BUFFERED)
+        private var isStarting = false
+
+        val events: Flow<HomeEvent> = eventChannel.receiveAsFlow()
+
+        /** Null until everything has been read. */
+        val state: StateFlow<HomeState?> =
+            combine(settings.name, routines.all, workouts.live, history.workouts, body.entries, ::home)
+                .combine(startFailed) { home, failed -> home.copy(startFailed = failed) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+        init {
+            // Only once for each time the app is opened. Going back to this screen does not ask again.
+            if (saved.get<Boolean>(CHECKED) != true) {
+                viewModelScope.launch {
+                    if (workouts.live.first() != null) eventChannel.send(HomeEvent.AskAboutOpen(wasClosed = true))
+                    saved[CHECKED] = true
+                }
+            }
+        }
+
+        fun start(routineId: String) {
+            if (isStarting) return
+            isStarting = true
+            viewModelScope.launch {
+                val result = startWorkout(routineId)
+                startFailed.value = result == StartResult.NOT_SAVED
+                if (result == StartResult.STARTED) eventChannel.send(HomeEvent.Started)
+                if (result == StartResult.ALREADY_OPEN) eventChannel.send(HomeEvent.AskAboutOpen(wasClosed = false))
+                isStarting = false
+            }
+        }
+
+        private fun home(
+            name: String?,
+            routines: List<RoutineSummary>,
+            live: LiveWorkout?,
+            history: List<FinishedWorkout>,
+            body: List<BodyEntry>,
+        ): HomeState {
+            val today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
+            val monday = today.weekStart()
+            val thisWeek = history.filter { it.date in monday..monday.plusDays(6) }
+            val next = routines.upNext()
+            return HomeState(
+                name = name,
+                isFirstDay = history.isEmpty(),
+                now =
+                    when {
+                        live != null -> Now.Continue(live.routineName, live.loggedSets)
+                        next != null -> Now.Start(next)
+                        else -> Now.MakeRoutine
+                    },
+                week =
+                    (0L..6L).map { days ->
+                        val date = monday.plusDays(days)
+                        Day(date, isDone = thisWeek.any { it.date == date })
+                    },
+                workoutsThisWeek = thisWeek.size,
+                weight = body.weightTrend(today),
+                today = today,
+            )
+        }
+
+        private companion object {
+            const val CHECKED = "checked"
+        }
+    }

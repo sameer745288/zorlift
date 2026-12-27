@@ -40,6 +40,7 @@ class MainActivityTest {
 
     @Test
     fun `filters the library, opens an exercise and comes back`() {
+        tap("Workout")
         tap("Exercises")
         waitFor("Push-up")
         tap("Barbell")
@@ -66,8 +67,7 @@ class MainActivityTest {
 
     @Test
     fun `makes a routine, trains with it and picks it up again`() {
-        waitFor("No routines yet")
-        compose.onAllNodes(hasText("New routine"))[0].performClick()
+        tap("New routine")
         waitFor("Give it a name first")
         compose.onNode(hasSetTextAction()).performTextInput("Push A")
         waitFor("Add an exercise first")
@@ -87,8 +87,8 @@ class MainActivityTest {
         waitFor("4 sets of 8 to 12")
         tap("Save routine")
 
-        waitFor("1 exercise, 4 sets")
-        tap("Start")
+        waitFor("Your first workout")
+        tap("Start workout")
         waitFor("Log set 1")
         waitFor("Empty bar")
         tap("Log set 1")
@@ -102,6 +102,7 @@ class MainActivityTest {
         waitFor("Take a breather")
         app.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         waitFor("1 set logged")
+        tap("Workout")
         tap("Finish it here")
         waitFor("Push A is still open. The set you logged is safe.")
         tap("Finish it here")
@@ -109,8 +110,10 @@ class MainActivityTest {
         waitFor("240")
         Thread.sleep(DOUBLE_TAP_MS)
         tap("Save workout")
-        waitFor("Last done today")
+        waitFor("One workout in this week. Nice going.")
 
+        tap("Workout")
+        waitFor("Last done today")
         tap("History")
         waitFor("This week")
         tap("1 min, 1 set")
@@ -120,6 +123,20 @@ class MainActivityTest {
         waitFor("Set 1 of Bench press deleted")
         tap("Undo")
         waitFor("Tap a set to correct it.")
+    }
+
+    @Test
+    fun `greets by name once there is one`() {
+        waitFor("Welcome")
+        scrollAndTap("Add your name")
+        waitFor("What should we call you?")
+        compose.onNode(hasSetTextAction()).performTextInput("Asha")
+        tap("Continue")
+        waitFor("Welcome, Asha")
+        compose.onNodeWithText("Add your name").assertDoesNotExist()
+
+        scrollAndTap("Add today’s weight")
+        waitFor("Tap the number to type your weight.")
     }
 
     @Test
@@ -135,6 +152,11 @@ class MainActivityTest {
     private fun tap(text: String) {
         waitFor(text)
         compose.onNodeWithText(text).performClick()
+    }
+
+    private fun scrollAndTap(text: String) {
+        waitFor(text)
+        compose.onNodeWithText(text).performScrollTo().performClick()
     }
 
     private fun waitFor(text: String) =

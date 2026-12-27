@@ -23,6 +23,7 @@ import io.github.sameer745288.zorlift.exercise.ExerciseScreen
 import io.github.sameer745288.zorlift.exercise.LibraryScreen
 import io.github.sameer745288.zorlift.history.HistoryScreen
 import io.github.sameer745288.zorlift.history.PastWorkoutScreen
+import io.github.sameer745288.zorlift.home.HomeScreen
 import io.github.sameer745288.zorlift.profile.NameScreen
 import io.github.sameer745288.zorlift.profile.ProfileScreen
 import io.github.sameer745288.zorlift.profile.RestoreScreen
@@ -35,6 +36,9 @@ import io.github.sameer745288.zorlift.workout.SwapScreen
 import io.github.sameer745288.zorlift.workout.WorkoutHomeScreen
 import kotlinx.serialization.Serializable
 import io.github.sameer745288.zorlift.designsystem.R as DesignR
+
+@Serializable
+data object Home : NavKey
 
 @Serializable
 data object WorkoutHome : NavKey
@@ -54,7 +58,9 @@ data class PastWorkout(
 data object Profile : NavKey
 
 @Serializable
-data object Body : NavKey
+data class Body(
+    val startsAdding: Boolean = false,
+) : NavKey
 
 @Serializable
 data object YourName : NavKey
@@ -100,7 +106,7 @@ data class Recover(
 
 @Composable
 fun ZorliftNavigation(modifier: Modifier = Modifier) {
-    val backStack = rememberNavBackStack(WorkoutHome)
+    val backStack = rememberNavBackStack(Home)
     val tab = backStack.lastOrNull()?.tab
     // The colour behind the round corners of the tab bar.
     Surface(modifier) {
@@ -117,12 +123,13 @@ fun ZorliftNavigation(modifier: Modifier = Modifier) {
     }
 }
 
-private enum class Tab { WORKOUT, PROFILE }
+private enum class Tab { HOME, WORKOUT, PROFILE }
 
 /** Null on a screen that needs the whole phone, such as a workout. */
 private val NavKey.tab: Tab?
     get() =
         when (this) {
+            Home -> Tab.HOME
             WorkoutHome, Library, History -> Tab.WORKOUT
             Profile, is Settings -> Tab.PROFILE
             else -> null
@@ -135,6 +142,7 @@ private fun Tabs(
 ) = ZorliftTabBar(
     tabs =
         listOf(
+            ZorliftTab(stringResource(R.string.home_title), DesignR.drawable.ic_tab_home),
             ZorliftTab(stringResource(R.string.workout_title), DesignR.drawable.ic_tab_workout),
             ZorliftTab(stringResource(R.string.profile_title), DesignR.drawable.ic_tab_profile),
         ),
@@ -142,10 +150,20 @@ private fun Tabs(
     onSelect = { onSelect(Tab.entries[it]) },
 )
 
-/** Workout stays at the bottom, so that Back always leads there before it leaves the app. */
+/** Home stays at the bottom, so that Back always leads there before it leaves the app. */
 private fun NavBackStack<NavKey>.switchTo(tab: Tab) {
     while (size > 1) removeAt(lastIndex)
-    if (tab == Tab.PROFILE) add(Profile)
+    when (tab) {
+        Tab.HOME -> {}
+
+        Tab.WORKOUT -> {
+            add(WorkoutHome)
+        }
+
+        Tab.PROFILE -> {
+            add(Profile)
+        }
+    }
 }
 
 @Composable
@@ -165,10 +183,23 @@ private fun Screens(
             ),
         entryProvider =
             entryProvider {
+                entry<Home> { key ->
+                    HomeScreen(
+                        onWorkout = { backStack.open(LiveWorkout, from = key) },
+                        onAskAboutOpen = { wasClosed -> backStack.open(Recover(wasClosed), from = key) },
+                        onNewRoutine = { backStack.open(EditRoutine(routineId = null), from = key) },
+                        onAddWeight = { backStack.open(Body(startsAdding = true), from = key) },
+                        onBody = { backStack.open(Body(), from = key) },
+                        onName = { backStack.open(YourName, from = key) },
+                    )
+                }
+                entry<YourName> { key ->
+                    NameScreen(onClose = { backStack.remove(key) })
+                }
                 entry<WorkoutHome> { key ->
                     WorkoutHomeScreen(
                         onWorkout = { backStack.open(LiveWorkout, from = key) },
-                        onAskAboutOpen = { wasClosed -> backStack.open(Recover(wasClosed), from = key) },
+                        onAskAboutOpen = { backStack.open(Recover(wasClosed = false), from = key) },
                         onNewRoutine = { backStack.open(EditRoutine(routineId = null), from = key) },
                         onRoutine = { id -> backStack.open(EditRoutine(id), from = key) },
                         onExercises = { backStack.open(Library, from = key) },
@@ -193,15 +224,12 @@ private fun Screens(
                 entry<Profile> { key ->
                     ProfileScreen(
                         onName = { backStack.open(YourName, from = key) },
-                        onBody = { backStack.open(Body, from = key) },
+                        onBody = { backStack.open(Body(), from = key) },
                         onSettings = { backStack.open(Settings(), from = key) },
                     )
                 }
-                entry<YourName> { key ->
-                    NameScreen(onClose = { backStack.remove(key) })
-                }
                 entry<Body> { key ->
-                    BodyScreen(onBack = { backStack.remove(key) })
+                    BodyScreen(startsAdding = key.startsAdding, onBack = { backStack.remove(key) })
                 }
                 entry<Settings> { key ->
                     SettingsScreen(
@@ -218,7 +246,7 @@ private fun Screens(
                             backStack.removeAll { it is Restore || it is Settings }
                             backStack.add(Settings(backup))
                         },
-                        onDone = { backStack.removeAll { it != WorkoutHome } },
+                        onDone = { backStack.removeAll { it != Home } },
                     )
                 }
                 entry<ExerciseDemo> { key ->
@@ -244,7 +272,7 @@ private fun Screens(
                     SwapScreen(id = key.id, onClose = { backStack.remove(key) })
                 }
                 entry<FinishedWorkout> {
-                    FinishedScreen(onDone = { backStack.removeAll { it != WorkoutHome } })
+                    FinishedScreen(onDone = { backStack.removeAll { it != Home } })
                 }
                 entry<Recover> { key ->
                     RecoverScreen(

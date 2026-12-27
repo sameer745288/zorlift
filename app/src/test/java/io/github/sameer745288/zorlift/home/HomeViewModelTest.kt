@@ -1,0 +1,205 @@
+package io.github.sameer745288.zorlift.home
+
+import androidx.lifecycle.SavedStateHandle
+import io.github.sameer745288.zorlift.body.FakeBodyRepository
+import io.github.sameer745288.zorlift.domain.body.BodyEntry
+import io.github.sameer745288.zorlift.domain.body.MeasurementKind
+import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
+import io.github.sameer745288.zorlift.domain.training.LastDone
+import io.github.sameer745288.zorlift.domain.training.LiveWorkout
+import io.github.sameer745288.zorlift.domain.training.LoggedSet
+import io.github.sameer745288.zorlift.domain.training.Routine
+import io.github.sameer745288.zorlift.domain.training.RoutineRepository
+import io.github.sameer745288.zorlift.domain.training.RoutineSummary
+import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import io.github.sameer745288.zorlift.history.FakeHistoryRepository
+import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
+import io.github.sameer745288.zorlift.workout.StartWorkout
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.time.Clock
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class HomeViewModelTest {
+    private val dispatcher = StandardTestDispatcher()
+
+    /** A Sunday, the last day of its week. */
+    private val today = LocalDate.of(2026, 12, 27)
+    private val clock =
+        Clock.fixed(today.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault())
+    private val push = RoutineSummary("push", "Push A", exercises = 5, sets = 16, lastDone = null)
+    private val open = LiveWorkout("w", "push", "Push A", Instant.EPOCH, null, null, emptyList())
+
+    private val settings = FakeSettingsRepository()
+    private val history = FakeHistoryRepository()
+    private val body = FakeBodyRepository()
+    private val events = mutableListOf<HomeEvent>()
+
+    private val routines =
+        object : RoutineRepository {
+            override val all = MutableStateFlow(emptyList<RoutineSummary>())
+
+            override suspend fun byId(id: String) = error("Not used here")
+
+            override suspend fun save(routine: Routine) = error("Not used here")
+
+            override suspend fun remove(id: String) = error("Not used here")
+
+            override suspend fun reorder(ids: List<String>) = error("Not used here")
+        }
+
+    private val workouts =
+        object : WorkoutRepository {
+            var canStart = true
+            var starts = 0
+
+            override val live = MutableStateFlow<LiveWorkout?>(null)
+
+            override suspend fun start(routineId: String): Boolean {
+                starts++
+                if (canStart) live.value = open
+                return canStart
+            }
+
+            override suspend fun log(
+                exerciseId: String,
+                position: Int,
+                set: LoggedSet,
+                restSeconds: Int?,
+            ) = error("Not used here")
+
+            override suspend fun changeRestEnd(end: Instant?) = error("Not used here")
+
+            override suspend fun swap(
+                exerciseId: String,
+                newExerciseId: String,
+                inRoutine: Boolean,
+            ) = error("Not used here")
+
+            override suspend fun lastTime(exerciseId: String) = error("Not used here")
+
+            override suspend fun summary() = error("Not used here")
+
+            override suspend fun finish() = error("Not used here")
+        }
+
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun `the first day lasts until a workout is saved`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            assertTrue(viewModel.home().isFirstDay)
+            assertEquals(Now.MakeRoutine, viewModel.home().now)
+            assertNull(viewModel.home().weight)
+
+            settings.changeName("Asha")
+            routines.all.value = listOf(push)
+            history.workouts.value = listOf(workout(today))
+            runCurrent()
+            assertEquals("Asha", viewModel.home().name)
+            assertEquals(Now.Start(push), viewModel.home().now)
+            assertEquals(false, viewModel.home().isFirstDay)
+        }
+
+    @Test
+    fun `the week runs from Monday to Sunday`() =
+        runTest(dispatcher) {
+            val monday = LocalDate.of(2026, 12, 21)
+            history.workouts.value =
+                listOf(workout(today), workout(monday), workout(monday), workout(monday.minusDays(1)))
+            val home = open().home()
+            assertEquals(3, home.workoutsThisWeek)
+            assertEquals(monday, home.week.first().date)
+            assertEquals(listOf(monday, today), home.week.filter { it.isDone }.map { it.date })
+        }
+
+    @Test
+    fun `offers the routine after the last one`() =
+        runTest(dispatcher) {
+            val pull = push.copy(id = "pull", name = "Pull A")
+            routines.all.value = listOf(push.copy(lastDone = LastDone(Instant.EPOCH, LocalDate.EPOCH)), pull)
+            assertEquals(Now.Start(pull), open().home().now)
+        }
+
+    @Test
+    fun `follows the weight, not the other measurements`() =
+        runTest(dispatcher) {
+            body.save(BodyEntry(MeasurementKind.WAIST, 810, today))
+            body.save(BodyEntry(MeasurementKind.WEIGHT, 71_400, today))
+            assertEquals(71_400, open().home().weight?.grams)
+        }
+
+    @Test
+    fun `starts a workout once, and says when it could not`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            workouts.canStart = false
+            viewModel.start("push")
+            runCurrent()
+            assertTrue(viewModel.home().startFailed)
+            assertEquals(emptyList<HomeEvent>(), events)
+
+            workouts.canStart = true
+            viewModel.start("push")
+            viewModel.start("push")
+            runCurrent()
+            assertEquals(2, workouts.starts)
+            assertEquals(false, viewModel.home().startFailed)
+            assertEquals(listOf(HomeEvent.Started), events)
+        }
+
+    @Test
+    fun `asks about an open workout when the app opens, and never starts a second one`() =
+        runTest(dispatcher) {
+            workouts.live.value = open
+            val saved = SavedStateHandle()
+            val viewModel = open(saved)
+            assertEquals(Now.Continue("Push A", loggedSets = 0), viewModel.home().now)
+            assertEquals(listOf(HomeEvent.AskAboutOpen(wasClosed = true)), events)
+
+            viewModel.start("push")
+            runCurrent()
+            assertEquals(0, workouts.starts)
+            assertEquals(HomeEvent.AskAboutOpen(wasClosed = false), events.last())
+
+            events.clear()
+            open(saved)
+            assertEquals(emptyList<HomeEvent>(), events)
+        }
+
+    private fun workout(date: LocalDate) = FinishedWorkout("w", "Push A", date, minutes = 50, sets = 16)
+
+    private fun TestScope.open(saved: SavedStateHandle = SavedStateHandle()): HomeViewModel {
+        val viewModel =
+            HomeViewModel(settings, routines, workouts, history, body, StartWorkout(workouts), clock, saved)
+        backgroundScope.launch { viewModel.state.collect {} }
+        backgroundScope.launch { viewModel.events.toList(events) }
+        runCurrent()
+        return viewModel
+    }
+
+    private fun HomeViewModel.home() = checkNotNull(state.value)
+}

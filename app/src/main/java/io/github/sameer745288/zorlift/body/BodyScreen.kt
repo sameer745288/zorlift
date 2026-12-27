@@ -17,7 +17,11 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
@@ -46,17 +50,26 @@ import io.github.sameer745288.zorlift.designsystem.formatKilograms
 import io.github.sameer745288.zorlift.domain.body.MeasurementChange
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
+import io.github.sameer745288.zorlift.history.currentLocale
+import io.github.sameer745288.zorlift.history.format
 import io.github.sameer745288.zorlift.profile.shortDate
 import java.time.LocalDate
 import kotlin.math.abs
 
 @Composable
 fun BodyScreen(
+    /** Opens the form at once. */
+    startsAdding: Boolean,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: BodyViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    var hasStarted by rememberSaveable { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        if (startsAdding && !hasStarted) viewModel.add()
+        hasStarted = true
+    }
     Surface(modifier.fillMaxSize()) {
         val current = state ?: return@Surface
         val adding = current.adding
@@ -132,11 +145,18 @@ private fun WeightCard(
 
 /** Such as "7-day average, up 0.6 since 28 November". */
 @Composable
-private fun WeightTrend.explanation(today: LocalDate): String {
+internal fun WeightTrend.explanation(
+    today: LocalDate,
+    /** Leaves out that it is an average, and shortens the month. */
+    isShort: Boolean = false,
+): String {
     weighedOn?.let { return stringResource(R.string.body_weighed_on, shortDate(it, today)) }
     val change = change ?: return stringResource(R.string.body_average)
-    val since = stringResource(R.string.body_since_date, shortDate(points.first().date, today))
-    return stringResource(R.string.body_average_change, changeText(change, formatKilograms(abs(change))), since)
+    val first = points.first().date
+    val date = if (isShort) first.format("dMMM", currentLocale()) else shortDate(first, today)
+    val since = stringResource(R.string.body_since_date, date)
+    val difference = changeText(change, formatKilograms(abs(change)))
+    return if (isShort) "$difference $since" else stringResource(R.string.body_average_change, difference, since)
 }
 
 @Composable

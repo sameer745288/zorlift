@@ -1,6 +1,5 @@
 package io.github.sameer745288.zorlift.workout
 
-import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -41,9 +40,7 @@ sealed interface WorkoutHomeEvent {
     data object Started : WorkoutHomeEvent
 
     /** A workout is still open, so ask about that one first. */
-    data class AskAboutOpen(
-        val wasClosed: Boolean,
-    ) : WorkoutHomeEvent
+    data object AskAboutOpen : WorkoutHomeEvent
 }
 
 @HiltViewModel
@@ -51,9 +48,9 @@ class WorkoutHomeViewModel
     @Inject
     constructor(
         private val routines: RoutineRepository,
-        private val workouts: WorkoutRepository,
+        workouts: WorkoutRepository,
+        private val startWorkout: StartWorkout,
         private val clock: Clock,
-        saved: SavedStateHandle,
     ) : ViewModel() {
         private val startFailed = MutableStateFlow(false)
         private val eventChannel = Channel<WorkoutHomeEvent>(Channel.BUFFERED)
@@ -73,28 +70,14 @@ class WorkoutHomeViewModel
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-        init {
-            // Only once for each time the app is opened. Going back to this screen does not ask again.
-            if (saved.get<Boolean>(CHECKED) != true) {
-                viewModelScope.launch {
-                    val open = workouts.live.first()
-                    if (open != null) eventChannel.send(WorkoutHomeEvent.AskAboutOpen(wasClosed = true))
-                    saved[CHECKED] = true
-                }
-            }
-        }
-
         fun start(routineId: String) {
             if (isStarting) return
             isStarting = true
             viewModelScope.launch {
-                if (workouts.live.first() != null) {
-                    eventChannel.send(WorkoutHomeEvent.AskAboutOpen(wasClosed = false))
-                } else {
-                    val started = workouts.start(routineId)
-                    startFailed.value = !started
-                    if (started) eventChannel.send(WorkoutHomeEvent.Started)
-                }
+                val result = startWorkout(routineId)
+                startFailed.value = result == StartResult.NOT_SAVED
+                if (result == StartResult.STARTED) eventChannel.send(WorkoutHomeEvent.Started)
+                if (result == StartResult.ALREADY_OPEN) eventChannel.send(WorkoutHomeEvent.AskAboutOpen)
                 isStarting = false
             }
         }
@@ -111,9 +94,5 @@ class WorkoutHomeViewModel
             val from = ids.indexOf(routineId)
             if (from == -1 || from + by !in ids.indices) return
             viewModelScope.launch { routines.reorder(ids.moved(from, from + by)) }
-        }
-
-        private companion object {
-            const val CHECKED = "checked"
         }
     }

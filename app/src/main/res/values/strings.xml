@@ -142,7 +142,35 @@
     <string name="demo_good_to_know">Good to know.</string>
 
     <string name="demo">Demo</string>
+    <string name="home_title">Home</string>
+    <string name="home_welcome">Welcome</string>
+    <string name="home_welcome_name">Welcome, %1$s</string>
+    <string name="home_hello">Hello</string>
+    <string name="home_hello_name">Hi %1$s</string>
+    <string name="home_ready">Everything is ready when you are.</string>
+    <string name="home_new_week">A new week, ready when you are.</string>
+    <!-- The number is written in words, such as "Three" -->
+    <plurals name="home_this_week">
+        <item quantity="one">%1$s workout in this week. Nice going.</item>
+        <item quantity="other">%1$s workouts in this week. Nice going.</item>
+    </plurals>
+    <string name="home_first_workout">Your first workout</string>
+    <string name="home_start_light">start light</string>
+    <string name="home_about_minutes">about %1$d minutes</string>
+    <string name="home_start">Start workout</string>
+    <string name="home_make_routine">Make a routine</string>
+    <string name="home_make_routine_text">Choose a few exercises. You can change them any time.</string>
+    <string name="home_set_up">Set up in a minute</string>
+    <string name="home_add_weight">Add today’s weight</string>
+    <string name="home_add_weight_text">Starts your bodyweight trend</string>
     <string name="home_add_name">Add your name</string>
+    <string name="home_add_name_text">For a friendlier hello</string>
+    <string name="home_week">Workouts this week: %1$s</string>
+    <string name="home_week_empty">No workouts this week yet</string>
+    <string name="home_bodyweight">Bodyweight</string>
+    <!-- For example "71.4 kg, up 0.6 since 28 November" -->
+    <string name="home_weight">%1$s, %2$s</string>
+
     <string name="name_title">What should we call you?</string>
     <string name="name_text">Only used to greet you. It stays on this phone.</string>
     <string name="name_label">Your name</string>
@@ -360,7 +388,7 @@
     <string name="restore_count">%1$d of %2$d</string>
     <string name="restore_done">Welcome back</string>
     <string name="restore_done_text">Your whole backup is on this phone.</string>
-    <string name="restore_go_on">Go to your workouts</string>
+    <string name="restore_go_on">Go to Home</string>
     <string name="restore_other_file">Choose another file</string>
     <string name="restore_back">Back to settings</string>
     <string name="restore_other">That file isn’t a Zorlift backup</string>

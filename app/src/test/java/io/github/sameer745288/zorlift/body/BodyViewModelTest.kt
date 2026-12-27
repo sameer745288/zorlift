@@ -2,11 +2,9 @@ package io.github.sameer745288.zorlift.body
 
 import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.domain.body.BodyEntry
-import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -32,25 +30,8 @@ class BodyViewModelTest {
     private val today = LocalDate.of(2026, 12, 27)
     private val clock =
         Clock.fixed(today.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault())
-    private var canSave = true
 
-    private val body =
-        object : BodyRepository {
-            override val entries = MutableStateFlow(emptyList<BodyEntry>())
-
-            override suspend fun save(entry: BodyEntry): Boolean {
-                if (canSave) entries.value = (without(entry) + entry).sortedBy { it.date }
-                return canSave
-            }
-
-            override suspend fun delete(entry: BodyEntry): Boolean {
-                if (canSave) entries.value = without(entry)
-                return canSave
-            }
-
-            private fun without(entry: BodyEntry) =
-                entries.value.filterNot { it.kind == entry.kind && it.date == entry.date }
-        }
+    private val body = FakeBodyRepository()
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -124,7 +105,7 @@ class BodyViewModelTest {
     @Test
     fun `the form stays open when saving failed`() =
         runTest(dispatcher) {
-            canSave = false
+            body.canSave = false
             val viewModel = open()
             viewModel.add()
             viewModel.changeValue(71_400)

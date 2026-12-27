@@ -71,7 +71,7 @@ import java.time.temporal.ChronoUnit
 @Composable
 fun WorkoutHomeScreen(
     onWorkout: () -> Unit,
-    onAskAboutOpen: (wasClosed: Boolean) -> Unit,
+    onAskAboutOpen: () -> Unit,
     onNewRoutine: () -> Unit,
     onRoutine: (id: String) -> Unit,
     onExercises: () -> Unit,
@@ -84,7 +84,7 @@ fun WorkoutHomeScreen(
         viewModel.events.collect { event ->
             when (event) {
                 WorkoutHomeEvent.Started -> onWorkout()
-                is WorkoutHomeEvent.AskAboutOpen -> onAskAboutOpen(event.wasClosed)
+                WorkoutHomeEvent.AskAboutOpen -> onAskAboutOpen()
             }
         }
     }
@@ -117,7 +117,7 @@ fun WorkoutHomeScreen(
                     it,
                     viewModel,
                     onWorkout,
-                    { onAskAboutOpen(false) },
+                    onAskAboutOpen,
                     onNewRoutine,
                     onRoutine,
                     onExercises,
