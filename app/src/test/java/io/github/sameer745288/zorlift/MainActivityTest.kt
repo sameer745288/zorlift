@@ -161,6 +161,13 @@ class MainActivityTest {
         waitFor("No backup yet")
         scrollAndTap("Settings and backup")
         waitFor("Your data is yours")
+        scrollAndTap("Open source licences")
+        tap("Rubik")
+        waitFor("Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)")
+        tap("Back")
+        waitFor("Protocol Buffers")
+        tap("Back")
+        waitFor("Your data is yours")
         tap("Workout")
         waitFor("No routines yet")
     }

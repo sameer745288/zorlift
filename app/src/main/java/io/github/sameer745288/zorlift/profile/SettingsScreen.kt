@@ -10,6 +10,7 @@ import androidx.activity.result.contract.ActivityResultContracts.OpenDocument
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -40,6 +41,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -75,6 +77,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onRestore: (source: String) -> Unit,
     onUnits: () -> Unit,
+    onLicences: () -> Unit,
     onDeleted: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
@@ -149,16 +152,32 @@ fun SettingsScreen(
                     }
                 },
             )
-            DataCard(
-                onExportWorkouts = { sheetPicker(Spreadsheet.WORKOUTS, workoutsPicker) },
-                onExportBody = { sheetPicker(Spreadsheet.BODY, bodyPicker) },
-                onDelete = viewModel::askToDelete,
+            ExportCard(
+                onWorkouts = { sheetPicker(Spreadsheet.WORKOUTS, workoutsPicker) },
+                onBody = { sheetPicker(Spreadsheet.BODY, bodyPicker) },
             )
             ExportOutcome(current.export)
+            LinkCard {
+                LinkRow(
+                    icon = null,
+                    title = stringResource(R.string.settings_licences),
+                    text = stringResource(R.string.settings_licences_text),
+                    onClick = onLicences,
+                )
+            }
+            LinkCard {
+                LinkRow(
+                    icon = null,
+                    title = stringResource(R.string.settings_delete),
+                    text = stringResource(R.string.settings_delete_text),
+                    onClick = viewModel::askToDelete,
+                )
+            }
             Text(
                 text = stringResource(R.string.settings_version, current.version),
                 color = ZorliftTheme.colors.mut,
-                modifier = Modifier.padding(top = Spacing.xxl),
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.xl),
             )
         }
         current.replace?.let { ReplaceQuestion(it, current, backUp, viewModel) }
@@ -287,38 +306,32 @@ private fun LastQuestion(
 }
 
 @Composable
-private fun DataCard(
-    onExportWorkouts: () -> Unit,
-    onExportBody: () -> Unit,
-    onDelete: () -> Unit,
-) = Surface(
-    shape = RoundedCornerShape(Radius.cardLarge),
-    color = ZorliftTheme.colors.card,
-    modifier = Modifier.fillMaxWidth().padding(top = Spacing.xl),
-) {
-    Column(Modifier.padding(vertical = 6.dp)) {
-        LinkRow(
-            icon = null,
-            title = stringResource(R.string.settings_export_workouts),
-            text = stringResource(R.string.settings_export_workouts_text),
-            onClick = onExportWorkouts,
-        )
-        HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
-        LinkRow(
-            icon = null,
-            title = stringResource(R.string.settings_export_body),
-            text = stringResource(R.string.settings_export_body_text),
-            onClick = onExportBody,
-        )
-        HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
-        LinkRow(
-            icon = null,
-            title = stringResource(R.string.settings_delete),
-            text = stringResource(R.string.settings_delete_text),
-            onClick = onDelete,
-        )
-    }
+private fun ExportCard(
+    onWorkouts: () -> Unit,
+    onBody: () -> Unit,
+) = LinkCard {
+    LinkRow(
+        icon = null,
+        title = stringResource(R.string.settings_export_workouts),
+        text = stringResource(R.string.settings_export_workouts_text),
+        onClick = onWorkouts,
+    )
+    HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+    LinkRow(
+        icon = null,
+        title = stringResource(R.string.settings_export_body),
+        text = stringResource(R.string.settings_export_body_text),
+        onClick = onBody,
+    )
 }
+
+@Composable
+private fun LinkCard(content: @Composable ColumnScope.() -> Unit) =
+    Surface(
+        shape = RoundedCornerShape(Radius.cardLarge),
+        color = ZorliftTheme.colors.card,
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.xl),
+    ) { Column(Modifier.padding(vertical = 6.dp), content = content) }
 
 @Composable
 private fun LookChips(

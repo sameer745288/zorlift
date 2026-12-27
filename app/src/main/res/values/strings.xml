@@ -466,6 +466,27 @@
     <string name="export_measurement">Measurement</string>
     <string name="export_value">Value</string>
     <string name="export_unit">Unit</string>
+    <string name="settings_licences">Open source licences</string>
+    <string name="settings_licences_text">The work of others in this app</string>
+
+    <string name="licences_title">Open source licences</string>
+    <string name="licences_text">Zorlift is built with the work of other people. Tap a name to read its licence.</string>
+    <string name="licence_open_font" translatable="false">SIL Open Font License 1.1</string>
+    <string name="licence_apache" translatable="false">Apache License 2.0</string>
+    <string name="licence_bsd" translatable="false">BSD 3-Clause License</string>
+    <string name="work_rubik" translatable="false">Rubik</string>
+    <string name="work_rubik_about">The typeface.</string>
+    <string name="work_androidx" translatable="false">AndroidX</string>
+    <string name="work_hilt">Dagger and Hilt</string>
+    <string name="work_kotlin" translatable="false">Kotlin</string>
+    <string name="work_okio" translatable="false">Okio</string>
+    <string name="work_protobuf" translatable="false">Protocol Buffers</string>
+    <string name="work_by_google">By Google.</string>
+    <string name="work_by_jetbrains">By JetBrains.</string>
+    <string name="work_by_square">By Square.</string>
+    <string name="work_helpers">Small helpers</string>
+    <string name="work_helpers_about">JSpecify, JSR 305, Inject and Guava.</string>
+
     <string name="settings_delete">Delete all my data</string>
     <string name="settings_delete_text">Asks twice before it starts</string>
     <string name="delete_title">Delete all your data?</string>

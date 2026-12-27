@@ -25,6 +25,9 @@ import io.github.sameer745288.zorlift.exercise.LibraryScreen
 import io.github.sameer745288.zorlift.history.HistoryScreen
 import io.github.sameer745288.zorlift.history.PastWorkoutScreen
 import io.github.sameer745288.zorlift.home.HomeScreen
+import io.github.sameer745288.zorlift.licences.LicenceScreen
+import io.github.sameer745288.zorlift.licences.LicencesScreen
+import io.github.sameer745288.zorlift.licences.Work
 import io.github.sameer745288.zorlift.profile.NameScreen
 import io.github.sameer745288.zorlift.profile.ProfileScreen
 import io.github.sameer745288.zorlift.profile.RestoreScreen
@@ -65,6 +68,14 @@ data object Profile : NavKey
 @Serializable
 data class Body(
     val startsAdding: Boolean = false,
+) : NavKey
+
+@Serializable
+data object Licences : NavKey
+
+@Serializable
+data class LicenceOf(
+    val work: Work,
 ) : NavKey
 
 @Serializable
@@ -283,6 +294,7 @@ private fun Screens(
                     SettingsScreen(
                         source = key.backup,
                         onUnits = { backStack.open(ChooseUnits, from = key) },
+                        onLicences = { backStack.open(Licences, from = key) },
                         onBack = { backStack.remove(key) },
                         onRestore = { backup -> backStack.open(Restore(backup), from = key) },
                         onDeleted = {
@@ -293,6 +305,15 @@ private fun Screens(
                 }
                 entry<ChooseUnits> { key ->
                     UnitsScreen(onBack = { backStack.remove(key) })
+                }
+                entry<Licences> { key ->
+                    LicencesScreen(
+                        onBack = { backStack.remove(key) },
+                        onWork = { backStack.open(LicenceOf(it), from = key) },
+                    )
+                }
+                entry<LicenceOf> { key ->
+                    LicenceScreen(key.work, onBack = { backStack.remove(key) })
                 }
                 entry<Restore> { key ->
                     RestoreScreen(
