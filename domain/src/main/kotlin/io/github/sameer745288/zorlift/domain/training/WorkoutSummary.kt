@@ -71,7 +71,13 @@ fun WorkoutRecord.summary(last: WorkoutRecord?): WorkoutSummary {
 }
 
 /** From the start to the last set. Looking at the summary for an hour does not make the workout longer. */
-fun WorkoutRecord.minutes(): Int = ((Duration.between(startedAt, lastSetAt).seconds + 30) / 60).toInt().coerceAtLeast(1)
+fun WorkoutRecord.minutes(): Int = minutesBetween(startedAt, lastSetAt)
+
+/** Rounded, and at least one. */
+fun minutesBetween(
+    start: Instant,
+    end: Instant,
+): Int = ((Duration.between(start, end).seconds + 30) / 60).toInt().coerceAtLeast(1)
 
 /** Only working sets, and only exercises that have one. */
 private fun WorkoutRecord.repsByExercise(): Map<String, Int> =
