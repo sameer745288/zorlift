@@ -11,6 +11,8 @@ import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import io.github.sameer745288.zorlift.domain.training.blockOf
+import io.github.sameer745288.zorlift.domain.training.nextInRound
 import io.github.sameer745288.zorlift.domain.training.nextNumbers
 import io.github.sameer745288.zorlift.domain.training.restAfter
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -52,26 +54,31 @@ class LiveWorkoutViewModel
 
         @OptIn(ExperimentalCoroutinesApi::class)
         val state: StateFlow<LiveWorkoutState> =
-            combine(repository.live, saved.getStateFlow<SetDraft?>(DRAFT, null), saveFailed, ::Triple)
-                .transformLatest { (workout, draft, failed) ->
-                    if (workout == null) {
-                        emit(LiveWorkoutState.NoWorkout)
-                        return@transformLatest
-                    }
-                    val end = workout.restEndsAt
-                    val exercise = workout.current
-                    if (end != null && exercise != null && end > clock.instant()) {
-                        val total = workout.plannedRest ?: exercise.restSeconds
-                        countdown(end).collect { emit(exercise.resting(it, total)) }
-                        changedAt = clock.instant()
-                        eventChannel.send(LiveWorkoutEvent.RestOver)
-                    }
-                    val startedAt = draft?.takeIf { exercise?.owns(it) == true }?.timerStartedAt
-                    if (exercise != null && startedAt != null) {
-                        time(startedAt, draft.goalSeconds).collect { emit(exercise.holding(it, draft.goalSeconds)) }
-                    }
-                    emit(exercise?.logging(draft, failed) ?: workout.allDone())
-                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveWorkoutState.Loading)
+            combine(
+                repository.live,
+                saved.getStateFlow<SetDraft?>(DRAFT, null),
+                saved.getStateFlow<Chosen?>(CHOSEN, null),
+                saveFailed,
+                ::Input,
+            ).transformLatest { (workout, draft, chosen, failed) ->
+                if (workout == null) {
+                    emit(LiveWorkoutState.NoWorkout)
+                    return@transformLatest
+                }
+                val end = workout.restEndsAt
+                val exercise = workout.shown(chosen)
+                if (end != null && exercise != null && end > clock.instant()) {
+                    val total = workout.plannedRest ?: exercise.restSeconds
+                    countdown(end).collect { emit(exercise.resting(it, total)) }
+                    changedAt = clock.instant()
+                    eventChannel.send(LiveWorkoutEvent.RestOver)
+                }
+                val startedAt = draft?.takeIf { exercise?.owns(it) == true }?.timerStartedAt
+                if (exercise != null && startedAt != null) {
+                    time(startedAt, draft.goalSeconds).collect { emit(exercise.holding(it, draft.goalSeconds)) }
+                }
+                emit(exercise?.let { workout.logging(it, draft, failed) } ?: workout.allDone())
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), LiveWorkoutState.Loading)
 
         fun changeWeight(grams: Int) = edit { it.copy(weightGrams = grams.coerceIn(0, MAX_WEIGHT_GRAMS)) }
 
@@ -104,6 +111,14 @@ class LiveWorkoutViewModel
 
         /** Tapping the chosen number again takes the answer back. */
         fun changeRepsLeft(value: Int) = edit { it.copy(repsLeft = if (it.repsLeft == value) null else value) }
+
+        /** Goes to the other exercise of a superset. */
+        fun choose(id: String) {
+            if (state.value !is LiveWorkoutState.Logging || justChanged()) return
+            viewModelScope.launch {
+                repository.live.first()?.let { saved[CHOSEN] = Chosen(id, it.loggedSets) }
+            }
+        }
 
         fun nextSetType() = edit { it.copy(type = SetType.entries[(it.type.ordinal + 1) % SetType.entries.size]) }
 
@@ -191,11 +206,39 @@ class LiveWorkoutViewModel
 
         private companion object {
             const val DRAFT = "draft"
+            const val CHOSEN = "chosen"
             const val MAX_WEIGHT_GRAMS = 1_000_000
             const val MAX_REPS = 999
             const val MAX_SECONDS = 3_599
         }
     }
+
+private data class Input(
+    val workout: LiveWorkout?,
+    val draft: SetDraft?,
+    val chosen: Chosen?,
+    val saveFailed: Boolean,
+)
+
+/** The exercise whose turn it is, or the other one of the same superset if the user chose that. */
+private fun LiveWorkout.shown(chosen: Chosen?): LiveExercise? {
+    val now = current ?: return null
+    if (chosen?.loggedSets != loggedSets) return now
+    return blockOf(now).firstOrNull { it.id == chosen.id && !it.isDone } ?: now
+}
+
+private fun LiveWorkout.superset(
+    shown: LiveExercise,
+    type: SetType,
+): SupersetState? {
+    val block = blockOf(shown)
+    if (block.size == 1) return null
+    return SupersetState(
+        exercises = block.map { SupersetExercise(it.id, it.name, it.workingSets, it.plannedSets, it.id == shown.id) },
+        next = nextInRound(shown)?.name?.takeIf { type == SetType.WORKING },
+        restSeconds = restAfter(shown, type),
+    )
+}
 
 /** False for numbers that were meant for another set. */
 private fun LiveExercise.owns(draft: SetDraft) = draft.exerciseId == id && draft.position == logged.size
@@ -223,6 +266,15 @@ private fun LiveExercise.holding(
     goalSeconds = goalSeconds,
     lastSeconds = lastTime.getOrNull(workingSets)?.seconds,
 )
+
+private fun LiveWorkout.logging(
+    exercise: LiveExercise,
+    draft: SetDraft?,
+    saveFailed: Boolean,
+): LiveWorkoutState.Logging {
+    val state = exercise.logging(draft, saveFailed)
+    return state.copy(superset = superset(exercise, state.draft.type))
+}
 
 private fun LiveExercise.logging(
     draft: SetDraft?,
@@ -254,6 +306,7 @@ private fun LiveExercise.logging(
         canLog = shown.weightGrams > 0 || !needsWeight,
         rows = rows(),
         saveFailed = saveFailed,
+        superset = null,
     )
 }
 

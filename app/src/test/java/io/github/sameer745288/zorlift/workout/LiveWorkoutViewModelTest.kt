@@ -298,6 +298,48 @@ class LiveWorkoutViewModelTest {
         }
 
     @Test
+    fun `a superset goes back and forth, and rests after the second exercise`() =
+        test {
+            superset()
+            assertEquals(
+                "raise",
+                logging()
+                    .superset
+                    ?.exercises
+                    ?.single { it.isShown }
+                    ?.id,
+            )
+            assertEquals("pushdown", logging().superset?.next)
+            logSet()
+            pass(150)
+            assertEquals("No rest", "pushdown", logging().draft.exerciseId)
+            assertEquals(75, logging().superset?.restSeconds)
+            logSet()
+            pass(0)
+            assertEquals("A double tap logs one set", 1, repository.sets.size)
+
+            pass(1_000)
+            logSet()
+            pass(0)
+            assertEquals(75, (state.value as LiveWorkoutState.Resting).totalSeconds)
+            pass(75_000)
+            assertEquals("raise", logging().draft.exerciseId)
+            assertEquals(2, logging().setNumber)
+        }
+
+    @Test
+    fun `the user can start with the second exercise of a superset`() =
+        test {
+            superset()
+            choose("pushdown")
+            pass(0)
+            assertEquals("pushdown", logging().draft.exerciseId)
+            logSet()
+            pass(1_000)
+            assertEquals("The choice is for one set", "raise", logging().draft.exerciseId)
+        }
+
+    @Test
     fun `after the last set there is no rest, only the end`() =
         test {
             repeat(3) {
@@ -325,6 +367,14 @@ class LiveWorkoutViewModelTest {
     private fun pass(millis: Long) {
         scope.advanceTimeBy(millis)
         scope.runCurrent()
+    }
+
+    private fun superset() {
+        repository.edit { list ->
+            val exercise = list.single().copy(plannedSets = 2, supersetGroup = 1, restSeconds = 75)
+            listOf("raise", "pushdown").map { exercise.copy(id = it, name = it) }
+        }
+        pass(0)
     }
 
     private fun plank() {

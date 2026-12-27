@@ -53,6 +53,7 @@ fun LiveWorkoutScreen(
                     state = current,
                     onBack = onBack,
                     onDemo = { onDemo(current.exerciseId) },
+                    onChoose = viewModel::choose,
                     onSetType = viewModel::nextSetType,
                     onWeight = viewModel::changeWeight,
                     onReps = viewModel::changeReps,

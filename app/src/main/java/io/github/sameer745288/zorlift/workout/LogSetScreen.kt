@@ -56,6 +56,7 @@ fun LogSetScreen(
     state: LiveWorkoutState.Logging,
     onBack: () -> Unit,
     onDemo: () -> Unit,
+    onChoose: (id: String) -> Unit,
     onSetType: () -> Unit,
     onWeight: (Int) -> Unit,
     onReps: (Int) -> Unit,
@@ -76,6 +77,7 @@ fun LogSetScreen(
                     modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
                 ) { Text(stringResource(R.string.log_failed)) }
             }
+            state.superset?.let { WhatFollows(it) }
             val isTimed = state.logType == LogType.TIME
             val startsTimer = isTimed && draft.timedSeconds == null
             MainButton(
@@ -96,6 +98,17 @@ fun LogSetScreen(
             }
         },
     ) {
+        state.superset?.let {
+            SupersetSwitch(
+                exercises = it.exercises,
+                onChoose = onChoose,
+                modifier =
+                    Modifier
+                        .padding(
+                            horizontal = Spacing.screenEdge,
+                        ).padding(top = Spacing.xs, bottom = Spacing.s),
+            )
+        }
         FlowRow(
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenEdge),
             horizontalArrangement = Arrangement.SpaceBetween,

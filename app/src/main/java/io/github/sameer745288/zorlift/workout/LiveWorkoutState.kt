@@ -28,6 +28,8 @@ sealed interface LiveWorkoutState {
         val canLog: Boolean,
         val rows: List<SetRow>,
         val saveFailed: Boolean,
+        /** Null for an ordinary exercise. */
+        val superset: SupersetState?,
     ) : LiveWorkoutState
 
     /** The timer of a plank or a carry is running. */
@@ -59,6 +61,31 @@ sealed interface LiveWorkoutState {
         val rows: List<SetRow>,
     ) : LiveWorkoutState
 }
+
+data class SupersetState(
+    val exercises: List<SupersetExercise>,
+    /** What follows this set without a rest. Null at the end of a round. */
+    val next: String?,
+    /** The rest after this set. Null when there is none. */
+    val restSeconds: Int?,
+)
+
+data class SupersetExercise(
+    /** Its place in the workout, not the exercise in the library. */
+    val id: String,
+    val name: String,
+    val sets: Int,
+    val plannedSets: Int,
+    val isShown: Boolean,
+) {
+    val isDone: Boolean get() = sets >= plannedSets
+}
+
+/** The exercise of a superset that the user chose. It counts until the next set is logged. */
+data class Chosen(
+    val id: String,
+    val loggedSets: Int,
+) : Serializable
 
 /** The numbers on screen that are not logged yet. They survive the app being closed by Android. */
 data class SetDraft(

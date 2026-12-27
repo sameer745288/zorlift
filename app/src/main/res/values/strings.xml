@@ -188,6 +188,12 @@
     <string name="routine_add_superset">Add superset</string>
     <string name="superset">Superset</string>
     <string name="superset_no_rest">No rest between these</string>
+    <string name="superset_next">Next: %1$s, no rest between</string>
+    <string name="superset_then_rest">Then rest for %1$s</string>
+    <plurals name="superset_progress">
+        <item quantity="one">%1$d of %2$d set</item>
+        <item quantity="other">%1$d of %2$d sets</item>
+    </plurals>
     <string name="superset_turn">Do them the other way round</string>
     <string name="superset_split">Split the superset</string>
     <string name="routine_save">Save routine</string>
