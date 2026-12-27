@@ -76,49 +76,48 @@ fun RoutineScreen(
     onClose: () -> Unit,
     onDemo: (exerciseId: String) -> Unit,
     modifier: Modifier = Modifier,
+    /** The only page to show, which then saves by itself. */
+    onlyPage: Page? = null,
     viewModel: RoutineViewModel =
         hiltViewModel<RoutineViewModel, RoutineViewModel.Factory>(
-            creationCallback = { it.create(routineId, addingId) },
+            creationCallback = { it.create(routineId, addingId, onlyPage) },
         ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Surface(modifier.fillMaxSize()) {
         val current = state ?: return@Surface
         LaunchedEffect(current.isDone) { if (current.isDone) onClose() }
-        val toOverview = { viewModel.open(Page.Overview) }
+        val leavePage = viewModel::leavePage
         when (val page = current.page) {
             Page.Overview -> {
                 Overview(current, viewModel, onClose)
             }
 
             Page.Picker -> {
-                BackHandler(onBack = toOverview)
-                PickerScreen(current.routine, onBack = toOverview, onAdd = { viewModel.add(it) })
+                BackHandler(onBack = leavePage)
+                PickerScreen(current.routine, onBack = leavePage, onAdd = { viewModel.add(it) })
             }
 
             Page.SupersetPicker -> {
-                BackHandler(onBack = toOverview)
+                BackHandler(onBack = leavePage)
                 PickerScreen(
                     routine = current.routine,
-                    onBack = toOverview,
+                    onBack = leavePage,
                     onAdd = { viewModel.add(it, asSuperset = true) },
                     forSuperset = true,
                 )
             }
 
             is Page.ForTargets -> {
-                BackHandler(onBack = toOverview)
+                BackHandler(onBack = leavePage)
                 val index = current.routine.exercises.indexOfFirst { it.id == page.id }
                 if (index != -1) {
                     TargetsScreen(
                         routine = current.routine,
                         index = index,
-                        onBack = toOverview,
+                        onBack = leavePage,
                         onDemo = onDemo,
-                        onSave = {
-                            viewModel.changeTargets(page.id, it)
-                            toOverview()
-                        },
+                        onSave = { viewModel.changeTargets(page.id, it) },
                     )
                 }
             }

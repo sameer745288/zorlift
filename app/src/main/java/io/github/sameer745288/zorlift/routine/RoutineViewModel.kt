@@ -32,6 +32,8 @@ data class RoutineEditorState(
     /** As it is in the database. Null for a new routine. */
     val saved: Routine?,
     val page: Page = Page.Overview,
+    /** Opened for this one page, so finishing it saves and leaves. */
+    val isOnePage: Boolean = false,
     val saveFailed: Boolean = false,
     /** Saved, removed or given up, so the screen can close. */
     val isDone: Boolean = false,
@@ -68,6 +70,8 @@ class RoutineViewModel
         @Assisted("routine") routineId: String?,
         /** An exercise that is not in the routine yet. */
         @Assisted("adding") addingId: String?,
+        /** The only page to show. Null shows the whole routine. */
+        @Assisted onlyPage: RoutineEditorState.Page?,
         private val routines: RoutineRepository,
         private val exercises: ExerciseRepository,
         private val savedState: SavedStateHandle,
@@ -84,7 +88,12 @@ class RoutineViewModel
                     val routine = saved ?: Routine(id = newId(), name = "", exercises = emptyList())
                     val added = newExercises(listOfNotNull(addingId))
                     savedState[STATE] =
-                        RoutineEditorState(routine.copy(exercises = routine.exercises + added), saved)
+                        RoutineEditorState(
+                            routine = routine.copy(exercises = routine.exercises + added),
+                            saved = saved,
+                            page = onlyPage ?: RoutineEditorState.Page.Overview,
+                            isOnePage = onlyPage != null,
+                        )
                 }
             }
         }
@@ -106,11 +115,21 @@ class RoutineViewModel
         fun changeTargets(
             id: String,
             targets: Targets,
-        ) = edit { routine ->
-            routine.copy(exercises = routine.exercises.map { if (it.id == id) it.copy(targets = targets) else it })
+        ) {
+            edit { routine ->
+                routine.copy(exercises = routine.exercises.map { if (it.id == id) it.copy(targets = targets) else it })
+            }
+            finishPage()
         }
 
         fun open(page: RoutineEditorState.Page) = update { it.copy(page = page) }
+
+        fun leavePage() =
+            update { if (it.isOnePage) it.copy(isDone = true) else it.copy(page = RoutineEditorState.Page.Overview) }
+
+        private fun finishPage() {
+            if (state.value?.isOnePage == true) save() else leavePage()
+        }
 
         /** Adds the exercises at the end, in the order they were chosen. */
         fun add(
@@ -123,7 +142,7 @@ class RoutineViewModel
                     val group = if (asSuperset) routine.nextSupersetGroup() else null
                     routine.copy(exercises = routine.exercises + new.map { it.copy(supersetGroup = group) })
                 }
-                open(RoutineEditorState.Page.Overview)
+                finishPage()
             }
         }
 
@@ -149,7 +168,14 @@ class RoutineViewModel
             isSaving = true
             viewModelScope.launch {
                 val isSaved = routines.save(current.routine.copy(name = current.routine.name.trim()))
-                update { it.copy(isDone = isSaved, saveFailed = !isSaved) }
+                update {
+                    if (isSaved) {
+                        it.copy(isDone = true, saveFailed = false)
+                    } else {
+                        // The whole routine says what went wrong and can try again.
+                        it.copy(saveFailed = true, isOnePage = false, page = RoutineEditorState.Page.Overview)
+                    }
+                }
                 isSaving = false
             }
         }
@@ -175,6 +201,7 @@ class RoutineViewModel
             fun create(
                 @Assisted("routine") routineId: String?,
                 @Assisted("adding") addingId: String?,
+                onlyPage: RoutineEditorState.Page?,
             ): RoutineViewModel
         }
 

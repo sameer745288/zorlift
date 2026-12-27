@@ -104,6 +104,41 @@ class RoutineViewModelTest {
         }
 
     @Test
+    fun `a page that was opened alone saves and leaves by itself`() =
+        runTest(dispatcher) {
+            val whole = viewModel(null)
+            whole.rename("Push A")
+            whole.add(listOf("bench"))
+            runCurrent()
+            whole.save()
+            runCurrent()
+            val routine = stored.values.single()
+
+            val picker = viewModel(routine.id, saved = SavedStateHandle(), onlyPage = Page.Picker)
+            assertEquals(Page.Picker, picker.now.page)
+            isFull = true
+            picker.add(listOf("curl"))
+            runCurrent()
+            assertTrue(picker.now.saveFailed)
+            assertEquals("The whole routine can try again", Page.Overview, picker.now.page)
+            isFull = false
+            picker.save()
+            runCurrent()
+            assertEquals(
+                listOf("bench", "curl"),
+                stored.values
+                    .single()
+                    .exercises
+                    .map { it.exerciseId },
+            )
+
+            val targets = Page.ForTargets(routine.exercises.single().id)
+            val left = viewModel(routine.id, saved = SavedStateHandle(), onlyPage = targets)
+            left.leavePage()
+            assertTrue(left.now.isDone)
+        }
+
+    @Test
     fun `exercises can be moved, changed and removed`() =
         runTest(dispatcher) {
             val viewModel = viewModel(null)
@@ -250,7 +285,8 @@ class RoutineViewModelTest {
         id: String?,
         saved: SavedStateHandle = SavedStateHandle(),
         adding: String? = null,
-    ) = RoutineViewModel(id, adding, routines, exercises, saved).also { runCurrent() }
+        onlyPage: Page? = null,
+    ) = RoutineViewModel(id, adding, onlyPage, routines, exercises, saved).also { runCurrent() }
 
     @Suppress("UNCHECKED_CAST")
     private fun <T> throughBytes(value: T): T {
