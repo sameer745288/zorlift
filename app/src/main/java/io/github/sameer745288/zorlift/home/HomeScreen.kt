@@ -3,14 +3,17 @@ package io.github.sameer745288.zorlift.home
 import android.icu.text.MessageFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -31,6 +34,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
@@ -57,7 +61,9 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
+import io.github.sameer745288.zorlift.domain.training.LiftRecord
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
+import io.github.sameer745288.zorlift.progress.inWords
 import io.github.sameer745288.zorlift.weightText
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -72,6 +78,7 @@ fun HomeScreen(
     onAddWeight: () -> Unit,
     onBody: () -> Unit,
     onName: () -> Unit,
+    onRecords: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -112,6 +119,7 @@ fun HomeScreen(
             } else {
                 Week(current.week, current.today)
                 Bodyweight(current.weight, current.today, onAddWeight, onBody)
+                current.latestRecord?.let { LatestRecord(it, onRecords) }
             }
         }
     }
@@ -358,6 +366,28 @@ private fun Bodyweight(
             Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)
         }
     }
+}
+
+@Composable
+private fun LatestRecord(
+    record: LiftRecord,
+    onClick: () -> Unit,
+) = FlowRow(
+    modifier =
+        Modifier
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(8.dp))
+            .clickable(onClick = onClick)
+            .heightIn(min = 48.dp)
+            .padding(horizontal = 4.dp),
+    horizontalArrangement = Arrangement.SpaceBetween,
+    itemVerticalAlignment = Alignment.CenterVertically,
+) {
+    Text(stringResource(R.string.home_latest_record), color = ZorliftTheme.colors.mut)
+    Text(
+        text = stringResource(R.string.home_record, record.name, record.best.set.inWords()),
+        fontWeight = FontWeight.SemiBold,
+    )
 }
 
 /** For example "Three", at the start of a sentence. */

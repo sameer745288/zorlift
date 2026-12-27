@@ -4,7 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.domain.backup.BackupRepository
+import io.github.sameer745288.zorlift.domain.body.BodyRepository
+import io.github.sameer745288.zorlift.domain.body.weightTrend
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
+import io.github.sameer745288.zorlift.domain.training.HistoryRepository
+import io.github.sameer745288.zorlift.domain.training.records
+import io.github.sameer745288.zorlift.domain.training.weeksInARow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -19,6 +24,10 @@ data class ProfileState(
     /** Null when there has never been one. */
     val lastBackup: LocalDate?,
     val today: LocalDate,
+    /** Null before the first weigh-in. */
+    val weightGrams: Int?,
+    val weeksInARow: Int,
+    val records: Int,
 )
 
 @HiltViewModel
@@ -27,11 +36,27 @@ class ProfileViewModel
     constructor(
         settings: SettingsRepository,
         backups: BackupRepository,
+        body: BodyRepository,
+        history: HistoryRepository,
         clock: Clock,
     ) : ViewModel() {
         /** Null until everything has been read. */
         val state: StateFlow<ProfileState?> =
-            combine(settings.name, backups.lastBackup) { name, lastBackup ->
-                ProfileState(name, lastBackup?.localDate(), today = clock.instant().localDate())
+            combine(
+                settings.name,
+                backups.lastBackup,
+                body.entries,
+                history.workouts,
+                history.exercises,
+            ) { name, lastBackup, entries, workouts, exercises ->
+                val today = clock.instant().localDate()
+                ProfileState(
+                    name = name,
+                    lastBackup = lastBackup?.localDate(),
+                    today = today,
+                    weightGrams = entries.weightTrend(today)?.grams,
+                    weeksInARow = workouts.weeksInARow(today),
+                    records = exercises.sumOf { it.records().size },
+                )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }

@@ -30,6 +30,7 @@ import io.github.sameer745288.zorlift.profile.RestoreScreen
 import io.github.sameer745288.zorlift.profile.SettingsScreen
 import io.github.sameer745288.zorlift.profile.UnitsScreen
 import io.github.sameer745288.zorlift.progress.ProgressScreen
+import io.github.sameer745288.zorlift.progress.RecordsScreen
 import io.github.sameer745288.zorlift.routine.RoutineScreen
 import io.github.sameer745288.zorlift.workout.FinishedScreen
 import io.github.sameer745288.zorlift.workout.LiveWorkoutScreen
@@ -66,6 +67,9 @@ data class Body(
 
 @Serializable
 data object YourName : NavKey
+
+@Serializable
+data object Records : NavKey
 
 @Serializable
 data class Progress(
@@ -141,7 +145,7 @@ private val NavKey.tab: Tab?
         when (this) {
             Home -> Tab.HOME
             WorkoutHome, Library, History -> Tab.WORKOUT
-            Profile, is Settings -> Tab.PROFILE
+            Profile, Records, is Settings -> Tab.PROFILE
             else -> null
         }
 
@@ -201,6 +205,7 @@ private fun Screens(
                         onAddWeight = { backStack.open(Body(startsAdding = true), from = key) },
                         onBody = { backStack.open(Body(), from = key) },
                         onName = { backStack.open(YourName, from = key) },
+                        onRecords = { backStack.open(Records, from = key) },
                     )
                 }
                 entry<YourName> { key ->
@@ -234,6 +239,7 @@ private fun Screens(
                 entry<Profile> { key ->
                     ProfileScreen(
                         onName = { backStack.open(YourName, from = key) },
+                        onRecords = { backStack.open(Records, from = key) },
                         onBody = { backStack.open(Body(), from = key) },
                         onSettings = { backStack.open(Settings(), from = key) },
                     )
@@ -272,6 +278,12 @@ private fun Screens(
                 }
                 entry<Progress> { key ->
                     ProgressScreen(exerciseId = key.exerciseId, onBack = { backStack.remove(key) })
+                }
+                entry<Records> { key ->
+                    RecordsScreen(
+                        onBack = { backStack.remove(key) },
+                        onExercise = { id -> backStack.open(Progress(id), from = key) },
+                    )
                 }
                 entry<EditRoutine> { key ->
                     RoutineScreen(

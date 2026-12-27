@@ -13,6 +13,7 @@ import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import io.github.sameer745288.zorlift.history.FakeHistoryRepository
+import io.github.sameer745288.zorlift.history.weekly
 import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import io.github.sameer745288.zorlift.workout.StartWorkout
 import kotlinx.coroutines.Dispatchers
@@ -150,6 +151,15 @@ class HomeViewModelTest {
             body.save(BodyEntry(MeasurementKind.WAIST, 810, today))
             body.save(BodyEntry(MeasurementKind.WEIGHT, 71_400, today))
             assertEquals(71_400, open().home().weight?.grams)
+        }
+
+    @Test
+    fun `shows the latest record`() =
+        runTest(dispatcher) {
+            assertNull(open().home().latestRecord)
+            history.exercises.value =
+                listOf(weekly("Squat", today.minusDays(1), 80, 90), weekly("Bench press", today, 60, 65))
+            assertEquals("Bench press", open().home().latestRecord?.name)
         }
 
     @Test

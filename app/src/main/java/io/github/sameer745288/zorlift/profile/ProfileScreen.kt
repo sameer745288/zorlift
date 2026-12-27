@@ -42,6 +42,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftType
 @Composable
 fun ProfileScreen(
     onName: () -> Unit,
+    onRecords: () -> Unit,
     onBody: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
@@ -57,13 +58,23 @@ fun ProfileScreen(
                     .padding(horizontal = Spacing.screenEdge, vertical = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
-            state?.let { Header(it.name, onName) }
+            state?.let {
+                Header(it.name, onName)
+                Tiles(it)
+            }
             Surface(
                 shape = RoundedCornerShape(Radius.cardLarge),
                 color = ZorliftTheme.colors.card,
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column(Modifier.padding(vertical = 6.dp)) {
+                    LinkRow(
+                        icon = R.drawable.ic_star,
+                        title = stringResource(R.string.records_title),
+                        text = stringResource(R.string.profile_records),
+                        onClick = onRecords,
+                    )
+                    HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
                     LinkRow(
                         icon = R.drawable.ic_ruler,
                         title = stringResource(R.string.body_title),

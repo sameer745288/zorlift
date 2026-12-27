@@ -9,12 +9,15 @@ import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.body.weightTrend
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
+import io.github.sameer745288.zorlift.domain.training.ExerciseHistory
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
+import io.github.sameer745288.zorlift.domain.training.LiftRecord
 import io.github.sameer745288.zorlift.domain.training.LiveWorkout
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import io.github.sameer745288.zorlift.domain.training.records
 import io.github.sameer745288.zorlift.domain.training.upNext
 import io.github.sameer745288.zorlift.domain.training.weekStart
 import io.github.sameer745288.zorlift.workout.StartResult
@@ -26,6 +29,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -45,6 +50,8 @@ data class HomeState(
     /** Null before the first weigh-in. */
     val weight: WeightTrend?,
     val today: LocalDate,
+    /** Null before the first record. */
+    val latestRecord: LiftRecord? = null,
     val startFailed: Boolean = false,
 )
 
@@ -99,7 +106,10 @@ class HomeViewModel
         val state: StateFlow<HomeState?> =
             combine(settings.name, routines.all, workouts.live, history.workouts, body.entries, ::home)
                 .combine(startFailed) { home, failed -> home.copy(startFailed = failed) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+                // Every set of every year is read for this, so the rest of the screen does not wait for it.
+                .combine(history.exercises.map { it.latestRecord() }.onStart { emit(null) }) { home, record ->
+                    home.copy(latestRecord = record)
+                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
         init {
             // Only once for each time the app is opened. Going back to this screen does not ask again.
@@ -158,3 +168,6 @@ class HomeViewModel
             const val CHECKED = "checked"
         }
     }
+
+private fun List<ExerciseHistory>.latestRecord(): LiftRecord? =
+    mapNotNull { it.records().lastOrNull() }.maxByOrNull { it.best.date }

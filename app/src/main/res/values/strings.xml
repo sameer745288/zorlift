@@ -178,6 +178,10 @@
     <!-- For example "71.4 kg, up 0.6 since 28 November" -->
     <string name="home_weight">%1$s, %2$s</string>
 
+    <string name="home_latest_record">Latest record</string>
+    <!-- For example "Deadlift, 110 kg × 5" -->
+    <string name="home_record">%1$s, %2$s</string>
+
     <!-- The unit, for example "kg estimated one-rep max" after a large number -->
     <string name="progress_max">%1$s estimated one-rep max</string>
     <string name="progress_max_with_body">%1$s estimated one-rep max, your body included</string>
@@ -196,6 +200,11 @@
         <item quantity="one">%1$d rep</item>
         <item quantity="other">%1$d reps</item>
     </plurals>
+
+    <string name="records_title">Records</string>
+    <string name="records_count">%1$d since you started</string>
+    <string name="records_nothing">No records yet</string>
+    <string name="records_nothing_text">The first workout with an exercise is your start. Beat it, and the record shows up here.</string>
 
     <string name="name_title">What should we call you?</string>
     <string name="name_text">Only used to greet you. It stays on this phone.</string>
@@ -370,6 +379,15 @@
     <string name="finished_not_saved">This workout isn’t saved yet, but your sets are safe. Your phone may be full. Free some space, then try again.</string>
 
     <string name="profile_title">Profile</string>
+    <string name="profile_records">Your best lifts</string>
+    <plurals name="profile_weeks">
+        <item quantity="one">week in a row</item>
+        <item quantity="other">weeks in a row</item>
+    </plurals>
+    <plurals name="profile_records">
+        <item quantity="one">record</item>
+        <item quantity="other">records</item>
+    </plurals>
     <string name="profile_change_name">Change your name</string>
     <string name="profile_body">Weight and measurements</string>
     <string name="profile_settings">Settings and backup</string>
