@@ -262,6 +262,7 @@ private fun Screens(
                         onUnits = { backStack.open(ChooseUnits, from = key) },
                         onBack = { backStack.remove(key) },
                         onRestore = { backup -> backStack.open(Restore(backup), from = key) },
+                        onDeleted = { backStack.removeAll { it != Home } },
                     )
                 }
                 entry<ChooseUnits> { key ->

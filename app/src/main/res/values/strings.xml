@@ -418,6 +418,21 @@
     <string name="settings_change">Change</string>
     <string name="settings_title">Settings</string>
     <string name="settings_version">Zorlift %1$s</string>
+    <string name="settings_delete">Delete all my data</string>
+    <string name="settings_delete_text">Asks twice before it starts</string>
+    <string name="delete_title">Delete all your data?</string>
+    <!-- For example "This phone has 14 workouts, 3 routines, and 6 weigh-ins." -->
+    <string name="delete_on_phone">This phone has %1$s.</string>
+    <string name="delete_no_copy">Nobody else has a copy.</string>
+    <string name="delete_last_backup">Your last backup is of %1$s.</string>
+    <string name="delete_back_up_first">Back up first</string>
+    <string name="delete_without_backup">Go on without a backup</string>
+    <string name="delete_keep">Keep my data</string>
+    <string name="delete_sure">Are you sure?</string>
+    <string name="delete_sure_text">Everything goes now, and it can’t be undone.</string>
+    <string name="delete_confirm">Delete everything</string>
+    <string name="delete_running">Deleting…</string>
+    <string name="delete_failed">Not everything could be deleted. Try again.</string>
     <string name="backup_title">Your data is yours</string>
     <string name="backup_text">Everything is stored on this phone. Save a backup file before you change phones.</string>
     <string name="backup_not_locked">Anyone who has the file can read it, so keep it somewhere private.</string>

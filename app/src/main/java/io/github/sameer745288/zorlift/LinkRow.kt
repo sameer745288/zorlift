@@ -27,7 +27,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftType
 /** A row of a card that leads to another screen. */
 @Composable
 fun LinkRow(
-    @DrawableRes icon: Int,
+    @DrawableRes icon: Int?,
     title: String,
     text: String,
     onClick: () -> Unit,
@@ -41,7 +41,7 @@ fun LinkRow(
     verticalAlignment = Alignment.CenterVertically,
 ) {
     // Large text needs the room, or long words break in the middle.
-    if (LocalDensity.current.fontScale <= 1.3f) {
+    if (icon != null && LocalDensity.current.fontScale <= 1.3f) {
         Box(
             modifier = Modifier.size(48.dp).background(ZorliftTheme.colors.surf, CircleShape),
             contentAlignment = Alignment.Center,

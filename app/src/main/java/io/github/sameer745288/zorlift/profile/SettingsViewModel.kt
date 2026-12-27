@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.time.Clock
@@ -44,6 +45,8 @@ data class SettingsState(
     val version: String,
     /** Set while the user is asked whether a backup may replace what is here. */
     val replace: Replace?,
+    /** Set while the user is asked whether everything may go. */
+    val delete: Delete? = null,
 )
 
 data class Replace(
@@ -52,6 +55,14 @@ data class Replace(
     val createdAt: LocalDate,
     val inBackup: BackupCounts,
     val onPhone: BackupCounts,
+)
+
+data class Delete(
+    val onPhone: BackupCounts,
+    /** The second question. */
+    val isLastQuestion: Boolean = false,
+    val isDeleting: Boolean = false,
+    val hasFailed: Boolean = false,
 )
 
 @HiltViewModel
@@ -64,21 +75,27 @@ class SettingsViewModel
     ) : ViewModel() {
         private val progress = MutableStateFlow<BackupProgress>(BackupProgress.None)
         private val replace = MutableStateFlow<Replace?>(null)
+        private val delete = MutableStateFlow<Delete?>(null)
+        private val deletedChannel = Channel<Unit>(Channel.BUFFERED)
         private val restoreChannel = Channel<String>(Channel.BUFFERED)
         private var isOpening = false
 
         /** Files to restore now. There is nothing left to ask. */
         val restores: Flow<String> = restoreChannel.receiveAsFlow()
 
+        /** Everything is gone. */
+        val deleted: Flow<Unit> = deletedChannel.receiveAsFlow()
+
         /** Null until the last backup has been read. */
         val state: StateFlow<SettingsState?> =
-            combine(backups.lastBackup, progress, replace) { last, progress, replace ->
+            combine(backups.lastBackup, progress, replace, delete) { last, progress, replace, delete ->
                 SettingsState(
                     lastBackup = last?.localDate(),
                     today = today(),
                     progress = progress,
                     version = version.name,
                     replace = replace,
+                    delete = delete,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -92,6 +109,7 @@ class SettingsViewModel
                 // Leaving the screen must not leave half a file behind.
                 val saved = withContext(NonCancellable) { backups.save(destination) }
                 progress.value = saved?.let(BackupProgress::Saved) ?: BackupProgress.NotSaved
+                if (saved != null) goOnDeleting()
             }
         }
 
@@ -125,7 +143,35 @@ class SettingsViewModel
         }
 
         fun keepEverything() {
+            if (delete.value?.isDeleting == true) return
             replace.value = null
+            delete.value = null
+        }
+
+        fun askToDelete() {
+            if (progress.value == BackupProgress.Saving) return
+            viewModelScope.launch {
+                val onPhone = backups.counts()
+                progress.value = BackupProgress.None
+                delete.value = Delete(onPhone)
+            }
+        }
+
+        fun goOnDeleting() = delete.update { it?.copy(isLastQuestion = true) }
+
+        fun deleteEverything() {
+            val asked = delete.value ?: return
+            if (!asked.isLastQuestion || asked.isDeleting) return
+            delete.value = asked.copy(isDeleting = true, hasFailed = false)
+            viewModelScope.launch {
+                if (backups.deleteEverything()) {
+                    delete.value = null
+                    progress.value = BackupProgress.None
+                    deletedChannel.send(Unit)
+                } else {
+                    delete.value = asked.copy(hasFailed = true)
+                }
+            }
         }
 
         private fun today() = clock.instant().localDate()

@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
+import io.github.sameer745288.zorlift.LinkRow
 import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.CardButton
@@ -64,6 +65,7 @@ fun SettingsScreen(
     onBack: () -> Unit,
     onRestore: (source: String) -> Unit,
     onUnits: () -> Unit,
+    onDeleted: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: SettingsViewModel = hiltViewModel(),
 ) {
@@ -91,6 +93,8 @@ fun SettingsScreen(
     }
     val currentOnRestore by rememberUpdatedState(onRestore)
     LaunchedEffect(viewModel) { viewModel.restores.collect { currentOnRestore(it) } }
+    val currentOnDeleted by rememberUpdatedState(onDeleted)
+    LaunchedEffect(viewModel) { viewModel.deleted.collect { currentOnDeleted() } }
     Surface(modifier.fillMaxSize()) {
         val current = state ?: return@Surface
         Column(
@@ -117,6 +121,7 @@ fun SettingsScreen(
                     }
                 },
             )
+            DataCard(onDelete = viewModel::askToDelete)
             Text(
                 text = stringResource(R.string.settings_version, current.version),
                 color = ZorliftTheme.colors.mut,
@@ -124,6 +129,17 @@ fun SettingsScreen(
             )
         }
         current.replace?.let { ReplaceQuestion(it, current, backUp, viewModel) }
+        current.delete?.let {
+            if (it.isLastQuestion) {
+                LastQuestion(
+                    it,
+                    current,
+                    viewModel,
+                )
+            } else {
+                DeleteQuestion(it, current, backUp, viewModel)
+            }
+        }
     }
 }
 
@@ -164,6 +180,95 @@ private fun ReplaceQuestion(
         PlainButton(stringResource(R.string.cancel), viewModel::keepEverything, Modifier.fillMaxWidth())
     }
 }
+
+@Composable
+private fun DeleteQuestion(
+    delete: Delete,
+    state: SettingsState,
+    onBackUp: () -> Unit,
+    viewModel: SettingsViewModel,
+) {
+    val isSaving = state.progress == BackupProgress.Saving
+    val onPhone = stringResource(R.string.delete_on_phone, countsText(delete.onPhone))
+    val lastBackup = state.lastBackup
+    val copy =
+        if (lastBackup == null) {
+            stringResource(R.string.delete_no_copy)
+        } else {
+            stringResource(R.string.delete_last_backup, shortDate(lastBackup, state.today))
+        }
+    QuestionSheet(
+        title = stringResource(R.string.delete_title),
+        text = "$onPhone $copy",
+        onDismiss = viewModel::keepEverything,
+    ) {
+        BackupOutcome(state.progress)
+        StrongButton(
+            text = stringResource(if (isSaving) R.string.backup_saving else R.string.delete_back_up_first),
+            onClick = onBackUp,
+            enabled = !isSaving,
+            large = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        QuietButton(
+            text = stringResource(R.string.delete_without_backup),
+            onClick = viewModel::goOnDeleting,
+            enabled = !isSaving,
+            large = true,
+            modifier = Modifier.fillMaxWidth(),
+        )
+        PlainButton(stringResource(R.string.delete_keep), viewModel::keepEverything, Modifier.fillMaxWidth())
+    }
+}
+
+@Composable
+private fun LastQuestion(
+    delete: Delete,
+    state: SettingsState,
+    viewModel: SettingsViewModel,
+) = QuestionSheet(
+    title = stringResource(R.string.delete_sure),
+    text = stringResource(R.string.delete_sure_text),
+    onDismiss = viewModel::keepEverything,
+) {
+    if (delete.hasFailed) {
+        Result(stringResource(R.string.delete_failed), isProblem = true, Modifier)
+    } else {
+        // Says that the backup is there, when the user made one just now.
+        BackupOutcome(state.progress)
+    }
+    StrongButton(
+        text = stringResource(R.string.delete_keep),
+        onClick = viewModel::keepEverything,
+        enabled = !delete.isDeleting,
+        large = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    QuietButton(
+        text = stringResource(if (delete.isDeleting) R.string.delete_running else R.string.delete_confirm),
+        onClick = viewModel::deleteEverything,
+        enabled = !delete.isDeleting,
+        large = true,
+        modifier = Modifier.fillMaxWidth(),
+    )
+}
+
+@Composable
+private fun DataCard(onDelete: () -> Unit) =
+    Surface(
+        shape = RoundedCornerShape(Radius.cardLarge),
+        color = ZorliftTheme.colors.card,
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.xl),
+    ) {
+        Column(Modifier.padding(vertical = 6.dp)) {
+            LinkRow(
+                icon = null,
+                title = stringResource(R.string.settings_delete),
+                text = stringResource(R.string.settings_delete_text),
+                onClick = onDelete,
+            )
+        }
+    }
 
 @Composable
 private fun UnitsCard(onClick: () -> Unit) =
@@ -248,7 +353,7 @@ private fun BackupCard(
         }
     }
     // The question shows it while it is open.
-    if (state.replace == null) BackupOutcome(state.progress, Modifier.padding(top = Spacing.m))
+    if (state.replace == null && state.delete == null) BackupOutcome(state.progress, Modifier.padding(top = Spacing.m))
 }
 
 @Composable

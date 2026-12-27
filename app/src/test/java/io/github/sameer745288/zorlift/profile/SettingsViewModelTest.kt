@@ -7,13 +7,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.Clock
@@ -35,9 +38,7 @@ class SettingsViewModelTest {
     @Test
     fun `it says saved only once the backup is there`() =
         runTest(dispatcher) {
-            val viewModel = SettingsViewModel(backups, Clock.fixed(now, ZoneOffset.UTC), AppVersion("0.1.0"))
-            backgroundScope.launch { viewModel.state.collect {} }
-            runCurrent()
+            val viewModel = open()
             assertNull(viewModel.state.value?.lastBackup)
 
             viewModel.backUp("a")
@@ -64,9 +65,8 @@ class SettingsViewModelTest {
         runTest(dispatcher) {
             backups.file = FakeBackupRepository.Backup
             backups.onPhone = BackupCounts(routines = 1)
-            val viewModel = SettingsViewModel(backups, Clock.fixed(now, ZoneOffset.UTC), AppVersion("0.1.0"))
+            val viewModel = open()
             val restores = mutableListOf<String>()
-            backgroundScope.launch { viewModel.state.collect {} }
             backgroundScope.launch { viewModel.restores.collect(restores::add) }
 
             viewModel.chooseBackup("a")
@@ -90,4 +90,91 @@ class SettingsViewModelTest {
             runCurrent()
             assertEquals("Nothing to lose on a new phone", listOf("a", "b"), restores)
         }
+
+    @Test
+    fun `deleting takes two questions`() =
+        runTest(dispatcher) {
+            backups.onPhone = BackupCounts(workouts = 14)
+            val viewModel = open()
+            var isDeleted = false
+            backgroundScope.launch { viewModel.deleted.collect { isDeleted = true } }
+
+            viewModel.askToDelete()
+            runCurrent()
+            assertEquals(Delete(BackupCounts(workouts = 14)), viewModel.state.value?.delete)
+            viewModel.deleteEverything()
+            runCurrent()
+            assertEquals(
+                "Not after one question",
+                false,
+                viewModel.state.value
+                    ?.delete
+                    ?.isDeleting,
+            )
+
+            viewModel.goOnDeleting()
+            viewModel.deleteEverything()
+            viewModel.keepEverything()
+            runCurrent()
+            assertEquals(
+                "Too late to stop",
+                true,
+                viewModel.state.value
+                    ?.delete
+                    ?.isDeleting,
+            )
+
+            backups.deleting.complete(false)
+            runCurrent()
+            assertEquals(
+                true,
+                viewModel.state.value
+                    ?.delete
+                    ?.hasFailed,
+            )
+            assertFalse(isDeleted)
+
+            backups.deleting = CompletableDeferred(true)
+            viewModel.deleteEverything()
+            runCurrent()
+            assertTrue(isDeleted)
+            assertNull(viewModel.state.value?.delete)
+        }
+
+    @Test
+    fun `a backup leads to the last question, but only when it is there`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            viewModel.askToDelete()
+            runCurrent()
+            backups.saving.complete(null)
+            viewModel.backUp("a")
+            runCurrent()
+            assertEquals(
+                false,
+                viewModel.state.value
+                    ?.delete
+                    ?.isLastQuestion,
+            )
+
+            backups.saving = CompletableDeferred(BackupCounts(workouts = 14))
+            viewModel.backUp("b")
+            runCurrent()
+            assertEquals(
+                true,
+                viewModel.state.value
+                    ?.delete
+                    ?.isLastQuestion,
+            )
+            viewModel.keepEverything()
+            runCurrent()
+            assertNull(viewModel.state.value?.delete)
+        }
+
+    private fun TestScope.open(): SettingsViewModel {
+        val viewModel = SettingsViewModel(backups, Clock.fixed(now, ZoneOffset.UTC), AppVersion("0.1.0"))
+        backgroundScope.launch { viewModel.state.collect {} }
+        runCurrent()
+        return viewModel
+    }
 }
