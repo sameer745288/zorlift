@@ -41,6 +41,14 @@ interface WorkoutDao {
 
     @Query(
         """
+        SELECT * FROM workout_session WHERE routine_id = :routineId AND ended_at IS NOT NULL
+        ORDER BY started_at DESC LIMIT 1
+        """,
+    )
+    suspend fun lastFinished(routineId: String): WorkoutSessionEntity?
+
+    @Query(
+        """
         SELECT session_exercise.*, exercise.name, exercise.equipment_group, exercise.per_hand, exercise.load_type
         FROM session_exercise JOIN exercise ON exercise.id = session_exercise.exercise_id
         WHERE session_id = :sessionId ORDER BY position

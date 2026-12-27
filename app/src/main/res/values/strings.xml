@@ -189,4 +189,35 @@
     <string name="recover_next">Next</string>
     <string name="recover_continue">Continue %1$s</string>
     <string name="recover_finish">Finish it here</string>
+
+    <string name="finished_title">Nice work</string>
+    <!-- The end is one of the four below, such as "last Saturday" -->
+    <plurals name="finished_more_reps">
+        <item quantity="one">You did %1$d more rep than %2$s.</item>
+        <item quantity="other">You did %1$d more reps than %2$s.</item>
+    </plurals>
+    <string name="finished_last_time">last time</string>
+    <string name="finished_day_before">the day before</string>
+    <string name="finished_last_weekday">last %1$s</string>
+    <string name="finished_on_date">on %1$s</string>
+    <plurals name="finished_minutes">
+        <item quantity="one">minute</item>
+        <item quantity="other">minutes</item>
+    </plurals>
+    <plurals name="finished_sets">
+        <item quantity="one">set</item>
+        <item quantity="other">sets</item>
+    </plurals>
+    <string name="finished_kilograms">kg lifted</string>
+    <string name="finished_without_volume">Not counted in kg: %1$s. That needs your body weight.</string>
+    <string name="finished_reps">Reps</string>
+    <string name="finished_today">Today</string>
+    <string name="finished_last">Last</string>
+    <plurals name="finished_spoken_reps">
+        <item quantity="one">%1$s, %2$d rep</item>
+        <item quantity="other">%1$s, %2$d reps</item>
+    </plurals>
+    <string name="finished_spoken_last">%1$s, last time %2$d</string>
+    <string name="finished_save">Save workout</string>
+    <string name="finished_not_saved">This workout isn’t saved yet, but your sets are safe. Your phone may be full. Free some space, then try again.</string>
 </resources>

@@ -14,6 +14,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.workout.DOUBLE_TAP_MS
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -103,6 +104,10 @@ class MainActivityTest {
         tap("Finish it here")
         waitFor("Push A is still open. The set you logged is safe.")
         tap("Finish it here")
+        waitFor("Nice work")
+        waitFor("240")
+        Thread.sleep(DOUBLE_TAP_MS)
+        tap("Save workout")
         waitFor("Last done today")
     }
 

@@ -1,0 +1,57 @@
+package io.github.sameer745288.zorlift.workout
+
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import io.github.sameer745288.zorlift.domain.training.WorkoutSummary
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import java.time.Clock
+import java.time.Instant
+import javax.inject.Inject
+
+data class FinishedState(
+    /** Null until it has been read. */
+    val summary: WorkoutSummary? = null,
+    val saveFailed: Boolean = false,
+    /** The workout is closed, so the screen can close too. */
+    val isDone: Boolean = false,
+)
+
+@HiltViewModel
+class FinishedViewModel
+    @Inject
+    constructor(
+        private val repository: WorkoutRepository,
+        private val clock: Clock,
+    ) : ViewModel() {
+        private val mutableState = MutableStateFlow(FinishedState())
+        private var shownAt: Instant? = null
+        private var isSaving = false
+
+        val state: StateFlow<FinishedState> = mutableState.asStateFlow()
+
+        init {
+            viewModelScope.launch {
+                val summary = repository.summary()
+                shownAt = clock.instant()
+                mutableState.value = FinishedState(summary, isDone = summary == null)
+            }
+        }
+
+        fun save() {
+            // "Finish workout" sits in the same place, so a double tap there must not save the workout here.
+            val readyAt = shownAt?.plusMillis(DOUBLE_TAP_MS) ?: return
+            if (isSaving || clock.instant() < readyAt) return
+            isSaving = true
+            viewModelScope.launch {
+                val isSaved = repository.finish()
+                mutableState.update { it.copy(isDone = isSaved, saveFailed = !isSaved) }
+                isSaving = false
+            }
+        }
+    }

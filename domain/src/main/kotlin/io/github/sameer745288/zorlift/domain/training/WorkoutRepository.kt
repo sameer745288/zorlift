@@ -37,6 +37,9 @@ interface WorkoutRepository {
 
     suspend fun changeRestEnd(end: Instant?)
 
+    /** The open workout next to the one before it with the same routine. Null when none is open. */
+    suspend fun summary(): WorkoutSummary?
+
     /**
      * Closes the workout at the moment of its last set. One without any set is thrown away, because nothing was done.
      * Returns false when it could not be written. The workout is then still open.

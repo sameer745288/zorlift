@@ -51,7 +51,8 @@ class RecoverViewModel
                     )
                 }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), RecoverState.Loading)
 
-        fun finish() {
+        /** For a workout without a set. There is nothing to sum up or to keep. */
+        fun discard() {
             viewModelScope.launch { repository.finish() }
         }
     }

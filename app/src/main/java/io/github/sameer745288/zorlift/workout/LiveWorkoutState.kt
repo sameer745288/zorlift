@@ -64,4 +64,4 @@ data class SetRow(
     val last: LoggedSet?,
 )
 
-enum class LiveWorkoutEvent { SetLogged, RestOver }
+enum class LiveWorkoutEvent { SetLogged, RestOver, Finished }

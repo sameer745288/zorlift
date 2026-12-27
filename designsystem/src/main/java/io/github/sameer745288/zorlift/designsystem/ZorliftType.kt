@@ -25,6 +25,9 @@ object ZorliftType {
     val setNumber = style(62.sp, FontWeight.SemiBold, lineHeight = 0.95.em, letterSpacing = (-0.025).em)
     val bigNumber = style(40.sp, FontWeight.SemiBold, lineHeight = 1.1.em, letterSpacing = (-0.025).em)
 
+    /** The numbers that sum up a workout. */
+    val total = style(34.sp, FontWeight.SemiBold, lineHeight = 1.1.em, letterSpacing = (-0.025).em)
+
     /** One per screen. */
     val title = style(30.sp, FontWeight.SemiBold, lineHeight = 1.1.em, letterSpacing = (-0.015).em)
     val heading = style(24.sp, FontWeight.SemiBold, lineHeight = 1.2.em)

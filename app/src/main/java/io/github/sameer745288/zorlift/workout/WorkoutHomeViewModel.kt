@@ -77,11 +77,8 @@ class WorkoutHomeViewModel
             // Only once for each time the app is opened. Going back to this screen does not ask again.
             if (saved.get<Boolean>(CHECKED) != true) {
                 viewModelScope.launch {
-                    if (workouts.live.first() !=
-                        null
-                    ) {
-                        eventChannel.send(WorkoutHomeEvent.AskAboutOpen(wasClosed = true))
-                    }
+                    val open = workouts.live.first()
+                    if (open != null) eventChannel.send(WorkoutHomeEvent.AskAboutOpen(wasClosed = true))
                     saved[CHECKED] = true
                 }
             }

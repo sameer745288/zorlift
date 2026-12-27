@@ -30,6 +30,9 @@ import java.time.Clock
 import java.time.Instant
 import javax.inject.Inject
 
+/** Buttons that follow each other sit in the same place, so a second tap within this time is not meant. */
+internal const val DOUBLE_TAP_MS = 600L
+
 @HiltViewModel
 class LiveWorkoutViewModel
     @Inject
@@ -109,9 +112,10 @@ class LiveWorkoutViewModel
             }
         }
 
+        /** Only shows the summary. The workout is saved from there. */
         fun finish() {
             if (justChanged()) return
-            viewModelScope.launch { repository.finish() }
+            eventChannel.trySend(LiveWorkoutEvent.Finished)
         }
 
         /**
@@ -137,7 +141,6 @@ class LiveWorkoutViewModel
 
         private companion object {
             const val DRAFT = "draft"
-            const val DOUBLE_TAP_MS = 600L
             const val MAX_WEIGHT_GRAMS = 1_000_000
             const val MAX_REPS = 999
         }

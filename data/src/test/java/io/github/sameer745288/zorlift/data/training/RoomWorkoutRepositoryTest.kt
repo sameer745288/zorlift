@@ -10,6 +10,7 @@ import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.PushA
 import io.github.sameer745288.zorlift.data.database.PushABench
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.domain.training.ExerciseReps
 import io.github.sameer745288.zorlift.domain.training.LiveExercise
 import io.github.sameer745288.zorlift.domain.training.LogResult
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
@@ -124,6 +125,25 @@ class RoomWorkoutRepositoryTest {
             repository = RoomWorkoutRepository(db, Clock.offset(clock, Duration.ofHours(14)))
             repository.finish()
             assertEquals(Now, db.workouts().session(id)?.endedAt)
+        }
+
+    @Test
+    fun `the summary compares with the same routine and changes nothing`() =
+        runTest {
+            assertNull(repository.summary())
+            startPushA()
+            repository.log(bench().id, position = 0, set, restSeconds = null)
+            assertNull("The first time", repository.summary()?.lastDate)
+            repository.finish()
+
+            repository.start(PushA.id)
+            repository.log(bench().id, position = 0, set.copy(reps = 10), restSeconds = null)
+            val open = repository.live.first()
+            val summary = checkNotNull(repository.summary())
+            assertEquals(listOf(ExerciseReps("Bench press", reps = 10, lastReps = 8)), summary.exercises)
+            assertEquals(2, summary.moreReps)
+            assertEquals(725_000L, summary.volumeGrams)
+            assertEquals(open, repository.live.first())
         }
 
     @Test

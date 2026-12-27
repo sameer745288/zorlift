@@ -20,7 +20,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 fun LiveWorkoutScreen(
     onBack: () -> Unit,
     onDemo: (exerciseId: String) -> Unit,
-    onFinished: () -> Unit,
+    onFinish: () -> Unit,
+    onNoWorkout: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LiveWorkoutViewModel = hiltViewModel(),
 ) {
@@ -33,6 +34,7 @@ fun LiveWorkoutScreen(
             when (event) {
                 LiveWorkoutEvent.SetLogged -> haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 LiveWorkoutEvent.RestOver -> context.vibrateRestOver()
+                LiveWorkoutEvent.Finished -> onFinish()
             }
         }
     }
@@ -42,7 +44,7 @@ fun LiveWorkoutScreen(
             LiveWorkoutState.Loading -> {}
 
             LiveWorkoutState.NoWorkout -> {
-                LaunchedEffect(Unit) { onFinished() }
+                LaunchedEffect(Unit) { onNoWorkout() }
             }
 
             is LiveWorkoutState.Logging -> {

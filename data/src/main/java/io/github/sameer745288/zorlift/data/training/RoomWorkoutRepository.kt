@@ -15,7 +15,12 @@ import io.github.sameer745288.zorlift.domain.training.LiveWorkout
 import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogResult
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
+import io.github.sameer745288.zorlift.domain.training.RecordedExercise
+import io.github.sameer745288.zorlift.domain.training.RecordedSet
+import io.github.sameer745288.zorlift.domain.training.WorkoutRecord
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import io.github.sameer745288.zorlift.domain.training.WorkoutSummary
+import io.github.sameer745288.zorlift.domain.training.summary
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -99,6 +104,13 @@ class RoomWorkoutRepository(
 
     override suspend fun changeRestEnd(end: Instant?) = workouts.changeRestEnd(end, clock.instant())
 
+    override suspend fun summary(): WorkoutSummary? =
+        database.withReadTransaction {
+            val session = workouts.openSession() ?: return@withReadTransaction null
+            val last = session.routineId?.let { workouts.lastFinished(it) }
+            session.toRecord().summary(last?.toRecord())
+        }
+
     override suspend fun finish(): Boolean =
         try {
             database.withWriteTransaction {
@@ -114,6 +126,14 @@ class RoomWorkoutRepository(
         } catch (_: SQLException) {
             false
         }
+
+    private suspend fun WorkoutSessionEntity.toRecord() =
+        WorkoutRecord(
+            startedAt = startedAt,
+            date = localDate,
+            lastSetAt = workouts.lastSetAt(id) ?: startedAt,
+            exercises = workouts.exercises(id).map { it.toRecord(workouts.sets(it.target.id)) },
+        )
 
     private suspend fun readLive(): LiveWorkout? {
         val session = workouts.openSession() ?: return null
@@ -168,5 +188,14 @@ private fun SessionExerciseWithName.toLive(
     logged = logged.map { it.toLogged() },
     lastTime = lastTime.map { it.toLogged() },
 )
+
+private fun SessionExerciseWithName.toRecord(sets: List<SetEntryEntity>) =
+    RecordedExercise(
+        exerciseId = target.exerciseId,
+        name = name,
+        loadType = loadType,
+        perHand = perHand,
+        sets = sets.map { RecordedSet(it.type, it.weightGrams, it.reps, it.bodyweightGrams) },
+    )
 
 private fun SetEntryEntity.toLogged() = LoggedSet(type, weightGrams, reps, repsLeft)

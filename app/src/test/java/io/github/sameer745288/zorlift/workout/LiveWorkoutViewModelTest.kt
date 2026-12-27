@@ -211,7 +211,8 @@ class LiveWorkoutViewModelTest {
             assertTrue(state.value is LiveWorkoutState.AllDone)
             finish()
             pass(0)
-            assertEquals(LiveWorkoutState.NoWorkout, state.value)
+            assertEquals(LiveWorkoutEvent.Finished, seen.last())
+            assertTrue("It is saved from the summary", state.value is LiveWorkoutState.AllDone)
         }
 
     private fun test(block: suspend LiveWorkoutViewModel.() -> Unit) =
@@ -290,9 +291,8 @@ class LiveWorkoutViewModelTest {
             live.value = live.value?.copy(restEndsAt = end)
         }
 
-        override suspend fun finish(): Boolean {
-            live.value = null
-            return true
-        }
+        override suspend fun summary() = null
+
+        override suspend fun finish() = error("Not from this screen")
     }
 }

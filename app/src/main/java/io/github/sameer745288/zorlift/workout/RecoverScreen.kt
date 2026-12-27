@@ -52,7 +52,8 @@ import io.github.sameer745288.zorlift.domain.training.LiveWorkout
 fun RecoverScreen(
     wasClosed: Boolean,
     onContinue: () -> Unit,
-    onFinished: () -> Unit,
+    onFinish: () -> Unit,
+    onNoWorkout: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RecoverViewModel = hiltViewModel(),
 ) {
@@ -62,11 +63,16 @@ fun RecoverScreen(
             RecoverState.Loading -> {}
 
             RecoverState.NothingOpen -> {
-                LaunchedEffect(Unit) { onFinished() }
+                LaunchedEffect(Unit) { onNoWorkout() }
             }
 
             is RecoverState.Open -> {
-                Question(current, wasClosed, onContinue, viewModel::finish)
+                Question(
+                    state = current,
+                    wasClosed = wasClosed,
+                    onContinue = onContinue,
+                    onFinish = if (current.workout.loggedSets == 0) viewModel::discard else onFinish,
+                )
             }
         }
     }

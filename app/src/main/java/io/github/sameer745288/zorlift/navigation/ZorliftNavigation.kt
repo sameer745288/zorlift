@@ -12,6 +12,7 @@ import androidx.navigation3.ui.NavDisplay
 import io.github.sameer745288.zorlift.exercise.ExerciseScreen
 import io.github.sameer745288.zorlift.exercise.LibraryScreen
 import io.github.sameer745288.zorlift.routine.RoutineScreen
+import io.github.sameer745288.zorlift.workout.FinishedScreen
 import io.github.sameer745288.zorlift.workout.LiveWorkoutScreen
 import io.github.sameer745288.zorlift.workout.RecoverScreen
 import io.github.sameer745288.zorlift.workout.WorkoutHomeScreen
@@ -36,6 +37,9 @@ data class EditRoutine(
 
 @Serializable
 data object LiveWorkout : NavKey
+
+@Serializable
+data object FinishedWorkout : NavKey
 
 @Serializable
 data class Recover(
@@ -86,8 +90,12 @@ fun ZorliftNavigation(modifier: Modifier = Modifier) {
                     LiveWorkoutScreen(
                         onBack = { backStack.remove(key) },
                         onDemo = { id -> backStack.open(ExerciseDemo(id), from = key) },
-                        onFinished = { backStack.remove(key) },
+                        onFinish = { backStack.open(FinishedWorkout, from = key) },
+                        onNoWorkout = { backStack.remove(key) },
                     )
+                }
+                entry<FinishedWorkout> {
+                    FinishedScreen(onDone = { backStack.removeAll { it != WorkoutHome } })
                 }
                 entry<Recover> { key ->
                     RecoverScreen(
@@ -96,7 +104,8 @@ fun ZorliftNavigation(modifier: Modifier = Modifier) {
                             backStack.open(LiveWorkout, from = key)
                             backStack.remove(key)
                         },
-                        onFinished = { backStack.remove(key) },
+                        onFinish = { backStack.open(FinishedWorkout, from = key) },
+                        onNoWorkout = { backStack.remove(key) },
                     )
                 }
             },
