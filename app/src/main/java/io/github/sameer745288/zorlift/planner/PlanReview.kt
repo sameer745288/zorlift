@@ -46,9 +46,8 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.planning.ENOUGH_WEEKLY_SETS
 import io.github.sameer745288.zorlift.domain.planning.WeekCheck
+import io.github.sameer745288.zorlift.domain.planning.dayWithMost
 import io.github.sameer745288.zorlift.domain.planning.sets
-import io.github.sameer745288.zorlift.domain.training.MuscleGroup
-import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
 import io.github.sameer745288.zorlift.exercise.label
 import io.github.sameer745288.zorlift.history.currentLocale
@@ -174,10 +173,7 @@ private fun QuickCheck(
                     isFine = false,
                 )
                 // The day that trains it most is the easiest one to add a set to.
-                val day =
-                    DayOfWeek.entries
-                        .filter { state.days[it].setsOf(check.low.first()) > 0 }
-                        .maxByOrNull { state.days[it].setsOf(check.low.first()) }
+                val day = state.days.training().dayWithMost(check.low.first())
                 QuietButton(
                     text =
                         if (day == null) {
@@ -192,8 +188,6 @@ private fun QuickCheck(
         }
     }
 }
-
-private fun Routine?.setsOf(group: MuscleGroup) = this?.sets(group) ?: 0
 
 /** "8 sets a week. 2 more would help." or, for more than one, "Sets a week: chest 4 and legs 8. Aim for about 10 each." */
 @Composable

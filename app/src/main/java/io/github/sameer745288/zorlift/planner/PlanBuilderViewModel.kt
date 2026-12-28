@@ -219,7 +219,7 @@ class PlanBuilderViewModel
         }
     }
 
-private fun Map<DayOfWeek, Routine?>.training(): Map<DayOfWeek, Routine> =
+internal fun Map<DayOfWeek, Routine?>.training(): Map<DayOfWeek, Routine> =
     entries.mapNotNull { (day, routine) -> routine?.let { day to it } }.toMap()
 
 /** Survives Android closing the app. */

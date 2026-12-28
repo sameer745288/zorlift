@@ -18,6 +18,9 @@ data class WeekCheck(
 ) {
     val low: List<MuscleGroup> get() = weeklySets.filterValues { it < ENOUGH_WEEKLY_SETS }.keys.toList()
 
+    /** Those of [low] with the fewest sets. */
+    val least: List<MuscleGroup> get() = low.filter { weeklySets[it] == weeklySets.values.min() }
+
     val hasRestDay: Boolean get() = trainingDays < DayOfWeek.entries.size
 
     companion object {
@@ -40,6 +43,10 @@ fun Map<DayOfWeek, Routine>.check() =
                         .toSortedSet()
                 }.filterValues { it.isNotEmpty() },
     )
+
+/** The easiest day to add a set to. Null when no routine trains [group]. */
+fun Map<DayOfWeek, Routine>.dayWithMost(group: MuscleGroup): DayOfWeek? =
+    toSortedMap().filterValues { it.sets(group) > 0 }.maxByOrNull { (_, routine) -> routine.sets(group) }?.key
 
 /** The muscle groups with the most sets. Helping muscles do not count. */
 val Routine.focus: Set<MuscleGroup>

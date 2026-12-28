@@ -58,6 +58,24 @@ class WeekCheckTest {
     }
 
     @Test
+    fun `the least trained groups are only named when they get too little`() {
+        assertEquals(listOf(MuscleGroup.LEGS), week.check().least)
+        val upperBody = week - DayOfWeek.WEDNESDAY - DayOfWeek.THURSDAY
+        assertEquals("Chest is low as well", listOf(MuscleGroup.LEGS), upperBody.check().least)
+        val enough = week + (DayOfWeek.TUESDAY to routine(MuscleGroup.LEGS to 2))
+        assertEquals(emptyList<MuscleGroup>(), enough.check().least)
+        val even = mapOf(DayOfWeek.MONDAY to routine(MuscleGroup.CHEST to 3, MuscleGroup.BACK to 3))
+        assertEquals(listOf(MuscleGroup.LEGS, MuscleGroup.SHOULDERS, MuscleGroup.ARMS), even.check().least)
+    }
+
+    @Test
+    fun `a set is added on the day that trains the group most`() {
+        assertEquals(DayOfWeek.WEDNESDAY, week.dayWithMost(MuscleGroup.LEGS))
+        assertEquals("The first of two equal ones", DayOfWeek.THURSDAY, week.dayWithMost(MuscleGroup.CHEST))
+        assertEquals(null, (week - DayOfWeek.WEDNESDAY).dayWithMost(MuscleGroup.LEGS))
+    }
+
+    @Test
     fun `the same focus on days next to each other is pointed out, also from Sunday to Monday`() {
         assertEquals(emptyMap<MuscleGroup, Set<DayOfWeek>>(), week.check().repeatedFocus)
         val twice = week + (DayOfWeek.SUNDAY to pull) + (DayOfWeek.TUESDAY to legs)
