@@ -43,6 +43,7 @@ import java.time.DayOfWeek
 import java.time.Instant
 import java.time.LocalDate
 import java.time.LocalDateTime
+import java.time.LocalTime
 import java.time.ZoneId
 import java.time.ZoneOffset
 
@@ -196,6 +197,10 @@ class RemindersTest {
             runCurrent()
             assertEquals(0, shown.size())
             assertEquals("A little later", monday.atTime(18, 20), alarm())
+
+            repository.change(repository.choices.value.copy(workoutTime = LocalTime.of(20, 0)))
+            runCurrent()
+            assertEquals(monday.atTime(19, 15), alarm())
 
             workouts.start("push")
             runCurrent()

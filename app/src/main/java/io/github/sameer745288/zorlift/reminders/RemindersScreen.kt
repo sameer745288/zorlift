@@ -7,8 +7,11 @@ import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -24,16 +27,20 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
+import io.github.sameer745288.zorlift.ChooseTime
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.SwitchRow
 import io.github.sameer745288.zorlift.designsystem.Radius
@@ -43,6 +50,8 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.reminders.MINUTES_BEFORE
 import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
+import io.github.sameer745288.zorlift.domain.reminders.workoutReminderTime
+import java.time.LocalTime
 
 @Composable
 fun RemindersScreen(
@@ -99,6 +108,7 @@ fun RemindersScreen(
                         viewModel.turn(kind, isOn)
                     }
                 },
+                onWorkoutTime = viewModel::changeWorkoutTime,
                 onHideNumbers = viewModel::hideNumbers,
             )
             Text(
@@ -114,26 +124,19 @@ fun RemindersScreen(
 private fun Choices(
     state: RemindersState,
     onTurn: (ReminderKind, Boolean) -> Unit,
+    onWorkoutTime: (LocalTime) -> Unit,
     onHideNumbers: (Boolean) -> Unit,
 ) {
-    val context = LocalContext.current
     Group(stringResource(R.string.reminders_training)) {
         KindRow(
             kind = ReminderKind.WORKOUT,
             title = stringResource(R.string.reminders_workout),
-            text =
-                if (state.hasPlan) {
-                    stringResource(
-                        R.string.reminders_workout_text,
-                        MINUTES_BEFORE.toInt(),
-                        state.choices.workoutTime.text(context),
-                    )
-                } else {
-                    stringResource(R.string.reminders_no_plan)
-                },
+            text = workoutText(state),
             state = state,
             onTurn = onTurn,
         )
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+        WorkoutTimeRow(state.choices.workoutTime, onWorkoutTime)
     }
     Group(stringResource(R.string.reminders_body)) {
         KindRow(
@@ -158,6 +161,65 @@ private fun Choices(
             text = stringResource(R.string.reminders_hide_numbers_text),
             isOn = state.choices.hidesNumbers,
             onChange = onHideNumbers,
+        )
+    }
+}
+
+@Composable
+private fun workoutText(state: RemindersState): String {
+    val workoutTime = state.choices.workoutTime
+    return when {
+        !state.hasPlan -> {
+            stringResource(R.string.reminders_no_plan)
+        }
+
+        workoutReminderTime(workoutTime) != null -> {
+            val time = workoutTime.text(LocalContext.current)
+            stringResource(R.string.reminders_workout_text, MINUTES_BEFORE.toInt(), time)
+        }
+
+        // The quiet hours go from evening to morning.
+        workoutTime.minusMinutes(MINUTES_BEFORE) < LocalTime.NOON -> {
+            stringResource(R.string.reminders_too_early)
+        }
+
+        else -> {
+            stringResource(R.string.reminders_too_late)
+        }
+    }
+}
+
+@Composable
+private fun WorkoutTimeRow(
+    time: LocalTime,
+    onTime: (LocalTime) -> Unit,
+) {
+    var isChoosing by rememberSaveable { mutableStateOf(false) }
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .clickable(role = Role.Button) { isChoosing = true }
+                .padding(horizontal = Spacing.xl, vertical = Spacing.s),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = stringResource(R.string.reminders_workout_time),
+                style = ZorliftType.sub,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(time.text(LocalContext.current), color = ZorliftTheme.colors.mut)
+        }
+        Text(stringResource(R.string.reminders_change), color = ZorliftTheme.colors.mut)
+    }
+    if (isChoosing) {
+        ChooseTime(
+            title = stringResource(R.string.reminders_workout_time_question),
+            time = time,
+            onTime = onTime,
+            onClose = { isChoosing = false },
         )
     }
 }

@@ -395,6 +395,11 @@
     <string name="reminders_workout">Workout today</string>
     <!-- For example "About 45 minutes before 6:30 pm" -->
     <string name="reminders_workout_text">About %1$d minutes before %2$s</string>
+    <string name="reminders_too_early">None, because it would come before 7 am</string>
+    <string name="reminders_too_late">None, because it would come after 10 pm</string>
+    <string name="reminders_workout_time">Usual workout time</string>
+    <string name="reminders_workout_time_question">When do you usually train?</string>
+    <string name="reminders_change">Change</string>
     <string name="reminders_no_plan">Comes once you have a weekly plan</string>
     <string name="reminders_weigh_in">Weigh-in</string>
     <string name="reminders_weigh_in_text">Sunday morning</string>

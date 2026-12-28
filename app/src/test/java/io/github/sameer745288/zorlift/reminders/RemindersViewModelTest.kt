@@ -29,6 +29,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import java.time.Clock
+import java.time.LocalTime
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @RunWith(AndroidJUnit4::class)
@@ -86,9 +87,11 @@ class RemindersViewModelTest {
             viewModel.turn(ReminderKind.BACKUP, isOn = true)
             viewModel.turn(ReminderKind.WORKOUT, isOn = false)
             viewModel.hideNumbers(false)
+            viewModel.changeWorkoutTime(LocalTime.of(7, 0))
             runCurrent()
             assertEquals(setOf(ReminderKind.BACKUP), viewModel.now().choices.on)
             assertFalse(viewModel.now().choices.hidesNumbers)
+            assertEquals(LocalTime.of(7, 0), viewModel.now().choices.workoutTime)
 
             repository.isFull = true
             viewModel.turn(ReminderKind.BACKUP, isOn = false)

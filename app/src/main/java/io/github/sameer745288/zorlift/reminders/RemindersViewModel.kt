@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
+import java.time.LocalTime
 import java.time.ZoneId
 import javax.inject.Inject
 
@@ -62,6 +63,8 @@ class RemindersViewModel
             kind: ReminderKind,
             isOn: Boolean,
         ) = change { it.copy(on = if (isOn) it.on + kind else it.on - kind) }
+
+        fun changeWorkoutTime(time: LocalTime) = change { it.copy(workoutTime = time) }
 
         fun hideNumbers(isHidden: Boolean) = change { it.copy(hidesNumbers = isHidden) }
 
