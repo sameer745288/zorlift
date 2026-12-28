@@ -3,16 +3,22 @@ package io.github.sameer745288.zorlift.planner
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.domain.planning.Plan
+import io.github.sameer745288.zorlift.domain.planning.PlanCopy
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
+import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.Serializable
@@ -20,7 +26,6 @@ import java.time.Clock
 import java.time.DayOfWeek
 import java.time.ZoneId
 import java.util.UUID
-import javax.inject.Inject
 
 data class WeeklyPlanState(
     /** Every day from Monday. Null is a rest day. */
@@ -30,27 +35,32 @@ data class WeeklyPlanState(
     val choosing: DayOfWeek?,
     /** A plan needs a workout. */
     val canSave: Boolean,
+    val isChanged: Boolean,
     val saveFailed: Boolean,
     /** Saved, so the screen can close. */
     val isDone: Boolean,
 )
 
-@HiltViewModel
+@HiltViewModel(assistedFactory = WeeklyPlanViewModel.Factory::class)
 class WeeklyPlanViewModel
-    @Inject
+    @AssistedInject
     constructor(
+        /** What the week starts as. Null starts with only rest days. */
+        @Assisted private val readyPlanId: String?,
         private val plans: PlanRepository,
         routines: RoutineRepository,
+        private val copyReadyPlan: CopyReadyPlan,
         private val clock: Clock,
         private val savedState: SavedStateHandle,
     ) : ViewModel() {
-        private val draft = savedState.getStateFlow(DRAFT, Draft())
+        private val draft = savedState.getStateFlow<Draft?>(DRAFT, null)
         private val result = MutableStateFlow(Result.NONE)
         private var isSaving = false
 
         /** Null until the routines have been read. */
         val state: StateFlow<WeeklyPlanState?> =
-            combine(draft, routines.all, result) { draft, routines, result ->
+            combine(draft.filterNotNull(), routines.all, result) { draft, saved, result ->
+                val routines = saved.after(draft.copies.map { it.toSummary() }) { it.id }
                 val byId = routines.associateBy { it.id }
                 val days = DayOfWeek.entries.associateWith { byId[draft.days[it]] }
                 WeeklyPlanState(
@@ -58,6 +68,7 @@ class WeeklyPlanViewModel
                     routines = routines,
                     choosing = draft.choosing,
                     canSave = days.values.any { it != null },
+                    isChanged = draft.days != draft.copy?.days.orEmpty(),
                     saveFailed = result == Result.FAILED,
                     isDone = result == Result.DONE,
                 )
@@ -65,9 +76,13 @@ class WeeklyPlanViewModel
 
         init {
             viewModelScope.launch {
+                if (draft.value == null) {
+                    val copy = readyPlanId?.let { copyReadyPlan(it) }
+                    savedState[DRAFT] = Draft(days = copy?.days.orEmpty(), copy = copy)
+                }
                 // A routine that was just made for a day goes to that day.
                 routines.all.collect { all ->
-                    val wanted = draft.value.wanted ?: return@collect
+                    val wanted = draft.value?.wanted ?: return@collect
                     val made = wanted.madeIn(all.map { it.id }) ?: return@collect
                     edit { it.copy(days = it.days + (wanted.day to made), wanted = null) }
                 }
@@ -94,7 +109,7 @@ class WeeklyPlanViewModel
             }
         }
 
-        fun save(name: String) {
+        fun save(nameWhenNew: String) {
             val now = state.value ?: return
             if (isSaving || !now.canSave || now.isDone) return
             isSaving = true
@@ -105,17 +120,26 @@ class WeeklyPlanViewModel
                             routine?.let { day to PlannedRoutine(it.id, it.name) }
                         }.toMap()
                 val today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
+                val copy = draft.value?.copy
+                val name = copy?.name ?: nameWhenNew
                 val plan = Plan(UUID.randomUUID().toString(), name, startDate = today, weeks = null, days = days)
-                result.value = if (plans.start(plan)) Result.DONE else Result.FAILED
+                val used = days.values.map { it.id }
+                val new = copy?.routines.orEmpty().filter { it.id in used }
+                result.value = if (plans.start(plan, new)) Result.DONE else Result.FAILED
                 isSaving = false
             }
         }
 
         private fun edit(change: (Draft) -> Draft) {
-            savedState[DRAFT] = change(draft.value)
+            draft.value?.let { savedState[DRAFT] = change(it) }
         }
 
         private enum class Result { NONE, FAILED, DONE }
+
+        @AssistedFactory
+        interface Factory {
+            fun create(readyPlanId: String?): WeeklyPlanViewModel
+        }
 
         private companion object {
             const val DRAFT = "draft"
@@ -128,4 +152,10 @@ private data class Draft(
     val days: Map<DayOfWeek, String> = emptyMap(),
     val choosing: DayOfWeek? = null,
     val wanted: WantedRoutine? = null,
-) : Serializable
+    /** The ready plan that the week started as. Its routines are saved together with the plan. */
+    val copy: PlanCopy? = null,
+) : Serializable {
+    val copies: List<Routine> get() = copy?.routines.orEmpty()
+}
+
+private fun Routine.toSummary() = RoutineSummary(id, name, exercises.size, sets, lastDone = null)

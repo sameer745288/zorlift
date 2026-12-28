@@ -87,7 +87,10 @@ data class PastWorkout(
 data object Planner : NavKey
 
 @Serializable
-data object WeeklyPlan : NavKey
+data class WeeklyPlan(
+    /** What the week starts as, at the first start. */
+    val readyPlanId: String? = null,
+) : NavKey
 
 @Serializable
 data object Plans : NavKey
@@ -359,7 +362,7 @@ private fun Screens(
                 }
                 entry<Planner> { key ->
                     PlannerScreen(
-                        onMakePlan = { backStack.open(WeeklyPlan, from = key) },
+                        onMakePlan = { backStack.open(WeeklyPlan(), from = key) },
                         onEditPlan = { backStack.open(BuildPlan(it), from = key) },
                         onAllPlans = { backStack.open(Plans, from = key) },
                         onAskAboutReminders = { backStack.open(AskAboutReminders, from = key) },
@@ -401,7 +404,9 @@ private fun Screens(
                 }
                 entry<WeeklyPlan> { key ->
                     WeeklyPlanScreen(
-                        onClose = { backStack.remove(key) },
+                        readyPlanId = key.readyPlanId,
+                        onBack = { backStack.remove(key) },
+                        onSaved = { if (key.readyPlanId == null) backStack.remove(key) else backStack.goHome() },
                         onNewRoutine = { backStack.open(EditRoutine(routineId = null), from = key) },
                     )
                 }
@@ -489,7 +494,7 @@ private fun Screens(
                             // There is nothing to lose yet, so nothing to ask.
                             backStack.add(if (Welcome in backStack) Restore(backup) else Settings(backup))
                         },
-                        onDone = { backStack.removeAll { it != Home } },
+                        onDone = { backStack.goHome() },
                     )
                 }
                 entry<ExerciseDemo> { key ->
@@ -516,7 +521,7 @@ private fun Screens(
                         onBack = { backStack.remove(key) },
                         onRoutine = { id -> backStack.open(EditRoutine(id), from = key) },
                         onPlan = { id -> backStack.open(BuildPlan(id), from = key) },
-                        onMakePlan = { backStack.open(WeeklyPlan, from = key) },
+                        onMakePlan = { backStack.open(WeeklyPlan(), from = key) },
                     )
                 }
                 entry<Records> { key ->
@@ -568,7 +573,7 @@ private fun Screens(
                 }
                 entry<FinishedWorkout> { key ->
                     FinishedScreen(
-                        onDone = { backStack.removeAll { it != Home } },
+                        onDone = { backStack.goHome() },
                         onExercise = { id -> backStack.open(Progress(id, withOpenWorkout = true), from = key) },
                     )
                 }
@@ -585,6 +590,10 @@ private fun Screens(
                 }
             },
     )
+}
+
+private fun NavBackStack<NavKey>.goHome() {
+    removeAll { it != Home }
 }
 
 /** Only from the screen on top, so that a double tap opens one screen. */

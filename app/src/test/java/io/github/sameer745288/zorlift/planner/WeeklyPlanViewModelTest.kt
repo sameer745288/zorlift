@@ -2,9 +2,11 @@ package io.github.sameer745288.zorlift.planner
 
 import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
+import io.github.sameer745288.zorlift.domain.planning.ReadyPlan
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
+import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -99,8 +101,39 @@ class WeeklyPlanViewModelTest {
             assertEquals(pull, reopened.now().days[DayOfWeek.FRIDAY])
         }
 
-    private fun TestScope.open(handle: SavedStateHandle = saved): WeeklyPlanViewModel {
-        val viewModel = WeeklyPlanViewModel(plans, routines, clock, handle)
+    @Test
+    fun `a ready plan is saved with the routines that are still in the week`() =
+        runTest(dispatcher) {
+            val viewModel = open(readyPlanId = "ready")
+            assertEquals(listOf("Full body A", "Full body B", "Push A"), viewModel.now().routines.map { it.name })
+            assertFalse("Nothing to ask about yet", viewModel.now().isChanged)
+
+            viewModel.give(DayOfWeek.WEDNESDAY, "push")
+            assertTrue(viewModel.now().isChanged)
+            viewModel.save("Weekly plan")
+            runCurrent()
+            val plan = checkNotNull(plans.plan)
+            assertEquals("Full body", plan.name)
+            assertEquals(
+                listOf("Full body A", "Push A"),
+                plan.days
+                    .toSortedMap()
+                    .values
+                    .map { it.name },
+            )
+            assertEquals(listOf("Full body A"), plans.newRoutines.map { it.name })
+            assertEquals(plans.newRoutines.single().id, plan.days[DayOfWeek.MONDAY]?.id)
+        }
+
+    private fun TestScope.open(
+        handle: SavedStateHandle = saved,
+        readyPlanId: String? = null,
+    ): WeeklyPlanViewModel {
+        val a = Routine("a", "Full body A", emptyList())
+        val days = mapOf(DayOfWeek.MONDAY to a, DayOfWeek.WEDNESDAY to a.copy(id = "b", name = "Full body B"))
+        val ready = ReadyPlan("ready", "Full body", remark = null, days = days, requires = emptySet())
+        val copy = CopyReadyPlan(FakeReadyPlanRepository(ready), routines, FakeSettingsRepository())
+        val viewModel = WeeklyPlanViewModel(readyPlanId, plans, routines, copy, clock, handle)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

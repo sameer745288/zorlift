@@ -55,19 +55,26 @@ import java.time.format.TextStyle
 /** Gives each day of the week a routine or a rest. */
 @Composable
 fun WeeklyPlanScreen(
-    onClose: () -> Unit,
+    /** What the week starts as. Null starts with only rest days. */
+    readyPlanId: String?,
+    onBack: () -> Unit,
+    onSaved: () -> Unit,
     onNewRoutine: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: WeeklyPlanViewModel = hiltViewModel(),
+    viewModel: WeeklyPlanViewModel =
+        hiltViewModel<WeeklyPlanViewModel, WeeklyPlanViewModel.Factory>(
+            creationCallback = { it.create(readyPlanId) },
+        ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val planName = stringResource(R.string.plan_title)
     var asksToLeave by rememberSaveable { mutableStateOf(false) }
     Surface(modifier.fillMaxSize()) {
         val current = state ?: return@Surface
-        LaunchedEffect(current.isDone) { if (current.isDone) onClose() }
-        val leave = { if (current.canSave) asksToLeave = true else onClose() }
-        BackHandler(enabled = current.canSave, onBack = leave)
+        LaunchedEffect(current.isDone) { if (current.isDone) onSaved() }
+        val asksFirst = current.canSave && current.isChanged
+        val leave = { if (asksFirst) asksToLeave = true else onBack() }
+        BackHandler(enabled = asksFirst, onBack = leave)
         EditorPage(
             onBack = leave,
             action = {},
@@ -110,7 +117,7 @@ fun WeeklyPlanScreen(
                 confirm = stringResource(R.string.plan_save),
                 onConfirm = { viewModel.save(planName) },
                 other = stringResource(R.string.routine_leave),
-                onOther = onClose,
+                onOther = onBack,
                 onDismiss = { asksToLeave = false },
             )
         }
