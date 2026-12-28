@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.domain.planning
 
+import io.github.sameer745288.zorlift.domain.training.Routine
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
@@ -8,11 +9,14 @@ interface PlanRepository {
     val schedule: Flow<Schedule>
 
     /**
-     * Adds a plan. One that starts today or earlier ends the others. One that starts later only takes the place of
-     * other later ones, so the plan of today goes on until then. Past workouts stay as they are.
-     * Returns false when it could not be written.
+     * Adds a plan, and first the routines that were made for it. One that starts today or earlier ends the others. One
+     * that starts later only takes the place of other later ones, so the plan of today goes on until then. Past
+     * workouts stay as they are. Returns false when it could not be written, and then nothing was.
      */
-    suspend fun start(plan: Plan): Boolean
+    suspend fun start(
+        plan: Plan,
+        newRoutines: List<Routine> = emptyList(),
+    ): Boolean
 
     /**
      * Writes the name, dates and days of a plan that was started before. When the days are different,

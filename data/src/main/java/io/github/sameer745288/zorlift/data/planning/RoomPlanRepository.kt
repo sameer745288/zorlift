@@ -8,11 +8,13 @@ import io.github.sameer745288.zorlift.data.database.PlanChangeEntity
 import io.github.sameer745288.zorlift.data.database.PlanDayEntity
 import io.github.sameer745288.zorlift.data.database.PlanEntity
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.data.training.write
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlanChange
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.planning.Schedule
+import io.github.sameer745288.zorlift.domain.training.Routine
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -51,9 +53,13 @@ class RoomPlanRepository(
             changedOn = plan.updatedAt.atZone(zone()).toLocalDate(),
         )
 
-    override suspend fun start(plan: Plan): Boolean =
+    override suspend fun start(
+        plan: Plan,
+        newRoutines: List<Routine>,
+    ): Boolean =
         write {
             val now = clock.instant()
+            newRoutines.forEach { database.routines().write(it, now) }
             val today = now.atZone(zone()).toLocalDate()
             val first = if (plan.startDate <= today) LongAgo else today.plusDays(1)
             plans.endOthers(plan.id, first, last = FarAway, now)

@@ -4,6 +4,7 @@ import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlanChange
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.planning.Schedule
+import io.github.sameer745288.zorlift.domain.training.Routine
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.LocalDate
 
@@ -12,6 +13,9 @@ class FakePlanRepository(
 ) : PlanRepository {
     var isFull = false
     var saves = 0
+
+    /** Made together with the plan. */
+    var newRoutines = emptyList<Routine>()
 
     override val schedule = MutableStateFlow(Schedule(listOfNotNull(plan)))
 
@@ -22,9 +26,13 @@ class FakePlanRepository(
             schedule.value = Schedule(listOfNotNull(value))
         }
 
-    override suspend fun start(plan: Plan): Boolean {
+    override suspend fun start(
+        plan: Plan,
+        newRoutines: List<Routine>,
+    ): Boolean {
         if (!isFull) {
             saves++
+            this.newRoutines = newRoutines
             schedule.value = Schedule(listOf(plan))
         }
         return !isFull

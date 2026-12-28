@@ -3,6 +3,7 @@ package io.github.sameer745288.zorlift.data.training
 import android.database.SQLException
 import androidx.room3.withReadTransaction
 import androidx.room3.withWriteTransaction
+import io.github.sameer745288.zorlift.data.database.RoutineDao
 import io.github.sameer745288.zorlift.data.database.RoutineEntity
 import io.github.sameer745288.zorlift.data.database.RoutineExerciseEntity
 import io.github.sameer745288.zorlift.data.database.RoutineExerciseWithName
@@ -54,28 +55,7 @@ class RoomRoutineRepository(
 
     override suspend fun save(routine: Routine): Boolean =
         try {
-            database.withWriteTransaction {
-                val now = clock.instant()
-                val old = routines.byId(routine.id)
-                routines.save(
-                    old?.copy(name = routine.name, updatedAt = now)
-                        ?: RoutineEntity(
-                            id = routine.id,
-                            name = routine.name,
-                            position = routines.nextPosition(),
-                            archivedAt = null,
-                            createdAt = now,
-                            updatedAt = now,
-                        ),
-                )
-                val before = routines.exercises(routine.id).associateBy { it.id }
-                routines.deleteExercisesExcept(routine.id, keep = routine.exercises.map { it.id })
-                routines.save(
-                    routine.exercises.mapIndexed { position, exercise ->
-                        exercise.toEntity(routine.id, position, before[exercise.id], now)
-                    },
-                )
-            }
+            database.withWriteTransaction { routines.write(routine, clock.instant()) }
             true
         } catch (_: SQLException) {
             false
@@ -88,6 +68,31 @@ class RoomRoutineRepository(
             val now = clock.instant()
             ids.forEachIndexed { position, id -> routines.move(id, position, now) }
         }
+}
+
+/** Adds the routine or replaces it. The caller opens the transaction. */
+internal suspend fun RoutineDao.write(
+    routine: Routine,
+    now: Instant,
+) {
+    save(
+        byId(routine.id)?.copy(name = routine.name, updatedAt = now)
+            ?: RoutineEntity(
+                id = routine.id,
+                name = routine.name,
+                position = nextPosition(),
+                archivedAt = null,
+                createdAt = now,
+                updatedAt = now,
+            ),
+    )
+    val before = exercises(routine.id).associateBy { it.id }
+    deleteExercisesExcept(routine.id, keep = routine.exercises.map { it.id })
+    save(
+        routine.exercises.mapIndexed { position, exercise ->
+            exercise.toEntity(routine.id, position, before[exercise.id], now)
+        },
+    )
 }
 
 private fun RoutineSummaryRow.toSummary(): RoutineSummary {

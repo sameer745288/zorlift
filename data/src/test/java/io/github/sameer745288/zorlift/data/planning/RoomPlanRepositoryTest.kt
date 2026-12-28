@@ -5,14 +5,19 @@ import androidx.room3.executeSQL
 import androidx.room3.useWriterConnection
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.data.database.BenchPress
+import io.github.sameer745288.zorlift.data.database.ExerciseEntity
 import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.PlanDayEntity
 import io.github.sameer745288.zorlift.data.database.PlanEntity
 import io.github.sameer745288.zorlift.data.database.PushA
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.data.training.RoomRoutineRepository
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlanChange
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
+import io.github.sameer745288.zorlift.domain.training.Routine
+import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -104,6 +109,34 @@ class RoomPlanRepositoryTest {
             repository.save(plan.copy(days = mapOf(DayOfWeek.FRIDAY to push)))
             assertEquals(plan.changedOn, plans().single().changedOn)
         }
+
+    @Test
+    fun `a plan brings its new routines along, or nothing at all`() =
+        runTest {
+            db.exercises().insert(BenchPress)
+            val routines = RoomRoutineRepository(db, Clock.fixed(Now, ZoneOffset.UTC))
+            val new = Routine("new", "Full body A", listOf(BenchPress.inRoutine("new-bench")))
+            val mine = plan.copy(days = mapOf(DayOfWeek.MONDAY to PlannedRoutine(new.id, new.name)))
+
+            val missing = plan.copy(days = mine.days + (DayOfWeek.FRIDAY to PlannedRoutine("gone", "Gone")))
+            assertEquals(false, repository.start(missing, listOf(new)))
+            assertEquals(emptyList<Routine>(), routines.withExercises.first())
+
+            assertEquals(true, repository.start(mine, listOf(new)))
+            assertEquals(listOf(new), routines.withExercises.first())
+            assertEquals(listOf(mine), plans())
+        }
+
+    private fun ExerciseEntity.inRoutine(id: String) =
+        RoutineExercise(
+            id = id,
+            exerciseId = this.id,
+            name = name,
+            logType = logType,
+            usesBarbell = true,
+            usesWeight = true,
+            muscleGroup = muscleGroup,
+        )
 
     private suspend fun plans() = repository.schedule.first().plans
 
