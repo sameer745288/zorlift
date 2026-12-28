@@ -1,16 +1,17 @@
 package io.github.sameer745288.zorlift.progress
 
-import androidx.compose.runtime.getValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
 import io.github.sameer745288.zorlift.domain.training.LiftRecord
+import io.github.sameer745288.zorlift.domain.training.Milestones
+import io.github.sameer745288.zorlift.domain.training.milestones
 import io.github.sameer745288.zorlift.domain.training.records
-import io.github.sameer745288.zorlift.workout.clock
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import java.time.Clock
 import java.time.LocalDate
@@ -22,6 +23,7 @@ data class RecordsState(
     val count: Int,
     /** The one that stands now for each exercise, the latest first. */
     val best: List<LiftRecord>,
+    val milestones: Milestones,
     val today: LocalDate,
 )
 
@@ -30,17 +32,19 @@ class RecordsViewModel
     @Inject
     constructor(
         history: HistoryRepository,
+        settings: SettingsRepository,
         clock: Clock,
     ) : ViewModel() {
         /** Null until everything has been read. */
         val state: StateFlow<RecordsState?> =
-            history.exercises
-                .map { exercises ->
-                    val records = exercises.map { it.records() }.filter { it.isNotEmpty() }
-                    RecordsState(
-                        count = records.sumOf { it.size },
-                        best = records.map { it.last() }.sortedByDescending { it.best.date },
-                        today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate(),
-                    )
-                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+            combine(history.exercises, history.workouts, settings.units) { exercises, workouts, units ->
+                val today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
+                val records = exercises.map { it.records() }.filter { it.isNotEmpty() }
+                RecordsState(
+                    count = records.sumOf { it.size },
+                    best = records.map { it.last() }.sortedByDescending { it.best.date },
+                    milestones = milestones(workouts, exercises, units.weights, today),
+                    today = today,
+                )
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }

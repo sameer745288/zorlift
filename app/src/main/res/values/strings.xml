@@ -404,6 +404,29 @@
     <string name="records_count">%1$d since you started</string>
     <string name="records_nothing">No records yet</string>
     <string name="records_nothing_text">The first workout with an exercise is your start. Beat it, and the record shows up here.</string>
+    <string name="milestones_title">Milestones</string>
+    <!-- How many of them the user has -->
+    <string name="milestones_count">%1$d reached</string>
+    <!-- For a screen reader, after the name of one -->
+    <string name="milestones_reached">Reached</string>
+    <plurals name="milestone_workouts_reached">
+        <item quantity="one">First %1$d workout</item>
+        <item quantity="other">First %1$d workouts</item>
+    </plurals>
+    <plurals name="milestone_workouts">
+        <item quantity="one">%1$d workout</item>
+        <item quantity="other">%1$d workouts</item>
+    </plurals>
+    <plurals name="milestone_weeks">
+        <item quantity="one">%1$d week in a row</item>
+        <item quantity="other">%1$d weeks in a row</item>
+    </plurals>
+    <!-- For example "100 kg bench" -->
+    <string name="milestone_bench">%1$s bench</string>
+    <string name="milestone_squat">%1$s squat</string>
+    <string name="milestone_deadlift">%1$s deadlift</string>
+    <!-- For example "50 workouts, 12 to go" and "80 kg bench, 7.5 kg to go" -->
+    <string name="milestone_left">%1$s, %2$s to go</string>
 
     <string name="name_title">What should we call you?</string>
     <string name="name_text">Only used to greet you. It stays on this phone.</string>
@@ -822,7 +845,7 @@
 
     <string name="profile_title">Profile</string>
     <string name="profile_insights">What your numbers are saying</string>
-    <string name="profile_records">Your best lifts</string>
+    <string name="profile_records">Your best lifts and milestones</string>
     <plurals name="profile_weeks">
         <item quantity="one">week in a row</item>
         <item quantity="other">weeks in a row</item>

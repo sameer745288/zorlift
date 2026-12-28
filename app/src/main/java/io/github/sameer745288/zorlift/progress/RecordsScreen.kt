@@ -37,7 +37,6 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
-import io.github.sameer745288.zorlift.domain.training.records
 import io.github.sameer745288.zorlift.history.currentLocale
 import io.github.sameer745288.zorlift.history.format
 import io.github.sameer745288.zorlift.profile.shortDate
@@ -87,6 +86,7 @@ fun RecordsScreen(
                         BestLifts(state, onExercise)
                     }
                 }
+                item(key = "milestones") { MilestoneBadges(state.milestones, Modifier.padding(top = 26.dp)) }
             }
         }
     }

@@ -229,6 +229,12 @@ class MainActivityTest {
         tap("Workout")
         tap("History")
         waitFor("Quick workout")
+
+        tap("Profile")
+        scrollAndTap("Records")
+        waitFor("No records yet")
+        waitFor("10 workouts, 9 to go")
+        waitFor("40 kg bench, 20 kg to go")
     }
 
     @Test
