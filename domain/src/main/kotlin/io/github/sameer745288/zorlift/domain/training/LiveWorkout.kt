@@ -42,6 +42,8 @@ data class LiveExercise(
     val lastTime: List<LoggedSet>,
     /** What the routine had here. Another exercise only after a swap. */
     val plannedExerciseId: String = exerciseId,
+    /** False for an exercise the user made. */
+    val hasDemo: Boolean = true,
 ) {
     /** Warm-ups and drop sets do not use up a planned set. */
     val workingSets: Int get() = logged.count { it.type == SetType.WORKING }

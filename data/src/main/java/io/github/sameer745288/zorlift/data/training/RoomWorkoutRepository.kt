@@ -390,6 +390,7 @@ private fun SessionExerciseWithName.toLive(
     logged = logged.map { it.toLogged() },
     lastTime = lastTime.map { it.toLogged() },
     plannedExerciseId = target.plannedExerciseId,
+    hasDemo = demoId != null,
 )
 
 private fun SessionExerciseWithName.toRecord(sets: List<SetEntryEntity>) =

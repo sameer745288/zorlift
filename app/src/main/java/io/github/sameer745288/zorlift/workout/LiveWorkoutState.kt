@@ -38,6 +38,7 @@ sealed interface LiveWorkoutState {
         /** Nothing is logged yet in a workout without a routine, so leaving it keeps nothing. */
         val leavesNothing: Boolean = false,
         val changeFailed: Boolean = false,
+        val hasDemo: Boolean = true,
     ) : LiveWorkoutState
 
     /** The timer of a plank or a carry is running. */

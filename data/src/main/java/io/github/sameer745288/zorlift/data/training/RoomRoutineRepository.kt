@@ -120,6 +120,7 @@ private fun RoutineExerciseWithName.toExercise(): RoutineExercise {
                 startWeightGrams = target.startWeightGrams,
             ),
         supersetGroup = target.supersetGroup,
+        hasDemo = demoId != null,
     )
 }
 

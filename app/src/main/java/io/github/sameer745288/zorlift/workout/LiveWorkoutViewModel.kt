@@ -377,6 +377,7 @@ private fun LiveExercise.logging(
         saveFailed = saveFailed,
         canSwap = false,
         superset = null,
+        hasDemo = hasDemo,
     )
 }
 

@@ -63,7 +63,7 @@ fun LogSetScreen(
     WorkoutPage(
         onBack = onBack,
         actions = {
-            ZorliftChip(stringResource(R.string.demo), selected = false, onClick = onDemo)
+            if (state.hasDemo) ZorliftChip(stringResource(R.string.demo), selected = false, onClick = onDemo)
             if (state.canSwap) ZorliftChip(stringResource(R.string.swap), selected = false, onClick = onSwap)
         },
         button = {

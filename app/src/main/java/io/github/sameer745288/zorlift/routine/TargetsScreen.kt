@@ -50,11 +50,13 @@ fun TargetsScreen(
     EditorPage(
         onBack = onBack,
         action = {
-            ZorliftChip(
-                text = stringResource(R.string.targets_watch_demo),
-                selected = false,
-                onClick = { onDemo(exercise.exerciseId) },
-            )
+            if (exercise.hasDemo) {
+                ZorliftChip(
+                    text = stringResource(R.string.targets_watch_demo),
+                    selected = false,
+                    onClick = { onDemo(exercise.exerciseId) },
+                )
+            }
         },
         button = {
             MainButton(

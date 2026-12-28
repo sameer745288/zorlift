@@ -21,6 +21,7 @@ data class SessionExerciseWithName(
     @ColumnInfo("per_hand") val perHand: Boolean,
     @ColumnInfo("log_type") val logType: LogType,
     @ColumnInfo("load_type") val loadType: LoadType,
+    @ColumnInfo("demo_id") val demoId: String?,
 )
 
 data class FinishedWorkoutRow(
@@ -109,7 +110,7 @@ interface WorkoutDao {
     @Query(
         """
         SELECT session_exercise.*, exercise.name, exercise.equipment_group, exercise.per_hand, exercise.log_type,
-            exercise.load_type
+            exercise.load_type, exercise.demo_id
         FROM session_exercise JOIN exercise ON exercise.id = session_exercise.exercise_id
         WHERE session_id = :sessionId ORDER BY position
         """,

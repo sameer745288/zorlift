@@ -9,6 +9,8 @@ import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 import io.github.sameer745288.zorlift.domain.training.NewExercise
+import io.github.sameer745288.zorlift.domain.training.Routine
+import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -48,5 +50,35 @@ class RoomExerciseRepositoryTest {
                 assertNull(it.demoId)
                 assertEquals(it, repository.byId(it.id).first())
             }
+        }
+
+    @Test
+    fun `only a built-in exercise has a demo in a routine and in a workout`() =
+        runTest {
+            repository.create(NewExercise("Wall sit", MuscleGroup.LEGS, EquipmentGroup.NO_EQUIPMENT, LogType.TIME))
+            val all = repository.all.first()
+            val chosen = listOf(all.first(), all.last())
+            val routines = RoomRoutineRepository(db, clock)
+            routines.save(
+                Routine(
+                    id = "legs",
+                    name = "Legs",
+                    exercises =
+                        chosen.map {
+                            RoutineExercise(it.id, it.id, it.name, it.logType, false, false, it.muscleGroup)
+                        },
+                ),
+            )
+            assertEquals(listOf(true, false), routines.byId("legs")?.exercises?.map { it.hasDemo })
+
+            val workouts = RoomWorkoutRepository(db, clock)
+            workouts.start("legs")
+            assertEquals(
+                listOf(true, false),
+                workouts.live
+                    .first()
+                    ?.exercises
+                    ?.map { it.hasDemo },
+            )
         }
 }

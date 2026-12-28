@@ -29,6 +29,7 @@ data class RoutineExerciseWithName(
     @ColumnInfo("equipment_group") val equipmentGroup: EquipmentGroup,
     @ColumnInfo("log_type") val logType: LogType,
     @ColumnInfo("load_type") val loadType: LoadType,
+    @ColumnInfo("demo_id") val demoId: String?,
 )
 
 @Dao
@@ -54,7 +55,7 @@ interface RoutineDao {
     @Query(
         """
         SELECT routine_exercise.*, exercise.name, exercise.muscle_group, exercise.equipment_group,
-            exercise.log_type, exercise.load_type
+            exercise.log_type, exercise.load_type, exercise.demo_id
         FROM routine_exercise JOIN exercise ON exercise.id = routine_exercise.exercise_id
         WHERE routine_id = :routineId ORDER BY routine_exercise.position
         """,

@@ -158,6 +158,7 @@ class RoutineViewModel
                     usesBarbell = it.equipment == EquipmentGroup.BARBELL,
                     usesWeight = usesWeight(it.logType, it.loadType),
                     muscleGroup = it.muscleGroup,
+                    hasDemo = it.demoId != null,
                 )
             }
         }
