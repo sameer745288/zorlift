@@ -5,7 +5,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.Exercise
-import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
@@ -51,12 +50,7 @@ class ExerciseViewModelTest {
 
     private val stored = listOf(routine("Pull", "row", "curl"), routine("Push", "bench"))
 
-    private val exercises =
-        object : ExerciseRepository {
-            override val all = flowOf(listOf(curl))
-
-            override fun byId(id: String) = flowOf(curl)
-        }
+    private val exercises = FakeExerciseRepository(curl)
 
     private val routines =
         object : RoutineRepository {

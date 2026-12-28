@@ -8,4 +8,7 @@ interface ExerciseRepository {
 
     /** Also finds archived exercises. Null when there is no such exercise. */
     fun byId(id: String): Flow<Exercise?>
+
+    /** Adds an exercise to the library. Returns false when it could not be written. */
+    suspend fun create(exercise: NewExercise): Boolean
 }

@@ -3,7 +3,6 @@ package io.github.sameer745288.zorlift.workout
 import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
 import io.github.sameer745288.zorlift.domain.training.Exercise
-import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.LiveExercise
 import io.github.sameer745288.zorlift.domain.training.LiveWorkout
 import io.github.sameer745288.zorlift.domain.training.LogResult
@@ -11,6 +10,7 @@ import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import io.github.sameer745288.zorlift.exercise.FakeExerciseRepository
 import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -50,12 +50,7 @@ class LiveWorkoutViewModelTest {
         }
     private val lastTime = listOf(8, 8, 7, 6).map { LoggedSet(SetType.WORKING, 72_500, it) }
     private val repository = FakeRepository()
-    private val exercises =
-        object : ExerciseRepository {
-            override val all = flowOf(emptyList<Exercise>())
-
-            override fun byId(id: String) = flowOf(null)
-        }
+    private val exercises = FakeExerciseRepository()
     private val saved = SavedStateHandle()
     private val seen = mutableListOf<LiveWorkoutEvent>()
 

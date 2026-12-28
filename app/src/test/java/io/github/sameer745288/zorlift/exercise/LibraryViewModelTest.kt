@@ -7,7 +7,6 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.domain.training.Equipment
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.Exercise
-import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
@@ -38,22 +37,19 @@ class LibraryViewModelTest {
     private val equipment = FakeEquipmentRepository()
     private var isFull = false
     private val repository =
-        object : ExerciseRepository {
-            override val all =
-                flow {
-                    if (isFull) throw IOException("disk full")
-                    emit(
-                        listOf(
-                            exercise("push-up", EquipmentGroup.NO_EQUIPMENT, MuscleGroup.CHEST),
-                            exercise("bench-press", EquipmentGroup.BARBELL, MuscleGroup.CHEST),
-                            exercise("back-squat", EquipmentGroup.BARBELL, MuscleGroup.LEGS),
-                            exercise("pull-up", EquipmentGroup.BARS, MuscleGroup.BACK),
-                        ),
-                    )
-                }
-
-            override fun byId(id: String) = flowOf(null)
-        }
+        FakeExerciseRepository(
+            flow {
+                if (isFull) throw IOException("disk full")
+                emit(
+                    listOf(
+                        exercise("push-up", EquipmentGroup.NO_EQUIPMENT, MuscleGroup.CHEST),
+                        exercise("bench-press", EquipmentGroup.BARBELL, MuscleGroup.CHEST),
+                        exercise("back-squat", EquipmentGroup.BARBELL, MuscleGroup.LEGS),
+                        exercise("pull-up", EquipmentGroup.BARS, MuscleGroup.BACK),
+                    ),
+                )
+            },
+        )
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)

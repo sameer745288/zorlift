@@ -138,5 +138,7 @@ class CatalogueTest {
         }
 
     private fun repository(at: Instant = Now) =
-        RoomExerciseRepository(db, CatalogueImporter(db, Clock.fixed(at, ZoneOffset.UTC)) { file })
+        Clock.fixed(at, ZoneOffset.UTC).let { clock ->
+            RoomExerciseRepository(db, clock, CatalogueImporter(db, clock) { file })
+        }
 }

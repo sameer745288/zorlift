@@ -4,7 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.domain.training.Equipment
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.Exercise
-import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.LiveExercise
 import io.github.sameer745288.zorlift.domain.training.LiveWorkout
 import io.github.sameer745288.zorlift.domain.training.LoadType
@@ -19,6 +18,7 @@ import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.domain.training.Swap
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import io.github.sameer745288.zorlift.equipment.FakeEquipmentRepository
+import io.github.sameer745288.zorlift.exercise.FakeExerciseRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -171,18 +171,11 @@ class SwapViewModelTest {
         }
 
     private val exercises =
-        object : ExerciseRepository {
-            override val all =
-                flowOf(
-                    listOf(
-                        exercise("bench", EquipmentGroup.BARBELL, "fly", "push-up"),
-                        exercise("fly", EquipmentGroup.DUMBBELLS).copy(requires = setOf(Equipment.DUMBBELLS)),
-                        exercise("push-up", EquipmentGroup.NO_EQUIPMENT),
-                    ),
-                )
-
-            override fun byId(id: String) = flowOf(null)
-        }
+        FakeExerciseRepository(
+            exercise("bench", EquipmentGroup.BARBELL, "fly", "push-up"),
+            exercise("fly", EquipmentGroup.DUMBBELLS).copy(requires = setOf(Equipment.DUMBBELLS)),
+            exercise("push-up", EquipmentGroup.NO_EQUIPMENT),
+        )
 
     private val routines =
         object : RoutineRepository {

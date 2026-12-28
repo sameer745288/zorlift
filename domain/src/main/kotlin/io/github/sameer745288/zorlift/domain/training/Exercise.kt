@@ -30,6 +30,8 @@ data class Exercise(
     /** What can take its place, closest first. */
     val swaps: List<Swap> = emptyList(),
     val requires: Set<Equipment> = emptySet(),
+    /** Made by the user, so nothing is written or drawn for it. */
+    val isOwn: Boolean = false,
 )
 
 data class Swap(

@@ -3,7 +3,6 @@ package io.github.sameer745288.zorlift.routine
 import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.Exercise
-import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
@@ -11,6 +10,7 @@ import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.domain.training.Targets
+import io.github.sameer745288.zorlift.exercise.FakeExerciseRepository
 import io.github.sameer745288.zorlift.routine.RoutineEditorState.Page
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -59,18 +59,11 @@ class RoutineViewModelTest {
         }
 
     private val exercises =
-        object : ExerciseRepository {
-            override val all =
-                flowOf(
-                    listOf(
-                        exercise("bench", EquipmentGroup.BARBELL),
-                        exercise("curl", EquipmentGroup.DUMBBELLS),
-                        exercise("press", EquipmentGroup.BARBELL),
-                    ),
-                )
-
-            override fun byId(id: String) = flowOf(null)
-        }
+        FakeExerciseRepository(
+            exercise("bench", EquipmentGroup.BARBELL),
+            exercise("curl", EquipmentGroup.DUMBBELLS),
+            exercise("press", EquipmentGroup.BARBELL),
+        )
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
