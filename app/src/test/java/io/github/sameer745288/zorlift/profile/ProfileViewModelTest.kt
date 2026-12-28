@@ -3,11 +3,14 @@ package io.github.sameer745288.zorlift.profile
 import io.github.sameer745288.zorlift.body.FakeBodyRepository
 import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
+import io.github.sameer745288.zorlift.domain.planning.Plan
+import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.domain.training.FullGym
 import io.github.sameer745288.zorlift.equipment.FakeEquipmentRepository
 import io.github.sameer745288.zorlift.history.FakeHistoryRepository
 import io.github.sameer745288.zorlift.history.weekly
+import io.github.sameer745288.zorlift.planner.FakePlanRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -21,6 +24,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Before
 import org.junit.Test
 import java.time.Clock
+import java.time.DayOfWeek
 import java.time.LocalDate
 import java.time.ZoneId
 
@@ -42,6 +46,7 @@ class ProfileViewModelTest {
     fun `sums up the body, the weeks and the records`() =
         runTest(dispatcher) {
             val body = FakeBodyRepository()
+            val plans = FakePlanRepository()
             val viewModel =
                 ProfileViewModel(
                     FakeSettingsRepository("Asha"),
@@ -49,6 +54,7 @@ class ProfileViewModelTest {
                     body,
                     history,
                     FakeEquipmentRepository(FullGym),
+                    plans,
                     clock,
                 )
             backgroundScope.launch { viewModel.state.collect {} }
@@ -66,6 +72,8 @@ class ProfileViewModelTest {
                 viewModel.state.value,
             )
 
+            val push = PlannedRoutine("push", "Push A")
+            plans.plan = Plan("plan", "Push", today.plusDays(1), weeks = null, days = mapOf(DayOfWeek.MONDAY to push))
             body.save(BodyEntry(MeasurementKind.WEIGHT, 71_400, today))
             history.exercises.value = listOf(weekly("Bench press", today, 60, 65, 70))
             history.workouts.value =
@@ -80,6 +88,7 @@ class ProfileViewModelTest {
                     weeksInARow = 2,
                     records = 2,
                     FullGym,
+                    hasPlan = true,
                 ),
                 viewModel.state.value,
             )

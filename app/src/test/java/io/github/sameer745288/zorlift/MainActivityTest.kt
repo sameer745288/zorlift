@@ -243,6 +243,12 @@ class MainActivityTest {
         waitFor("Take a breather")
         app.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         waitFor("1 set logged")
+
+        tap("Profile")
+        tap("Insights")
+        waitFor("arms are getting the least work", substring = true)
+        scrollAndTap("Change the plan")
+        waitFor("Review")
     }
 
     @Test

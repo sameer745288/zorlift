@@ -271,6 +271,39 @@
         <item quantity="other">%1$d reps</item>
     </plurals>
 
+    <string name="insights_title">Insights</string>
+    <string name="insights_text">Worked out on your phone</string>
+    <!-- For example "Legs are getting the least work" -->
+    <plurals name="insights_least">
+        <item quantity="one">%1$s is getting the least work</item>
+        <item quantity="other">%1$s are getting the least work</item>
+    </plurals>
+    <string name="insights_weekly_sets">Sets a week in your plan. Aim for about %1$d.</string>
+    <plurals name="insights_more_chest">
+        <item quantity="one">Add %1$d chest set a week</item>
+        <item quantity="other">Add %1$d chest sets a week</item>
+    </plurals>
+    <plurals name="insights_more_back">
+        <item quantity="one">Add %1$d back set a week</item>
+        <item quantity="other">Add %1$d back sets a week</item>
+    </plurals>
+    <plurals name="insights_more_legs">
+        <item quantity="one">Add %1$d leg set a week</item>
+        <item quantity="other">Add %1$d leg sets a week</item>
+    </plurals>
+    <plurals name="insights_more_shoulders">
+        <item quantity="one">Add %1$d shoulder set a week</item>
+        <item quantity="other">Add %1$d shoulder sets a week</item>
+    </plurals>
+    <plurals name="insights_more_arms">
+        <item quantity="one">Add %1$d arm set a week</item>
+        <item quantity="other">Add %1$d arm sets a week</item>
+    </plurals>
+    <plurals name="insights_more_core">
+        <item quantity="one">Add %1$d core set a week</item>
+        <item quantity="other">Add %1$d core sets a week</item>
+    </plurals>
+
     <string name="records_title">Records</string>
     <string name="records_count">%1$d since you started</string>
     <string name="records_nothing">No records yet</string>
@@ -647,6 +680,7 @@
     <string name="finished_not_saved">This workout isn’t saved yet, but your sets are safe. Your phone may be full. Free some space, then try again.</string>
 
     <string name="profile_title">Profile</string>
+    <string name="profile_insights">What your numbers are saying</string>
     <string name="profile_records">Your best lifts</string>
     <plurals name="profile_weeks">
         <item quantity="one">week in a row</item>

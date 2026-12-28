@@ -6,6 +6,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.domain.backup.BackupRepository
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.body.weightTrend
+import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.Equipment
 import io.github.sameer745288.zorlift.domain.training.EquipmentRepository
@@ -32,6 +33,8 @@ data class ProfileState(
     val records: Int,
     /** Null when the user did not say. */
     val equipment: Set<Equipment>? = null,
+    /** One that runs now or starts later. */
+    val hasPlan: Boolean = false,
 )
 
 @HiltViewModel
@@ -43,6 +46,7 @@ class ProfileViewModel
         body: BodyRepository,
         history: HistoryRepository,
         equipment: EquipmentRepository,
+        plans: PlanRepository,
         clock: Clock,
     ) : ViewModel() {
         /** Null until everything has been read. */
@@ -64,5 +68,7 @@ class ProfileViewModel
                     records = exercises.sumOf { it.records().size },
                 )
             }.combine(equipment.owned) { profile, owned -> profile.copy(equipment = owned) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+                .combine(plans.schedule) { profile, schedule ->
+                    profile.copy(hasPlan = (schedule.now(profile.today) ?: schedule.next(profile.today)) != null)
+                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }

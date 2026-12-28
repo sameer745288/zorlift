@@ -27,6 +27,7 @@ import io.github.sameer745288.zorlift.exercise.LibraryScreen
 import io.github.sameer745288.zorlift.history.HistoryScreen
 import io.github.sameer745288.zorlift.history.PastWorkoutScreen
 import io.github.sameer745288.zorlift.home.HomeScreen
+import io.github.sameer745288.zorlift.insights.InsightsScreen
 import io.github.sameer745288.zorlift.licences.LicenceScreen
 import io.github.sameer745288.zorlift.licences.LicencesScreen
 import io.github.sameer745288.zorlift.licences.Work
@@ -117,6 +118,9 @@ data object Welcome : NavKey
 
 @Serializable
 data object YourName : NavKey
+
+@Serializable
+data object Insights : NavKey
 
 @Serializable
 data object Records : NavKey
@@ -233,7 +237,7 @@ private val NavKey.tab: Tab?
             Home -> Tab.HOME
             WorkoutHome, Library, History, Plans -> Tab.WORKOUT
             Planner -> Tab.PLANNER
-            Profile, Records, is Settings -> Tab.PROFILE
+            Profile, Insights, Records, is Settings -> Tab.PROFILE
             else -> null
         }
 
@@ -414,6 +418,7 @@ private fun Screens(
                 entry<Profile> { key ->
                     ProfileScreen(
                         onName = { backStack.open(YourName, from = key) },
+                        onInsights = { backStack.open(Insights, from = key) },
                         onRecords = { backStack.open(Records, from = key) },
                         onEquipment = { backStack.open(ChooseEquipment, from = key) },
                         onBody = { backStack.open(Body(), from = key) },
@@ -475,6 +480,13 @@ private fun Screens(
                 }
                 entry<Progress> { key ->
                     ProgressScreen(exerciseId = key.exerciseId, onBack = { backStack.remove(key) })
+                }
+                entry<Insights> { key ->
+                    InsightsScreen(
+                        onBack = { backStack.remove(key) },
+                        onRoutine = { id -> backStack.open(EditRoutine(id), from = key) },
+                        onPlan = { id -> backStack.open(BuildPlan(id), from = key) },
+                    )
                 }
                 entry<Records> { key ->
                     RecordsScreen(
