@@ -8,9 +8,12 @@ import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.planning.check
 import io.github.sameer745288.zorlift.domain.planning.dayWithMost
+import io.github.sameer745288.zorlift.domain.training.HistoryRepository
+import io.github.sameer745288.zorlift.domain.training.LiftNews
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
+import io.github.sameer745288.zorlift.domain.training.liftNews
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -22,6 +25,7 @@ import javax.inject.Inject
 data class InsightsState(
     /** Null without a plan. */
     val week: PlannedSets?,
+    val lifts: LiftNews,
 )
 
 /** What a week of the plan trains. */
@@ -50,13 +54,17 @@ class InsightsViewModel
     constructor(
         plans: PlanRepository,
         routines: RoutineRepository,
+        history: HistoryRepository,
         clock: Clock,
     ) : ViewModel() {
         /** Null until everything has been read. */
         val state: StateFlow<InsightsState?> =
-            combine(plans.schedule, routines.withExercises) { schedule, all ->
+            combine(plans.schedule, routines.withExercises, history.exercises) { schedule, all, exercises ->
                 val today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
-                InsightsState(week = (schedule.now(today) ?: schedule.next(today))?.plannedSets(all))
+                InsightsState(
+                    week = (schedule.now(today) ?: schedule.next(today))?.plannedSets(all),
+                    lifts = exercises.liftNews(today),
+                )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }
 

@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
+import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
@@ -42,16 +43,26 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.planning.ENOUGH_WEEKLY_SETS
+import io.github.sameer745288.zorlift.domain.training.ClimbingLift
+import io.github.sameer745288.zorlift.domain.training.LiftNews
+import io.github.sameer745288.zorlift.domain.training.LoadType
+import io.github.sameer745288.zorlift.domain.training.Measure
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
+import io.github.sameer745288.zorlift.domain.training.PausedLift
+import io.github.sameer745288.zorlift.domain.training.lighterForMoreReps
 import io.github.sameer745288.zorlift.exercise.label
+import io.github.sameer745288.zorlift.exercise.withinSentence
 import io.github.sameer745288.zorlift.planner.names
 import io.github.sameer745288.zorlift.planner.wordCount
+import io.github.sameer745288.zorlift.progress.amount
+import io.github.sameer745288.zorlift.weightText
 
 @Composable
 fun InsightsScreen(
     onBack: () -> Unit,
     onRoutine: (id: String) -> Unit,
     onPlan: (id: String) -> Unit,
+    onMakePlan: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: InsightsViewModel = hiltViewModel(),
 ) {
@@ -76,8 +87,113 @@ fun InsightsScreen(
                 color = ZorliftTheme.colors.mut,
                 modifier = Modifier.padding(top = 6.dp, bottom = Spacing.xl),
             )
-            state?.week?.let { WeeklySets(it, onRoutine, onPlan) }
+            state?.let {
+                if (it.week == null) NoPlan(onMakePlan) else WeeklySets(it.week, onRoutine, onPlan)
+                Lifts(it.lifts)
+            }
         }
+    }
+}
+
+@Composable
+private fun NoPlan(onMakePlan: () -> Unit) =
+    ZorliftCard(Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.insights_no_plan),
+            style = ZorliftType.card,
+            modifier = Modifier.semantics { heading() },
+        )
+        Text(
+            text = stringResource(R.string.insights_no_plan_text),
+            color = ZorliftTheme.colors.mut,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        StrongButton(
+            text = stringResource(R.string.planner_make),
+            onClick = onMakePlan,
+            modifier = Modifier.padding(top = 14.dp),
+        )
+    }
+
+@Composable
+private fun Lifts(news: LiftNews) =
+    ZorliftCard(Modifier.fillMaxWidth().padding(top = Spacing.m), color = ZorliftTheme.colors.water) {
+        when (news) {
+            LiftNews.TooEarly -> {
+                LiftsTitle(stringResource(R.string.lifts_too_early))
+                LiftsText(stringResource(R.string.lifts_too_early_text))
+            }
+
+            LiftNews.Steady -> {
+                LiftsTitle(stringResource(R.string.lifts_steady))
+                LiftsText(stringResource(R.string.lifts_steady_text))
+            }
+
+            is LiftNews.StandingOut -> {
+                LiftsTitle(title(news))
+                news.climbing?.let { LiftsText(climbingText(it)) }
+                news.paused?.let { LiftsText(pausedText(it)) }
+            }
+        }
+    }
+
+@Composable
+private fun LiftsTitle(text: String) = Text(text, style = ZorliftType.card, modifier = Modifier.semantics { heading() })
+
+@Composable
+private fun LiftsText(text: String) = Text(text, Modifier.padding(top = 4.dp))
+
+@Composable
+private fun title(news: LiftNews.StandingOut): String {
+    val climbing = news.climbing?.name
+    val paused = news.paused?.name
+    return when {
+        climbing == null -> stringResource(R.string.lifts_paused, paused.orEmpty())
+        paused == null -> stringResource(R.string.lifts_climbing, climbing)
+        else -> stringResource(R.string.lifts_climbing_and_paused, climbing, paused.withinSentence())
+    }
+}
+
+@Composable
+private fun climbingText(lift: ClimbingLift): String {
+    val measure = lift.measure
+    if (measure != Measure.ONE_REP_MAX) {
+        return stringResource(
+            R.string.lifts_climbing_text,
+            lift.name,
+            measure.amount(lift.before),
+            measure.amount(lift.now),
+        )
+    }
+    val unit = LocalUnits.current.weights
+    // A small lift can go up by less than a whole kilogram.
+    val decimals = if (unit.numberOf(lift.before.toLong(), 0) == unit.numberOf(lift.now.toLong(), 0)) 1 else 0
+    val withBody = lift.loadType == LoadType.BODYWEIGHT_PLUS || lift.loadType == LoadType.ASSISTED
+    return stringResource(
+        if (withBody) R.string.lifts_climbing_max_with_body else R.string.lifts_climbing_max,
+        lift.name,
+        lift.percent,
+        weightText(lift.before, decimals),
+        weightText(lift.now, decimals),
+    )
+}
+
+@Composable
+private fun pausedText(lift: PausedLift): String {
+    val isWeight = lift.measure == Measure.ONE_REP_MAX
+    val level = if (isWeight) weightText(lift.level) else lift.measure.amount(lift.level)
+    val lighter = if (isWeight) LocalUnits.current.weights.lighterForMoreReps(lift.level) else null
+    return if (lighter == null) {
+        pluralStringResource(R.plurals.lifts_paused_text, lift.workouts, lift.name, level, lift.workouts)
+    } else {
+        pluralStringResource(
+            R.plurals.lifts_paused_try,
+            lift.workouts,
+            lift.name,
+            level,
+            lift.workouts,
+            weightText(lighter),
+        )
     }
 }
 

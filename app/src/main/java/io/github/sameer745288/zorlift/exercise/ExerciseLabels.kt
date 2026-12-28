@@ -47,3 +47,9 @@ val MuscleGroup.label: Int
             MuscleGroup.ARMS -> R.string.muscle_arms
             MuscleGroup.CORE -> R.string.muscle_core
         }
+
+/** "Bench press" becomes "bench press", but a Romanian deadlift and a TRX row keep their capitals. */
+internal fun String.withinSentence(): String {
+    val isName = substringBefore(' ') in setOf("Romanian", "Arnold") || getOrNull(1)?.isUpperCase() == true
+    return if (isName) this else replaceFirstChar(Char::lowercase)
+}

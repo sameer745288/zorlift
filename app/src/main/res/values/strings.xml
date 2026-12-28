@@ -304,7 +304,32 @@
     <string name="goal_and_longer">%1$s, over 3 years</string>
 
     <string name="insights_title">Insights</string>
-    <string name="insights_text">Worked out on your phone</string>
+    <string name="insights_text">Last 4 weeks, worked out on your phone</string>
+    <string name="insights_no_plan">Is any muscle left out?</string>
+    <string name="insights_no_plan_text">Make a weekly plan, and you see here how many sets each muscle gets.</string>
+    <string name="lifts_too_early">Your lifts need a few more workouts</string>
+    <string name="lifts_too_early_text">After about four weeks with the same exercise, you see here what is climbing and what has paused.</string>
+    <string name="lifts_steady">Your lifts are steady</string>
+    <string name="lifts_steady_text">In 4 weeks nothing went up by 2% or more, and nothing stood still for 3 workouts.</string>
+    <string name="lifts_climbing">%1$s is climbing</string>
+    <string name="lifts_paused">%1$s has paused</string>
+    <!-- For example "Bench press is climbing, back squat has paused" -->
+    <string name="lifts_climbing_and_paused">%1$s is climbing, %2$s has paused</string>
+    <!-- For example "Bench press is up 9% in 4 weeks, from an estimated 84 kg to 92 kg." -->
+    <string name="lifts_climbing_max">%1$s is up %2$d%% in 4 weeks, from an estimated %3$s to %4$s.</string>
+    <string name="lifts_climbing_max_with_body">%1$s is up %2$d%% in 4 weeks, from an estimated %3$s to %4$s, your body included.</string>
+    <!-- For example "Push-up is up from 12 reps to 15 reps in 4 weeks." -->
+    <string name="lifts_climbing_text">%1$s is up from %2$s to %3$s in 4 weeks.</string>
+    <!-- For example "Plank has stayed at 1:00 for 3 workouts." -->
+    <plurals name="lifts_paused_text">
+        <item quantity="one">%1$s has stayed at %2$s for %3$d workout.</item>
+        <item quantity="other">%1$s has stayed at %2$s for %3$d workouts.</item>
+    </plurals>
+    <!-- For example "Back squat has stayed at 90 kg for 3 workouts, so try 85 kg for more reps." -->
+    <plurals name="lifts_paused_try">
+        <item quantity="one">%1$s has stayed at %2$s for %3$d workout, so try %4$s for more reps.</item>
+        <item quantity="other">%1$s has stayed at %2$s for %3$d workouts, so try %4$s for more reps.</item>
+    </plurals>
     <!-- For example "Legs are getting the least work" -->
     <plurals name="insights_least">
         <item quantity="one">%1$s is getting the least work</item>

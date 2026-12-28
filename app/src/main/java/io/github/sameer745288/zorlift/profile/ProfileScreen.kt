@@ -73,15 +73,13 @@ fun ProfileScreen(
                 Tiles(it)
             }
             Links {
-                if (state?.hasPlan == true) {
-                    LinkRow(
-                        icon = R.drawable.ic_insights,
-                        title = stringResource(R.string.insights_title),
-                        text = stringResource(R.string.profile_insights),
-                        onClick = onInsights,
-                    )
-                    HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
-                }
+                LinkRow(
+                    icon = R.drawable.ic_insights,
+                    title = stringResource(R.string.insights_title),
+                    text = stringResource(R.string.profile_insights),
+                    onClick = onInsights,
+                )
+                HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
                 LinkRow(
                     icon = R.drawable.ic_star,
                     title = stringResource(R.string.records_title),

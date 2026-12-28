@@ -92,7 +92,6 @@ class ProfileViewModelTest {
                     weeksInARow = 2,
                     records = 2,
                     FullGym,
-                    hasPlan = true,
                     trainingDays = null,
                     aim = Aim(Goal.BUILD_MUSCLE),
                 ),

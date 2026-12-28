@@ -41,6 +41,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.SetType
+import io.github.sameer745288.zorlift.exercise.withinSentence
 
 @Composable
 fun LogSetScreen(
@@ -237,10 +238,6 @@ internal fun Problem(text: String) =
         color = ZorliftTheme.colors.food,
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
     ) { Text(text) }
-
-/** "Bench press" becomes "bench press", but a Romanian deadlift keeps its capital. */
-private fun String.withinSentence(): String =
-    if (substringBefore(' ') in setOf("Romanian", "Arnold")) this else replaceFirstChar(Char::lowercase)
 
 @Composable
 private fun ExerciseTitle(name: String) =

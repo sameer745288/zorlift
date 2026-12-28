@@ -34,8 +34,6 @@ data class ProfileState(
     val records: Int,
     /** Null when the user did not say. */
     val equipment: Set<Equipment>? = null,
-    /** One that runs now or starts later. */
-    val hasPlan: Boolean = false,
     /** In the plan that runs now. Null without one. */
     val trainingDays: Int? = null,
     val aim: Aim = Aim(),
@@ -73,11 +71,7 @@ class ProfileViewModel
                 )
             }.combine(equipment.owned) { profile, owned -> profile.copy(equipment = owned) }
                 .combine(plans.schedule) { profile, schedule ->
-                    val now = schedule.now(profile.today)
-                    profile.copy(
-                        hasPlan = (now ?: schedule.next(profile.today)) != null,
-                        trainingDays = now?.days?.size,
-                    )
+                    profile.copy(trainingDays = schedule.now(profile.today)?.days?.size)
                 }.combine(settings.aim) { profile, aim -> profile.copy(aim = aim) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }

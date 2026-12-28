@@ -2,12 +2,15 @@ package io.github.sameer745288.zorlift.insights
 
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
+import io.github.sameer745288.zorlift.domain.training.LiftNews
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.Targets
+import io.github.sameer745288.zorlift.history.FakeHistoryRepository
+import io.github.sameer745288.zorlift.history.weekly
 import io.github.sameer745288.zorlift.planner.FakePlanRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -35,6 +38,7 @@ class InsightsViewModelTest {
     private val clock =
         Clock.fixed(today.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault())
     private val plans = FakePlanRepository()
+    private val history = FakeHistoryRepository()
     private val all = MutableStateFlow(listOf(upperBody, legs(sets = 8)))
     private val routines =
         object : RoutineRepository {
@@ -60,10 +64,10 @@ class InsightsViewModelTest {
     @Test
     fun `shows what the plan trains least and where to add to it`() =
         runTest(dispatcher) {
-            val viewModel = InsightsViewModel(plans, routines, clock)
+            val viewModel = InsightsViewModel(plans, routines, history, clock)
             backgroundScope.launch { viewModel.state.collect {} }
             runCurrent()
-            assertEquals("Nothing without a plan", InsightsState(week = null), viewModel.state.value)
+            assertEquals("Nothing without a plan", InsightsState(week = null, LiftNews.TooEarly), viewModel.state.value)
 
             plans.plan = plan(DayOfWeek.MONDAY to "upper", DayOfWeek.WEDNESDAY to "legs")
             runCurrent()
@@ -92,13 +96,25 @@ class InsightsViewModelTest {
     fun `without a routine for it the plan has to change`() =
         runTest(dispatcher) {
             plans.plan = plan(DayOfWeek.MONDAY to "upper").copy(startDate = today.plusDays(3))
-            val viewModel = InsightsViewModel(plans, routines, clock)
+            val viewModel = InsightsViewModel(plans, routines, history, clock)
             backgroundScope.launch { viewModel.state.collect {} }
             runCurrent()
             val week = checkNotNull(viewModel.state.value?.week)
             assertEquals(listOf(MuscleGroup.LEGS), week.least)
             assertNull(week.routineId)
             assertEquals("plan", week.planId)
+        }
+
+    @Test
+    fun `new workouts change what is said about the lifts`() =
+        runTest(dispatcher) {
+            val viewModel = InsightsViewModel(plans, routines, history, clock)
+            backgroundScope.launch { viewModel.state.collect {} }
+            history.exercises.value = listOf(weekly("Bench press", today, 60, 62, 64, 66, 70))
+            runCurrent()
+            val news = viewModel.state.value?.lifts as LiftNews.StandingOut
+            assertEquals("Bench press" to 16, news.climbing?.run { name to percent })
+            assertNull(news.paused)
         }
 
     private fun plan(vararg days: Pair<DayOfWeek, String>) =

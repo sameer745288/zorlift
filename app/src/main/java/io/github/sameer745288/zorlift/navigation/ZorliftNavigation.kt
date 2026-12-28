@@ -506,6 +506,7 @@ private fun Screens(
                         onBack = { backStack.remove(key) },
                         onRoutine = { id -> backStack.open(EditRoutine(id), from = key) },
                         onPlan = { id -> backStack.open(BuildPlan(id), from = key) },
+                        onMakePlan = { backStack.open(WeeklyPlan, from = key) },
                     )
                 }
                 entry<Records> { key ->

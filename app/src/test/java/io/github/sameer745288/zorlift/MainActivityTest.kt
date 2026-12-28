@@ -322,6 +322,11 @@ class MainActivityTest {
         tap("Save")
         waitFor("Get stronger, 1 to 3 years")
         waitFor("Getting stronger")
+
+        tap("Insights")
+        waitFor("Your lifts need a few more workouts")
+        tap("Make a weekly plan")
+        waitFor("Repeats every week until you change it.")
     }
 
     @Test
