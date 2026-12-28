@@ -239,6 +239,9 @@ class MainActivityTest {
 
     @Test
     fun `plans a week with a new routine and follows it`() {
+        tap("Workout")
+        scrollAndTap("Start with a ready plan")
+        waitFor("Or adapt a ready plan")
         tap("Planner")
         tap("Make a weekly plan")
         waitFor("Choose a routine for a day first")

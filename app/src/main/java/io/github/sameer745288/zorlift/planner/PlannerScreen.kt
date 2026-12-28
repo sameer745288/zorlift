@@ -104,7 +104,7 @@ fun PlannerScreen(
 
                 PlannerState.NoPlan -> {
                     Title(stringResource(R.string.planner_title))
-                    NoPlan(onMakePlan)
+                    NoPlan(onMakePlan, onReadyPlans = onAllPlans)
                 }
 
                 is PlannerState.Week -> {
@@ -208,7 +208,10 @@ private fun ViewChoice(
 }
 
 @Composable
-private fun NoPlan(onMake: () -> Unit) {
+private fun NoPlan(
+    onMake: () -> Unit,
+    onReadyPlans: () -> Unit,
+) {
     Surface(
         shape = RoundedCornerShape(32.dp),
         color = ZorliftTheme.colors.acc,
@@ -225,6 +228,7 @@ private fun NoPlan(onMake: () -> Unit) {
             OnLimeButton(stringResource(R.string.planner_make), onMake, Modifier.fillMaxWidth())
         }
     }
+    QuietButton(stringResource(R.string.plans_start_ready), onReadyPlans, Modifier.fillMaxWidth())
     Text(stringResource(R.string.planner_none_home), color = ZorliftTheme.colors.mut)
 }
 

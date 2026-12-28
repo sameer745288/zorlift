@@ -184,7 +184,9 @@ private fun Content(
         }
     }
     Tiles(onExercises, onHistory)
-    if (state.routines.isNotEmpty()) {
+    if (state.routines.isEmpty()) {
+        QuietButton(stringResource(R.string.plans_start_ready), onPlans, Modifier.fillMaxWidth())
+    } else {
         FlowRow(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,

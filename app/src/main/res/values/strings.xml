@@ -661,6 +661,8 @@
     <!-- For example "5 days, about 4 hours 30 a week" -->
     <string name="plans_size">%1$s, about %2$s a week</string>
     <string name="plans_see_week">See the week</string>
+    <!-- Leads to the ready plans while the user has no routines or no plan. -->
+    <string name="plans_start_ready">Start with a ready plan</string>
     <string name="plans_ready">Or adapt a ready plan</string>
     <!-- Number of days, then what sets the plan apart, such as "3 days, good for beginners". -->
     <string name="plans_ready_text">%1$s, %2$s</string>
