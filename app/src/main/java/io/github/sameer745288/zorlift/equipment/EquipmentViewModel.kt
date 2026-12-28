@@ -5,6 +5,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
+import io.github.sameer745288.zorlift.domain.settings.TrainingTime
 import io.github.sameer745288.zorlift.domain.training.Equipment
 import io.github.sameer745288.zorlift.domain.training.EquipmentRepository
 import io.github.sameer745288.zorlift.domain.training.FullGym
@@ -19,10 +21,14 @@ import javax.inject.Inject
 data class EquipmentState(
     /** Null when the user did not say. Empty for training without any. */
     val owned: Set<Equipment>?,
+    val time: TrainingTime = TrainingTime(),
     val saveFailed: Boolean = false,
     val isDone: Boolean = false,
 ) {
     val hasFullGym: Boolean get() = owned.orEmpty().containsAll(FullGym)
+
+    /** False while the user has not said anything. */
+    val canSave: Boolean get() = owned != null || time != TrainingTime()
 }
 
 @HiltViewModel
@@ -30,6 +36,7 @@ class EquipmentViewModel
     @Inject
     constructor(
         private val equipment: EquipmentRepository,
+        private val settings: SettingsRepository,
         private val saved: SavedStateHandle,
     ) : ViewModel() {
         private val mutableState = MutableStateFlow<EquipmentState?>(null)
@@ -40,7 +47,8 @@ class EquipmentViewModel
         init {
             viewModelScope.launch {
                 val draft = saved.get<ArrayList<Equipment>>(DRAFT)?.toSet()
-                mutableState.value = EquipmentState(draft ?: equipment.owned.first())
+                val time = saved[TIME] ?: settings.trainingTime.first()
+                mutableState.value = EquipmentState(draft ?: equipment.owned.first(), time)
             }
         }
 
@@ -50,12 +58,24 @@ class EquipmentViewModel
 
         fun toggle(item: Equipment) = edit { if (item in it) it - item else it + item }
 
+        fun chooseDays(days: Int) = change { it.copy(daysAWeek = days) }
+
+        fun chooseMinutes(minutes: Int) = change { it.copy(minutes = minutes) }
+
         fun save() {
-            val owned = state.value?.owned ?: return
+            val now = state.value ?: return
             viewModelScope.launch {
-                val isSaved = equipment.change(owned)
+                val isSaved =
+                    (now.owned == null || equipment.change(now.owned)) && settings.changeTrainingTime(now.time)
                 mutableState.update { it?.copy(isDone = isSaved, saveFailed = !isSaved) }
             }
+        }
+
+        private fun change(change: (TrainingTime) -> TrainingTime) {
+            val old = state.value ?: return
+            val time = change(old.time)
+            mutableState.value = old.copy(time = time)
+            saved[TIME] = time
         }
 
         private fun edit(change: (Set<Equipment>) -> Set<Equipment>) {
@@ -67,5 +87,6 @@ class EquipmentViewModel
 
         private companion object {
             const val DRAFT = "draft"
+            const val TIME = "time"
         }
     }

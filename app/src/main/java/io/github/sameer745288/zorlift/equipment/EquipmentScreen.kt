@@ -1,17 +1,20 @@
 package io.github.sameer745288.zorlift.equipment
 
 import androidx.annotation.DrawableRes
+import androidx.annotation.PluralsRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -26,6 +29,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
@@ -41,8 +45,10 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
+import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.settings.TrainingTime
 import io.github.sameer745288.zorlift.domain.training.Equipment
 import io.github.sameer745288.zorlift.exercise.ChoiceRing
 import io.github.sameer745288.zorlift.routine.EditorPage
@@ -72,7 +78,7 @@ fun EquipmentScreen(
                     text = stringResource(R.string.equipment_save),
                     onClick = viewModel::save,
                     large = true,
-                    enabled = current.owned != null,
+                    enabled = current.canSave,
                     modifier = Modifier.fillMaxWidth(),
                 )
             },
@@ -89,6 +95,52 @@ fun EquipmentScreen(
                 modifier = Modifier.padding(top = 6.dp, bottom = Spacing.l),
             )
             Choices(current, viewModel::chooseNothing, viewModel::toggleFullGym, viewModel::toggle)
+            Amounts(
+                title = stringResource(R.string.equipment_days),
+                amounts = TrainingTime.DaysAWeek,
+                chosen = current.time.daysAWeek,
+                text = { it.toString() },
+                spoken = R.plurals.plan_days,
+                onAmount = viewModel::chooseDays,
+            )
+            Amounts(
+                title = stringResource(R.string.equipment_time),
+                amounts = TrainingTime.Minutes,
+                chosen = current.time.minutes,
+                text = { stringResource(R.string.planner_minutes, it) },
+                spoken = R.plurals.minutes,
+                onAmount = viewModel::chooseMinutes,
+                modifier = Modifier.padding(bottom = Spacing.l),
+            )
+        }
+    }
+}
+
+@Composable
+private fun Amounts(
+    title: String,
+    amounts: Iterable<Int>,
+    chosen: Int?,
+    text: @Composable (Int) -> String,
+    /** With the word for it, because a number alone says little without the title. */
+    @PluralsRes spoken: Int,
+    onAmount: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) = Column(modifier.padding(top = 20.dp), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+    Text(title, style = ZorliftType.section, modifier = Modifier.semantics { heading() })
+    FlowRow(
+        modifier = Modifier.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        amounts.forEach { amount ->
+            val description = pluralStringResource(spoken, amount, amount)
+            ZorliftChip(
+                text = text(amount),
+                selected = amount == chosen,
+                onClick = { onAmount(amount) },
+                modifier = Modifier.semantics { contentDescription = description },
+            )
         }
     }
 }

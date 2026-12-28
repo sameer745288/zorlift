@@ -160,6 +160,8 @@
     <string name="equipment_text">Pick everything you have. Exercises with no equipment are always included.</string>
     <string name="equipment_why">Puts what you have first</string>
     <string name="equipment_save">Save</string>
+    <string name="equipment_days">Days a week</string>
+    <string name="equipment_time">Time per workout</string>
 
     <string name="muscle_chest">Chest</string>
     <string name="muscle_back">Back</string>

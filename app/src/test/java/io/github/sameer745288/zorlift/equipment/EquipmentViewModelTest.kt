@@ -1,8 +1,10 @@
 package io.github.sameer745288.zorlift.equipment
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.sameer745288.zorlift.domain.settings.TrainingTime
 import io.github.sameer745288.zorlift.domain.training.Equipment
 import io.github.sameer745288.zorlift.domain.training.FullGym
+import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -23,6 +25,7 @@ import org.junit.Test
 class EquipmentViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val equipment = FakeEquipmentRepository()
+    private val settings = FakeSettingsRepository()
     private val saved = SavedStateHandle()
 
     @Before
@@ -36,11 +39,7 @@ class EquipmentViewModelTest {
         runTest(dispatcher) {
             val viewModel = open()
             assertNull(viewModel.now.owned)
-            viewModel.save()
-            runCurrent()
-            assertFalse(viewModel.now.isDone)
-            assertNull(equipment.owned.value)
-
+            assertFalse(viewModel.now.canSave)
             viewModel.chooseNothing()
             viewModel.save()
             runCurrent()
@@ -66,19 +65,38 @@ class EquipmentViewModelTest {
         }
 
     @Test
+    fun `the days and the time are saved without the equipment`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            viewModel.chooseDays(3)
+            assertTrue(viewModel.now.canSave)
+            viewModel.chooseMinutes(45)
+            viewModel.save()
+            runCurrent()
+            assertTrue(viewModel.now.isDone)
+            assertEquals(TrainingTime(daysAWeek = 3, minutes = 45), settings.trainingTime.value)
+            assertNull("The user did not say", equipment.owned.value)
+        }
+
+    @Test
     fun `the choices are kept when Android closes the app and when saving fails`() =
         runTest(dispatcher) {
             equipment.isFull = true
-            open().toggle(Equipment.BENCH)
+            settings.trainingTime.value = TrainingTime(minutes = 60)
+            open().run {
+                toggle(Equipment.BENCH)
+                chooseDays(5)
+            }
             val reopened = open()
             reopened.save()
             runCurrent()
             assertTrue(reopened.now.saveFailed)
             assertFalse(reopened.now.isDone)
             assertEquals(setOf(Equipment.BENCH), reopened.now.owned)
+            assertEquals(TrainingTime(daysAWeek = 5, minutes = 60), reopened.now.time)
         }
 
     private val EquipmentViewModel.now get() = checkNotNull(state.value)
 
-    private fun TestScope.open() = EquipmentViewModel(equipment, saved).also { runCurrent() }
+    private fun TestScope.open() = EquipmentViewModel(equipment, settings, saved).also { runCurrent() }
 }
