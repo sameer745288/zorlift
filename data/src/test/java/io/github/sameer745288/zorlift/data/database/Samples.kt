@@ -4,6 +4,7 @@ import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
+import io.github.sameer745288.zorlift.domain.training.Progression
 import io.github.sameer745288.zorlift.domain.training.SetType
 import java.time.DayOfWeek
 import java.time.Instant

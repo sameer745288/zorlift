@@ -22,6 +22,8 @@ enum class WeightUnit(
     val bar: Int,
     /** Plates a gym usually has, heaviest first. */
     val plates: List<Int>,
+    /** What a lift can go up by. Dumbbells and machines often have larger steps than a bar. */
+    val progressSteps: List<Int>,
 ) {
     KILOGRAMS(
         grams = "1000",
@@ -29,6 +31,7 @@ enum class WeightUnit(
         bodyStep = 10,
         bar = 2_000,
         plates = listOf(2_500, 2_000, 1_500, 1_000, 500, 250, 125),
+        progressSteps = listOf(50, 100, 125, 200, 250, 300, 400, 500, 750, 1_000, 1_500, 2_000),
     ),
     POUNDS(
         grams = "453.59237",
@@ -36,6 +39,7 @@ enum class WeightUnit(
         bodyStep = 20,
         bar = 4_500,
         plates = listOf(4_500, 3_500, 2_500, 1_000, 500, 250),
+        progressSteps = listOf(100, 200, 250, 500, 750, 1_000, 1_500, 2_000, 2_500, 4_500),
     ),
     ;
 

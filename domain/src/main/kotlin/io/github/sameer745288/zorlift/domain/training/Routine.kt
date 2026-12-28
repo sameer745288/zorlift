@@ -28,9 +28,15 @@ data class RoutineExercise(
     val supersetGroup: Int? = null,
     /** False for an exercise the user made. */
     val hasDemo: Boolean = true,
-) : Serializable
+    /** A set without a weight means nothing, unlike a pull-up with nothing added. */
+    val needsWeight: Boolean = usesWeight,
+) : Serializable {
+    val progressions: List<Progression> get() = progressionsFor(logType, needsWeight)
+}
 
 const val DEFAULT_SECONDS = 30
+
+internal const val MOST_SETS = 10
 
 /** One set of targets for all sets of an exercise. Every change stays inside the limits. */
 data class Targets(
@@ -42,8 +48,11 @@ data class Targets(
     val restSeconds: Int = 90,
     /** Null while the user has not said. */
     val startWeightGrams: Int? = null,
+    val progression: Progression = Progression.MANUAL,
+    /** What [Progression.ADD_WEIGHT] adds. Null is the usual step of the unit. */
+    val weightStepGrams: Int? = null,
 ) : Serializable {
-    fun withSets(value: Int) = copy(sets = value.coerceIn(1, 10))
+    fun withSets(value: Int) = copy(sets = value.coerceIn(1, MOST_SETS))
 
     fun withRepsMin(value: Int) = copy(repsMin = value.coerceIn(1, repsMax))
 

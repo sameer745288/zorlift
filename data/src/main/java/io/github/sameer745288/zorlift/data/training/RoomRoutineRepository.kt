@@ -3,7 +3,6 @@ package io.github.sameer745288.zorlift.data.training
 import android.database.SQLException
 import androidx.room3.withReadTransaction
 import androidx.room3.withWriteTransaction
-import io.github.sameer745288.zorlift.data.database.Progression
 import io.github.sameer745288.zorlift.data.database.RoutineEntity
 import io.github.sameer745288.zorlift.data.database.RoutineExerciseEntity
 import io.github.sameer745288.zorlift.data.database.RoutineExerciseWithName
@@ -12,6 +11,7 @@ import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LastDone
 import io.github.sameer745288.zorlift.domain.training.LogType
+import io.github.sameer745288.zorlift.domain.training.Progression
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository

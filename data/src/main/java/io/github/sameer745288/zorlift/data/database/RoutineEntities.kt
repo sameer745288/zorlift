@@ -5,10 +5,8 @@ import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
+import io.github.sameer745288.zorlift.domain.training.Progression
 import java.time.Instant
-
-/** What to suggest once every set reaches the top of its rep range. */
-enum class Progression { ADD_WEIGHT, ADD_SET, MANUAL }
 
 @Entity(tableName = "routine")
 data class RoutineEntity(

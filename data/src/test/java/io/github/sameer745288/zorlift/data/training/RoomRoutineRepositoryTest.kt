@@ -7,7 +7,6 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.data.database.BenchPress
 import io.github.sameer745288.zorlift.data.database.Now
-import io.github.sameer745288.zorlift.data.database.Progression
 import io.github.sameer745288.zorlift.data.database.PushA
 import io.github.sameer745288.zorlift.data.database.PushABench
 import io.github.sameer745288.zorlift.data.database.WorkoutBench
@@ -17,6 +16,7 @@ import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
+import io.github.sameer745288.zorlift.domain.training.Progression
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.Targets
