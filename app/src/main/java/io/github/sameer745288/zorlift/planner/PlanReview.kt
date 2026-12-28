@@ -149,6 +149,20 @@ private fun QuickCheck(
                     isFine = false,
                 )
             }
+            if (state.minutes != null && check.tooLong.isNotEmpty()) {
+                val names = check.tooLong.map { it.name }
+                CheckRow(
+                    title = stringResource(R.string.review_too_long, lengthText(state.minutes)),
+                    text =
+                        pluralStringResource(
+                            R.plurals.review_too_long_text,
+                            names.size,
+                            ListFormatter.getInstance(currentLocale()).format(names),
+                            lengthText(check.tooLong.maxOf { estimatedMinutes(it.sets) }),
+                        ),
+                    isFine = false,
+                )
+            }
             if (check.low.isEmpty()) {
                 CheckRow(
                     title = stringResource(R.string.review_balanced),

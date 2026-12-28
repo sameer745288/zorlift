@@ -69,6 +69,16 @@ class WeekCheckTest {
     }
 
     @Test
+    fun `workouts that take longer than the user has are named once`() {
+        val long = push.copy(id = "long")
+        val short = routine(MuscleGroup.LEGS to 9).copy(id = "short")
+        val days = mapOf(DayOfWeek.MONDAY to long, DayOfWeek.WEDNESDAY to short, DayOfWeek.FRIDAY to long)
+        assertEquals("The user did not say", emptyList<Routine>(), days.check().tooLong)
+        assertEquals("16 sets take about 55 minutes", listOf(long), days.check(minutes = 45).tooLong)
+        assertEquals("Just in time", emptyList<Routine>(), days.check(minutes = 55).tooLong)
+    }
+
+    @Test
     fun `a set is added on the day that trains the group most`() {
         assertEquals(DayOfWeek.WEDNESDAY, week.dayWithMost(MuscleGroup.LEGS))
         assertEquals("The first of two equal ones", DayOfWeek.THURSDAY, week.dayWithMost(MuscleGroup.CHEST))

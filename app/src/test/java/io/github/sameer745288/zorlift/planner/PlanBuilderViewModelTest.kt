@@ -285,6 +285,25 @@ class PlanBuilderViewModelTest {
             assertEquals("The copy from before", 12, reopened.now().check.sets)
         }
 
+    @Test
+    fun `workouts that take longer than the user has are pointed out`() =
+        runTest(dispatcher) {
+            stored.value += push.copy(id = "long", exercises = List(4) { push.exercises.single().copy(id = "$it") })
+            settings.trainingTime.value = TrainingTime(minutes = 30)
+            val viewModel = open()
+            viewModel.choose("push")
+            viewModel.open(DayOfWeek.SUNDAY)
+            viewModel.choose("long")
+            assertEquals(
+                listOf("long"),
+                viewModel
+                    .now()
+                    .check.tooLong
+                    .map { it.id },
+            )
+            assertEquals(30, viewModel.now().minutes)
+        }
+
     private fun PlanBuilderState.copies() = routines.filter { it.id !in setOf("push", "pull") }.map { it.name }
 
     private fun TestScope.open(handle: SavedStateHandle): PlanBuilderViewModel = open(null, handle)
@@ -298,7 +317,7 @@ class PlanBuilderViewModelTest {
         val zone = ZoneId.systemDefault()
         val clock = Clock.fixed(today.atTime(12, 0).atZone(zone).toInstant(), zone)
         val copy = CopyReadyPlan(FakeReadyPlanRepository(ready), routines, settings)
-        val viewModel = PlanBuilderViewModel(planId, readyPlanId, plans, routines, copy, clock, handle)
+        val viewModel = PlanBuilderViewModel(planId, readyPlanId, plans, routines, settings, copy, clock, handle)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

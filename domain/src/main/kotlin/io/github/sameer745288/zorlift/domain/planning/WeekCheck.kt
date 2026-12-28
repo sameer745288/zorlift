@@ -2,6 +2,7 @@ package io.github.sameer745288.zorlift.domain.planning
 
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 import io.github.sameer745288.zorlift.domain.training.Routine
+import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
 import java.time.DayOfWeek
 
 /** Under this many sets a week a muscle group is a little low. It is general guidance and not a limit. */
@@ -15,6 +16,8 @@ data class WeekCheck(
     val weeklySets: Map<MuscleGroup, Int>,
     /** The days next to each other that have the same focus. The week repeats, so Sunday is next to Monday. */
     val repeatedFocus: Map<MuscleGroup, Set<DayOfWeek>>,
+    /** Workouts that take longer than the user has. Empty when they did not say how long that is. */
+    val tooLong: List<Routine>,
 ) {
     val low: List<MuscleGroup> get() = weeklySets.filterValues { it < ENOUGH_WEEKLY_SETS }.keys.toList()
 
@@ -29,7 +32,8 @@ data class WeekCheck(
     }
 }
 
-fun Map<DayOfWeek, Routine>.check() =
+/** [minutes] is what the user has for one workout. */
+fun Map<DayOfWeek, Routine>.check(minutes: Int? = null) =
     WeekCheck(
         trainingDays = size,
         sets = values.sumOf { it.sets },
@@ -42,6 +46,7 @@ fun Map<DayOfWeek, Routine>.check() =
                         .flatMap { listOf(it, it + 1) }
                         .toSortedSet()
                 }.filterValues { it.isNotEmpty() },
+        tooLong = values.distinctBy { it.id }.filter { minutes != null && estimatedMinutes(it.sets) > minutes },
     )
 
 /** The easiest day to add a set to. Null when no routine trains [group]. */

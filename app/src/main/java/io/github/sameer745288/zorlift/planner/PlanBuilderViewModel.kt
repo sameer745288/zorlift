@@ -14,6 +14,7 @@ import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.planning.Schedule
 import io.github.sameer745288.zorlift.domain.planning.WeekCheck
 import io.github.sameer745288.zorlift.domain.planning.check
+import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.weekStart
@@ -46,6 +47,8 @@ data class PlanBuilderState(
     /** The day that is open below the week. */
     val day: DayOfWeek,
     val check: WeekCheck,
+    /** What the user has for one workout. Null when they did not say. */
+    val minutes: Int?,
     val isReviewing: Boolean,
     val timing: PlanTiming,
     val isNew: Boolean,
@@ -93,6 +96,7 @@ class PlanBuilderViewModel
         @Assisted("ready") private val readyPlanId: String?,
         private val plans: PlanRepository,
         private val routines: RoutineRepository,
+        settings: SettingsRepository,
         private val copyReadyPlan: CopyReadyPlan,
         private val clock: Clock,
         private val savedState: SavedStateHandle,
@@ -107,8 +111,9 @@ class PlanBuilderViewModel
                 draft.filterNotNull(),
                 routines.withExercises,
                 plans.schedule,
+                settings.trainingTime,
                 result,
-            ) { draft, saved, schedule, result ->
+            ) { draft, saved, schedule, time, result ->
                 val all = saved.after(draft.copies) { it.id }
                 val byId = all.associateBy { it.id }
                 val days = DayOfWeek.entries.associateWith { byId[draft.days[it]] }
@@ -117,7 +122,8 @@ class PlanBuilderViewModel
                     days = days,
                     routines = all,
                     day = draft.day,
-                    check = days.training().check(),
+                    check = days.training().check(time.minutes),
+                    minutes = time.minutes,
                     isReviewing = draft.isReviewing,
                     timing = draft.timing(schedule, today()),
                     isNew = draft.saved == null,

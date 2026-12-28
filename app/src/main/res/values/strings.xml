@@ -647,6 +647,13 @@
     </plurals>
     <string name="review_no_rest_day">No rest day</string>
     <string name="review_no_rest_day_text">Keeping one day free helps you recover.</string>
+    <!-- The time that the user has, such as "Longer than 45 minutes". -->
+    <string name="review_too_long">Longer than %1$s</string>
+    <!-- The names of the workouts, then how long they take, such as "1 hour". -->
+    <plurals name="review_too_long_text">
+        <item quantity="one">%1$s takes about %2$s.</item>
+        <item quantity="other">%1$s take up to about %2$s.</item>
+    </plurals>
     <string name="review_balanced">Balanced week</string>
     <string name="review_balanced_text">Every muscle group gets %1$d sets or more.</string>
     <plurals name="review_low">
