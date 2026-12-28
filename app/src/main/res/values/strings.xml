@@ -187,6 +187,16 @@
     <string name="new_exercise_save">Save exercise</string>
     <string name="new_exercise_not_saved">This exercise isn’t saved. Your phone may be full. Free some space, then try again.</string>
 
+    <string name="demo_edit">Edit</string>
+    <string name="edit_exercise_title">Edit exercise</string>
+    <string name="edit_exercise_has_sets">You have logged sets with this, so this part stays.</string>
+    <string name="edit_exercise_save">Save changes</string>
+    <string name="edit_exercise_remove">Remove from the library</string>
+    <string name="edit_exercise_remove_question">Remove %1$s?</string>
+    <string name="edit_exercise_remove_text">It leaves the library. Past workouts, records and routines that use it stay as they are.</string>
+    <string name="edit_exercise_remove_yes">Remove it</string>
+    <string name="edit_exercise_remove_no">Keep it</string>
+
     <string name="demo_works">Works %1$s</string>
     <string name="demo_watch">Watch</string>
     <string name="demo_progress">Your progress</string>

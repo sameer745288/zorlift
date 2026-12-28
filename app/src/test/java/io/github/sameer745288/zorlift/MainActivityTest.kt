@@ -205,7 +205,7 @@ class MainActivityTest {
         tap("Yes, remind me")
         waitFor("About 45 minutes before", substring = true)
         scrollAndTap("Weigh-in")
-        tap("Back")
+        app.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         waitFor("0 of 1 workout done")
         tap("Month")
         waitFor("0 workouts so far")
@@ -271,6 +271,21 @@ class MainActivityTest {
         waitFor("Swap")
         compose.onNodeWithText("Demo").assertDoesNotExist()
         tap("Back")
+
+        scrollAndTap("Exercises")
+        scrollTo("Landmine press")
+        tap("Landmine press")
+        tap("Edit")
+        waitFor("Edit exercise")
+        compose.onNode(hasSetTextAction()).performTextInput(" with one arm")
+        tap("Save changes")
+        waitFor("Landmine press with one arm")
+        tap("Edit")
+        tap("Remove from the library")
+        waitFor("It leaves the library. Past workouts, records and routines that use it stay as they are.")
+        tap("Remove it")
+        waitFor("Planner")
+        compose.waitUntilDoesNotExist(hasText("Landmine press with one arm"), WAIT_MS)
     }
 
     @Test

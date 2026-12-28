@@ -21,9 +21,9 @@ import io.github.sameer745288.zorlift.body.BodyScreen
 import io.github.sameer745288.zorlift.designsystem.ZorliftTab
 import io.github.sameer745288.zorlift.designsystem.ZorliftTabBar
 import io.github.sameer745288.zorlift.equipment.EquipmentScreen
+import io.github.sameer745288.zorlift.exercise.ExerciseFormScreen
 import io.github.sameer745288.zorlift.exercise.ExerciseScreen
 import io.github.sameer745288.zorlift.exercise.LibraryScreen
-import io.github.sameer745288.zorlift.exercise.NewExerciseScreen
 import io.github.sameer745288.zorlift.history.HistoryScreen
 import io.github.sameer745288.zorlift.history.PastWorkoutScreen
 import io.github.sameer745288.zorlift.home.HomeScreen
@@ -67,6 +67,11 @@ data object Library : NavKey
 
 @Serializable
 data object CreateExercise : NavKey
+
+@Serializable
+data class EditExercise(
+    val exerciseId: String,
+) : NavKey
 
 @Serializable
 data object History : NavKey
@@ -380,7 +385,23 @@ private fun Screens(
                         onCreate = { backStack.open(CreateExercise, from = key) },
                     )
                 }
-                entry<CreateExercise> { key -> NewExerciseScreen(onClose = { backStack.remove(key) }) }
+                entry<CreateExercise> { key ->
+                    ExerciseFormScreen(
+                        exerciseId = null,
+                        onClose = { backStack.remove(key) },
+                        onRemoved = {},
+                    )
+                }
+                entry<EditExercise> { key ->
+                    ExerciseFormScreen(
+                        exerciseId = key.exerciseId,
+                        onClose = { backStack.remove(key) },
+                        // Its page has nothing to show any more.
+                        onRemoved = {
+                            backStack.removeAll { it == key || (it as? ExerciseDemo)?.exerciseId == key.exerciseId }
+                        },
+                    )
+                }
                 entry<History> { key ->
                     HistoryScreen(
                         onBack = { backStack.remove(key) },
@@ -449,6 +470,7 @@ private fun Screens(
                             { routineId: String? ->
                                 backStack.open(EditRoutine(routineId, addingId = key.exerciseId), from = key)
                             }.takeIf { key.canAddToRoutine },
+                        onEdit = { backStack.open(EditExercise(key.exerciseId), from = key) },
                     )
                 }
                 entry<Progress> { key ->

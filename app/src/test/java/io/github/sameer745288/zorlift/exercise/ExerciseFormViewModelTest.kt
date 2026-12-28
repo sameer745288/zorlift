@@ -25,7 +25,7 @@ import org.junit.Before
 import org.junit.Test
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class NewExerciseViewModelTest {
+class ExerciseFormViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val saved = SavedStateHandle()
     private val repository =
@@ -62,7 +62,7 @@ class NewExerciseViewModelTest {
             viewModel.choose(EquipmentGroup.BARBELL)
             viewModel.choose(LogType.WEIGHT_REPS)
             runCurrent()
-            assertNull("A name of spaces is no name", viewModel.state.value.exercise)
+            assertNull("A name of spaces is no name", viewModel.now().exercise)
             viewModel.save()
             runCurrent()
             assertTrue(repository.created.isEmpty())
@@ -72,7 +72,7 @@ class NewExerciseViewModelTest {
             viewModel.save()
             runCurrent()
             assertEquals("Two taps make one exercise", listOf(landminePress), repository.created)
-            assertTrue(viewModel.state.value.isDone)
+            assertTrue(viewModel.now().isDone)
         }
 
     @Test
@@ -80,10 +80,10 @@ class NewExerciseViewModelTest {
         runTest(dispatcher) {
             val viewModel = viewModel()
             fillIn(viewModel)
-            assertFalse(viewModel.state.value.isNameTaken)
+            assertFalse(viewModel.now().isNameTaken)
             viewModel.rename("bench Press ")
             runCurrent()
-            assertTrue(viewModel.state.value.isNameTaken)
+            assertTrue(viewModel.now().isNameTaken)
             viewModel.save()
             runCurrent()
             assertEquals("bench Press", repository.created.single().name)
@@ -97,23 +97,71 @@ class NewExerciseViewModelTest {
             fillIn(viewModel)
             viewModel.save()
             runCurrent()
-            assertTrue(viewModel.state.value.saveFailed)
-            assertEquals("After Android closed the app", landminePress, viewModel().state.value.exercise)
+            assertTrue(viewModel.now().saveFailed)
+            assertEquals("After Android closed the app", landminePress, viewModel().now().exercise)
 
             repository.isFull = false
             viewModel.save()
             runCurrent()
-            assertEquals(false to true, viewModel.state.value.run { saveFailed to isDone })
+            assertEquals(false to true, viewModel.now().run { saveFailed to isDone })
         }
 
-    private fun TestScope.viewModel(): NewExerciseViewModel {
-        val viewModel = NewExerciseViewModel(repository, saved)
+    @Test
+    fun `an own exercise is changed, and its own name is not a double`() =
+        runTest(dispatcher) {
+            val viewModel = viewModel("bench-press")
+            assertFalse(viewModel.now().isNameTaken)
+            viewModel.rename("Floor press")
+            viewModel.choose(LogType.REPS)
+            viewModel.save()
+            runCurrent()
+            val floorPress = NewExercise("Floor press", MuscleGroup.CHEST, EquipmentGroup.BARBELL, LogType.REPS)
+            assertEquals(mapOf("bench-press" to floorPress), repository.changed)
+            assertTrue(viewModel.now().isDone && repository.created.isEmpty())
+        }
+
+    @Test
+    fun `logged sets decide what is logged`() =
+        runTest(dispatcher) {
+            repository.hasSets = true
+            val viewModel = viewModel("bench-press")
+            viewModel.choose(LogType.TIME)
+            runCurrent()
+            assertEquals(LogType.WEIGHT_REPS, viewModel.now().logType)
+        }
+
+    @Test
+    fun `removing says when it did not work`() =
+        runTest(dispatcher) {
+            repository.isFull = true
+            val viewModel = viewModel("bench-press")
+            viewModel.remove()
+            runCurrent()
+            assertEquals(true to false, viewModel.now().run { saveFailed to isRemoved })
+
+            repository.isFull = false
+            viewModel.remove()
+            viewModel.save()
+            runCurrent()
+            assertEquals(false to true, viewModel.now().run { saveFailed to isRemoved })
+            assertEquals(listOf("bench-press"), repository.removed)
+            assertTrue("Only the first tap counts", repository.changed.isEmpty())
+        }
+
+    @Test
+    fun `an exercise that is gone closes the form`() =
+        runTest(dispatcher) { assertTrue(viewModel("gone").now().isDone) }
+
+    private fun ExerciseFormViewModel.now() = checkNotNull(state.value)
+
+    private fun TestScope.viewModel(exerciseId: String? = null): ExerciseFormViewModel {
+        val viewModel = ExerciseFormViewModel(exerciseId, repository, saved)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel
     }
 
-    private fun TestScope.fillIn(viewModel: NewExerciseViewModel) {
+    private fun TestScope.fillIn(viewModel: ExerciseFormViewModel) {
         viewModel.rename(landminePress.name)
         viewModel.choose(landminePress.muscleGroup)
         viewModel.choose(landminePress.equipment)

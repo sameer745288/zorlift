@@ -68,6 +68,8 @@ fun ExerciseScreen(
     onProgress: () -> Unit,
     /** Null where the user is busy with a routine already. A routine without an id is a new one. */
     onAddToRoutine: ((routineId: String?) -> Unit)?,
+    /** Only for an exercise the user made. */
+    onEdit: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ExerciseViewModel =
         hiltViewModel<ExerciseViewModel, ExerciseViewModel.Factory>(
@@ -91,8 +93,13 @@ fun ExerciseScreen(
                     itemVerticalAlignment = Alignment.CenterVertically,
                 ) {
                     BackButton(onBack)
-                    if (state?.hasHistory == true) {
-                        ZorliftChip(stringResource(R.string.demo_progress), selected = false, onClick = onProgress)
+                    FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+                        if (state?.hasHistory == true) {
+                            ZorliftChip(stringResource(R.string.demo_progress), selected = false, onClick = onProgress)
+                        }
+                        if (state?.exercise?.isOwn == true) {
+                            ZorliftChip(stringResource(R.string.demo_edit), selected = false, onClick = onEdit)
+                        }
                     }
                 }
                 state?.let { ExerciseContent(it) }
