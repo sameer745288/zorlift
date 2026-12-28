@@ -9,6 +9,7 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
+import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
@@ -16,6 +17,7 @@ import io.github.sameer745288.zorlift.domain.training.Targets
 import io.github.sameer745288.zorlift.domain.training.blocks
 import io.github.sameer745288.zorlift.domain.training.nextSupersetGroup
 import io.github.sameer745288.zorlift.domain.training.usesWeight
+import io.github.sameer745288.zorlift.domain.training.usualProgression
 import io.github.sameer745288.zorlift.domain.training.withBlockMoved
 import io.github.sameer745288.zorlift.domain.training.withSupersetSplit
 import io.github.sameer745288.zorlift.domain.training.withSupersetTurned
@@ -150,6 +152,7 @@ class RoutineViewModel
             if (ids.isEmpty()) return emptyList()
             val all = exercises.all.first().associateBy { it.id }
             return ids.mapNotNull(all::get).map {
+                val needsWeight = it.loadType == LoadType.EXTERNAL
                 RoutineExercise(
                     id = newId(),
                     exerciseId = it.id,
@@ -158,7 +161,10 @@ class RoutineViewModel
                     usesBarbell = it.equipment == EquipmentGroup.BARBELL,
                     usesWeight = usesWeight(it.logType, it.loadType),
                     muscleGroup = it.muscleGroup,
+                    // The usual choice for lifts. The user can turn it off.
+                    targets = Targets(progression = usualProgression(it.logType, needsWeight)),
                     hasDemo = it.demoId != null,
+                    needsWeight = needsWeight,
                 )
             }
         }

@@ -1,8 +1,12 @@
 package io.github.sameer745288.zorlift.routine
 
+import androidx.annotation.StringRes
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Surface
@@ -13,6 +17,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -23,15 +28,20 @@ import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.SmallStepper
 import io.github.sameer745288.zorlift.designsystem.Spacing
+import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.training.LogType
+import io.github.sameer745288.zorlift.domain.training.Progression
 import io.github.sameer745288.zorlift.domain.training.Routine
+import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.Targets
 import io.github.sameer745288.zorlift.domain.training.hasRestAfter
+import io.github.sameer745288.zorlift.domain.training.otherStep
 import io.github.sameer745288.zorlift.symbol
 import io.github.sameer745288.zorlift.weightNumber
+import io.github.sameer745288.zorlift.weightText
 import io.github.sameer745288.zorlift.workout.TIME_STEP_SECONDS
 import io.github.sameer745288.zorlift.workout.clock
 
@@ -128,8 +138,81 @@ fun TargetsScreen(
                 }
             }
         }
+        if (exercise.progressions.size > 1) WhenEasy(exercise.copy(targets = targets)) { targets = it }
     }
 }
+
+/** What to suggest once every set reaches the most reps. */
+@Composable
+private fun WhenEasy(
+    exercise: RoutineExercise,
+    onChange: (Targets) -> Unit,
+) = Column(Modifier.padding(bottom = Spacing.xl), Arrangement.spacedBy(Spacing.m)) {
+    val targets = exercise.targets
+    Text(
+        text = stringResource(R.string.targets_easy),
+        style = ZorliftType.section,
+        modifier = Modifier.semantics { heading() },
+    )
+    FlowRow(
+        modifier = Modifier.selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
+    ) {
+        exercise.progressions.forEach {
+            ZorliftChip(
+                text = stringResource(it.label),
+                selected = it == targets.progression,
+                onClick = { onChange(targets.copy(progression = it)) },
+            )
+        }
+    }
+    val unit = LocalUnits.current.weights
+    val step = targets.weightStepGrams ?: unit.grams(unit.step)
+    if (targets.progression == Progression.ADD_WEIGHT) {
+        Surface(shape = RoundedCornerShape(Radius.card), color = ZorliftTheme.colors.card) {
+            Column(Modifier.padding(horizontal = Spacing.xl, vertical = 6.dp)) {
+                Line(stringResource(R.string.targets_step, unit.symbol()), weightNumber(step)) {
+                    onChange(targets.copy(weightStepGrams = unit.otherStep(targets.weightStepGrams, isLarger = it > 0)))
+                }
+            }
+        }
+    }
+    ZorliftCard(Modifier.fillMaxWidth(), color = ZorliftTheme.colors.water) {
+        Text(exercise.setsAndGoal(), style = ZorliftType.card)
+        Text(whenEasyText(targets, weightText(step)), Modifier.padding(top = 4.dp))
+    }
+}
+
+@Composable
+private fun whenEasyText(
+    targets: Targets,
+    step: String,
+): String {
+    val reps = targets.repsMax
+    return when {
+        targets.progression == Progression.ADD_WEIGHT -> {
+            pluralStringResource(R.plurals.targets_easy_weight, reps, reps, step)
+        }
+
+        targets.progression == Progression.ADD_SET && targets.withSets(targets.sets + 1) != targets -> {
+            pluralStringResource(R.plurals.targets_easy_set, reps, reps)
+        }
+
+        else -> {
+            stringResource(R.string.targets_easy_manual)
+        }
+    }
+}
+
+@get:StringRes
+private val Progression.label: Int
+    get() =
+        when (this) {
+            Progression.ADD_WEIGHT -> R.string.targets_add_weight
+            Progression.ADD_SET -> R.string.targets_add_set
+            Progression.MANUAL -> R.string.targets_manual
+        }
 
 /** [onStep] gets −1 or 1. */
 @Composable

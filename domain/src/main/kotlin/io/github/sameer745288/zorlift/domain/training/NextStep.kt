@@ -20,6 +20,13 @@ fun progressionsFor(
         else -> Progression.entries - Progression.ADD_WEIGHT
     }
 
+/** For an exercise that is new in a routine. A set is never added without a wish for it. */
+fun usualProgression(
+    logType: LogType,
+    needsWeight: Boolean,
+): Progression =
+    if (Progression.ADD_WEIGHT in progressionsFor(logType, needsWeight)) Progression.ADD_WEIGHT else Progression.MANUAL
+
 /** One exercise of a workout: what was planned, and the working sets that were done. */
 data class DoneExercise(
     /** Its place in the workout, not the exercise in the library. */

@@ -429,7 +429,7 @@ private fun restText(seconds: Int): String =
 
 /** For example "4 sets of 6 to 8", "4 sets of 8" or "3 sets of 1:00". */
 @Composable
-private fun RoutineExercise.setsAndGoal(): String {
+internal fun RoutineExercise.setsAndGoal(): String {
     val goal =
         when {
             logType == LogType.TIME -> clock(targets.seconds)

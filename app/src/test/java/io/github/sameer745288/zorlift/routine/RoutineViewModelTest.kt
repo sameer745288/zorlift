@@ -6,6 +6,7 @@ import io.github.sameer745288.zorlift.domain.training.Exercise
 import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
+import io.github.sameer745288.zorlift.domain.training.Progression
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
@@ -63,6 +64,7 @@ class RoutineViewModelTest {
             exercise("bench", EquipmentGroup.BARBELL),
             exercise("curl", EquipmentGroup.DUMBBELLS),
             exercise("press", EquipmentGroup.BARBELL),
+            exercise("pull-up", EquipmentGroup.BARBELL).copy(loadType = LoadType.BODYWEIGHT_PLUS),
         )
 
     @Before
@@ -94,6 +96,19 @@ class RoutineViewModelTest {
             assertEquals("Push A", routine.name)
             assertEquals("In the order of the taps", listOf("curl", "bench"), routine.exercises.map { it.exerciseId })
             assertTrue(viewModel.now.isDone)
+        }
+
+    @Test
+    fun `a new lift goes up in weight unless the user says otherwise`() =
+        runTest(dispatcher) {
+            val viewModel = viewModel(null)
+            viewModel.add(listOf("curl", "pull-up"))
+            runCurrent()
+            assertEquals(
+                listOf(Progression.ADD_WEIGHT, Progression.MANUAL),
+                viewModel.now.routine.exercises
+                    .map { it.targets.progression },
+            )
         }
 
     @Test

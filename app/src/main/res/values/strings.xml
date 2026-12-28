@@ -698,6 +698,21 @@
     <string name="targets_start_weight">Start at, %1$s</string>
     <string name="targets_less">Less, %1$s</string>
     <string name="targets_more">More, %1$s</string>
+    <string name="targets_easy">When it gets easy</string>
+    <string name="targets_add_weight">Add weight</string>
+    <string name="targets_add_set">Add a set</string>
+    <string name="targets_manual">I’ll decide</string>
+    <string name="targets_step">Goes up by, %1$s</string>
+    <!-- For example "When you get 8 reps on every set, Zorlift suggests 2.5 kg more." -->
+    <plurals name="targets_easy_weight">
+        <item quantity="one">When you get %1$d rep on every set, Zorlift suggests %2$s more.</item>
+        <item quantity="other">When you get %1$d reps on every set, Zorlift suggests %2$s more.</item>
+    </plurals>
+    <plurals name="targets_easy_set">
+        <item quantity="one">When you get %1$d rep on every set, Zorlift suggests one more set.</item>
+        <item quantity="other">When you get %1$d reps on every set, Zorlift suggests one more set.</item>
+    </plurals>
+    <string name="targets_easy_manual">Zorlift shows your last numbers and leaves the next step to you.</string>
     <string name="targets_save">Save targets</string>
 
     <string name="recover_title">Pick up where you left off?</string>
