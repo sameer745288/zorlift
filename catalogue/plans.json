@@ -1,0 +1,162 @@
+{
+  "plans": [
+    {
+      "id": "full-body",
+      "name": "Full body",
+      "remark": "good for beginners",
+      "isForBeginners": true,
+      "goals": ["LOSE_FAT", "STAY_ACTIVE"],
+      "workouts": [
+        {
+          "name": "Full body A",
+          "days": ["MONDAY", "FRIDAY"],
+          "exercises": [
+            { "id": "leg-press", "sets": 4, "reps": [8, 12], "rest": 120 },
+            { "id": "machine-chest-press", "sets": 3, "reps": [8, 12], "rest": 90 },
+            { "id": "lat-pulldown", "sets": 3, "reps": [8, 12], "rest": 90 },
+            { "id": "lateral-raise", "sets": 3, "reps": [12, 15], "rest": 60 },
+            { "id": "dumbbell-curl", "sets": 2, "reps": [10, 15], "rest": 60 },
+            { "id": "triceps-pushdown", "sets": 2, "reps": [10, 15], "rest": 60 }
+          ]
+        },
+        {
+          "name": "Full body B",
+          "days": ["WEDNESDAY"],
+          "exercises": [
+            { "id": "leg-curl", "sets": 3, "reps": [10, 15], "rest": 90 },
+            { "id": "incline-dumbbell-press", "sets": 4, "reps": [8, 12], "rest": 90 },
+            { "id": "one-arm-row", "sets": 4, "reps": [8, 12], "rest": 90 },
+            { "id": "arnold-press", "sets": 4, "reps": [8, 12], "rest": 90 },
+            { "id": "triceps-pushdown", "sets": 2, "reps": [10, 15], "rest": 60 }
+          ]
+        }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "upper-lower",
+      "name": "Upper and lower",
+      "goals": ["BUILD_MUSCLE", "GET_STRONGER"],
+      "workouts": [
+        {
+          "name": "Upper A",
+          "days": ["MONDAY"],
+          "exercises": [
+            { "id": "bench-press", "sets": 4, "reps": [5, 8], "rest": 180 },
+            { "id": "barbell-row", "sets": 4, "reps": [6, 10], "rest": 120 },
+            { "id": "overhead-press", "sets": 3, "reps": [6, 10], "rest": 120 },
+            { "id": "lateral-raise", "sets": 3, "reps": [12, 15], "rest": 60 },
+            { "id": "dumbbell-curl", "sets": 3, "reps": [8, 12], "rest": 60 }
+          ]
+        },
+        {
+          "name": "Lower A",
+          "days": ["TUESDAY"],
+          "exercises": [
+            { "id": "back-squat", "sets": 4, "reps": [5, 8], "rest": 180 },
+            { "id": "romanian-deadlift", "sets": 3, "reps": [8, 12], "rest": 120 },
+            { "id": "split-squat", "sets": 3, "reps": [8, 12], "rest": 90 },
+            { "id": "overhead-extension", "sets": 2, "reps": [10, 15], "rest": 60 },
+            { "id": "plank", "sets": 3, "seconds": 30, "rest": 60 }
+          ]
+        },
+        {
+          "name": "Upper B",
+          "days": ["THURSDAY"],
+          "exercises": [
+            { "id": "incline-dumbbell-press", "sets": 4, "reps": [8, 12], "rest": 120 },
+            { "id": "one-arm-row", "sets": 4, "reps": [8, 12], "rest": 90 },
+            { "id": "arnold-press", "sets": 4, "reps": [8, 12], "rest": 90 },
+            { "id": "dumbbell-fly", "sets": 2, "reps": [10, 15], "rest": 90 },
+            { "id": "overhead-extension", "sets": 3, "reps": [10, 15], "rest": 60 }
+          ]
+        },
+        {
+          "name": "Lower B",
+          "days": ["FRIDAY"],
+          "exercises": [
+            { "id": "deadlift", "sets": 3, "reps": [5, 8], "rest": 180 },
+            { "id": "dumbbell-lunge", "sets": 4, "reps": [8, 12], "rest": 90 },
+            { "id": "dumbbell-curl", "sets": 2, "reps": [8, 12], "rest": 60 },
+            { "id": "farmer-carry", "sets": 3, "seconds": 30, "rest": 90 }
+          ]
+        }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "dumbbells-at-home",
+      "name": "Dumbbells at home",
+      "remark": "no bench needed",
+      "isForBeginners": true,
+      "goals": ["LOSE_FAT", "STAY_ACTIVE"],
+      "workouts": [
+        {
+          "name": "Home A",
+          "days": ["TUESDAY", "SATURDAY"],
+          "exercises": [
+            { "id": "dumbbell-lunge", "sets": 4, "reps": [8, 12], "rest": 90 },
+            { "id": "push-up", "sets": 3, "reps": [8, 15], "rest": 90 },
+            { "id": "superman", "sets": 3, "reps": [10, 15], "rest": 60 },
+            { "id": "arnold-press", "sets": 3, "reps": [8, 12], "rest": 90 },
+            { "id": "dumbbell-curl", "sets": 2, "reps": [10, 15], "rest": 60 },
+            { "id": "overhead-extension", "sets": 2, "reps": [10, 15], "rest": 60 }
+          ]
+        },
+        {
+          "name": "Home B",
+          "days": ["THURSDAY"],
+          "exercises": [
+            { "id": "split-squat", "sets": 3, "reps": [8, 12], "rest": 90 },
+            { "id": "push-up", "sets": 4, "reps": [8, 15], "rest": 90 },
+            { "id": "superman", "sets": 4, "reps": [10, 15], "rest": 60 },
+            { "id": "lateral-raise", "sets": 4, "reps": [12, 15], "rest": 60 },
+            { "id": "dumbbell-curl", "sets": 2, "reps": [10, 15], "rest": 60 }
+          ]
+        }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "no-equipment",
+      "name": "No equipment",
+      "remark": "only floor space",
+      "isForBeginners": true,
+      "goals": ["LOSE_FAT", "STAY_ACTIVE"],
+      "workouts": [
+        {
+          "name": "Floor A",
+          "days": ["MONDAY", "FRIDAY"],
+          "exercises": [
+            { "id": "bodyweight-squat", "sets": 4, "reps": [12, 20], "rest": 60 },
+            { "id": "push-up", "sets": 3, "reps": [6, 12], "rest": 90 },
+            { "id": "superman", "sets": 3, "reps": [10, 15], "rest": 60 },
+            { "id": "pike-push-up", "sets": 2, "reps": [5, 10], "rest": 90 },
+            { "id": "close-grip-push-up", "sets": 2, "reps": [5, 10], "rest": 90 },
+            { "id": "plank", "sets": 3, "seconds": 30, "rest": 60 }
+          ]
+        },
+        {
+          "name": "Floor B",
+          "days": ["WEDNESDAY"],
+          "exercises": [
+            { "id": "split-squat", "sets": 3, "reps": [8, 12], "rest": 60 },
+            { "id": "push-up", "sets": 4, "reps": [6, 12], "rest": 90 },
+            { "id": "superman", "sets": 4, "reps": [10, 15], "rest": 60 },
+            { "id": "pike-push-up", "sets": 3, "reps": [5, 10], "rest": 90 },
+            { "id": "mountain-climber", "sets": 3, "seconds": 30, "rest": 60 }
+          ]
+        }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    }
+  ]
+}

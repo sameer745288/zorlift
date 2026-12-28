@@ -140,21 +140,28 @@ abstract class CheckPermissionsTask : DefaultTask() {
     }
 }
 
-/** Fails while an exercise still waits for a trainer, because a wrong cue could hurt someone. */
+/** Fails while an exercise or a plan still waits for a trainer, because a wrong cue could hurt someone. */
 abstract class CheckCatalogueTask : DefaultTask() {
-    @get:InputFile
+    /** Each file has one list, named after what is in it. */
+    @get:InputFiles
     @get:PathSensitive(PathSensitivity.NONE)
-    abstract val catalogue: RegularFileProperty
+    abstract val catalogue: ConfigurableFileCollection
 
     @get:Input
     abstract val allowDrafts: Property<Boolean>
 
     @TaskAction
     fun check() {
-        val exercises = (JsonSlurper().parse(catalogue.get().asFile) as Map<*, *>)["exercises"] as List<*>
-        val drafts = exercises.map { it as Map<*, *> }.filter { it["reviewStatus"] != "checked" }.map { it["id"] }
+        val drafts =
+            catalogue
+                .flatMap { (JsonSlurper().parse(it) as Map<*, *>).entries }
+                .associate { (kind, items) ->
+                    kind to (items as List<*>).map { it as Map<*, *> }.filter { it["reviewStatus"] != "checked" }
+                }.filterValues { it.isNotEmpty() }
         if (drafts.isEmpty()) return
-        val message = "${drafts.size} exercises have not been checked by a trainer: ${drafts.joinToString()}."
+        val counts = drafts.entries.joinToString(" and ") { (kind, items) -> "${items.size} $kind" }
+        val ids = drafts.values.flatten().joinToString { it["id"].toString() }
+        val message = "$counts have not been checked by a trainer: $ids."
         if (!allowDrafts.get()) {
             throw GradleException("$message For a build that nobody else gets, add -Pzorlift.allowDrafts=true.")
         }
@@ -182,8 +189,8 @@ androidComponents {
         val checkCatalogue =
             tasks.register<CheckCatalogueTask>("checkReleaseCatalogue") {
                 group = "verification"
-                description = "Checks that a trainer has looked at every exercise in the release."
-                catalogue = rootProject.layout.projectDirectory.file("catalogue/exercises.json")
+                description = "Checks that a trainer has looked at every exercise and plan in the release."
+                catalogue.from(rootProject.files("catalogue/exercises.json", "catalogue/plans.json"))
                 allowDrafts = providers.gradleProperty("zorlift.allowDrafts").map { it.toBoolean() }.orElse(false)
             }
         tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(checkCatalogue) }

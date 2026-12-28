@@ -10,6 +10,7 @@ import io.github.sameer745288.zorlift.data.backup.BackupWriter
 import io.github.sameer745288.zorlift.data.backup.FileBackupRepository
 import io.github.sameer745288.zorlift.data.backup.FileExportRepository
 import io.github.sameer745288.zorlift.data.body.RoomBodyRepository
+import io.github.sameer745288.zorlift.data.catalogue.CataloguePlanRepository
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.planning.RoomPlanRepository
 import io.github.sameer745288.zorlift.data.settings.DataStoreReminderRepository
@@ -24,6 +25,7 @@ import io.github.sameer745288.zorlift.domain.backup.BackupRepository
 import io.github.sameer745288.zorlift.domain.backup.ExportRepository
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
+import io.github.sameer745288.zorlift.domain.planning.ReadyPlanRepository
 import io.github.sameer745288.zorlift.domain.reminders.ReminderRepository
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.EquipmentRepository
@@ -127,6 +129,12 @@ object DataModule {
         database: ZorliftDatabase,
         clock: Clock,
     ): PlanRepository = RoomPlanRepository(database, clock)
+
+    @Provides
+    fun readyPlans(
+        @ApplicationContext context: Context,
+        exercises: ExerciseRepository,
+    ): ReadyPlanRepository = CataloguePlanRepository(context, exercises)
 
     @Provides
     @Singleton
