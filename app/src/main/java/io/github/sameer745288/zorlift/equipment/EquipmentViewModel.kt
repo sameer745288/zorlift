@@ -23,12 +23,17 @@ data class EquipmentState(
     val owned: Set<Equipment>?,
     val time: TrainingTime = TrainingTime(),
     val saveFailed: Boolean = false,
+    /** Saved, so the next screen can open. */
     val isDone: Boolean = false,
+    /** Whether that is the one with the plan. */
+    val wantsPlan: Boolean = false,
 ) {
     val hasFullGym: Boolean get() = owned.orEmpty().containsAll(FullGym)
 
     /** False while the user has not said anything. */
     val canSave: Boolean get() = owned != null || time != TrainingTime()
+
+    val canBuildPlan: Boolean get() = owned != null && time.daysAWeek != null && time.minutes != null
 }
 
 @HiltViewModel
@@ -62,14 +67,18 @@ class EquipmentViewModel
 
         fun chooseMinutes(minutes: Int) = change { it.copy(minutes = minutes) }
 
-        fun save() {
+        fun save(wantsPlan: Boolean = false) {
             val now = state.value ?: return
+            if (wantsPlan && !now.canBuildPlan) return
             viewModelScope.launch {
                 val isSaved =
                     (now.owned == null || equipment.change(now.owned)) && settings.changeTrainingTime(now.time)
-                mutableState.update { it?.copy(isDone = isSaved, saveFailed = !isSaved) }
+                mutableState.update { it?.copy(isDone = isSaved, wantsPlan = wantsPlan, saveFailed = !isSaved) }
             }
         }
+
+        /** The user can come back to this screen from the next one. */
+        fun leave() = mutableState.update { it?.copy(isDone = false) }
 
         private fun change(change: (TrainingTime) -> TrainingTime) {
             val old = state.value ?: return

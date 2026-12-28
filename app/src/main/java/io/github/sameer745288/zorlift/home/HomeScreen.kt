@@ -1,6 +1,5 @@
 package io.github.sameer745288.zorlift.home
 
-import android.icu.text.MessageFormat
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
@@ -66,6 +65,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.training.LiftRecord
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
+import io.github.sameer745288.zorlift.numberInWords
 import io.github.sameer745288.zorlift.planner.dayText
 import io.github.sameer745288.zorlift.progress.inWords
 import io.github.sameer745288.zorlift.weightText
@@ -170,7 +170,7 @@ private fun Greeting(state: HomeState) =
 
                     else -> {
                         val count = state.workoutsThisWeek
-                        pluralStringResource(R.plurals.home_this_week, count, inWords(count))
+                        pluralStringResource(R.plurals.home_this_week, count, numberInWords(count, isAtStart = true))
                     }
                 },
             color = ZorliftTheme.colors.mut,
@@ -470,13 +470,4 @@ private fun LatestRecord(
         text = stringResource(R.string.home_record, record.name, record.best.set.inWords()),
         fontWeight = FontWeight.SemiBold,
     )
-}
-
-/** For example "Three", at the start of a sentence. */
-@Composable
-private fun inWords(count: Int): String {
-    val locale = LocalConfiguration.current.locales[0]
-    return MessageFormat("{0,spellout}", locale)
-        .format(arrayOf(count))
-        .replaceFirstChar { it.titlecase(locale) }
 }

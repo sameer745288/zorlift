@@ -305,6 +305,54 @@ class MainActivityTest {
     }
 
     @Test
+    fun `a new user answers a few questions and gets a plan`() {
+        deleteEverything()
+        tap("Get started")
+        tap("Next")
+        tap("No equipment")
+        waitFor("Pick your days first")
+        compose.onNodeWithContentDescription("3 days").performScrollTo().performClick()
+        waitFor("Pick your time first")
+        scrollAndTap("45 min")
+        tap("Build my plan")
+        waitFor("Three days, up to 45 minutes each, without equipment.")
+        waitFor("It has fewer sets than usual", substring = true)
+
+        tap("Change something")
+        waitFor("Floor B")
+        tap("Back")
+        tap("Use this plan")
+        waitFor("Your plan is ready when you are.")
+        waitFor("Your first workout")
+        tap("Planner")
+        tap("Not now")
+        waitFor("This week")
+
+        scrollAndTap("All plans")
+        scrollAndTap("Upper and lower")
+        waitFor("Bench press")
+        tap("Review")
+        waitFor("Good recovery")
+        scrollAndTap("Today")
+        waitFor("No equipment ends when this one starts.")
+        scrollAndTap("Start this plan")
+        waitFor("This week")
+        tap("Workout")
+        waitFor("Lower B")
+        // The answers would outlive this test.
+        deleteEverything()
+    }
+
+    private fun deleteEverything() {
+        tap("Profile")
+        scrollAndTap("Settings and backup")
+        scrollAndTap("Delete all my data")
+        tap("Go on without a backup")
+        tap("Delete everything")
+        waitFor("Get started")
+    }
+
+    @Test
     fun `makes an exercise and trains with it`() {
         tap("Workout")
         tap("Exercises")

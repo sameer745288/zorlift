@@ -40,6 +40,15 @@ class EquipmentViewModelTest {
             val viewModel = open()
             assertNull(viewModel.now.owned)
             assertFalse(viewModel.now.canSave)
+            viewModel.save(wantsPlan = true)
+            runCurrent()
+            assertFalse("A plan needs answers", viewModel.now.isDone)
+            viewModel.save()
+            runCurrent()
+            assertTrue("The user goes on without a plan", viewModel.now.isDone)
+            assertNull(equipment.owned.value)
+
+            viewModel.leave()
             viewModel.chooseNothing()
             viewModel.save()
             runCurrent()
@@ -76,6 +85,23 @@ class EquipmentViewModelTest {
             assertTrue(viewModel.now.isDone)
             assertEquals(TrainingTime(daysAWeek = 3, minutes = 45), settings.trainingTime.value)
             assertNull("The user did not say", equipment.owned.value)
+        }
+
+    @Test
+    fun `a plan needs to know the equipment, the days and the time`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            viewModel.chooseDays(3)
+            viewModel.chooseMinutes(45)
+            assertFalse(viewModel.now.canBuildPlan)
+            viewModel.chooseNothing()
+            assertTrue(viewModel.now.canBuildPlan)
+
+            viewModel.save(wantsPlan = true)
+            runCurrent()
+            assertTrue(viewModel.now.isDone && viewModel.now.wantsPlan)
+            viewModel.leave()
+            assertFalse("The user can come back", viewModel.now.isDone)
         }
 
     @Test

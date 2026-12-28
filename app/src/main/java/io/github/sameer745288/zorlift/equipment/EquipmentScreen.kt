@@ -2,6 +2,7 @@ package io.github.sameer745288.zorlift.equipment
 
 import androidx.annotation.DrawableRes
 import androidx.annotation.PluralsRes
+import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
@@ -52,21 +54,31 @@ import io.github.sameer745288.zorlift.domain.settings.TrainingTime
 import io.github.sameer745288.zorlift.domain.training.Equipment
 import io.github.sameer745288.zorlift.exercise.ChoiceRing
 import io.github.sameer745288.zorlift.routine.EditorPage
+import io.github.sameer745288.zorlift.welcome.FirstStep
+import io.github.sameer745288.zorlift.welcome.FirstStepDots
 
 @Composable
 fun EquipmentScreen(
+    /** Then a plan can come next. */
+    isFirstStart: Boolean,
     onBack: () -> Unit,
     onSaved: () -> Unit,
+    onPlan: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EquipmentViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Surface(modifier.fillMaxSize()) {
         val current = state ?: return@Surface
-        LaunchedEffect(current.isDone) { if (current.isDone) onSaved() }
+        LaunchedEffect(current.isDone) {
+            if (current.isDone) {
+                viewModel.leave()
+                if (current.wantsPlan) onPlan() else onSaved()
+            }
+        }
         EditorPage(
             onBack = onBack,
-            action = {},
+            action = { if (isFirstStart) FirstStepDots(FirstStep.EQUIPMENT) },
             button = {
                 if (current.saveFailed) {
                     ZorliftCard(
@@ -75,12 +87,19 @@ fun EquipmentScreen(
                     ) { Text(stringResource(R.string.past_not_saved)) }
                 }
                 StrongButton(
-                    text = stringResource(R.string.equipment_save),
-                    onClick = viewModel::save,
+                    text = stringResource(if (isFirstStart) current.planButton else R.string.equipment_save),
+                    onClick = { viewModel.save(wantsPlan = isFirstStart) },
                     large = true,
-                    enabled = current.canSave,
+                    enabled = if (isFirstStart) current.canBuildPlan else current.canSave,
                     modifier = Modifier.fillMaxWidth(),
                 )
+                if (isFirstStart) {
+                    PlainButton(
+                        text = stringResource(R.string.equipment_without_plan),
+                        onClick = { viewModel.save() },
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                }
             },
         ) {
             Text(
@@ -115,6 +134,16 @@ fun EquipmentScreen(
         }
     }
 }
+
+/** Says what a plan still needs to know, one thing at a time. */
+private val EquipmentState.planButton: Int
+    @StringRes get() =
+        when {
+            owned == null -> R.string.equipment_needs_equipment
+            time.daysAWeek == null -> R.string.equipment_needs_days
+            time.minutes == null -> R.string.equipment_needs_time
+            else -> R.string.equipment_build_plan
+        }
 
 @Composable
 private fun Amounts(

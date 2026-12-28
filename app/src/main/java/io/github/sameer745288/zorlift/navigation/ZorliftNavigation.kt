@@ -32,6 +32,7 @@ import io.github.sameer745288.zorlift.insights.InsightsScreen
 import io.github.sameer745288.zorlift.licences.LicenceScreen
 import io.github.sameer745288.zorlift.licences.LicencesScreen
 import io.github.sameer745288.zorlift.licences.Work
+import io.github.sameer745288.zorlift.planner.FirstPlanScreen
 import io.github.sameer745288.zorlift.planner.PlanBuilderScreen
 import io.github.sameer745288.zorlift.planner.PlannerScreen
 import io.github.sameer745288.zorlift.planner.PlansScreen
@@ -132,7 +133,12 @@ data object Insights : NavKey
 data object Records : NavKey
 
 @Serializable
-data object ChooseEquipment : NavKey
+data class ChooseEquipment(
+    val isFirstStart: Boolean = false,
+) : NavKey
+
+@Serializable
+data object FirstPlan : NavKey
 
 @Serializable
 data class ChooseGoal(
@@ -318,7 +324,7 @@ private fun Screens(
                         onBody = { backStack.open(Body(), from = key) },
                         onName = { backStack.open(YourName, from = key) },
                         onRecords = { backStack.open(Records, from = key) },
-                        onEquipment = { backStack.open(ChooseEquipment, from = key) },
+                        onEquipment = { backStack.open(ChooseEquipment(), from = key) },
                     )
                 }
                 entry<Welcome> { key ->
@@ -338,14 +344,28 @@ private fun Screens(
                         onBack = { backStack.remove(key) },
                         onDone = {
                             // The user can still come back from the next question.
-                            if (key.isFirstStart) backStack.open(ChooseEquipment, from = key) else backStack.remove(key)
+                            if (key.isFirstStart) {
+                                backStack.open(ChooseEquipment(isFirstStart = true), from = key)
+                            } else {
+                                backStack.remove(key)
+                            }
                         },
                     )
                 }
                 entry<ChooseEquipment> { key ->
                     EquipmentScreen(
+                        isFirstStart = key.isFirstStart,
                         onBack = { backStack.remove(key) },
-                        onSaved = { backStack.removeAll { it == key || it == ChooseGoal(isFirstStart = true) } },
+                        onSaved = { if (key.isFirstStart) backStack.goHome() else backStack.remove(key) },
+                        onPlan = { backStack.open(FirstPlan, from = key) },
+                    )
+                }
+                entry<FirstPlan> { key ->
+                    FirstPlanScreen(
+                        onBack = { backStack.remove(key) },
+                        onStarted = { backStack.goHome() },
+                        onChange = { id -> backStack.open(WeeklyPlan(readyPlanId = id), from = key) },
+                        onBuild = { backStack.open(BuildPlan(), from = key) },
                     )
                 }
                 entry<WorkoutHome> { key ->
@@ -451,7 +471,7 @@ private fun Screens(
                         onInsights = { backStack.open(Insights, from = key) },
                         onGoal = { backStack.open(ChooseGoal(), from = key) },
                         onRecords = { backStack.open(Records, from = key) },
-                        onEquipment = { backStack.open(ChooseEquipment, from = key) },
+                        onEquipment = { backStack.open(ChooseEquipment(), from = key) },
                         onBody = { backStack.open(Body(), from = key) },
                         onReminders = { backStack.open(ChooseReminders, from = key) },
                         onSettings = { backStack.open(Settings(), from = key) },

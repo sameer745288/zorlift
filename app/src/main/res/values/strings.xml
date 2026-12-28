@@ -162,6 +162,11 @@
     <string name="equipment_save">Save</string>
     <string name="equipment_days">Days a week</string>
     <string name="equipment_time">Time per workout</string>
+    <string name="equipment_build_plan">Build my plan</string>
+    <string name="equipment_without_plan">Go on without a plan</string>
+    <string name="equipment_needs_equipment">Pick your equipment first</string>
+    <string name="equipment_needs_days">Pick your days first</string>
+    <string name="equipment_needs_time">Pick your time first</string>
 
     <string name="muscle_chest">Chest</string>
     <string name="muscle_back">Back</string>
@@ -251,6 +256,8 @@
     <string name="welcome_text">Plan your training and see what is working. No account needed, and your data stays on this phone.</string>
     <string name="welcome_start">Get started</string>
     <string name="welcome_backup">I have a backup</string>
+    <!-- For example "Step 2 of 3", the questions of the first start -->
+    <string name="first_step">Step %1$d of %2$d</string>
     <string name="welcome_no_files">This phone has no app to choose a file with.</string>
     <string name="home_loading">Loading your day</string>
     <string name="home_equipment">Choose your equipment</string>
@@ -607,6 +614,50 @@
     <string name="plans_now_of">Your plan now, week %1$d of %2$d</string>
     <!-- For example "Starts on Monday" -->
     <string name="plans_starts">Starts on %1$s</string>
+    <!-- The plan that the app offers at the first start -->
+    <string name="first_plan_title">Here is your week</string>
+    <!-- Days, length and place, such as "Three days, about an hour each, in a full gym." -->
+    <string name="first_plan_size">%1$s, %2$s, %3$s.</string>
+    <plurals name="first_plan_days">
+        <item quantity="one">%1$s day</item>
+        <item quantity="other">%1$s days</item>
+    </plurals>
+    <string name="first_plan_about">about %1$s each</string>
+    <string name="first_plan_up_to">up to %1$s each</string>
+    <string name="first_plan_hour">an hour</string>
+    <string name="first_plan_in_gym">in a full gym</string>
+    <string name="first_plan_with">with %1$s</string>
+    <string name="first_plan_without">without equipment</string>
+    <string name="first_plan_why">Why this plan</string>
+    <!-- Muscle groups, then how often, such as "at least twice a week" -->
+    <string name="first_plan_often">%1$s get trained %2$s.</string>
+    <string name="first_plan_often_for_muscle">%1$s get trained %2$s, which suits building muscle.</string>
+    <string name="first_plan_twice">twice a week</string>
+    <string name="first_plan_times">%1$s times a week</string>
+    <string name="first_plan_at_least">at least %1$s</string>
+    <!-- Two numbers as words: the days of the plan, then the days that the user has. -->
+    <plurals name="first_plan_fewer_days">
+        <item quantity="one">It takes %1$s of your %2$s days. The other one is for rest.</item>
+        <item quantity="other">It takes %1$s of your %2$s days. The others are for rest.</item>
+    </plurals>
+    <plurals name="first_plan_fewer_days_new">
+        <item quantity="one">You are new to this, so it takes %1$s of your %2$s days. The other one is for rest.</item>
+        <item quantity="other">You are new to this, so it takes %1$s of your %2$s days. The others are for rest.</item>
+    </plurals>
+    <string name="first_plan_fewer_sets">It has fewer sets than usual, so that every workout fits in %1$s.</string>
+    <string name="first_plan_light">Weights start light. Your first week is for finding what feels right.</string>
+    <string name="first_plan_first_reps">Your first week is for finding how many reps feel right.</string>
+    <string name="first_plan_own_equipment">It only needs equipment you picked.</string>
+    <string name="first_plan_only_floor">It only needs floor space.</string>
+    <string name="first_plan_use">Use this plan</string>
+    <string name="first_plan_change">Change something</string>
+    <string name="first_plan_none">No ready plan fits</string>
+    <!-- Days as a word, then a length such as "45 minutes". -->
+    <plurals name="first_plan_none_text">
+        <item quantity="one">They take at least %1$s day a week, with about %2$s each time. You can still build your own for the time you have.</item>
+        <item quantity="other">They take at least %1$s days a week, with about %2$s each time. You can still build your own for the time you have.</item>
+    </plurals>
+    <string name="first_plan_change_answers">Change my answers</string>
     <!-- For example "5 days, about 4 hours 30 a week" -->
     <string name="plans_size">%1$s, about %2$s a week</string>
     <string name="plans_see_week">See the week</string>

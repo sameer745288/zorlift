@@ -44,6 +44,8 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.settings.Experience
 import io.github.sameer745288.zorlift.domain.settings.Goal
 import io.github.sameer745288.zorlift.routine.EditorPage
+import io.github.sameer745288.zorlift.welcome.FirstStep
+import io.github.sameer745288.zorlift.welcome.FirstStepDots
 
 @Composable
 fun GoalScreen(
@@ -65,7 +67,7 @@ fun GoalScreen(
         }
         EditorPage(
             onBack = onBack,
-            action = {},
+            action = { if (isFirstStart) FirstStepDots(FirstStep.GOAL) },
             button = {
                 if (current.saveFailed) {
                     ZorliftCard(
