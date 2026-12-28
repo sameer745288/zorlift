@@ -271,6 +271,38 @@
         <item quantity="other">%1$d reps</item>
     </plurals>
 
+    <string name="goal_title">What brings you here?</string>
+    <string name="goal_text">You can change this any time.</string>
+    <string name="goal_build_muscle">Build muscle</string>
+    <string name="goal_build_muscle_text">More size, steady weight gain</string>
+    <string name="goal_get_stronger">Get stronger</string>
+    <string name="goal_get_stronger_text">Heavier main lifts</string>
+    <string name="goal_lose_fat">Lose fat</string>
+    <string name="goal_lose_fat_text">Keep muscle, eat a little less</string>
+    <string name="goal_stay_active">Stay active</string>
+    <string name="goal_stay_active_text">Regular movement, no pressure</string>
+    <string name="experience_title">How long have you trained?</string>
+    <string name="experience_new">New to it</string>
+    <string name="experience_under_a_year">Under a year</string>
+    <string name="experience_one_to_three_years">1 to 3 years</string>
+    <string name="experience_longer">Longer</string>
+    <string name="goal_next">Next</string>
+    <string name="goal_building_muscle">Building muscle</string>
+    <string name="goal_getting_stronger">Getting stronger</string>
+    <string name="goal_losing_fat">Losing fat</string>
+    <string name="goal_staying_active">Staying active</string>
+    <plurals name="days_a_week">
+        <item quantity="one">%1$d day a week</item>
+        <item quantity="other">%1$d days a week</item>
+    </plurals>
+    <!-- For example "Building muscle, 5 days a week" -->
+    <string name="goal_and_days">%1$s, %2$s</string>
+    <!-- For example "Build muscle, under a year" -->
+    <string name="goal_and_new">%1$s, new to it</string>
+    <string name="goal_and_under_a_year">%1$s, under a year</string>
+    <string name="goal_and_one_to_three_years">%1$s, 1 to 3 years</string>
+    <string name="goal_and_longer">%1$s, over 3 years</string>
+
     <string name="insights_title">Insights</string>
     <string name="insights_text">Worked out on your phone</string>
     <!-- For example "Legs are getting the least work" -->
@@ -690,6 +722,9 @@
         <item quantity="one">record</item>
         <item quantity="other">records</item>
     </plurals>
+    <string name="profile_goal">Your goal</string>
+    <!-- Before the user has chosen one -->
+    <string name="goal_why">What you train for</string>
     <string name="profile_equipment">Equipment</string>
     <string name="profile_change_name">Change your name</string>
     <string name="profile_body">Weight and measurements</string>

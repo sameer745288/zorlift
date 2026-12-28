@@ -5,6 +5,8 @@ import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
+import io.github.sameer745288.zorlift.domain.settings.Aim
+import io.github.sameer745288.zorlift.domain.settings.Goal
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.domain.training.FullGym
 import io.github.sameer745288.zorlift.equipment.FakeEquipmentRepository
@@ -46,10 +48,11 @@ class ProfileViewModelTest {
     fun `sums up the body, the weeks and the records`() =
         runTest(dispatcher) {
             val body = FakeBodyRepository()
+            val settings = FakeSettingsRepository("Asha")
             val plans = FakePlanRepository()
             val viewModel =
                 ProfileViewModel(
-                    FakeSettingsRepository("Asha"),
+                    settings,
                     FakeBackupRepository(),
                     body,
                     history,
@@ -74,6 +77,7 @@ class ProfileViewModelTest {
 
             val push = PlannedRoutine("push", "Push A")
             plans.plan = Plan("plan", "Push", today.plusDays(1), weeks = null, days = mapOf(DayOfWeek.MONDAY to push))
+            settings.aim.value = Aim(Goal.BUILD_MUSCLE)
             body.save(BodyEntry(MeasurementKind.WEIGHT, 71_400, today))
             history.exercises.value = listOf(weekly("Bench press", today, 60, 65, 70))
             history.workouts.value =
@@ -89,8 +93,14 @@ class ProfileViewModelTest {
                     records = 2,
                     FullGym,
                     hasPlan = true,
+                    trainingDays = null,
+                    aim = Aim(Goal.BUILD_MUSCLE),
                 ),
                 viewModel.state.value,
             )
+
+            plans.plan = Plan("plan", "Push", today, weeks = null, days = mapOf(DayOfWeek.MONDAY to push))
+            runCurrent()
+            assertEquals("Once it runs", 1, viewModel.state.value?.trainingDays)
         }
 }

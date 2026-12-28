@@ -49,16 +49,17 @@ import io.github.sameer745288.zorlift.routine.EditorPage
 
 @Composable
 fun EquipmentScreen(
-    onClose: () -> Unit,
+    onBack: () -> Unit,
+    onSaved: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: EquipmentViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Surface(modifier.fillMaxSize()) {
         val current = state ?: return@Surface
-        LaunchedEffect(current.isDone) { if (current.isDone) onClose() }
+        LaunchedEffect(current.isDone) { if (current.isDone) onSaved() }
         EditorPage(
-            onBack = onClose,
+            onBack = onBack,
             action = {},
             button = {
                 if (current.saveFailed) {

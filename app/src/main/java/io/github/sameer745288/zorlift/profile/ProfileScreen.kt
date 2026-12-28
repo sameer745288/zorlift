@@ -8,8 +8,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
@@ -40,6 +42,8 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.equipment.equipmentText
+import io.github.sameer745288.zorlift.goal.aimText
+import io.github.sameer745288.zorlift.goal.trainingText
 
 @Composable
 fun ProfileScreen(
@@ -47,6 +51,7 @@ fun ProfileScreen(
     onInsights: () -> Unit,
     onRecords: () -> Unit,
     onBody: () -> Unit,
+    onGoal: () -> Unit,
     onEquipment: () -> Unit,
     onReminders: () -> Unit,
     onSettings: () -> Unit,
@@ -64,7 +69,7 @@ fun ProfileScreen(
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
             state?.let {
-                Header(it.name, onName)
+                Header(it.name, trainingText(it.aim.goal, it.trainingDays), onName)
                 Tiles(it)
             }
             Links {
@@ -92,6 +97,13 @@ fun ProfileScreen(
                 )
             }
             Links {
+                LinkRow(
+                    icon = R.drawable.ic_goal,
+                    title = stringResource(R.string.profile_goal),
+                    text = state?.let { aimText(it.aim) }.orEmpty(),
+                    onClick = onGoal,
+                )
+                HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
                 LinkRow(
                     icon = R.drawable.ic_equipment_dumbbells,
                     title = stringResource(R.string.profile_equipment),
@@ -128,15 +140,19 @@ private fun Links(content: @Composable ColumnScope.() -> Unit) =
 @Composable
 private fun Header(
     name: String?,
+    /** What the user trains for and how often. */
+    training: String?,
     onName: () -> Unit,
 ) {
     if (name == null) {
-        Column(verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
+        Column {
             Text(
                 text = stringResource(R.string.profile_title),
                 style = ZorliftType.title,
                 modifier = Modifier.semantics { heading() },
             )
+            Training(training)
+            Spacer(Modifier.height(Spacing.l))
             ZorliftChip(stringResource(R.string.home_add_name), selected = false, onClick = onName)
         }
         return
@@ -162,8 +178,16 @@ private fun Header(
                 modifier = Modifier.clearAndSetSemantics {},
             )
         }
-        Text(name, style = ZorliftType.title, modifier = Modifier.weight(1f).semantics { heading() })
+        Column(Modifier.weight(1f)) {
+            Text(name, style = ZorliftType.title, modifier = Modifier.semantics { heading() })
+            Training(training)
+        }
     }
+}
+
+@Composable
+private fun Training(text: String?) {
+    if (text != null) Text(text, color = ZorliftTheme.colors.mut, modifier = Modifier.padding(top = 4.dp))
 }
 
 /** A letter can take more than one character, for example in Hindi or in an emoji. */

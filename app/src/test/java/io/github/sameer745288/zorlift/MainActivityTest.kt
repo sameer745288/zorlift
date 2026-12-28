@@ -44,7 +44,11 @@ class MainActivityTest {
         compose.waitUntilAtLeastOneExists(welcome or hasText("Welcome", substring = true), WAIT_MS)
         if (compose.onAllNodes(welcome).fetchSemanticsNodes().isEmpty()) return
         tap("Get started")
+        waitFor("What brings you here?")
+        tap("Next")
         waitFor("What can you train with?")
+        tap("Back")
+        waitFor("What brings you here?")
         tap("Back")
     }
 
@@ -306,6 +310,18 @@ class MainActivityTest {
 
         scrollAndTap("Add today’s weight")
         waitFor("Tap the number to type your weight.")
+    }
+
+    @Test
+    fun `a goal shows in the profile and can be changed`() {
+        tap("Profile")
+        scrollAndTap("Your goal")
+        waitFor("What brings you here?")
+        tap("Get stronger")
+        scrollAndTap("1 to 3 years")
+        tap("Save")
+        waitFor("Get stronger, 1 to 3 years")
+        waitFor("Getting stronger")
     }
 
     @Test

@@ -7,6 +7,7 @@ import io.github.sameer745288.zorlift.domain.backup.BackupRepository
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.body.weightTrend
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
+import io.github.sameer745288.zorlift.domain.settings.Aim
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.Equipment
 import io.github.sameer745288.zorlift.domain.training.EquipmentRepository
@@ -35,6 +36,9 @@ data class ProfileState(
     val equipment: Set<Equipment>? = null,
     /** One that runs now or starts later. */
     val hasPlan: Boolean = false,
+    /** In the plan that runs now. Null without one. */
+    val trainingDays: Int? = null,
+    val aim: Aim = Aim(),
 )
 
 @HiltViewModel
@@ -69,6 +73,11 @@ class ProfileViewModel
                 )
             }.combine(equipment.owned) { profile, owned -> profile.copy(equipment = owned) }
                 .combine(plans.schedule) { profile, schedule ->
-                    profile.copy(hasPlan = (schedule.now(profile.today) ?: schedule.next(profile.today)) != null)
-                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+                    val now = schedule.now(profile.today)
+                    profile.copy(
+                        hasPlan = (now ?: schedule.next(profile.today)) != null,
+                        trainingDays = now?.days?.size,
+                    )
+                }.combine(settings.aim) { profile, aim -> profile.copy(aim = aim) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }

@@ -24,6 +24,7 @@ import io.github.sameer745288.zorlift.equipment.EquipmentScreen
 import io.github.sameer745288.zorlift.exercise.ExerciseFormScreen
 import io.github.sameer745288.zorlift.exercise.ExerciseScreen
 import io.github.sameer745288.zorlift.exercise.LibraryScreen
+import io.github.sameer745288.zorlift.goal.GoalScreen
 import io.github.sameer745288.zorlift.history.HistoryScreen
 import io.github.sameer745288.zorlift.history.PastWorkoutScreen
 import io.github.sameer745288.zorlift.home.HomeScreen
@@ -127,6 +128,11 @@ data object Records : NavKey
 
 @Serializable
 data object ChooseEquipment : NavKey
+
+@Serializable
+data class ChooseGoal(
+    val isFirstStart: Boolean = false,
+) : NavKey
 
 @Serializable
 data class Progress(
@@ -311,7 +317,7 @@ private fun Screens(
                 entry<Welcome> { key ->
                     WelcomeScreen(
                         onStart = {
-                            if (backStack.remove(key)) backStack.add(ChooseEquipment)
+                            if (backStack.remove(key)) backStack.add(ChooseGoal(isFirstStart = true))
                         },
                         onBackup = { backup -> backStack.open(Restore(backup), from = key) },
                     )
@@ -319,8 +325,21 @@ private fun Screens(
                 entry<YourName> { key ->
                     NameScreen(onClose = { backStack.remove(key) })
                 }
+                entry<ChooseGoal> { key ->
+                    GoalScreen(
+                        isFirstStart = key.isFirstStart,
+                        onBack = { backStack.remove(key) },
+                        onDone = {
+                            // The user can still come back from the next question.
+                            if (key.isFirstStart) backStack.open(ChooseEquipment, from = key) else backStack.remove(key)
+                        },
+                    )
+                }
                 entry<ChooseEquipment> { key ->
-                    EquipmentScreen(onClose = { backStack.remove(key) })
+                    EquipmentScreen(
+                        onBack = { backStack.remove(key) },
+                        onSaved = { backStack.removeAll { it == key || it == ChooseGoal(isFirstStart = true) } },
+                    )
                 }
                 entry<WorkoutHome> { key ->
                     WorkoutHomeScreen(
@@ -419,6 +438,7 @@ private fun Screens(
                     ProfileScreen(
                         onName = { backStack.open(YourName, from = key) },
                         onInsights = { backStack.open(Insights, from = key) },
+                        onGoal = { backStack.open(ChooseGoal(), from = key) },
                         onRecords = { backStack.open(Records, from = key) },
                         onEquipment = { backStack.open(ChooseEquipment, from = key) },
                         onBody = { backStack.open(Body(), from = key) },
