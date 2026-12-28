@@ -46,6 +46,26 @@ fun usesWeight(
     loadType: LoadType,
 ): Boolean = logType == LogType.WEIGHT_REPS || loadType != LoadType.NONE
 
+/** This exercise at a new place in a routine, with the usual choice for when it gets easy. */
+fun Exercise.toRoutineExercise(
+    id: String,
+    targets: Targets = Targets(),
+): RoutineExercise {
+    val needsWeight = loadType == LoadType.EXTERNAL
+    return RoutineExercise(
+        id = id,
+        exerciseId = this.id,
+        name = name,
+        logType = logType,
+        usesBarbell = equipment == EquipmentGroup.BARBELL,
+        usesWeight = usesWeight(logType, loadType),
+        muscleGroup = muscleGroup,
+        targets = targets.copy(progression = usualProgression(logType, needsWeight)),
+        hasDemo = demoId != null,
+        needsWeight = needsWeight,
+    )
+}
+
 data class ExerciseSection(
     val equipment: EquipmentGroup,
     val exercises: List<Exercise>,
