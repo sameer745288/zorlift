@@ -3,6 +3,7 @@ package io.github.sameer745288.zorlift.profile
 import io.github.sameer745288.zorlift.domain.settings.Aim
 import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
+import io.github.sameer745288.zorlift.domain.settings.TrainingTime
 import io.github.sameer745288.zorlift.domain.settings.Units
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -17,6 +18,13 @@ class FakeSettingsRepository(
 
     override suspend fun changeAim(aim: Aim): Boolean {
         if (canSave) this.aim.value = aim
+        return canSave
+    }
+
+    override val trainingTime = MutableStateFlow(TrainingTime())
+
+    override suspend fun changeTrainingTime(time: TrainingTime): Boolean {
+        if (canSave) trainingTime.value = time
         return canSave
     }
 

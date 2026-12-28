@@ -14,6 +14,11 @@ interface SettingsRepository {
     /** Returns false when nothing was saved. */
     suspend fun changeAim(aim: Aim): Boolean
 
+    val trainingTime: Flow<TrainingTime>
+
+    /** Returns false when nothing was saved. */
+    suspend fun changeTrainingTime(time: TrainingTime): Boolean
+
     val units: Flow<Units>
 
     /** Returns false when nothing was saved. */

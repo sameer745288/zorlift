@@ -9,6 +9,7 @@ import io.github.sameer745288.zorlift.domain.settings.Goal
 import io.github.sameer745288.zorlift.domain.settings.LengthUnit
 import io.github.sameer745288.zorlift.domain.settings.Look
 import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
+import io.github.sameer745288.zorlift.domain.settings.TrainingTime
 import io.github.sameer745288.zorlift.domain.settings.Units
 import io.github.sameer745288.zorlift.domain.settings.WeightUnit
 import kotlinx.coroutines.flow.first
@@ -70,6 +71,26 @@ class DataStoreSettingsRepositoryTest {
             assertEquals(Aim(Goal.LOSE_FAT), settings.aim.first())
             store.edit { it.restoreFrom(backup) }
             assertEquals(aim, settings.aim.first())
+        }
+
+    @Test
+    fun `days and time are empty until the user says them, and go into a backup`() =
+        runTest {
+            val file = folder.root.resolve("s.preferences_pb")
+            val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { file }
+            val settings = DataStoreSettingsRepository(store)
+            assertEquals(TrainingTime(), settings.trainingTime.first())
+
+            val time = TrainingTime(daysAWeek = 3, minutes = 45)
+            assertTrue(settings.changeTrainingTime(time))
+            val backup = store.data.first().forBackup()
+            settings.changeTrainingTime(TrainingTime(minutes = 60))
+            assertEquals(TrainingTime(minutes = 60), settings.trainingTime.first())
+            store.edit { it.restoreFrom(backup) }
+            assertEquals(time, settings.trainingTime.first())
+
+            store.edit { it[stringPreferencesKey("days_a_week")] = "12" }
+            assertEquals("Nobody can choose that", TrainingTime(minutes = 45), settings.trainingTime.first())
         }
 
     @Test

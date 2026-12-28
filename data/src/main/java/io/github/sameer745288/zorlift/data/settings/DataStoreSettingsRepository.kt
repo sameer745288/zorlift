@@ -14,6 +14,7 @@ import io.github.sameer745288.zorlift.domain.settings.Experience
 import io.github.sameer745288.zorlift.domain.settings.Goal
 import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
+import io.github.sameer745288.zorlift.domain.settings.TrainingTime
 import io.github.sameer745288.zorlift.domain.settings.Units
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -59,6 +60,21 @@ class DataStoreSettingsRepository internal constructor(
         settings.change {
             it.write(SettingKeys.Goal, aim.goal?.name)
             it.write(SettingKeys.Experience, aim.experience?.name)
+        }
+
+    override val trainingTime: Flow<TrainingTime> =
+        settings.readable
+            .map {
+                TrainingTime(
+                    daysAWeek = it.number(SettingKeys.DaysAWeek)?.takeIf(TrainingTime.DaysAWeek::contains),
+                    minutes = it.number(SettingKeys.Minutes)?.takeIf(TrainingTime.Minutes::contains),
+                )
+            }.distinctUntilChanged()
+
+    override suspend fun changeTrainingTime(time: TrainingTime): Boolean =
+        settings.change {
+            it.write(SettingKeys.DaysAWeek, time.daysAWeek)
+            it.write(SettingKeys.Minutes, time.minutes)
         }
 
     override val units: Flow<Units> =
@@ -110,6 +126,8 @@ internal object SettingKeys {
     val Name = stringPreferencesKey("name")
     val Goal = stringPreferencesKey("goal")
     val Experience = stringPreferencesKey("experience")
+    val DaysAWeek = stringPreferencesKey("days_a_week")
+    val Minutes = stringPreferencesKey("minutes_per_workout")
     val Weights = stringPreferencesKey("weight_unit")
     val Plates = stringPreferencesKey("plate_unit")
     val Lengths = stringPreferencesKey("length_unit")
@@ -126,6 +144,8 @@ internal object SettingKeys {
             Name,
             Goal,
             Experience,
+            DaysAWeek,
+            Minutes,
             Weights,
             Plates,
             Lengths,
@@ -138,6 +158,8 @@ internal object SettingKeys {
 /** A name from a newer version of the app is the same as none. */
 private inline fun <reified T : Enum<T>> Preferences.oneOf(key: Preferences.Key<String>): T? =
     enumValues<T>().firstOrNull { it.name == this[key] }
+
+private fun Preferences.number(key: Preferences.Key<String>): Int? = this[key]?.toIntOrNull()
 
 internal fun Preferences.forBackup(): JsonObject =
     buildJsonObject { SettingKeys.InBackup.forEach { key -> this@forBackup[key]?.let { put(key.name, it) } } }
