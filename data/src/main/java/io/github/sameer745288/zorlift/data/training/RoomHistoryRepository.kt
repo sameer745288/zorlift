@@ -49,12 +49,18 @@ class RoomHistoryRepository(
 
     override val exercises: Flow<List<ExerciseHistory>> = histories(exerciseId = null)
 
-    override fun exercise(id: String): Flow<ExerciseHistory?> = histories(id).map { it.firstOrNull() }
+    override fun exercise(
+        id: String,
+        withOpenWorkout: Boolean,
+    ): Flow<ExerciseHistory?> = histories(id, withOpenWorkout).map { it.firstOrNull() }
 
-    private fun histories(exerciseId: String?): Flow<List<ExerciseHistory>> =
+    private fun histories(
+        exerciseId: String?,
+        withOpen: Boolean = false,
+    ): Flow<List<ExerciseHistory>> =
         database.invalidationTracker
             .createFlow("workout_session", "session_exercise", "set_entry", "exercise")
-            .map { dao.workingSets(exerciseId).toHistories() }
+            .map { dao.workingSets(exerciseId, withOpen).toHistories() }
             .distinctUntilChanged()
 
     private suspend fun read(id: String): PastWorkout? {

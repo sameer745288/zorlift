@@ -324,6 +324,12 @@ class RoomWorkoutRepository(
                     exercise.toLive(
                         logged = workouts.sets(exercise.target.id),
                         lastTime = workouts.lastTime(exercise.target.exerciseId),
+                        hasNewStart =
+                            workouts.isNewStart(
+                                exercise.target.startWeightGrams,
+                                session.routineId,
+                                exercise.target.exerciseId,
+                            ),
                     )
                 },
         )
@@ -376,6 +382,7 @@ internal fun secondsFor(
 private fun SessionExerciseWithName.toLive(
     logged: List<SetEntryEntity>,
     lastTime: List<SetEntryEntity>,
+    hasNewStart: Boolean,
 ) = LiveExercise(
     id = target.id,
     exerciseId = target.exerciseId,
@@ -395,6 +402,8 @@ private fun SessionExerciseWithName.toLive(
     lastTime = lastTime.map { it.toLogged() },
     plannedExerciseId = target.plannedExerciseId,
     hasDemo = demoId != null,
+    repsMin = target.repsMin,
+    hasNewStart = hasNewStart,
 )
 
 private fun SessionExerciseWithName.toRecord(sets: List<SetEntryEntity>) =

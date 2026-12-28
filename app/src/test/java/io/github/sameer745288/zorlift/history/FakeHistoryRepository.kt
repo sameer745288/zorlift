@@ -23,8 +23,10 @@ class FakeHistoryRepository(
 
     override val exercises = MutableStateFlow(emptyList<ExerciseHistory>())
 
-    override fun exercise(id: String): Flow<ExerciseHistory?> =
-        exercises.map { all -> all.firstOrNull { it.exerciseId == id } }
+    override fun exercise(
+        id: String,
+        withOpenWorkout: Boolean,
+    ): Flow<ExerciseHistory?> = exercises.map { all -> all.firstOrNull { it.exerciseId == id } }
 
     override fun workout(id: String): Flow<PastWorkout?> =
         past.map { workout -> workout?.takeIf { it.exercises.isNotEmpty() } }

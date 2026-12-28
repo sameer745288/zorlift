@@ -19,9 +19,9 @@ import io.github.sameer745288.zorlift.domain.reminders.ReminderFacts
 import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
+import io.github.sameer745288.zorlift.domain.training.NextStepRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
-import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
 import io.github.sameer745288.zorlift.domain.training.weekStart
 import io.github.sameer745288.zorlift.history.format
@@ -42,7 +42,7 @@ class ReminderNotifications
     constructor(
         @param:ApplicationContext private val context: Context,
         private val routines: RoutineRepository,
-        private val workouts: WorkoutRepository,
+        private val nextSteps: NextStepRepository,
         private val settings: SettingsRepository,
     ) {
         private val manager = checkNotNull(context.getSystemService(NotificationManager::class.java))
@@ -155,7 +155,7 @@ class ReminderNotifications
                 )
             val firstText = context.getString(R.string.reminder_first, first.name)
             // Many phones show the whole text on the lock screen whatever an app asks for, so the weight is left out.
-            val weight = if (choices.hidesNumbers) null else first.weight()
+            val weight = if (choices.hidesNumbers) null else first.weight(routine.id)
             val firstWithWeight = weight?.let { context.getString(R.string.reminder_first_at, first.name, it) }
             val today = context.getString(R.string.reminder_workout_today, planned.name)
             return Message(
@@ -171,11 +171,9 @@ class ReminderNotifications
             )
         }
 
-        /** The weight of the first set last time, or else what the user wants to start with. */
-        private suspend fun RoutineExercise.weight(): String? {
+        private suspend fun RoutineExercise.weight(routineId: String): String? {
             if (!usesWeight) return null
-            val last = workouts.lastTime(exerciseId).firstOrNull()?.weightGrams ?: targets.startWeightGrams
-            val grams = last?.takeIf { it > 0 } ?: return null
+            val grams = nextSteps.startWeight(routineId, exerciseId)?.takeIf { it > 0 } ?: return null
             val unit = settings.units.first().weights
             val number = unit.numberOf(grams.toLong(), decimals = 2).short()
             return context.getString(R.string.number_and_unit, number, context.getString(unit.symbolText))

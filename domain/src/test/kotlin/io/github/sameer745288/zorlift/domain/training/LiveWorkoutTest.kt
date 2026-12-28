@@ -28,6 +28,21 @@ class LiveWorkoutTest {
         )
 
     @Test
+    fun `a new start counts more than last time, but only for the first set`() {
+        val heavier =
+            bench.copy(
+                startWeightGrams = 75_000,
+                hasNewStart = true,
+                repsMin = 6,
+                lastTime = listOf(working(72_500, 8)),
+            )
+        assertEquals(SetNumbers(75_000, 6), heavier.nextNumbers())
+        assertEquals(SetNumbers(60_000, 8), heavier.copy(startWeightGrams = 60_000).nextNumbers())
+        assertEquals(SetNumbers(72_500, 8), heavier.copy(hasNewStart = false).nextNumbers())
+        assertEquals(SetNumbers(70_000, 7), heavier.copy(logged = listOf(working(70_000, 7))).nextNumbers())
+    }
+
+    @Test
     fun `the next set repeats the one before it`() {
         val exercise = bench.copy(logged = listOf(working(72_500, 7)), lastTime = listOf(working(70_000, 8)))
         assertEquals(SetNumbers(72_500, 7), exercise.nextNumbers())

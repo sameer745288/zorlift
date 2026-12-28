@@ -15,18 +15,17 @@ import io.github.sameer745288.zorlift.domain.reminders.ReminderChoices
 import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.domain.training.LogType
-import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
-import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.domain.training.Targets
 import io.github.sameer745288.zorlift.history.FakeHistoryRepository
 import io.github.sameer745288.zorlift.planner.FakePlanRepository
 import io.github.sameer745288.zorlift.profile.FakeBackupRepository
 import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
+import io.github.sameer745288.zorlift.workout.FakeNextStepRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
@@ -68,6 +67,7 @@ class RemindersTest {
 
     private val repository = FakeReminderRepository(ReminderChoices(on = ReminderKind.entries.toSet()))
     private val workouts = FakeWorkoutRepository()
+    private val nextSteps = FakeNextStepRepository()
     private val history = FakeHistoryRepository()
     private val body = FakeBodyRepository()
     private val backups = FakeBackupRepository()
@@ -115,13 +115,13 @@ class RemindersTest {
             backups,
             clock,
             ReminderAlarm(context),
-            ReminderNotifications(context, routines, workouts, FakeSettingsRepository()),
+            ReminderNotifications(context, routines, nextSteps, FakeSettingsRepository()),
         )
 
     @Test
     fun `a late alarm still announces the workout, without its weight`() =
         runTest {
-            workouts.last = listOf(LoggedSet(SetType.WORKING, weightGrams = 72_500, reps = 8))
+            nextSteps.startWeight = 72_500
             reminders.showDue()
             assertEquals(monday.atTime(17, 45), alarm())
             assertEquals(0, shown.size())
@@ -145,7 +145,7 @@ class RemindersTest {
     @Test
     fun `the weight shows when the user wants that`() =
         runTest {
-            workouts.last = listOf(LoggedSet(SetType.WORKING, weightGrams = 72_500, reps = 8))
+            nextSteps.startWeight = 72_500
             repository.choices.value = repository.choices.value.copy(hidesNumbers = false)
             now = monday.atTime(18, 40)
             reminders.showDue()

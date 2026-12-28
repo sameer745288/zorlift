@@ -44,6 +44,9 @@ data class LiveExercise(
     val plannedExerciseId: String = exerciseId,
     /** False for an exercise the user made. */
     val hasDemo: Boolean = true,
+    val repsMin: Int? = null,
+    /** Chosen after the last workout with this routine, so it counts more than last time. */
+    val hasNewStart: Boolean = false,
 ) {
     /** Warm-ups and drop sets do not use up a planned set. */
     val workingSets: Int get() = logged.count { it.type == SetType.WORKING }
@@ -93,7 +96,13 @@ data class SetNumbers(
 
 /** The numbers to start the next set with, so that repeating a set takes one tap. */
 fun LiveExercise.nextNumbers(barGrams: Int = WeightUnit.KILOGRAMS.barGrams): SetNumbers {
-    val before = logged.lastOrNull() ?: lastTime.firstOrNull()
+    val last = lastTime.firstOrNull()
+    if (hasNewStart && logged.isEmpty() && startWeightGrams != null) {
+        // More weight means fewer reps at first.
+        val isMore = startWeightGrams > (last?.weightGrams ?: 0)
+        return SetNumbers(startWeightGrams, reps = (if (isMore) repsMin else last?.reps) ?: repsMax ?: 0)
+    }
+    val before = logged.lastOrNull() ?: last
     return SetNumbers(
         weightGrams = before?.weightGrams ?: startWeightGrams ?: if (usesBarbell) barGrams else 0,
         reps = before?.reps ?: repsMax ?: 0,

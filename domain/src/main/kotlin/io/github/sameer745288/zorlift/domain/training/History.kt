@@ -64,7 +64,10 @@ interface HistoryRepository {
     val exercises: Flow<List<ExerciseHistory>>
 
     /** Null when it has not been done yet. */
-    fun exercise(id: String): Flow<ExerciseHistory?>
+    fun exercise(
+        id: String,
+        withOpenWorkout: Boolean = false,
+    ): Flow<ExerciseHistory?>
 
     /** Returns false when nothing was saved. */
     suspend fun correct(

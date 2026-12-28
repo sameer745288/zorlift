@@ -10,6 +10,7 @@ import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.planner.FakePlanRepository
 import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
+import io.github.sameer745288.zorlift.workout.FakeNextStepRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
@@ -53,7 +54,7 @@ class RemindersViewModelTest {
             override suspend fun reorder(ids: List<String>) = error("Not used here")
         }
     private val notifications =
-        ReminderNotifications(context, routines, FakeWorkoutRepository(), FakeSettingsRepository())
+        ReminderNotifications(context, routines, FakeNextStepRepository(), FakeSettingsRepository())
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)

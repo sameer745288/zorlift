@@ -17,6 +17,7 @@ import io.github.sameer745288.zorlift.data.settings.DataStoreSettingsRepository
 import io.github.sameer745288.zorlift.data.training.RoomEquipmentRepository
 import io.github.sameer745288.zorlift.data.training.RoomExerciseRepository
 import io.github.sameer745288.zorlift.data.training.RoomHistoryRepository
+import io.github.sameer745288.zorlift.data.training.RoomNextStepRepository
 import io.github.sameer745288.zorlift.data.training.RoomRoutineRepository
 import io.github.sameer745288.zorlift.data.training.RoomWorkoutRepository
 import io.github.sameer745288.zorlift.domain.backup.BackupRepository
@@ -28,6 +29,7 @@ import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.EquipmentRepository
 import io.github.sameer745288.zorlift.domain.training.ExerciseRepository
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
+import io.github.sameer745288.zorlift.domain.training.NextStepRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import java.time.Clock
@@ -110,6 +112,14 @@ object DataModule {
         database: ZorliftDatabase,
         clock: Clock,
     ): HistoryRepository = RoomHistoryRepository(database, clock)
+
+    @Provides
+    @Singleton
+    fun nextSteps(
+        database: ZorliftDatabase,
+        clock: Clock,
+        settings: SettingsRepository,
+    ): NextStepRepository = RoomNextStepRepository(database, clock, settings.units)
 
     @Provides
     @Singleton

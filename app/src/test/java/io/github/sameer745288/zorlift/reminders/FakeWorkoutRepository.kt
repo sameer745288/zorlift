@@ -6,17 +6,16 @@ import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Instant
 
-/** Only starts a workout and knows the last one. */
+/** Only starts a workout. */
 class FakeWorkoutRepository : WorkoutRepository {
     override val live = MutableStateFlow<LiveWorkout?>(null)
-    var last = emptyList<LoggedSet>()
 
     override suspend fun start(routineId: String): Boolean {
         live.value = open(routineId)
         return true
     }
 
-    override suspend fun lastTime(exerciseId: String) = last
+    override suspend fun lastTime(exerciseId: String) = emptyList<LoggedSet>()
 
     fun open(routineId: String) =
         LiveWorkout(

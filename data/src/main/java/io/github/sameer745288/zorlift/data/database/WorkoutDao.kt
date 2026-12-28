@@ -160,7 +160,27 @@ interface WorkoutDao {
     )
     suspend fun lastTime(exerciseId: String): List<SetEntryEntity>
 
-    /** From finished workouts, the oldest first. For every exercise when [exerciseId] is null. */
+    /** The latest workout with a working set of this exercise. From any routine when [routineId] is null. */
+    @Query(
+        """
+        SELECT session_exercise.* FROM session_exercise
+        JOIN workout_session ON workout_session.id = session_exercise.session_id
+        WHERE session_exercise.exercise_id = :exerciseId AND (workout_session.ended_at IS NOT NULL OR :withOpen)
+            AND (:routineId IS NULL OR workout_session.routine_id = :routineId)
+            AND EXISTS (
+                SELECT 1 FROM set_entry
+                WHERE set_entry.session_exercise_id = session_exercise.id AND set_entry.type = 'WORKING'
+            )
+        ORDER BY workout_session.started_at DESC, session_exercise.position DESC LIMIT 1
+        """,
+    )
+    suspend fun latest(
+        exerciseId: String,
+        routineId: String? = null,
+        withOpen: Boolean = false,
+    ): SessionExerciseEntity?
+
+    /** The oldest first. For every exercise when [exerciseId] is null. */
     @Query(
         """
         SELECT session_exercise.exercise_id, exercise.name, exercise.log_type, exercise.load_type,
@@ -170,12 +190,15 @@ interface WorkoutDao {
         JOIN session_exercise ON session_exercise.id = set_entry.session_exercise_id
         JOIN workout_session ON workout_session.id = session_exercise.session_id
         JOIN exercise ON exercise.id = session_exercise.exercise_id
-        WHERE set_entry.type = 'WORKING' AND workout_session.ended_at IS NOT NULL
+        WHERE set_entry.type = 'WORKING' AND (workout_session.ended_at IS NOT NULL OR :withOpen)
             AND (:exerciseId IS NULL OR session_exercise.exercise_id = :exerciseId)
         ORDER BY workout_session.local_date, workout_session.started_at, session_exercise.position, set_entry.position
         """,
     )
-    suspend fun workingSets(exerciseId: String?): List<WorkingSetRow>
+    suspend fun workingSets(
+        exerciseId: String?,
+        withOpen: Boolean = false,
+    ): List<WorkingSetRow>
 
     /** From finished workouts, in the order they were done. */
     @Query(
