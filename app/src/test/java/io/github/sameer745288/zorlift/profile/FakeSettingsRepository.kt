@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.profile
 
+import io.github.sameer745288.zorlift.domain.settings.Aim
 import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.settings.Units
@@ -11,6 +12,13 @@ class FakeSettingsRepository(
     var canSave = true
 
     override val name = MutableStateFlow(name)
+
+    override val aim = MutableStateFlow(Aim())
+
+    override suspend fun changeAim(aim: Aim): Boolean {
+        if (canSave) this.aim.value = aim
+        return canSave
+    }
 
     override val units = MutableStateFlow(Units())
 

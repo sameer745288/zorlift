@@ -9,6 +9,11 @@ interface SettingsRepository {
     /** Only spaces is the same as no name. Returns false when nothing was saved. */
     suspend fun changeName(name: String): Boolean
 
+    val aim: Flow<Aim>
+
+    /** Returns false when nothing was saved. */
+    suspend fun changeAim(aim: Aim): Boolean
+
     val units: Flow<Units>
 
     /** Returns false when nothing was saved. */

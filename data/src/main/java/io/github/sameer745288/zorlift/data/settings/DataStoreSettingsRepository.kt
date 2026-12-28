@@ -9,6 +9,9 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.github.sameer745288.zorlift.domain.settings.Aim
+import io.github.sameer745288.zorlift.domain.settings.Experience
+import io.github.sameer745288.zorlift.domain.settings.Goal
 import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.settings.Units
@@ -47,14 +50,25 @@ class DataStoreSettingsRepository internal constructor(
     override suspend fun changeName(name: String): Boolean =
         settings.change { if (name.isBlank()) it -= SettingKeys.Name else it[SettingKeys.Name] = name.trim() }
 
+    override val aim: Flow<Aim> =
+        settings.readable
+            .map { Aim(it.oneOf<Goal>(SettingKeys.Goal), it.oneOf<Experience>(SettingKeys.Experience)) }
+            .distinctUntilChanged()
+
+    override suspend fun changeAim(aim: Aim): Boolean =
+        settings.change {
+            it.write(SettingKeys.Goal, aim.goal?.name)
+            it.write(SettingKeys.Experience, aim.experience?.name)
+        }
+
     override val units: Flow<Units> =
         settings.readable
             .map {
                 val usual = Units()
                 Units(
-                    weights = it.oneOf(SettingKeys.Weights, usual.weights),
-                    plates = it.oneOf(SettingKeys.Plates, usual.plates),
-                    lengths = it.oneOf(SettingKeys.Lengths, usual.lengths),
+                    weights = it.oneOf(SettingKeys.Weights) ?: usual.weights,
+                    plates = it.oneOf(SettingKeys.Plates) ?: usual.plates,
+                    lengths = it.oneOf(SettingKeys.Lengths) ?: usual.lengths,
                 )
             }.distinctUntilChanged()
 
@@ -77,7 +91,7 @@ class DataStoreSettingsRepository internal constructor(
             .map {
                 val usual = LookAndFeel()
                 LookAndFeel(
-                    look = it.oneOf(SettingKeys.Look, usual.look),
+                    look = it.oneOf(SettingKeys.Look) ?: usual.look,
                     vibratesAfterRest =
                         it[SettingKeys.VibratesAfterRest]?.toBooleanStrictOrNull() ?: usual.vibratesAfterRest,
                     largerNumbers = it[SettingKeys.LargerNumbers]?.toBooleanStrictOrNull() ?: usual.largerNumbers,
@@ -94,6 +108,8 @@ class DataStoreSettingsRepository internal constructor(
 
 internal object SettingKeys {
     val Name = stringPreferencesKey("name")
+    val Goal = stringPreferencesKey("goal")
+    val Experience = stringPreferencesKey("experience")
     val Weights = stringPreferencesKey("weight_unit")
     val Plates = stringPreferencesKey("plate_unit")
     val Lengths = stringPreferencesKey("length_unit")
@@ -106,14 +122,22 @@ internal object SettingKeys {
 
     /** What moves to a new phone. A new setting has to be added here. */
     val InBackup =
-        listOf(Name, Weights, Plates, Lengths, Look, VibratesAfterRest, LargerNumbers) + ReminderKeys.InBackup
+        listOf(
+            Name,
+            Goal,
+            Experience,
+            Weights,
+            Plates,
+            Lengths,
+            Look,
+            VibratesAfterRest,
+            LargerNumbers,
+        ) + ReminderKeys.InBackup
 }
 
 /** A name from a newer version of the app is the same as none. */
-private inline fun <reified T : Enum<T>> Preferences.oneOf(
-    key: Preferences.Key<String>,
-    usual: T,
-): T = enumValues<T>().firstOrNull { it.name == this[key] } ?: usual
+private inline fun <reified T : Enum<T>> Preferences.oneOf(key: Preferences.Key<String>): T? =
+    enumValues<T>().firstOrNull { it.name == this[key] }
 
 internal fun Preferences.forBackup(): JsonObject =
     buildJsonObject { SettingKeys.InBackup.forEach { key -> this@forBackup[key]?.let { put(key.name, it) } } }

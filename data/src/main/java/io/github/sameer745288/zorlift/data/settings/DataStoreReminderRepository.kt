@@ -96,7 +96,7 @@ private fun <T> Preferences.read(
         null
     }
 
-private fun MutablePreferences.write(
+internal fun MutablePreferences.write(
     key: Preferences.Key<String>,
     value: Any?,
 ) {
