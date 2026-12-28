@@ -3,6 +3,8 @@ package io.github.sameer745288.zorlift.workout
 import io.github.sameer745288.zorlift.domain.training.LiveWorkout
 import io.github.sameer745288.zorlift.domain.training.LogResult
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
+import io.github.sameer745288.zorlift.domain.training.NextStep
+import io.github.sameer745288.zorlift.domain.training.StepAnswer
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import io.github.sameer745288.zorlift.domain.training.WorkoutSummary
 import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
@@ -40,6 +42,7 @@ class FinishedViewModelTest {
         }
     private var summary: WorkoutSummary? =
         WorkoutSummary(LocalDate.EPOCH, 58, 16, 6_390_000, emptyList(), emptyList(), emptyList(), null, null)
+    private val nextSteps = FakeNextStepRepository()
     private var isFull = false
     private var saves = 0
 
@@ -94,7 +97,7 @@ class FinishedViewModelTest {
     @Test
     fun `a double tap on the button before does not save`() =
         runTest(dispatcher) {
-            val viewModel = FinishedViewModel(repository, FakeSettingsRepository("Asha"), clock)
+            val viewModel = FinishedViewModel(repository, FakeSettingsRepository("Asha"), nextSteps, clock)
             runCurrent()
             viewModel.save()
             runCurrent()
@@ -111,13 +114,16 @@ class FinishedViewModelTest {
     @Test
     fun `a full phone keeps the summary and can try again`() =
         runTest(dispatcher) {
-            val viewModel = FinishedViewModel(repository, FakeSettingsRepository("Asha"), clock)
+            val viewModel = FinishedViewModel(repository, FakeSettingsRepository("Asha"), nextSteps, clock)
             runCurrent()
             now = now.plusMillis(DOUBLE_TAP_MS)
             isFull = true
             viewModel.save()
             runCurrent()
-            assertEquals(FinishedState(summary, "Asha", saveFailed = true, isDone = false), viewModel.state.value)
+            assertEquals(
+                FinishedState(summary, name = "Asha", saveFailed = true, isDone = false),
+                viewModel.state.value,
+            )
 
             isFull = false
             viewModel.save()
@@ -127,10 +133,31 @@ class FinishedViewModelTest {
         }
 
     @Test
+    fun `an answer shows at once, and saving does not take the cards away`() =
+        runTest(dispatcher) {
+            val step = NextStep("1", "bench", "Bench press", 4, 6, 8, 72_500, NextStep.Change.Weight(75_000))
+            nextSteps.afterOpenWorkout.value = listOf(step)
+            val viewModel = FinishedViewModel(repository, FakeSettingsRepository("Asha"), nextSteps, clock)
+            runCurrent()
+            assertEquals(listOf(step), viewModel.state.value.steps)
+            nextSteps.answer(step, StepAnswer.USED)
+            runCurrent()
+            assertEquals(
+                StepAnswer.USED,
+                viewModel.state.value.steps
+                    .single()
+                    .answer,
+            )
+            nextSteps.afterOpenWorkout.value = null
+            runCurrent()
+            assertEquals(1, viewModel.state.value.steps.size)
+        }
+
+    @Test
     fun `closes when no workout is open`() =
         runTest(dispatcher) {
             summary = null
-            val viewModel = FinishedViewModel(repository, FakeSettingsRepository("Asha"), clock)
+            val viewModel = FinishedViewModel(repository, FakeSettingsRepository("Asha"), nextSteps, clock)
             runCurrent()
             assertTrue(viewModel.state.value.isDone)
         }

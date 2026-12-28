@@ -800,6 +800,24 @@
     <!-- For example "Plank, 2 minutes, 45 seconds" -->
     <string name="finished_spoken_time">%1$s, %2$s</string>
     <string name="finished_save">Save workout</string>
+    <!-- For example "Bench press is ready for 75 kg" or "Push-up is ready for 4 sets" -->
+    <string name="finished_step_ready">%1$s is ready for %2$s</string>
+    <string name="finished_step_weight_used">%1$s starts at %2$s next time</string>
+    <!-- For example "Push-up gets 4 sets next time" -->
+    <string name="finished_step_sets_used">%1$s gets %2$s next time</string>
+    <string name="finished_step_stayed">%1$s stays at %2$s</string>
+    <plurals name="finished_step_all_sets">
+        <item quantity="one">You reached %1$d rep on all %2$d sets.</item>
+        <item quantity="other">You reached %1$d reps on all %2$d sets.</item>
+    </plurals>
+    <plurals name="finished_step_one_set">
+        <item quantity="one">You reached %1$d rep.</item>
+        <item quantity="other">You reached %1$d reps.</item>
+    </plurals>
+    <!-- After one of the two above -->
+    <string name="finished_step_only">%1$s The rest stays the same.</string>
+    <string name="finished_step_why">See why, and choose</string>
+    <string name="finished_step_change">Change it</string>
     <string name="finished_not_saved">This workout isn’t saved yet, but your sets are safe. Your phone may be full. Free some space, then try again.</string>
 
     <string name="profile_title">Profile</string>

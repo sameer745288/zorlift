@@ -562,8 +562,11 @@ private fun Screens(
                 entry<SwapExercise> { key ->
                     SwapScreen(id = key.id, onClose = { backStack.remove(key) })
                 }
-                entry<FinishedWorkout> {
-                    FinishedScreen(onDone = { backStack.removeAll { it != Home } })
+                entry<FinishedWorkout> { key ->
+                    FinishedScreen(
+                        onDone = { backStack.removeAll { it != Home } },
+                        onExercise = { id -> backStack.open(Progress(id, withOpenWorkout = true), from = key) },
+                    )
                 }
                 entry<Recover> { key ->
                     RecoverScreen(

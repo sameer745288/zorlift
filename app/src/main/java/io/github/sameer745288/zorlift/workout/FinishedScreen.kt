@@ -2,6 +2,7 @@ package io.github.sameer745288.zorlift.workout
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -21,6 +22,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -38,12 +40,14 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -58,8 +62,11 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.training.ExerciseTotal
+import io.github.sameer745288.zorlift.domain.training.NextStep
+import io.github.sameer745288.zorlift.domain.training.StepAnswer
 import io.github.sameer745288.zorlift.domain.training.WorkoutSummary
 import io.github.sameer745288.zorlift.symbol
+import io.github.sameer745288.zorlift.weightText
 import java.text.NumberFormat
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
@@ -69,6 +76,7 @@ import java.time.temporal.ChronoUnit
 @Composable
 fun FinishedScreen(
     onDone: () -> Unit,
+    onExercise: (id: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: FinishedViewModel = hiltViewModel(),
 ) {
@@ -76,21 +84,21 @@ fun FinishedScreen(
     LaunchedEffect(state.isDone) { if (state.isDone) onDone() }
     DarkStatusBarIcons()
     Surface(modifier.fillMaxSize()) {
-        state.summary?.let { Summary(it, state.name, state.saveFailed, viewModel::save) }
+        state.summary?.let { Summary(it, state, onExercise, viewModel::save) }
     }
 }
 
 @Composable
 private fun Summary(
     summary: WorkoutSummary,
-    name: String?,
-    saveFailed: Boolean,
+    state: FinishedState,
+    onExercise: (id: String) -> Unit,
     onSave: () -> Unit,
 ) = Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))) {
     // Stays in place, so that nothing scrolls under the clock.
     Spacer(Modifier.fillMaxWidth().background(ZorliftTheme.colors.acc).windowInsetsTopHeight(WindowInsets.safeDrawing))
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
-        Header(summary, name)
+        Header(summary, state.name)
         Column(
             Modifier
                 .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
@@ -116,6 +124,8 @@ private fun Summary(
             if (summary.times.isNotEmpty()) {
                 TotalsTable(stringResource(R.string.finished_time), summary.times, hasLast) { TimeRow(it, hasLast) }
             }
+            val isOnlyOne = state.steps.size == 1 && summary.reps.size + summary.times.size > 1
+            state.steps.forEach { step -> StepCard(step, isOnlyOne, onClick = { onExercise(step.exerciseId) }) }
         }
     }
     Column(
@@ -125,7 +135,7 @@ private fun Summary(
                 .padding(horizontal = Spacing.screenEdge, vertical = Spacing.m),
         verticalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        if (saveFailed) {
+        if (state.saveFailed) {
             ZorliftCard(
                 color = ZorliftTheme.colors.food,
                 modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
@@ -134,6 +144,55 @@ private fun Summary(
         StrongButton(stringResource(R.string.finished_save), onSave, Modifier.fillMaxWidth(), large = true)
     }
 }
+
+/** Only a suggestion. The user chooses on the page of the exercise, next to the numbers that it comes from. */
+@Composable
+private fun StepCard(
+    step: NextStep,
+    /** Others were done too, and stay as they are. */
+    isOnlyOne: Boolean,
+    onClick: () -> Unit,
+) = ZorliftCard(Modifier.fillMaxWidth(), color = ZorliftTheme.colors.water) {
+    Text(step.title(), style = ZorliftType.card, modifier = Modifier.semantics { heading() })
+    val reached =
+        if (step.sets == 1) {
+            pluralStringResource(R.plurals.finished_step_one_set, step.repsMax, step.repsMax)
+        } else {
+            pluralStringResource(R.plurals.finished_step_all_sets, step.repsMax, step.repsMax, step.sets)
+        }
+    Text(
+        text = if (isOnlyOne) stringResource(R.string.finished_step_only, reached) else reached,
+        modifier = Modifier.padding(top = 4.dp),
+    )
+    Text(
+        text = stringResource(if (step.answer == null) R.string.finished_step_why else R.string.finished_step_change),
+        fontWeight = FontWeight.SemiBold,
+        textDecoration = TextDecoration.Underline,
+        modifier = Modifier.clickable(role = Role.Button, onClick = onClick).heightIn(min = 48.dp).wrapContentHeight(),
+    )
+}
+
+@Composable
+private fun NextStep.title(): String =
+    when (val change = change) {
+        is NextStep.Change.Weight -> {
+            when (answer) {
+                null -> stringResource(R.string.finished_step_ready, name, weightText(change.toGrams))
+                StepAnswer.USED -> stringResource(R.string.finished_step_weight_used, name, weightText(change.toGrams))
+                StepAnswer.STAYED -> stringResource(R.string.finished_step_stayed, name, weightText(weightGrams ?: 0))
+            }
+        }
+
+        is NextStep.Change.Sets -> {
+            val count = setsAfter(answer ?: StepAnswer.USED)
+            val sets = pluralStringResource(R.plurals.sets, count, count)
+            when (answer) {
+                null -> stringResource(R.string.finished_step_ready, name, sets)
+                StepAnswer.USED -> stringResource(R.string.finished_step_sets_used, name, sets)
+                StepAnswer.STAYED -> stringResource(R.string.finished_step_stayed, name, sets)
+            }
+        }
+    }
 
 @Composable
 private fun Header(

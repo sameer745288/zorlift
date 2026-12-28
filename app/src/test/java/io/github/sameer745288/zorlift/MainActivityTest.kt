@@ -152,6 +152,49 @@ class MainActivityTest {
     }
 
     @Test
+    fun `a lift that got easy goes up when the user agrees`() {
+        tap("New routine")
+        waitFor("Give it a name first")
+        compose.onNode(hasSetTextAction()).performTextInput("Push A")
+        tap("Add exercise")
+        waitFor("Push-up")
+        tap("Barbell")
+        tap("Bench press")
+        tap("Add 1 exercise")
+        waitFor("3 sets of 8 to 12")
+        tap("Bench press")
+        waitFor("Save targets")
+        repeat(2) { compose.onNodeWithContentDescription("Less, sets").performClick() }
+        scrollAndTap("I’ll decide")
+        waitFor("Zorlift shows your last numbers and leaves the next step to you.")
+        scrollAndTap("Add weight")
+        waitFor("When you get 12 reps on every set, Zorlift suggests 2.5 kg more.")
+        tap("Save targets")
+        tap("Save routine")
+
+        tap("Start workout")
+        tap("Log set 1")
+        waitFor("Finish workout")
+        Thread.sleep(DOUBLE_TAP_MS)
+        tap("Finish workout")
+        waitFor("Bench press is ready for 22.5 kg")
+        scrollAndTap("See why, and choose")
+        waitFor("Ready for 22.5 kg?")
+        scrollAndTap("Use 22.5 kg")
+        waitFor("Next time you start at 22.5 kg")
+        tap("Back")
+        waitFor("Bench press starts at 22.5 kg next time")
+        Thread.sleep(DOUBLE_TAP_MS)
+        tap("Save workout")
+        waitFor("One workout in this week. Nice going.")
+
+        tap("Workout")
+        tap("Start")
+        waitFor("Log set 1")
+        waitFor("22.5")
+    }
+
+    @Test
     fun `trains without a routine`() {
         tap("Start an empty workout")
         waitFor("What are you starting with?")
