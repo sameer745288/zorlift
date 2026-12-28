@@ -175,7 +175,7 @@ class HomeViewModelTest {
             val plan = Plan("plan", "Weekly plan", today, weeks = null, days = mapOf(DayOfWeek.SUNDAY to sunday))
             plans.plan = plan
             val viewModel = open()
-            assertEquals(Now.Start(pull, isPlanned = true), viewModel.home().now)
+            assertEquals(Now.Start(pull, plannedFor = today), viewModel.home().now)
 
             history.workouts.value = listOf(workout(today).copy(routineId = "pull"))
             runCurrent()
@@ -183,12 +183,24 @@ class HomeViewModelTest {
             assertTrue(done.isDoneForToday)
             assertEquals(today.plusWeeks(1), done.next?.date)
 
-            history.workouts.value = emptyList()
+            history.workouts.value = listOf(workout(today.minusWeeks(2)))
             plans.plan = plan.copy(days = mapOf(DayOfWeek.TUESDAY to sunday))
             runCurrent()
             val rest = viewModel.home().now as Now.Rest
             assertFalse(rest.isDoneForToday)
             assertEquals(today.plusDays(2), rest.next?.date)
+        }
+
+    @Test
+    fun `the very first workout does not wait for its day`() =
+        runTest(dispatcher) {
+            routines.all.value = listOf(push)
+            assertFalse(open().home().hasPlan)
+            val days = mapOf(DayOfWeek.TUESDAY to PlannedRoutine("push", "Push A"))
+            plans.plan = Plan("plan", "Weekly plan", today, weeks = null, days = days)
+            val home = open().home()
+            assertTrue(home.hasPlan)
+            assertEquals(Now.Start(push, plannedFor = today.plusDays(2)), home.now)
         }
 
     @Test

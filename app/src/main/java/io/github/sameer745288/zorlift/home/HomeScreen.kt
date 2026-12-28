@@ -161,7 +161,7 @@ private fun Greeting(state: HomeState) =
             text =
                 when {
                     state.isFirstDay -> {
-                        stringResource(R.string.home_ready)
+                        stringResource(if (state.hasPlan) R.string.home_plan_ready else R.string.home_ready)
                     }
 
                     state.workoutsThisWeek == 0 -> {
@@ -204,17 +204,20 @@ private fun NowCard(
                 label =
                     when {
                         state.isFirstDay -> first
-                        now.isPlanned -> stringResource(R.string.planner_today)
+                        now.plannedFor != null -> stringResource(R.string.planner_today)
                         else -> stringResource(R.string.workout_up_next)
                     },
                 title = routine.name,
                 text =
-                    pluralStringResource(R.plurals.library_count, routine.exercises, routine.exercises) + "\n" +
+                    listOfNotNull(
+                        pluralStringResource(R.plurals.library_count, routine.exercises, routine.exercises),
+                        now.plannedFor?.takeIf { it != state.today }?.let { plannedText(it, state.today) },
                         if (state.isFirstDay) {
                             stringResource(R.string.home_start_light)
                         } else {
                             stringResource(R.string.home_about_minutes, estimatedMinutes(routine.sets))
                         },
+                    ).joinToString("\n"),
                 button = stringResource(R.string.home_start),
                 onClick = { onStart(routine.id) },
             )
@@ -236,6 +239,17 @@ private fun NowCard(
         }
     }
 }
+
+@Composable
+private fun plannedText(
+    date: LocalDate,
+    today: LocalDate,
+): String =
+    if (date == today.plusDays(1)) {
+        stringResource(R.string.home_planned_tomorrow)
+    } else {
+        stringResource(R.string.home_planned_for, date.dayText(today))
+    }
 
 /** Blue instead of lime, because there is nothing to do. */
 @Composable

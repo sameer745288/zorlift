@@ -218,6 +218,7 @@
     <string name="home_hello">Hello</string>
     <string name="home_hello_name">Hi %1$s</string>
     <string name="home_ready">Everything is ready when you are.</string>
+    <string name="home_plan_ready">Your plan is ready when you are.</string>
     <string name="home_new_week">A new week, ready when you are.</string>
     <!-- The number is written in words, such as "Three" -->
     <plurals name="home_this_week">
@@ -226,6 +227,9 @@
     </plurals>
     <string name="home_first_workout">Your first workout</string>
     <string name="home_start_light">start light</string>
+    <string name="home_planned_tomorrow">planned for tomorrow</string>
+    <!-- For example "planned for Wednesday" -->
+    <string name="home_planned_for">planned for %1$s</string>
     <string name="home_about_minutes">about %1$d minutes</string>
     <string name="home_start">Start workout</string>
     <string name="home_make_routine">Make a routine</string>

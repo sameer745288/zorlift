@@ -49,6 +49,7 @@ data class HomeState(
     val name: String?,
     /** Until the first workout is saved. */
     val isFirstDay: Boolean,
+    val hasPlan: Boolean,
     val now: Now,
     val week: List<Day>,
     val workoutsThisWeek: Int,
@@ -71,8 +72,8 @@ sealed interface Now {
 
     data class Start(
         val routine: RoutineSummary,
-        /** False when it is only a suggestion. */
-        val isPlanned: Boolean = false,
+        /** Null when it is only a suggestion. */
+        val plannedFor: LocalDate? = null,
     ) : Now
 
     /** Nothing is planned for today, or it is done. */
@@ -171,6 +172,7 @@ class HomeViewModel
             return HomeState(
                 name = name,
                 isFirstDay = history.isEmpty(),
+                hasPlan = choices.second.now(today) != null,
                 now =
                     when {
                         live != null -> Now.Continue(live.routineName, live.loggedSets)
@@ -201,8 +203,9 @@ private fun now(
     if (schedule.now(today) == null) return routines.upNext()?.let { Now.Start(it) } ?: Now.MakeRoutine
     val next = schedule.nextUp(history, today)
     val routine = routines.firstOrNull { it.id == next?.routine?.id }
-    return if (routine != null && next?.date == today) {
-        Now.Start(routine, isPlanned = true)
+    // The very first workout does not have to wait for its day.
+    return if (routine != null && next != null && (next.date == today || history.isEmpty())) {
+        Now.Start(routine, plannedFor = next.date)
     } else {
         Now.Rest(isDoneForToday = history.any { it.date == today }, next)
     }
