@@ -117,6 +117,9 @@ interface WorkoutDao {
     )
     suspend fun exercises(sessionId: String): List<SessionExerciseWithName>
 
+    @Query("SELECT * FROM session_exercise WHERE exercise_id = :exerciseId")
+    suspend fun uses(exerciseId: String): List<SessionExerciseEntity>
+
     @Query("SELECT * FROM set_entry WHERE session_exercise_id = :sessionExerciseId ORDER BY position")
     suspend fun sets(sessionExerciseId: String): List<SetEntryEntity>
 

@@ -13,6 +13,9 @@ class FakeExerciseRepository(
     constructor(vararg exercises: Exercise) : this(flowOf(exercises.toList()))
 
     val created = mutableListOf<NewExercise>()
+    val changed = mutableMapOf<String, NewExercise>()
+    val removed = mutableListOf<String>()
+    var hasSets = false
     var isFull = false
 
     override fun byId(id: String): Flow<Exercise?> = all.map { exercises -> exercises.find { it.id == id } }
@@ -21,4 +24,19 @@ class FakeExerciseRepository(
         if (!isFull) created += exercise
         return !isFull
     }
+
+    override suspend fun change(
+        id: String,
+        exercise: NewExercise,
+    ): Boolean {
+        if (!isFull) changed[id] = exercise
+        return !isFull
+    }
+
+    override suspend fun remove(id: String): Boolean {
+        if (!isFull) removed += id
+        return !isFull
+    }
+
+    override suspend fun hasSets(id: String) = hasSets
 }

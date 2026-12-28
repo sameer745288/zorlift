@@ -358,13 +358,13 @@ private fun sharesSuperset(
     b: SessionExerciseEntity,
 ) = a.supersetGroup != null && a.supersetGroup == b.supersetGroup
 
-private fun repsFor(
+internal fun repsFor(
     logType: LogType,
     reps: Int?,
     usual: Int,
 ): Int? = if (logType == LogType.TIME) null else reps ?: usual
 
-private fun secondsFor(
+internal fun secondsFor(
     logType: LogType,
     seconds: Int?,
 ): Int? = if (logType == LogType.TIME) seconds ?: DEFAULT_SECONDS else null

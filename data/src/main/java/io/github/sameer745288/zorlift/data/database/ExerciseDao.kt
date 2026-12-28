@@ -19,6 +19,16 @@ interface ExerciseDao {
     @Query("SELECT * FROM exercise WHERE archived_at IS NULL ORDER BY is_built_in DESC, position, name")
     suspend fun library(): List<ExerciseEntity>
 
+    @Query(
+        """
+        SELECT EXISTS(
+            SELECT 1 FROM set_entry JOIN session_exercise ON session_exercise.id = set_entry.session_exercise_id
+            WHERE session_exercise.exercise_id = :id
+        )
+        """,
+    )
+    suspend fun hasSets(id: String): Boolean
+
     @Query("SELECT * FROM exercise_muscle ORDER BY exercise_id, position")
     suspend fun muscles(): List<ExerciseMuscleEntity>
 

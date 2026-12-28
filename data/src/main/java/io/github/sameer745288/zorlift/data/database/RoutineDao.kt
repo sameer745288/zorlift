@@ -62,6 +62,9 @@ interface RoutineDao {
     )
     suspend fun exercisesWithNames(routineId: String): List<RoutineExerciseWithName>
 
+    @Query("SELECT * FROM routine_exercise WHERE exercise_id = :exerciseId")
+    suspend fun uses(exerciseId: String): List<RoutineExerciseEntity>
+
     @Query("DELETE FROM routine_exercise WHERE routine_id = :routineId AND id NOT IN (:keep)")
     suspend fun deleteExercisesExcept(
         routineId: String,
