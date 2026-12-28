@@ -55,11 +55,12 @@ import java.time.LocalDate
 @Composable
 fun ProgressScreen(
     exerciseId: String,
+    withOpenWorkout: Boolean,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ProgressViewModel =
         hiltViewModel<ProgressViewModel, ProgressViewModel.Factory>(
-            creationCallback = { it.create(exerciseId) },
+            creationCallback = { it.create(exerciseId, withOpenWorkout) },
         ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -79,6 +80,9 @@ fun ProgressScreen(
             item(key = "back") { BackButton(onBack) }
             state?.let { state ->
                 item(key = "chart") { Overview(state) }
+                state.step?.let { step ->
+                    item(key = "step") { NextStepCard(step, state.saveFailed, viewModel::answer) }
+                }
                 item(key = "header") { TableHeader(state.history) }
                 items(state.history.workouts.asReversed(), key = { it.workoutId }) {
                     WorkoutRows(it, state.history, state.today)

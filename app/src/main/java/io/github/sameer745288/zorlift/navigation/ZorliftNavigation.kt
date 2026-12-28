@@ -137,6 +137,8 @@ data class ChooseGoal(
 @Serializable
 data class Progress(
     val exerciseId: String,
+    /** From the summary of a workout that is not saved yet. */
+    val withOpenWorkout: Boolean = false,
 ) : NavKey
 
 @Serializable
@@ -499,7 +501,11 @@ private fun Screens(
                     )
                 }
                 entry<Progress> { key ->
-                    ProgressScreen(exerciseId = key.exerciseId, onBack = { backStack.remove(key) })
+                    ProgressScreen(
+                        exerciseId = key.exerciseId,
+                        withOpenWorkout = key.withOpenWorkout,
+                        onBack = { backStack.remove(key) },
+                    )
                 }
                 entry<Insights> { key ->
                     InsightsScreen(

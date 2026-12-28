@@ -1,8 +1,11 @@
 package io.github.sameer745288.zorlift.progress
 
 import io.github.sameer745288.zorlift.domain.training.Measure
+import io.github.sameer745288.zorlift.domain.training.NextStep
+import io.github.sameer745288.zorlift.domain.training.StepAnswer
 import io.github.sameer745288.zorlift.history.FakeHistoryRepository
 import io.github.sameer745288.zorlift.history.weekly
+import io.github.sameer745288.zorlift.workout.FakeNextStepRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -28,6 +31,7 @@ class ProgressViewModelTest {
     private val clock =
         Clock.fixed(today.atTime(12, 0).atZone(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault())
     private val history = FakeHistoryRepository()
+    private val nextSteps = FakeNextStepRepository()
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -63,8 +67,26 @@ class ProgressViewModelTest {
             assertNull(viewModel.state.value)
         }
 
+    @Test
+    fun `an answer to a suggestion is kept, and a full phone is reported`() =
+        runTest(dispatcher) {
+            history.exercises.value = listOf(weekly("Bench press", today, 70, 72))
+            val step = NextStep("1", "Bench press", "Bench press", 4, 6, 8, 72_500, NextStep.Change.Weight(75_000))
+            nextSteps.afterOpenWorkout.value = listOf(step)
+            nextSteps.canSave = false
+            val viewModel = open()
+            viewModel.answer(StepAnswer.USED)
+            runCurrent()
+            assertEquals(step to true, viewModel.state.value?.run { this.step to saveFailed })
+
+            nextSteps.canSave = true
+            viewModel.answer(StepAnswer.STAYED)
+            runCurrent()
+            assertEquals(StepAnswer.STAYED to false, viewModel.state.value?.run { this.step?.answer to saveFailed })
+        }
+
     private fun TestScope.open(): ProgressViewModel {
-        val viewModel = ProgressViewModel("Bench press", history, clock)
+        val viewModel = ProgressViewModel("Bench press", withOpenWorkout = false, history, nextSteps, clock)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

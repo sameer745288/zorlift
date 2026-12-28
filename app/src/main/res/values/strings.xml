@@ -253,6 +253,45 @@
     <string name="home_record">%1$s, %2$s</string>
 
     <!-- The unit, for example "kg estimated one-rep max" after a large number -->
+    <!-- For example "Ready for 75 kg?" -->
+    <string name="step_weight">Ready for %1$s?</string>
+    <string name="step_weight_used">Next time you start at %1$s</string>
+    <string name="step_weight_stayed">You stay at %1$s</string>
+    <plurals name="step_sets">
+        <item quantity="one">Ready for %1$d set?</item>
+        <item quantity="other">Ready for %1$d sets?</item>
+    </plurals>
+    <plurals name="step_sets_used">
+        <item quantity="one">Next time you do %1$d set</item>
+        <item quantity="other">Next time you do %1$d sets</item>
+    </plurals>
+    <plurals name="step_sets_stayed">
+        <item quantity="one">You stay at %1$d set</item>
+        <item quantity="other">You stay at %1$d sets</item>
+    </plurals>
+    <string name="step_reached_range">Your range is %1$d to %2$d reps and you reached %2$d on every set.</string>
+    <plurals name="step_reached_goal">
+        <item quantity="one">Your target is %1$d rep and you reached it on every set.</item>
+        <item quantity="other">Your target is %1$d reps and you reached it on every set.</item>
+    </plurals>
+    <string name="step_next_weight">The next step is %1$s. Expect fewer reps at first.</string>
+    <plurals name="step_next_weight_range">
+        <item quantity="one">The next step is %1$s. Expect about %2$d rep at first.</item>
+        <item quantity="other">The next step is %1$s. Expect about %2$d reps at first.</item>
+    </plurals>
+    <string name="step_next_set">The next step is one more set.</string>
+    <string name="step_use_weight">Use %1$s</string>
+    <plurals name="step_use_sets">
+        <item quantity="one">Do %1$d set</item>
+        <item quantity="other">Do %1$d sets</item>
+    </plurals>
+    <!-- A weight without its unit, or a number of sets -->
+    <string name="step_stay">Stay at %1$s</string>
+    <string name="step_used_text">Your routine has it now. You can still change your mind.</string>
+    <plurals name="step_stayed_text">
+        <item quantity="one">Zorlift asks again after a workout with %1$d rep on every set.</item>
+        <item quantity="other">Zorlift asks again after a workout with %1$d reps on every set.</item>
+    </plurals>
     <string name="progress_max">%1$s estimated one-rep max</string>
     <string name="progress_max_with_body">%1$s estimated one-rep max, your body included</string>
     <string name="progress_most_reps">reps in your best set</string>
