@@ -95,7 +95,9 @@ data object Plans : NavKey
 @Serializable
 data class BuildPlan(
     /** Null makes a new one. */
-    val planId: String?,
+    val planId: String? = null,
+    /** What a new one starts as. */
+    val readyPlanId: String? = null,
 ) : NavKey
 
 @Serializable
@@ -380,12 +382,14 @@ private fun Screens(
                         onBack = { backStack.remove(key) },
                         onEdit = { backStack.open(BuildPlan(it), from = key) },
                         onWeek = { backStack.switchTo(Tab.PLANNER) },
-                        onBuild = { backStack.open(BuildPlan(planId = null), from = key) },
+                        onBuild = { backStack.open(BuildPlan(), from = key) },
+                        onReadyPlan = { backStack.open(BuildPlan(readyPlanId = it), from = key) },
                     )
                 }
                 entry<BuildPlan> { key ->
                     PlanBuilderScreen(
                         planId = key.planId,
+                        readyPlanId = key.readyPlanId,
                         onClose = { backStack.remove(key) },
                         onStarted = { backStack.switchTo(Tab.PLANNER) },
                         onNewRoutine = { backStack.open(EditRoutine(routineId = null), from = key) },

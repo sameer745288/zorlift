@@ -3,7 +3,9 @@ package io.github.sameer745288.zorlift.planner
 import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
+import io.github.sameer745288.zorlift.domain.planning.ReadyPlan
 import io.github.sameer745288.zorlift.domain.planning.Schedule
+import io.github.sameer745288.zorlift.domain.settings.TrainingTime
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 import io.github.sameer745288.zorlift.domain.training.Routine
@@ -11,6 +13,7 @@ import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.domain.training.Targets
+import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,6 +56,15 @@ class PlanBuilderViewModelTest {
         )
     private val plans = FakePlanRepository()
     private val saved = SavedStateHandle()
+    private val settings = FakeSettingsRepository()
+    private val ready =
+        ReadyPlan(
+            id = "ready",
+            name = "Push and pull",
+            remark = null,
+            days = mapOf(DayOfWeek.TUESDAY to push, DayOfWeek.THURSDAY to pull, DayOfWeek.SATURDAY to push),
+            requires = emptySet(),
+        )
     private val routines =
         object : RoutineRepository {
             override val all =
@@ -60,11 +72,16 @@ class PlanBuilderViewModelTest {
 
             override val withExercises = stored
 
-            override suspend fun byId(id: String) = error("Not used here")
+            override suspend fun byId(id: String) = stored.value.find { it.id == id }
 
-            override suspend fun save(routine: Routine) = error("Not used here")
+            override suspend fun save(routine: Routine): Boolean {
+                if (!plans.isFull) stored.value = stored.value.filter { it.id != routine.id } + routine
+                return !plans.isFull
+            }
 
-            override suspend fun remove(id: String) = error("Not used here")
+            override suspend fun remove(id: String) {
+                stored.value = stored.value.filter { it.id != id }
+            }
 
             override suspend fun reorder(ids: List<String>) = error("Not used here")
         }
@@ -185,15 +202,103 @@ class PlanBuilderViewModelTest {
             assertNull("The user went on to another day", viewModel.now().days[DayOfWeek.SUNDAY])
         }
 
+    @Test
+    fun `a look at a ready plan leaves nothing behind`() =
+        runTest(dispatcher) {
+            val viewModel = open(readyPlanId = "ready")
+            val state = viewModel.now()
+            assertEquals("Push and pull", state.name)
+            assertEquals("The user has routines with these names", listOf("push 2", "pull 2"), state.copies())
+            assertEquals("The first one of the week is open", DayOfWeek.TUESDAY, state.day)
+            assertEquals(3, state.check.trainingDays)
+            assertFalse(state.isChanged)
+            assertEquals(listOf(push, pull), stored.value)
+
+            // The routine editor needs a saved one.
+            assertTrue(viewModel.saveCopy(checkNotNull(state.days[DayOfWeek.TUESDAY]).id))
+            assertFalse("The user only looked", viewModel.now().isChanged)
+            assertEquals(state.copies(), viewModel.now().copies())
+            assertEquals(3, stored.value.size)
+            viewModel.discardCopies()
+            runCurrent()
+            assertEquals(listOf(push, pull), stored.value)
+        }
+
+    @Test
+    fun `a ready plan is saved with the routines that it uses`() =
+        runTest(dispatcher) {
+            val viewModel = open(readyPlanId = "ready")
+            val copy = checkNotNull(viewModel.now().days[DayOfWeek.TUESDAY])
+            viewModel.saveCopy(copy.id)
+            val changed = copy.copy(exercises = copy.exercises.map { it.copy(targets = it.targets.withSets(5)) })
+            routines.save(changed)
+            assertTrue(viewModel.now().isChanged)
+            assertEquals("On both days", 5 + 3 + 5, viewModel.now().check.sets)
+
+            viewModel.open(DayOfWeek.WEDNESDAY)
+            viewModel.choose("pull")
+            viewModel.now()
+            plans.isFull = true
+            viewModel.save("My plan")
+            assertTrue(viewModel.now().saveFailed)
+            plans.isFull = false
+            viewModel.save("My plan")
+            assertTrue(viewModel.now().isDone)
+            assertEquals("The other one is saved already", listOf("pull 2"), plans.newRoutines.map { it.name })
+            assertEquals("Push and pull", plans.plan?.name)
+            assertEquals(
+                listOf("push 2", "pull", "pull 2", "push 2"),
+                plans.plan
+                    ?.days
+                    ?.toSortedMap()
+                    ?.values
+                    ?.map { it.name },
+            )
+        }
+
+    @Test
+    fun `a copy that no day uses is not saved, and one that cannot be saved does not open`() =
+        runTest(dispatcher) {
+            val viewModel = open(readyPlanId = "ready")
+            val state = viewModel.now()
+            plans.isFull = true
+            assertFalse(viewModel.saveCopy(checkNotNull(state.days[DayOfWeek.TUESDAY]).id))
+            assertTrue(viewModel.now().saveFailed)
+
+            plans.isFull = false
+            viewModel.open(DayOfWeek.THURSDAY)
+            viewModel.choose(null)
+            viewModel.now()
+            viewModel.save("My plan")
+            runCurrent()
+            assertEquals(listOf("push 2"), plans.newRoutines.map { it.name })
+        }
+
+    @Test
+    fun `a ready plan has fewer sets when there is less time, also after Android closed the app`() =
+        runTest(dispatcher) {
+            val long = push.copy(exercises = List(6) { push.exercises.single().copy(id = "$it") })
+            settings.trainingTime.value = TrainingTime(minutes = 45)
+            val plan = ready.copy(days = mapOf(DayOfWeek.MONDAY to long))
+            assertEquals(12, open(readyPlanId = "ready", ready = plan).now().check.sets)
+            val reopened = open(handle = SavedStateHandle(mapOf("draft" to saved["draft"])), readyPlanId = "ready")
+            assertEquals("The copy from before", 12, reopened.now().check.sets)
+        }
+
+    private fun PlanBuilderState.copies() = routines.filter { it.id !in setOf("push", "pull") }.map { it.name }
+
     private fun TestScope.open(handle: SavedStateHandle): PlanBuilderViewModel = open(null, handle)
 
     private fun TestScope.open(
         planId: String? = null,
         handle: SavedStateHandle = saved,
+        readyPlanId: String? = null,
+        ready: ReadyPlan = this@PlanBuilderViewModelTest.ready,
     ): PlanBuilderViewModel {
         val zone = ZoneId.systemDefault()
         val clock = Clock.fixed(today.atTime(12, 0).atZone(zone).toInstant(), zone)
-        val viewModel = PlanBuilderViewModel(planId, plans, routines, clock, handle)
+        val copy = CopyReadyPlan(FakeReadyPlanRepository(ready), routines, settings)
+        val viewModel = PlanBuilderViewModel(planId, readyPlanId, plans, routines, copy, clock, handle)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

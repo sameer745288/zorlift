@@ -29,10 +29,8 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -44,7 +42,6 @@ import io.github.sameer745288.zorlift.designsystem.QuestionSheet
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
-import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
@@ -75,12 +72,7 @@ fun WeeklyPlanScreen(
             onBack = leave,
             action = {},
             button = {
-                if (current.saveFailed) {
-                    ZorliftCard(
-                        color = ZorliftTheme.colors.food,
-                        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
-                    ) { Text(stringResource(R.string.plan_not_saved)) }
-                }
+                if (current.saveFailed) NotSaved()
                 MainButton(
                     text = stringResource(if (current.canSave) R.string.plan_save else R.string.plan_needs_workout),
                     onClick = { viewModel.save(planName) },

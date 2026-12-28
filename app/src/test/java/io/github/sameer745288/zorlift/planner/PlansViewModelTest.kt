@@ -2,15 +2,20 @@ package io.github.sameer745288.zorlift.planner
 
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
+import io.github.sameer745288.zorlift.domain.planning.ReadyPlan
 import io.github.sameer745288.zorlift.domain.planning.Schedule
+import io.github.sameer745288.zorlift.domain.training.Equipment
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
+import io.github.sameer745288.zorlift.equipment.FakeEquipmentRepository
+import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -53,6 +58,17 @@ class PlansViewModelTest {
             override suspend fun reorder(ids: List<String>) = error("Not used here")
         }
 
+    private val equipment = FakeEquipmentRepository()
+    private val gym =
+        ReadyPlan(
+            id = "gym",
+            name = "Gym",
+            remark = null,
+            days = mapOf(DayOfWeek.MONDAY to Routine("a", "A", emptyList())),
+            requires = setOf(Equipment.BENCH, Equipment.DUMBBELLS, Equipment.BARBELL),
+        )
+    private val floor = gym.copy(id = "floor", name = "Floor", requires = emptySet())
+
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
 
@@ -65,16 +81,36 @@ class PlansViewModelTest {
             val next = plan.copy(id = "next", startDate = monday.plusWeeks(1), weeks = null)
             val plans = FakePlanRepository()
             plans.schedule.value = Schedule(listOf(plan, next))
-            val zone = ZoneId.systemDefault()
-            val clock = Clock.fixed(saturday.atTime(12, 0).atZone(zone).toInstant(), zone)
-            val viewModel = PlansViewModel(plans, routines, clock)
-            backgroundScope.launch { viewModel.state.collect {} }
-            runCurrent()
-            val state = checkNotNull(viewModel.state.value)
+            val state = open(plans)
             assertEquals(
                 PlanSummary("now", "Push", plan.startDate, week = 8, weeks = 12, trainingDays = 2, sets = 32),
                 state.now,
             )
             assertEquals("next" to next.startDate, state.next?.let { it.id to it.startsOn })
         }
+
+    @Test
+    fun `ready plans say what the user would still need`() =
+        runTest(dispatcher) {
+            assertEquals(listOf("Gym" to emptyList(), "Floor" to emptyList<Equipment>()), open().ready())
+
+            equipment.owned.value = setOf(Equipment.DUMBBELLS)
+            assertEquals(
+                "What is possible comes first",
+                listOf("Floor" to emptyList(), "Gym" to listOf(Equipment.BARBELL, Equipment.BENCH)),
+                open().ready(),
+            )
+        }
+
+    private fun PlansState.ready() = ready.map { it.name to it.missing }
+
+    private fun TestScope.open(plans: FakePlanRepository = FakePlanRepository()): PlansState {
+        val zone = ZoneId.systemDefault()
+        val clock = Clock.fixed(saturday.atTime(12, 0).atZone(zone).toInstant(), zone)
+        val ready = FakeReadyPlanRepository(gym, floor)
+        val viewModel = PlansViewModel(plans, routines, ready, FakeSettingsRepository(), equipment, clock)
+        backgroundScope.launch { viewModel.state.collect {} }
+        runCurrent()
+        return checkNotNull(viewModel.state.value)
+    }
 }

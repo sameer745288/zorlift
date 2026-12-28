@@ -26,11 +26,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -40,7 +38,6 @@ import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
-import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
@@ -90,16 +87,7 @@ internal fun PlanReview(
     } else if (!state.isNew) {
         Text(stringResource(R.string.review_ends_plan), Modifier.padding(top = Spacing.xxl))
     }
-    if (state.saveFailed) {
-        ZorliftCard(
-            color = ZorliftTheme.colors.food,
-            modifier =
-                Modifier
-                    .fillMaxWidth()
-                    .padding(top = Spacing.l)
-                    .semantics { liveRegion = LiveRegionMode.Assertive },
-        ) { Text(stringResource(R.string.plan_not_saved)) }
-    }
+    if (state.saveFailed) NotSaved(Modifier.padding(top = Spacing.l))
     MainButton(
         text =
             stringResource(

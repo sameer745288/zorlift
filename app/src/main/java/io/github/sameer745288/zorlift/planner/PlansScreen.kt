@@ -1,24 +1,34 @@
 package io.github.sameer745288.zorlift.planner
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -36,7 +46,9 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
+import io.github.sameer745288.zorlift.equipment.names
 import io.github.sameer745288.zorlift.exercise.label
+import java.time.DayOfWeek
 
 /** The plan of today, the one after it, and the way to a new one. */
 @Composable
@@ -45,6 +57,7 @@ fun PlansScreen(
     onEdit: (planId: String) -> Unit,
     onWeek: () -> Unit,
     onBuild: () -> Unit,
+    onReadyPlan: (id: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlansViewModel = hiltViewModel(),
 ) {
@@ -73,6 +86,12 @@ fun PlansScreen(
                 modifier = Modifier.padding(top = Spacing.xxl, bottom = Spacing.s).semantics { heading() },
             )
             BuildMyOwn(onBuild)
+            Text(
+                text = stringResource(R.string.plans_ready),
+                style = ZorliftType.section,
+                modifier = Modifier.padding(top = Spacing.xxl, bottom = Spacing.s).semantics { heading() },
+            )
+            ReadyPlans(current.ready, onReadyPlan)
         }
     }
 }
@@ -154,3 +173,75 @@ private fun BuildMyOwn(onBuild: () -> Unit) =
             Text(stringResource(R.string.plans_build_text))
         }
     }
+
+@Composable
+private fun ReadyPlans(
+    plans: List<ReadyPlanSummary>,
+    onPlan: (id: String) -> Unit,
+) = Surface(
+    shape = RoundedCornerShape(Radius.cardLarge),
+    color = ZorliftTheme.colors.card,
+    modifier = Modifier.fillMaxWidth(),
+) {
+    Column(Modifier.padding(vertical = 6.dp)) {
+        plans.forEachIndexed { index, plan ->
+            if (index > 0) {
+                HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+            }
+            ReadyPlanRow(plan, onClick = { onPlan(plan.id) })
+        }
+    }
+}
+
+@Composable
+private fun ReadyPlanRow(
+    plan: ReadyPlanSummary,
+    onClick: () -> Unit,
+) {
+    val days = plan.days.names()
+    val row =
+        Modifier
+            .fillMaxWidth()
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 60.dp)
+            .padding(horizontal = Spacing.xl, vertical = Spacing.xs)
+    val words: @Composable (Modifier) -> Unit = {
+        Column(it) {
+            Text(plan.name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
+            Text(plan.text(), color = ZorliftTheme.colors.mut, modifier = Modifier.padding(top = 2.dp))
+        }
+    }
+    val week: @Composable () -> Unit = {
+        Row(
+            modifier = Modifier.semantics { contentDescription = days },
+            horizontalArrangement = Arrangement.spacedBy(5.dp),
+        ) {
+            DayOfWeek.entries.forEach {
+                val color = if (it in plan.days) ZorliftTheme.colors.hi else ZorliftTheme.colors.surf
+                Box(Modifier.size(14.dp).background(color, CircleShape))
+            }
+        }
+    }
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(row, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            words(Modifier)
+            week()
+        }
+    } else {
+        Row(row, Arrangement.spacedBy(Spacing.m), Alignment.CenterVertically) {
+            words(Modifier.weight(1f))
+            week()
+        }
+    }
+}
+
+/** For example "3 days, good for beginners" or "4 days, needs barbell and bench". */
+@Composable
+private fun ReadyPlanSummary.text(): String {
+    val length = pluralStringResource(R.plurals.plan_days, days.size, days.size)
+    return when {
+        missing.isNotEmpty() -> stringResource(R.string.plans_ready_needs, length, missing.names())
+        remark != null -> stringResource(R.string.plans_ready_text, length, remark)
+        else -> length
+    }
+}

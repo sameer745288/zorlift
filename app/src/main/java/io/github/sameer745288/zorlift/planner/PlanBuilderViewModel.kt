@@ -8,6 +8,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.domain.planning.Plan
+import io.github.sameer745288.zorlift.domain.planning.PlanCopy
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.planning.Schedule
@@ -16,6 +17,7 @@ import io.github.sameer745288.zorlift.domain.planning.check
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.weekStart
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,6 +26,7 @@ import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.io.Serializable
 import java.time.Clock
 import java.time.DayOfWeek
@@ -76,15 +79,21 @@ data class PlanTiming(
     val lastDay: LocalDate? get() = weeks?.let { startsOn.plusWeeks(it.toLong()).minusDays(1) }
 }
 
-/** Builds a plan from routines. Nothing is saved before the end, except the routines themselves. */
+/**
+ * Builds a plan from routines. Nothing is saved before the end, except the routines that the user makes or changes on
+ * the way. A copy of a ready plan stays in the draft until then, so a look at one leaves nothing behind.
+ */
 @HiltViewModel(assistedFactory = PlanBuilderViewModel.Factory::class)
 class PlanBuilderViewModel
     @AssistedInject
     constructor(
         /** Null makes a new plan. */
-        @Assisted private val planId: String?,
+        @Assisted("plan") private val planId: String?,
+        /** What a new plan starts as. Null starts with an empty week. */
+        @Assisted("ready") private val readyPlanId: String?,
         private val plans: PlanRepository,
         private val routines: RoutineRepository,
+        private val copyReadyPlan: CopyReadyPlan,
         private val clock: Clock,
         private val savedState: SavedStateHandle,
     ) : ViewModel() {
@@ -99,7 +108,8 @@ class PlanBuilderViewModel
                 routines.withExercises,
                 plans.schedule,
                 result,
-            ) { draft, all, schedule, result ->
+            ) { draft, saved, schedule, result ->
+                val all = saved.after(draft.copies) { it.id }
                 val byId = all.associateBy { it.id }
                 val days = DayOfWeek.entries.associateWith { byId[draft.days[it]] }
                 PlanBuilderState(
@@ -111,7 +121,7 @@ class PlanBuilderViewModel
                     isReviewing = draft.isReviewing,
                     timing = draft.timing(schedule, today()),
                     isNew = draft.saved == null,
-                    isChanged = draft.isChanged,
+                    isChanged = draft.isChanged || draft.copies.any { byId[it.id] != it },
                     saveFailed = result == Result.FAILED,
                     isDone = result == Result.DONE,
                 )
@@ -140,7 +150,15 @@ class PlanBuilderViewModel
                 }
             if (saved == null) {
                 val monday = today.weekStart().let { if (it == today) it else it.plusWeeks(1) }
-                return PlanDraft(name = "", days = emptyMap(), day = today.dayOfWeek, startsOn = monday, weeks = null)
+                val copy = readyPlanId?.let { copyReadyPlan(it) }
+                return PlanDraft(
+                    name = copy?.name.orEmpty(),
+                    days = copy?.days.orEmpty(),
+                    day = copy?.days?.keys?.min() ?: today.dayOfWeek,
+                    startsOn = monday,
+                    weeks = null,
+                    copy = copy,
+                )
             }
             val content = SavedPlan(saved.name, saved.days.mapValues { it.value.id }, saved.startDate, saved.weeks)
             return PlanDraft(saved.name, content.days, today.dayOfWeek, saved.startDate, saved.weeks, content)
@@ -161,6 +179,21 @@ class PlanBuilderViewModel
         fun waitForNewRoutine() {
             val known = state.value?.routines ?: return
             edit { it.copy(wanted = WantedRoutine(it.day, known.map(Routine::id).toSet())) }
+        }
+
+        /** The routine editor only knows what is saved. False when this could not be saved. */
+        suspend fun saveCopy(routineId: String): Boolean {
+            val copy = draft.value?.copies?.firstOrNull { it.id == routineId } ?: return true
+            val isSaved = routines.byId(routineId) != null || routines.save(copy)
+            result.value = if (isSaved) Result.NONE else Result.FAILED
+            return isSaved
+        }
+
+        /** For when the user does not want the plan after all. Nothing else uses its routines yet. */
+        fun discardCopies() {
+            val copies = draft.value?.copies.orEmpty()
+            // The screen closes at once, which must not stop this.
+            viewModelScope.launch { withContext(NonCancellable) { copies.forEach { routines.remove(it.id) } } }
         }
 
         fun review(isReviewing: Boolean) = edit { it.copy(isReviewing = isReviewing) }
@@ -195,7 +228,13 @@ class PlanBuilderViewModel
                                 PlannedRoutine(routine.id, routine.name)
                             },
                     )
-                val isSaved = if (old == null) plans.start(plan) else plans.save(plan)
+                val used = plan.days.values.map { it.id }
+                val new =
+                    draft.value
+                        ?.copies
+                        .orEmpty()
+                        .filter { it.id in used && routines.byId(it.id) == null }
+                val isSaved = if (old == null) plans.start(plan, new) else plans.save(plan)
                 result.value = if (isSaved) Result.DONE else Result.FAILED
                 isSaving = false
             }
@@ -211,7 +250,10 @@ class PlanBuilderViewModel
 
         @AssistedFactory
         interface Factory {
-            fun create(planId: String?): PlanBuilderViewModel
+            fun create(
+                @Assisted("plan") planId: String?,
+                @Assisted("ready") readyPlanId: String?,
+            ): PlanBuilderViewModel
         }
 
         private companion object {
@@ -234,11 +276,15 @@ private data class PlanDraft(
     val saved: SavedPlan? = null,
     val isReviewing: Boolean = false,
     val wanted: WantedRoutine? = null,
+    /** The ready plan that this one started as. */
+    val copy: PlanCopy? = null,
 ) : Serializable {
+    val copies: List<Routine> get() = copy?.routines.orEmpty()
+
     val isChanged: Boolean
         get() =
             if (saved == null) {
-                name.isNotBlank() || days.isNotEmpty()
+                name.trim() != copy?.name.orEmpty() || days != copy?.days.orEmpty()
             } else {
                 saved != SavedPlan(name, days, startsOn, weeks)
             }

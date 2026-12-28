@@ -29,6 +29,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -37,9 +38,11 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -52,6 +55,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.SmallStrongButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
+import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
@@ -63,13 +67,16 @@ import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
 import io.github.sameer745288.zorlift.exercise.label
 import io.github.sameer745288.zorlift.history.currentLocale
 import io.github.sameer745288.zorlift.routine.Question
+import kotlinx.coroutines.launch
 import java.time.DayOfWeek
 import java.time.format.TextStyle
 
 /** Makes or changes a plan: first the days, then a look at the whole week before it starts. */
 @Composable
 fun PlanBuilderScreen(
+    /** Null makes a new plan, which can start as a copy of a ready one. */
     planId: String?,
+    readyPlanId: String?,
     onClose: () -> Unit,
     onStarted: () -> Unit,
     onNewRoutine: () -> Unit,
@@ -78,11 +85,15 @@ fun PlanBuilderScreen(
     modifier: Modifier = Modifier,
     viewModel: PlanBuilderViewModel =
         hiltViewModel<PlanBuilderViewModel, PlanBuilderViewModel.Factory>(
-            creationCallback = { it.create(planId) },
+            creationCallback = { it.create(planId, readyPlanId) },
         ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     var asksToLeave by rememberSaveable { mutableStateOf(false) }
+    val close = {
+        viewModel.discardCopies()
+        onClose()
+    }
     Surface(modifier.fillMaxSize()) {
         val current = state ?: return@Surface
         LaunchedEffect(current.isDone) {
@@ -94,9 +105,17 @@ fun PlanBuilderScreen(
             BackHandler { viewModel.review(false) }
             PlanReview(current, viewModel)
         } else {
-            val leave = { if (current.isChanged) asksToLeave = true else onClose() }
-            BackHandler(enabled = current.isChanged, onBack = leave)
-            Builder(current, viewModel, leave, onNewRoutine, onAddExercises, onTargets)
+            val leave = { if (current.isChanged) asksToLeave = true else close() }
+            BackHandler(enabled = current.isChanged || readyPlanId != null, onBack = leave)
+            val scope = rememberCoroutineScope()
+            Builder(
+                state = current,
+                viewModel = viewModel,
+                onBack = leave,
+                onNewRoutine = onNewRoutine,
+                onAddExercises = { scope.launch { if (viewModel.saveCopy(it)) onAddExercises(it) } },
+                onTargets = { routine, id -> scope.launch { if (viewModel.saveCopy(routine)) onTargets(routine, id) } },
+            )
         }
         if (asksToLeave) {
             Question(
@@ -104,12 +123,19 @@ fun PlanBuilderScreen(
                 confirm = stringResource(R.string.routine_keep_editing),
                 onConfirm = {},
                 other = stringResource(R.string.routine_leave),
-                onOther = onClose,
+                onOther = close,
                 onDismiss = { asksToLeave = false },
             )
         }
     }
 }
+
+@Composable
+internal fun NotSaved(modifier: Modifier = Modifier) =
+    ZorliftCard(
+        color = ZorliftTheme.colors.food,
+        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
+    ) { Text(stringResource(R.string.plan_not_saved)) }
 
 /** The page below the back button, which scrolls as a whole. */
 @Composable
@@ -149,6 +175,7 @@ private fun Builder(
     onBack = onBack,
     action = { SmallStrongButton(stringResource(R.string.builder_review), onClick = { viewModel.review(true) }) },
 ) {
+    if (state.saveFailed) NotSaved()
     NameField(
         label = stringResource(R.string.builder_name),
         name = state.name,

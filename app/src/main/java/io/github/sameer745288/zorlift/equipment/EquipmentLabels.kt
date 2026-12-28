@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.equipment
 
+import android.icu.text.ListFormatter
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
@@ -8,6 +9,7 @@ import androidx.compose.ui.res.stringResource
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.domain.training.Equipment
 import io.github.sameer745288.zorlift.domain.training.FullGym
+import io.github.sameer745288.zorlift.history.currentLocale
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
@@ -63,3 +65,10 @@ internal fun equipmentText(owned: Set<Equipment>?): String =
             names.joinToString { if (it == names.first()) it else it.lowercase() }
         }
     }
+
+/** For example "barbell and bench", to use within a sentence. */
+@Composable
+internal fun Collection<Equipment>.names(): String {
+    val locale = currentLocale()
+    return ListFormatter.getInstance(locale).format(map { stringResource(it.label).lowercase(locale) })
+}

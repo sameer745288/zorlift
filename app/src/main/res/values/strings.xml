@@ -604,6 +604,11 @@
     <!-- For example "5 days, about 4 hours 30 a week" -->
     <string name="plans_size">%1$s, about %2$s a week</string>
     <string name="plans_see_week">See the week</string>
+    <string name="plans_ready">Or adapt a ready plan</string>
+    <!-- Number of days, then what sets the plan apart, such as "3 days, good for beginners". -->
+    <string name="plans_ready_text">%1$s, %2$s</string>
+    <!-- Number of days, then equipment that the user does not have, such as "4 days, needs barbell and bench". -->
+    <string name="plans_ready_needs">%1$s, needs %2$s</string>
     <string name="plans_new">Start a new one</string>
     <string name="plans_build">Build my own</string>
     <string name="plans_build_text">Pick days and exercises</string>
