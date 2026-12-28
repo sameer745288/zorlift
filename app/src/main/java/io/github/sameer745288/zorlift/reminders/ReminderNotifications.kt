@@ -18,10 +18,12 @@ import io.github.sameer745288.zorlift.domain.reminders.ReminderChoices
 import io.github.sameer745288.zorlift.domain.reminders.ReminderFacts
 import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
+import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
+import io.github.sameer745288.zorlift.domain.training.weekStart
 import io.github.sameer745288.zorlift.history.format
 import io.github.sameer745288.zorlift.short
 import io.github.sameer745288.zorlift.symbolText
@@ -72,10 +74,11 @@ class ReminderNotifications
                     ReminderKind.WORKOUT -> workout(checkNotNull(reminder.routine), now, facts.choices) ?: return
                     ReminderKind.BACKUP -> backup(facts.lastBackup, now.toLocalDate())
                     ReminderKind.WEIGH_IN -> weighIn()
+                    ReminderKind.LOOK_BACK -> lookBack(facts.workouts, now.toLocalDate())
                 }
             val builder =
                 builder(reminder.kind, message.title, message.text)
-                    .setContentIntent(open(arrival = null))
+                    .setContentIntent(open(Arrival.LOOK_BACK.takeIf { reminder.kind == ReminderKind.LOOK_BACK }))
                     .setAutoCancel(true)
                     // It must not lie there until tomorrow, when it is no longer true.
                     .setTimeoutAfter(Duration.between(now, now.toLocalDate().atTime(LocalTime.MAX)).toMillis())
@@ -103,6 +106,10 @@ class ReminderNotifications
 
                 ReminderKind.WEIGH_IN -> {
                     builder.button(R.string.reminder_add_weight, open(Arrival.ADD_WEIGHT))
+                }
+
+                ReminderKind.LOOK_BACK -> {
+                    builder.button(R.string.reminder_open_insights, open(Arrival.LOOK_BACK))
                 }
             }
             manager.notify(reminder.kind.name, ID, builder.build())
@@ -199,6 +206,23 @@ class ReminderNotifications
             return Message(title, text, publicTitle = title, publicText = text)
         }
 
+        private fun lookBack(
+            workouts: List<FinishedWorkout>,
+            today: LocalDate,
+        ): Message {
+            val resources = context.resources
+            val week = workouts.filter { it.date in today.weekStart()..today }
+            val sets = week.sumOf { it.sets }
+            val insights = context.getString(R.string.reminder_look_back_insights)
+            val allSets = resources.getQuantityString(R.plurals.sets, sets, sets)
+            return Message(
+                title = resources.getQuantityString(R.plurals.reminder_look_back, week.size, week.size),
+                text = context.getString(R.string.reminder_look_back_text, allSets, insights),
+                publicTitle = context.getString(R.string.reminder_look_back_public),
+                publicText = insights,
+            )
+        }
+
         /** Opens the app where the user left it, or where a button leads. */
         private fun open(arrival: Arrival?): PendingIntent {
             val intent =
@@ -233,7 +257,11 @@ private enum class Channel(
 }
 
 private val ReminderKind.channel: Channel
-    get() = if (this == ReminderKind.WORKOUT) Channel.TRAINING else Channel.BODY_AND_BACKUP
+    get() =
+        when (this) {
+            ReminderKind.WORKOUT, ReminderKind.LOOK_BACK -> Channel.TRAINING
+            ReminderKind.BACKUP, ReminderKind.WEIGH_IN -> Channel.BODY_AND_BACKUP
+        }
 
 /** As the phone shows the time, for example "6:30 pm" or "18:30". */
 internal fun LocalTime.text(context: Context): String {

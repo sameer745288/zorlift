@@ -137,6 +137,14 @@ private fun Choices(
         )
         HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
         WorkoutTimeRow(state.choices.workoutTime, onWorkoutTime)
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+        KindRow(
+            kind = ReminderKind.LOOK_BACK,
+            title = stringResource(R.string.reminders_look_back),
+            text = stringResource(R.string.reminders_look_back_text),
+            state = state,
+            onTurn = onTurn,
+        )
     }
     Group(stringResource(R.string.reminders_body)) {
         KindRow(

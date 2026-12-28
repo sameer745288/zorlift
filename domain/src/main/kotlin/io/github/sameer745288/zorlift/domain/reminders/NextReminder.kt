@@ -47,6 +47,7 @@ fun ReminderFacts.stillApplies(
             ReminderKind.WORKOUT -> workoutOn(today, today) != null
             ReminderKind.BACKUP -> needsBackup(today)
             ReminderKind.WEIGH_IN -> lastWeighIn != today
+            ReminderKind.LOOK_BACK -> hasWeekToLookBackOn(today)
         }
 
 /** Null when that is in the quiet hours. There is no reminder then. */
@@ -62,6 +63,7 @@ private const val DAYS_AHEAD = 366
 private val Awake = LocalTime.of(7, 0)..<LocalTime.of(22, 0)
 private val WeighInTime = LocalTime.of(8, 0)
 private val BackupTime = LocalTime.NOON
+private val LookBackTime = LocalTime.of(19, 0)
 
 private fun ReminderFacts.on(
     day: LocalDate,
@@ -101,6 +103,15 @@ private fun ReminderFacts.reminder(
                 null
             }
         }
+
+        ReminderKind.LOOK_BACK -> {
+            val isTrainingThen = day == today && isTraining
+            if (hasWeekToLookBackOn(day) && !isTrainingThen) {
+                Reminder(kind, day.atTime(LookBackTime), day.atTime(Awake.endExclusive))
+            } else {
+                null
+            }
+        }
     }
 
 /** The user asked for this one, so it does not count as another reminder of the day. */
@@ -132,6 +143,10 @@ private fun ReminderFacts.workoutOn(
         .firstOrNull { it.date == day && (it.status == PlannedStatus.TODAY || it.status == PlannedStatus.COMING) }
         ?.routine
 }
+
+/** A week without a workout is not mentioned. */
+private fun ReminderFacts.hasWeekToLookBackOn(day: LocalDate): Boolean =
+    day.dayOfWeek == DayOfWeek.SUNDAY && workouts.any { it.date in day.weekStart()..day }
 
 /** A month after the last backup. Without one it is a month after the first workout, when there is something to lose. */
 private fun ReminderFacts.needsBackup(day: LocalDate): Boolean {

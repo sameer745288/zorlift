@@ -161,6 +161,31 @@ class NextReminderTest {
         assertEquals(monday.plusMonths(1).at(12), shown.next(monday.at(13))?.from)
     }
 
+    @Test
+    fun `a week with a workout is looked back on, on Sunday evening`() {
+        val only = facts.only(ReminderKind.LOOK_BACK)
+        assertNull("Nothing about a week without a workout", only.next(monday.at(9)))
+
+        val done = FinishedWorkout("1", "Push A", monday, minutes = 50, sets = 12)
+        val week = only.copy(workouts = listOf(done))
+        val next = checkNotNull(week.next(monday.at(9)))
+        assertEquals(sunday.at(19) to sunday.at(22), next.from to next.until)
+        assertTrue(week.stillApplies(ReminderKind.LOOK_BACK, sunday))
+        assertFalse(only.stillApplies(ReminderKind.LOOK_BACK, sunday))
+        assertNull("The next week has none yet", week.next(sunday.at(22, 1)))
+        assertNull("Not during a workout", week.copy(isTraining = true).next(sunday.at(19, 5)))
+    }
+
+    @Test
+    fun `the look back gives way when two others came that day`() {
+        val done = FinishedWorkout("1", "Push A", monday, minutes = 50, sets = 12)
+        val shown = ReminderMemory(lastShown = mapOf(ReminderKind.WORKOUT to sunday, ReminderKind.WEIGH_IN to sunday))
+        val full = facts.copy(workouts = listOf(done), memory = shown, lastBackup = monday)
+        assertEquals(monday.plusWeeks(1), full.next(sunday.at(19))?.from?.toLocalDate())
+        val one = full.copy(memory = ReminderMemory(lastShown = mapOf(ReminderKind.WEIGH_IN to sunday)))
+        assertEquals(ReminderKind.LOOK_BACK, one.next(sunday.at(19))?.kind)
+    }
+
     private fun ReminderFacts.only(
         kind: ReminderKind,
         time: LocalTime = LocalTime.of(18, 30),

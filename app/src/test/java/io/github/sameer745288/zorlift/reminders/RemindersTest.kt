@@ -13,6 +13,7 @@ import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.reminders.ReminderChoices
 import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
+import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
@@ -67,6 +68,7 @@ class RemindersTest {
 
     private val repository = FakeReminderRepository(ReminderChoices(on = ReminderKind.entries.toSet()))
     private val workouts = FakeWorkoutRepository()
+    private val history = FakeHistoryRepository()
     private val body = FakeBodyRepository()
     private val backups = FakeBackupRepository()
     private val push = PlannedRoutine("push", "Push A")
@@ -107,7 +109,7 @@ class RemindersTest {
         Reminders(
             repository,
             plans,
-            FakeHistoryRepository(),
+            history,
             workouts,
             body,
             backups,
@@ -235,6 +237,25 @@ class RemindersTest {
                     .orEmpty()
                     .contains("20"),
             )
+        }
+
+    @Test
+    fun `the look back counts the week, and keeps the numbers off the lock screen`() =
+        runTest {
+            repository.choices.value = ReminderChoices(on = setOf(ReminderKind.LOOK_BACK))
+            history.workouts.value =
+                listOf(sunday.minusDays(1) to 16, monday to 12, monday.minusDays(1) to 20).map { (day, sets) ->
+                    FinishedWorkout("$day", "Push A", day, minutes = 50, sets = sets)
+                }
+            now = sunday.atTime(19, 20)
+            reminders.showDue()
+            val notification = shown.allNotifications.single()
+            assertEquals("2 workouts this week", notification.title)
+            assertEquals("28 sets in all. See what your numbers are saying.", notification.text)
+            assertEquals("A look back on your week", notification.publicVersion.title)
+            assertEquals(listOf("Open Insights"), notification.actions.map { it.title.toString() })
+            reminders.showDue()
+            assertEquals("Not twice", 1, shown.size())
         }
 
     private fun alarm(): LocalDateTime? =

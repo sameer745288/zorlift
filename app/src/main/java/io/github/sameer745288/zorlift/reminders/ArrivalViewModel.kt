@@ -9,6 +9,7 @@ import io.github.sameer745288.zorlift.domain.planning.PlannedStatus
 import io.github.sameer745288.zorlift.domain.planning.nextUp
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
 import io.github.sameer745288.zorlift.navigation.Body
+import io.github.sameer745288.zorlift.navigation.Insights
 import io.github.sameer745288.zorlift.navigation.LiveWorkout
 import io.github.sameer745288.zorlift.navigation.Recover
 import io.github.sameer745288.zorlift.navigation.Settings
@@ -24,7 +25,7 @@ import java.time.ZoneId
 import javax.inject.Inject
 
 /** Where a button of a reminder leads. */
-enum class Arrival { START_WORKOUT, ADD_WEIGHT, BACK_UP }
+enum class Arrival { START_WORKOUT, ADD_WEIGHT, BACK_UP, LOOK_BACK }
 
 @HiltViewModel
 class ArrivalViewModel
@@ -46,6 +47,7 @@ class ArrivalViewModel
                     Arrival.START_WORKOUT -> startToday()
                     Arrival.ADD_WEIGHT -> Body(startsAdding = true)
                     Arrival.BACK_UP -> Settings()
+                    Arrival.LOOK_BACK -> Insights
                 }?.let { ready.send(it) }
             }
         }

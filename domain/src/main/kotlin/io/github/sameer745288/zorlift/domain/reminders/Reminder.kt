@@ -6,7 +6,7 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 /** Stored by name. The most important one comes first, for a day with too many. */
-enum class ReminderKind { WORKOUT, BACKUP, WEIGH_IN }
+enum class ReminderKind { WORKOUT, BACKUP, WEIGH_IN, LOOK_BACK }
 
 /** What the user decided. Nothing comes before they said yes. */
 data class ReminderChoices(

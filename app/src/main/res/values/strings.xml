@@ -483,6 +483,16 @@
     <string name="reminder_weigh_in">Weigh-in day</string>
     <string name="reminder_weigh_in_text">Before breakfast is best. One day up or down means little.</string>
     <string name="reminder_add_weight">Add weight</string>
+    <plurals name="reminder_look_back">
+        <item quantity="one">%1$d workout this week</item>
+        <item quantity="other">%1$d workouts this week</item>
+    </plurals>
+    <!-- For example "61 sets in all. See what your numbers are saying." -->
+    <string name="reminder_look_back_text">%1$s in all. %2$s</string>
+    <string name="reminder_look_back_insights">See what your numbers are saying.</string>
+    <!-- For a lock screen that hides numbers -->
+    <string name="reminder_look_back_public">A look back on your week</string>
+    <string name="reminder_open_insights">Open Insights</string>
     <string name="reminder_backup">Time for a backup</string>
     <!-- For example "Your last one was on 20 December." -->
     <string name="reminder_backup_last">Your last one was on %1$s.</string>
@@ -501,6 +511,8 @@
     <string name="reminders_workout_time_question">When do you usually train?</string>
     <string name="reminders_change">Change</string>
     <string name="reminders_no_plan">Comes once you have a weekly plan</string>
+    <string name="reminders_look_back">Weekly look back</string>
+    <string name="reminders_look_back_text">Sunday evening</string>
     <string name="reminders_weigh_in">Weigh-in</string>
     <string name="reminders_weigh_in_text">Sunday morning</string>
     <string name="reminders_backup">Backup</string>
@@ -514,7 +526,7 @@
     <string name="reminders_open_settings">Open phone settings</string>
     <string name="profile_reminders">Two a day at most</string>
     <string name="ask_reminders_title">Want a nudge on training days?</string>
-    <string name="ask_reminders_text">Zorlift can remind you before a workout, on weigh-in day and when it is time for a backup.</string>
+    <string name="ask_reminders_text">Zorlift can remind you before a workout, on weigh-in day and when it is time for a backup. On Sunday it looks back on your week.</string>
     <string name="ask_reminders_two">Two a day at most</string>
     <string name="ask_reminders_quiet">Quiet from 10 pm to 7 am</string>
     <string name="ask_reminders_kind">No adverts and no guilt</string>
