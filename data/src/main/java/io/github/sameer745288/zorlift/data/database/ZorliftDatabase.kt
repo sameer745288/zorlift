@@ -6,7 +6,10 @@ import androidx.room3.ColumnTypeConverters
 import androidx.room3.Database
 import androidx.room3.Room
 import androidx.room3.RoomDatabase
+import androidx.room3.migration.AutoMigrationSpec
+import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.driver.AndroidSQLiteDriver
+import androidx.sqlite.execSQL
 
 @Database(
     version = ZorliftDatabase.VERSION,
@@ -29,6 +32,7 @@ import androidx.sqlite.driver.AndroidSQLiteDriver
         AutoMigration(from = 1, to = 2),
         AutoMigration(from = 2, to = 3),
         AutoMigration(from = 3, to = 4),
+        AutoMigration(from = 4, to = 5, spec = SuggestMoreWeight::class),
     ],
 )
 @ColumnTypeConverters(Converters::class)
@@ -46,7 +50,7 @@ abstract class ZorliftDatabase : RoomDatabase() {
     internal abstract fun everyRow(): EveryRowDao
 
     companion object {
-        const val VERSION = 4
+        const val VERSION = 5
         const val FILE_NAME = "zorlift.db"
 
         /** Without a migration this fails instead of erasing data. Never add a destructive fallback. */
@@ -63,4 +67,16 @@ abstract class ZorliftDatabase : RoomDatabase() {
                 .setDriver(AndroidSQLiteDriver())
                 .build()
     }
+}
+
+/** Until now nobody could choose a progression, so lifts with a weight start with the usual one. */
+internal class SuggestMoreWeight : AutoMigrationSpec {
+    override suspend fun onPostMigrate(connection: SQLiteConnection) =
+        connection.execSQL(
+            """
+            UPDATE routine_exercise SET progression = 'ADD_WEIGHT' WHERE exercise_id IN (
+                SELECT id FROM exercise WHERE log_type = 'WEIGHT_REPS' AND load_type = 'EXTERNAL'
+            )
+            """,
+        )
 }

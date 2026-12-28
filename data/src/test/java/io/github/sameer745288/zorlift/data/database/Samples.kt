@@ -50,6 +50,7 @@ internal val PushABench =
         startWeightGrams = 72_500,
         supersetGroup = null,
         progression = Progression.ADD_WEIGHT,
+        weightStepGrams = null,
         createdAt = Now,
         updatedAt = Now,
     )
@@ -90,6 +91,7 @@ internal val WorkoutBench =
         startWeightGrams = 72_500,
         supersetGroup = null,
         swappedFromId = null,
+        stepAnswer = null,
     )
 
 internal val FirstSet =

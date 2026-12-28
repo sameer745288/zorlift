@@ -20,8 +20,10 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.ByteArrayInputStream
@@ -159,6 +161,30 @@ class RestoreTest {
                 )
             tables + ("plan_change" to listOf(JsonObject(change)))
         }
+
+    @Test
+    fun `an older backup suggests more weight for lifts only`() {
+        fun row(vararg columns: Pair<String, String>) =
+            JsonObject(columns.associate { (k, v) -> k to JsonPrimitive(v) })
+        val old =
+            mapOf(
+                "exercise" to
+                    listOf(
+                        row("id" to "bench", "log_type" to "WEIGHT_REPS", "load_type" to "EXTERNAL"),
+                        row("id" to "carry", "log_type" to "TIME", "load_type" to "EXTERNAL"),
+                    ),
+                "routine_exercise" to
+                    listOf("bench", "carry").map { row("exercise_id" to it, "progression" to "MANUAL") },
+                "session_exercise" to listOf(row("exercise_id" to "bench")),
+            )
+        val new = old.upgradedFrom(4)
+        assertEquals(
+            listOf("ADD_WEIGHT", "MANUAL"),
+            new.getValue("routine_exercise").map { it.getValue("progression").jsonPrimitive.content },
+        )
+        assertTrue(new.getValue("routine_exercise").all { it["weight_step_g"] == JsonNull })
+        assertEquals(JsonNull, new.getValue("session_exercise").single()["step_answer"])
+    }
 
     @Test
     fun `every older version can be upgraded`() {

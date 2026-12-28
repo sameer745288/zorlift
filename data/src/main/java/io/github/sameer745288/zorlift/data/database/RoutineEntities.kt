@@ -51,6 +51,8 @@ data class RoutineExerciseEntity(
     /** Exercises with the same number are done as a superset. */
     @ColumnInfo("superset_group") val supersetGroup: Int?,
     val progression: Progression,
+    /** Null is the usual step of the unit that the user sees. */
+    @ColumnInfo("weight_step_g") val weightStepGrams: Int?,
     @ColumnInfo("created_at") val createdAt: Instant,
     @ColumnInfo("updated_at") val updatedAt: Instant,
 )

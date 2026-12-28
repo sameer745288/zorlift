@@ -139,6 +139,7 @@ class RoomWorkoutRepository(
                 startWeightGrams = null,
                 supersetGroup = null,
                 swappedFromId = null,
+                stepAnswer = null,
             ),
         )
     }
@@ -231,6 +232,7 @@ class RoomWorkoutRepository(
                 secondsTarget = secondsFor(logType, old.secondsTarget),
                 supersetGroup = old.supersetGroup,
                 swappedFromId = old.plannedExerciseId.takeIf { it != newExerciseId },
+                stepAnswer = null,
             )
 
         val order = all.toMutableList()
@@ -267,6 +269,7 @@ class RoomWorkoutRepository(
                 repsMax = repsFor(logType, target.repsMax, Targets().repsMax),
                 secondsTarget = secondsFor(logType, target.secondsTarget),
                 startWeightGrams = null,
+                weightStepGrams = null,
                 updatedAt = clock.instant(),
             )
         database.routines().save(listOf(swapped))
@@ -342,6 +345,7 @@ class RoomWorkoutRepository(
             startWeightGrams = startWeightGrams,
             supersetGroup = supersetGroup,
             swappedFromId = null,
+            stepAnswer = null,
         )
 }
 

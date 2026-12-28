@@ -10,6 +10,7 @@ import io.github.sameer745288.zorlift.data.database.RoutineSummaryRow
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LastDone
+import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.Progression
 import io.github.sameer745288.zorlift.domain.training.Routine
@@ -17,6 +18,7 @@ import io.github.sameer745288.zorlift.domain.training.RoutineExercise
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.domain.training.Targets
+import io.github.sameer745288.zorlift.domain.training.progressionsFor
 import io.github.sameer745288.zorlift.domain.training.usesWeight
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -101,7 +103,7 @@ private fun RoutineSummaryRow.toSummary(): RoutineSummary {
 }
 
 private fun RoutineExerciseWithName.toExercise(): RoutineExercise {
-    val usual = Targets()
+    val needsWeight = loadType == LoadType.EXTERNAL
     return RoutineExercise(
         id = target.id,
         exerciseId = target.exerciseId,
@@ -111,20 +113,21 @@ private fun RoutineExerciseWithName.toExercise(): RoutineExercise {
         usesWeight = usesWeight(logType, loadType),
         muscleGroup = muscleGroup,
         targets =
-            Targets(
-                sets = target.sets,
-                repsMin = target.repsMin ?: usual.repsMin,
-                repsMax = target.repsMax ?: usual.repsMax,
-                seconds = target.secondsTarget ?: usual.seconds,
-                restSeconds = target.restSeconds,
-                startWeightGrams = target.startWeightGrams,
-            ),
+            target.toTargets().let {
+                if (it.progression in
+                    progressionsFor(logType, needsWeight)
+                ) {
+                    it
+                } else {
+                    it.copy(progression = Progression.MANUAL)
+                }
+            },
         supersetGroup = target.supersetGroup,
         hasDemo = demoId != null,
+        needsWeight = needsWeight,
     )
 }
 
-/** Keeps what the editor does not show, such as the progression. */
 private fun RoutineExercise.toEntity(
     routineId: String,
     position: Int,
@@ -142,7 +145,22 @@ private fun RoutineExercise.toEntity(
     restSeconds = targets.restSeconds,
     startWeightGrams = targets.startWeightGrams,
     supersetGroup = supersetGroup,
-    progression = old?.progression ?: Progression.MANUAL,
+    progression = targets.progression,
+    weightStepGrams = targets.weightStepGrams,
     createdAt = old?.createdAt ?: now,
     updatedAt = now,
 )
+
+internal fun RoutineExerciseEntity.toTargets(): Targets {
+    val usual = Targets()
+    return Targets(
+        sets = sets,
+        repsMin = repsMin ?: usual.repsMin,
+        repsMax = repsMax ?: usual.repsMax,
+        seconds = secondsTarget ?: usual.seconds,
+        restSeconds = restSeconds,
+        startWeightGrams = startWeightGrams,
+        progression = progression,
+        weightStepGrams = weightStepGrams,
+    )
+}

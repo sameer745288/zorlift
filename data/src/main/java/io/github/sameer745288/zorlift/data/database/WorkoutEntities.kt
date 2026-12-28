@@ -6,6 +6,7 @@ import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
 import io.github.sameer745288.zorlift.domain.training.SetType
+import io.github.sameer745288.zorlift.domain.training.StepAnswer
 import java.time.Instant
 import java.time.LocalDate
 
@@ -76,6 +77,8 @@ data class SessionExerciseEntity(
     @ColumnInfo("superset_group") val supersetGroup: Int?,
     /** What the routine had here, also after a second swap. Null when that is what was done. */
     @ColumnInfo("swapped_from_id") val swappedFromId: String?,
+    /** What the user said when this workout showed that more is possible. */
+    @ColumnInfo("step_answer") val stepAnswer: StepAnswer?,
 )
 
 /** One logged set. The unique position means that two quick taps cannot log the same set twice. */

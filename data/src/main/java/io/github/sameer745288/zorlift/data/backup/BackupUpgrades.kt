@@ -33,7 +33,28 @@ internal val Upgrades: Map<Int, (BackupTables) -> BackupTables> =
                     .withColumns("exercise_muscle", "position" to JsonPrimitive(0))
             },
         3 to { tables -> tables + listOf("plan", "plan_day", "plan_change").associateWith { emptyList() } },
+        4 to
+            { tables ->
+                tables
+                    .withColumns("routine_exercise", "weight_step_g" to JsonNull)
+                    .withColumns("session_exercise", "step_answer" to JsonNull)
+                    .suggestingMoreWeight()
+            },
     )
+
+/** The same as in the database migration. */
+private fun BackupTables.suggestingMoreWeight(): BackupTables {
+    val lifts =
+        getValue("exercise")
+            .filter { it["log_type"] == JsonPrimitive("WEIGHT_REPS") && it["load_type"] == JsonPrimitive("EXTERNAL") }
+            .map { it["id"] }
+            .toSet()
+    val exercises =
+        getValue("routine_exercise").map {
+            if (it["exercise_id"] in lifts) JsonObject(it + ("progression" to JsonPrimitive("ADD_WEIGHT"))) else it
+        }
+    return this + ("routine_exercise" to exercises)
+}
 
 private fun BackupTables.withColumns(
     table: String,

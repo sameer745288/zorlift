@@ -99,6 +99,7 @@ class RoomRoutineRepositoryTest {
                 pull.exercises.first().copy(
                     logType = LogType.TIME,
                     usesWeight = false,
+                    needsWeight = false,
                     targets = Targets(seconds = 60),
                 )
             repository.save(pull.copy(exercises = listOf(plank)))
@@ -108,7 +109,7 @@ class RoomRoutineRepositoryTest {
         }
 
     @Test
-    fun `editing changes neither past workouts nor hidden targets`() =
+    fun `editing one target changes neither past workouts nor the other targets`() =
         runTest {
             db.logFirstSet()
             val routine = checkNotNull(repository.byId(PushA.id))

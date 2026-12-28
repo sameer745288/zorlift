@@ -7,6 +7,7 @@ import androidx.sqlite.execSQL
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import io.github.sameer745288.zorlift.domain.training.Progression
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Rule
@@ -152,6 +153,64 @@ class MigrationTest {
                 assertEquals(Workout, db.workouts().session(Workout.id))
                 db.insertPlan()
                 assertEquals(listOf(MondayPush), db.everyRow().planDays())
+            } finally {
+                db.close()
+            }
+        }
+
+    @Test
+    fun `4 to 5 keeps the targets and suggests more weight for lifts`() =
+        runTest {
+            val now = Now.toEpochMilli()
+            helper.createDatabase(4).apply {
+                listOf("bench-press" to "EXTERNAL", "pull-up" to "BODYWEIGHT_PLUS").forEach { (id, load) ->
+                    execSQL(
+                        """
+                        INSERT INTO exercise (id, name, equipment_group, muscle_group, log_type, load_type, per_hand,
+                            steps, position, is_built_in, created_at, updated_at)
+                        VALUES ('$id', '$id', 'BARBELL', 'CHEST', 'WEIGHT_REPS', '$load', 0, '', 0, 1, $now, $now)
+                        """,
+                    )
+                }
+                execSQL(
+                    """
+                    INSERT INTO routine (id, name, position, created_at, updated_at)
+                    VALUES ('push-a', 'Push A', 0, $now, $now)
+                    """,
+                )
+                listOf("bench-press", "pull-up").forEachIndexed { position, id ->
+                    execSQL(
+                        """
+                        INSERT INTO routine_exercise (id, routine_id, exercise_id, position, sets, reps_min, reps_max,
+                            rest_seconds, start_weight_g, progression, created_at, updated_at)
+                        VALUES ('$id', 'push-a', '$id', $position, 4, 6, 8, 150, 72500, 'MANUAL', $now, $now)
+                        """,
+                    )
+                }
+                execSQL(
+                    """
+                    INSERT INTO workout_session (id, routine_id, routine_name, started_at, local_date, updated_at)
+                    VALUES ('workout', 'push-a', 'Push A', $now, '2026-12-26', $now)
+                    """,
+                )
+                execSQL(
+                    """
+                    INSERT INTO session_exercise (id, session_id, exercise_id, position, sets, reps_min, reps_max,
+                        rest_seconds, start_weight_g)
+                    VALUES ('workout-bench', 'workout', 'bench-press', 0, 4, 6, 8, 150, 72500)
+                    """,
+                )
+                close()
+            }
+
+            helper.runMigrationsAndValidate(version = 5, migrations = emptyList()).close()
+
+            val db = ZorliftDatabase.open(context)
+            try {
+                val (bench, pullUp) = db.routines().exercises(PushA.id)
+                assertEquals(PushABench.copy(id = BenchPress.id), bench)
+                assertEquals(Progression.MANUAL, pullUp.progression)
+                assertEquals(listOf(WorkoutBench), db.workouts().exercises(Workout.id).map { it.target })
             } finally {
                 db.close()
             }
