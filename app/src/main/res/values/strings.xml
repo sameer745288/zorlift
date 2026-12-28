@@ -140,6 +140,7 @@
     </plurals>
     <string name="library_nothing">Nothing for %1$s with this equipment yet</string>
     <string name="library_show_all_muscles">Show all muscles</string>
+    <string name="library_create">Create</string>
     <string name="library_failed">The exercises can’t be shown. Your phone may be full. Free some space, then try again.</string>
     <string name="try_again">Try again</string>
 
@@ -166,6 +167,25 @@
     <string name="muscle_shoulders">Shoulders</string>
     <string name="muscle_arms">Arms</string>
     <string name="muscle_core">Core</string>
+
+    <string name="new_exercise_title">New exercise</string>
+    <string name="new_exercise_text">For anything the library doesn’t have.</string>
+    <string name="new_exercise_name">Name</string>
+    <string name="new_exercise_name_taken">There is an exercise with this name already. You can still save this one.</string>
+    <string name="new_exercise_muscle">Main muscle</string>
+    <string name="new_exercise_equipment">Equipment</string>
+    <string name="new_exercise_log">What do you log?</string>
+    <string name="log_type_weight_reps">Weight and reps</string>
+    <string name="log_type_weight_reps_hint">Counts towards your records and weekly volume.</string>
+    <string name="log_type_reps">Reps only</string>
+    <string name="log_type_reps_hint">Good for push-ups, dips and other bodyweight work.</string>
+    <string name="log_type_time">Time</string>
+    <string name="log_type_time_hint">Good for planks, carries and holds.</string>
+    <string name="new_exercise_needs_muscle">Choose a muscle first</string>
+    <string name="new_exercise_needs_equipment">Choose the equipment first</string>
+    <string name="new_exercise_needs_log">Choose what you log first</string>
+    <string name="new_exercise_save">Save exercise</string>
+    <string name="new_exercise_not_saved">This exercise isn’t saved. Your phone may be full. Free some space, then try again.</string>
 
     <string name="demo_works">Works %1$s</string>
     <string name="demo_watch">Watch</string>

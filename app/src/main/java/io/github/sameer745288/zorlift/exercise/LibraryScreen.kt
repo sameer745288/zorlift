@@ -72,16 +72,24 @@ import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 fun LibraryScreen(
     onBack: () -> Unit,
     onExercise: (String) -> Unit,
+    onCreate: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LibraryViewModel = hiltViewModel(),
 ) = Surface(modifier.fillMaxSize()) {
     ExerciseList(viewModel, onExercise = onExercise) {
         BackButton(onBack, Modifier.padding(horizontal = Spacing.screenEdge))
-        Text(
-            text = stringResource(R.string.library_title),
-            style = ZorliftType.title,
-            modifier = Modifier.padding(horizontal = Spacing.screenEdge).semantics { heading() },
-        )
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenEdge),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            itemVerticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.library_title),
+                style = ZorliftType.title,
+                modifier = Modifier.semantics { heading() },
+            )
+            ZorliftChip(stringResource(R.string.library_create), selected = false, onClick = onCreate)
+        }
     }
 }
 

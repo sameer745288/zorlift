@@ -246,6 +246,34 @@ class MainActivityTest {
     }
 
     @Test
+    fun `makes an exercise and trains with it`() {
+        tap("Workout")
+        tap("Exercises")
+        tap("Create")
+        waitFor("Give it a name first")
+        compose.onNode(hasSetTextAction()).performTextInput("Landmine press")
+        waitFor("Choose a muscle first")
+        scrollAndTap("Shoulders")
+        scrollAndTap("Barbell")
+        waitFor("Choose what you log first")
+        scrollAndTap("Weight and reps")
+        waitFor("Counts towards your records and weekly volume.")
+        tap("Save exercise")
+        scrollTo("Landmine press")
+        tap("Landmine press")
+        waitFor("Works shoulders")
+        tap("Back")
+        tap("Workout")
+        scrollAndTap("Start an empty workout")
+        scrollTo("Landmine press")
+        tap("Landmine press")
+        waitFor("Log set 1")
+        waitFor("Swap")
+        compose.onNodeWithText("Demo").assertDoesNotExist()
+        tap("Back")
+    }
+
+    @Test
     fun `greets by name once there is one`() {
         waitFor("Welcome")
         scrollAndTap("Add your name")
