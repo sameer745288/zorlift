@@ -308,7 +308,7 @@ private fun ExerciseRow(
     exercise.demoId?.let { Thumbnail(it, loadFigure) }
     Column(Modifier.weight(1f)) {
         Text(exercise.name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
-        Text(exercise.muscleNames().replaceFirstChar(Char::uppercase), color = ZorliftTheme.colors.mut)
+        Text(exercise.muscleNames(), color = ZorliftTheme.colors.mut)
     }
     if (isChosen == null) {
         Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)
@@ -337,7 +337,16 @@ internal fun ChoiceRing(
     }
 }
 
-fun Exercise.muscleNames() = muscles.joinToString()
+/** Starts with a capital letter. An exercise the user made knows only the group. */
+@Composable
+fun Exercise.muscleNames(): String =
+    if (muscles.isEmpty()) {
+        stringResource(
+            muscleGroup.label,
+        )
+    } else {
+        muscles.joinToString().replaceFirstChar(Char::uppercase)
+    }
 
 @Composable
 private fun Thumbnail(

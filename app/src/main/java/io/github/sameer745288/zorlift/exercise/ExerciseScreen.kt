@@ -175,7 +175,7 @@ private fun ExerciseContent(state: ExerciseState) {
     ) {
         Box(Modifier.size(14.dp).background(colors.workingMuscle, CircleShape))
         Text(
-            text = stringResource(R.string.demo_works, exercise.muscleNames()),
+            text = stringResource(R.string.demo_works, exercise.muscleNames().replaceFirstChar(Char::lowercase)),
             style = ZorliftType.sub,
             fontWeight = FontWeight.SemiBold,
         )

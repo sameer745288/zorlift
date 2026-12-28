@@ -41,6 +41,19 @@ class SwapOptionsTest {
         assertEquals(listOf("push-up", "dips", "machine"), options.map { it.exercise.id })
     }
 
+    @Test
+    fun `an exercise of the user swaps with the same muscle`() {
+        val own = exercise("floor-press").copy(isOwn = true)
+        val squat = exercise("squat").copy(muscleGroup = MuscleGroup.LEGS)
+        val all = library + squat + own
+
+        val away = workout(live("floor-press")).swapOptions(live("floor-press"), all)
+        assertEquals(library.map { SwapOption(it, reason = null) }, away)
+        val back = workout(live("machine")).swapOptions(live("machine"), all)
+        assertEquals(listOf("bench", "push-up", "dips", "floor-press"), back.map { it.exercise.id })
+        assertEquals(listOf("Why bench", "Why push-up", "Why dips", null), back.map { it.reason })
+    }
+
     private fun options(
         exercise: LiveExercise,
         other: LiveExercise,

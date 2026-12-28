@@ -2,7 +2,8 @@ package io.github.sameer745288.zorlift.domain.training
 
 data class SwapOption(
     val exercise: Exercise,
-    val reason: String,
+    /** Written by hand for this pair. Null when one of the two is an exercise the user made. */
+    val reason: String?,
 )
 
 /**
@@ -16,10 +17,13 @@ fun LiveWorkout.swapOptions(
 ): List<SwapOption> {
     val taken = exercises.filter { it.plannedExerciseId != exercise.plannedExerciseId }.map { it.exerciseId }
     val byId = library.associateBy { it.id }
-    return byId[exercise.exerciseId]
-        ?.swaps
-        .orEmpty()
-        .filterNot { it.exerciseId in taken }
-        .mapNotNull { swap -> byId[swap.exerciseId]?.let { SwapOption(it, swap.reason) } }
+    val current = byId[exercise.exerciseId] ?: return emptyList()
+    val written = current.swaps.mapNotNull { swap -> byId[swap.exerciseId]?.let { SwapOption(it, swap.reason) } }
+    val sameMuscle =
+        library
+            .filter { (it.isOwn || current.isOwn) && it.muscleGroup == current.muscleGroup && it != current }
+            .map { SwapOption(it, reason = null) }
+    return (written + sameMuscle)
+        .filterNot { it.exercise.id in taken }
         .sortedBy { !it.exercise.isPossibleWith(owned) }
 }

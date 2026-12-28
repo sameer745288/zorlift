@@ -47,6 +47,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.exercise.icon
 import io.github.sameer745288.zorlift.exercise.label
+import io.github.sameer745288.zorlift.exercise.muscleNames
 import io.github.sameer745288.zorlift.routine.EditorPage
 import io.github.sameer745288.zorlift.weightText
 
@@ -152,7 +153,7 @@ private fun ChoiceCard(
             }
             Column(Modifier.weight(1f)) {
                 Text(exercise.name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
-                Text(choice.option.reason)
+                Text(choice.option.reason ?: exercise.muscleNames())
                 choice.lastWeightGrams?.let { grams ->
                     val text = if (exercise.perHand) R.string.swap_last_time_per_hand else R.string.swap_last_time
                     Text(stringResource(text, weightText(grams)), fontWeight = FontWeight.SemiBold)
