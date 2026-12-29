@@ -39,6 +39,7 @@ fun SmallStepper(
     /** Quiet words below the name. */
     text: String? = null,
     canDecrease: Boolean = true,
+    canIncrease: Boolean = true,
     /** Of the two buttons. */
     fill: Color = ZorliftTheme.colors.line,
 ) {
@@ -55,7 +56,7 @@ fun SmallStepper(
                         liveRegion = LiveRegionMode.Polite
                     },
             )
-            RoundStep("+", increaseLabel, onIncrease, fill = fill)
+            RoundStep("+", increaseLabel, onIncrease, fill = fill, enabled = canIncrease)
         }
     }
     val words: @Composable (Modifier) -> Unit = {
@@ -71,7 +72,7 @@ fun SmallStepper(
         }
     } else {
         Row(
-            modifier = modifier.fillMaxWidth().heightIn(min = 66.dp),
+            modifier = modifier.fillMaxWidth().heightIn(min = 66.dp).padding(vertical = Spacing.xs),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             words(Modifier.weight(1f))
