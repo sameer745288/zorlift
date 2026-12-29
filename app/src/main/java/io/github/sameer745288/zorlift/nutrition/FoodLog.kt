@@ -15,9 +15,10 @@ import javax.inject.Inject
 
 /** What was just added. */
 data class Added(
-    val id: String,
+    val ids: List<String>,
     val meal: Meal,
-    val name: String,
+    /** Null when it is the whole meal of yesterday. */
+    val name: String?,
 )
 
 /** Adds food to today. The screen that adds is gone by the time that the user can take it back. */
@@ -52,16 +53,43 @@ class FoodLog
                     grams = grams,
                     nutrition = variant.nutrition.of(grams),
                 )
-            return diary.save(listOf(entry)).also { if (it) mutableAdded.value = Added(entry.id, meal, food.name) }
+            return save(listOf(entry), meal, food.name)
+        }
+
+        /** Eats the same again. Returns false when nothing was saved. */
+        suspend fun copyToToday(
+            entries: List<FoodEntry>,
+            meal: Meal,
+        ): Boolean {
+            val today = clock.localTime().toLocalDate()
+            val copies =
+                entries.mapIndexed { index, entry ->
+                    entry.copy(
+                        id = UUID.randomUUID().toString(),
+                        date = today,
+                        // Keeps them in order.
+                        eatenAt = clock.instant().plusMillis(index.toLong()),
+                    )
+                }
+            return save(copies, meal, name = null)
         }
 
         /** Returns false when it is still there. */
         suspend fun undo(): Boolean {
-            val id = mutableAdded.value?.id ?: return true
-            return diary.delete(listOf(id)).also { if (it) mutableAdded.value = null }
+            val ids = mutableAdded.value?.ids ?: return true
+            return diary.delete(ids).also { if (it) mutableAdded.value = null }
         }
 
         fun forget() {
             mutableAdded.value = null
         }
+
+        private suspend fun save(
+            entries: List<FoodEntry>,
+            meal: Meal,
+            name: String?,
+        ): Boolean =
+            diary.save(entries).also {
+                if (it) mutableAdded.value = Added(entries.map { entry -> entry.id }, meal, name)
+            }
     }

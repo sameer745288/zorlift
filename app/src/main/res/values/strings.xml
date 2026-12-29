@@ -1154,6 +1154,7 @@
     </plurals>
     <!-- For example "Rice added to dinner" -->
     <string name="nutrition_added">%1$s added to %2$s</string>
+    <string name="nutrition_copied">Yesterday’s %1$s added</string>
     <string name="nutrition_nothing">Nothing logged today</string>
     <string name="nutrition_nothing_text">Add what you eat and see your calories, protein, carbs and fat for the day.</string>
 
@@ -1162,6 +1163,8 @@
     <string name="add_food_other_meal">Choose another meal</string>
     <string name="add_food_search">Search foods</string>
     <string name="add_food_search_example">Dal, roti, paneer</string>
+    <string name="add_food_yesterday">Yesterday’s %1$s</string>
+    <string name="add_food_copy">Copy</string>
     <string name="add_food_often">Often eaten</string>
     <string name="add_food_all">All foods</string>
     <!-- For example "1 medium, 108 kcal" -->

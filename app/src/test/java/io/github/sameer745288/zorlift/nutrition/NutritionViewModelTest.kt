@@ -120,10 +120,38 @@ class NutritionViewModelTest {
         }
 
     @Test
+    fun `the clock guesses the meal, and yesterday's can be copied`() =
+        runTest(dispatcher) {
+            val viewModel = openAdd()
+            assertEquals(Meal.DINNER, viewModel.state.value.meal)
+            assertEquals(
+                listOf("1", "2"),
+                viewModel.ready.yesterday
+                    ?.entries
+                    ?.map { it.id },
+            )
+            viewModel.choose(Meal.SNACK)
+            runCurrent()
+            assertNull(viewModel.ready.yesterday)
+            viewModel.choose(Meal.DINNER)
+            runCurrent()
+
+            repeat(2) { viewModel.copyYesterday() }
+            runCurrent()
+            assertTrue(viewModel.state.value.isDone)
+            val dinner = diary.entries.value.filter { it.date == now.toLocalDate() && it.meal == Meal.DINNER }
+            assertEquals(
+                listOf("Roti" to 80, "Rice" to 150),
+                dinner.sortedBy { it.eatenAt }.map { it.name to it.grams },
+            )
+            log.undo()
+            assertEquals(3, diary.entries.value.size)
+        }
+
+    @Test
     fun `what is eaten most comes first, and a search looks through everything`() =
         runTest(dispatcher) {
             val viewModel = openAdd()
-            assertEquals("From the clock", Meal.DINNER, viewModel.state.value.meal)
             assertEquals(listOf("Rice" to 200, "Roti" to 80), viewModel.ready.usual.map { it.food.name to it.grams })
             viewModel.search("chaval")
             runCurrent()
@@ -140,7 +168,7 @@ class NutritionViewModelTest {
         }
 
     private fun TestScope.openAdd() =
-        AddFoodViewModel(foods, diary, clock, SavedStateHandle()).also {
+        AddFoodViewModel(foods, diary, log, clock, SavedStateHandle()).also {
             backgroundScope.launch { it.state.collect {} }
             runCurrent()
         }

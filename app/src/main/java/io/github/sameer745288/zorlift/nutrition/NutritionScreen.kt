@@ -69,7 +69,7 @@ fun NutritionScreen(
             }
             current.added?.let {
                 UndoBar(
-                    text = stringResource(R.string.nutrition_added, it.name, stringResource(it.meal.label).lowercase()),
+                    text = addedText(it),
                     undo = stringResource(R.string.undo),
                     onUndo = viewModel::undo,
                     onGone = viewModel::forgetAdded,
@@ -78,6 +78,13 @@ fun NutritionScreen(
             }
         }
     }
+}
+
+@Composable
+private fun addedText(added: Added): String {
+    val meal = stringResource(added.meal.label).lowercase()
+    val name = added.name ?: return stringResource(R.string.nutrition_copied, meal)
+    return stringResource(R.string.nutrition_added, name, meal)
 }
 
 @Composable

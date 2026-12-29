@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -75,10 +76,12 @@ import io.github.sameer745288.zorlift.domain.food.Meal
 fun AddFoodScreen(
     onBack: () -> Unit,
     onFood: (id: String, meal: Meal) -> Unit,
+    onDone: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AddFoodViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    LaunchedEffect(state.isDone) { if (state.isDone) onDone() }
     val field = rememberTextFieldState(state.query)
     val focus = remember { FocusRequester() }
     LaunchedEffect(field) { snapshotFlow { field.text.toString() }.collect(viewModel::search) }
@@ -127,6 +130,9 @@ private fun LazyListScope.content(
         }
 
         is AddFoodContent.Ready -> {
+            content.yesterday?.let {
+                item(key = "yesterday") { Yesterday(it, state, viewModel::copyYesterday) }
+            }
             val isSearching = state.query.isNotBlank()
             if (content.usual.isNotEmpty()) {
                 foods(R.string.add_food_often, "often", content.usual, onFood)
@@ -288,6 +294,50 @@ private fun SearchField(
                 .background(ZorliftTheme.colors.card, CircleShape)
                 .semantics { contentDescription = label },
     )
+}
+
+@Composable
+private fun Yesterday(
+    yesterday: YesterdaysMeal,
+    state: AddFoodState,
+    onCopy: () -> Unit,
+) = ZorliftCard(color = ZorliftTheme.colors.food, modifier = Modifier.fillMaxWidth()) {
+    val words: @Composable (Modifier) -> Unit = {
+        Column(it) {
+            Text(
+                text = stringResource(R.string.add_food_yesterday, stringResource(state.meal.label).lowercase()),
+                fontWeight = FontWeight.SemiBold,
+            )
+            Text(
+                stringResource(
+                    R.string.add_food_amount,
+                    yesterday.entries
+                        .map { entry -> entry.name }
+                        .distinct()
+                        .joinToString(),
+                    kcalText(yesterday.total.nutrition.kcalTenths),
+                ),
+            )
+        }
+    }
+    if (LocalDensity.current.fontScale > 1.3f) {
+        words(Modifier.padding(bottom = Spacing.m))
+        CardButton(stringResource(R.string.add_food_copy), onCopy)
+    } else {
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            words(Modifier.weight(1f))
+            CardButton(stringResource(R.string.add_food_copy), onCopy)
+        }
+    }
+    if (state.copyFailed) {
+        Text(
+            text = stringResource(R.string.past_not_saved),
+            modifier = Modifier.padding(top = Spacing.m).semantics { liveRegion = LiveRegionMode.Assertive },
+        )
+    }
 }
 
 @Composable

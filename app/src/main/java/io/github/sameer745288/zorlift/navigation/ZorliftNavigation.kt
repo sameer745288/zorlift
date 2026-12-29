@@ -411,6 +411,7 @@ private fun Screens(
                     AddFoodScreen(
                         onBack = { backStack.remove(key) },
                         onFood = { id, meal -> backStack.open(FoodAmount(id, meal), from = key) },
+                        onDone = { backStack.switchTo(Tab.NUTRITION) },
                     )
                 }
                 entry<FoodAmount> { key ->

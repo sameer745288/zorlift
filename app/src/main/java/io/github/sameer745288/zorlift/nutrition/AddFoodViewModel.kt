@@ -9,9 +9,11 @@ import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
 import io.github.sameer745288.zorlift.domain.food.FoodForm
 import io.github.sameer745288.zorlift.domain.food.FoodRepository
+import io.github.sameer745288.zorlift.domain.food.FoodTotal
 import io.github.sameer745288.zorlift.domain.food.FoodVariant
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.search
+import io.github.sameer745288.zorlift.domain.food.total
 import io.github.sameer745288.zorlift.domain.food.usualFoods
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,13 +27,18 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import java.time.Clock
+import java.time.LocalDate
 import javax.inject.Inject
 
 data class AddFoodState(
     val meal: Meal,
     val query: String,
     val content: AddFoodContent,
+    val copyFailed: Boolean,
+    /** Yesterday's meal was added. */
+    val isDone: Boolean,
 )
 
 sealed interface AddFoodContent {
@@ -40,12 +47,19 @@ sealed interface AddFoodContent {
     data object Failed : AddFoodContent
 
     data class Ready(
+        /** Null when there is nothing to copy. */
+        val yesterday: YesterdaysMeal?,
         /** What the user eats most. Empty while searching. */
         val usual: List<FoodChoice>,
         /** What fits the search, or everything. */
         val foods: List<FoodChoice>,
     ) : AddFoodContent
 }
+
+data class YesterdaysMeal(
+    val entries: List<FoodEntry>,
+    val total: FoodTotal,
+)
 
 /** A food with an amount to show, which is the one of the last time if there was one. */
 data class FoodChoice(
@@ -60,6 +74,7 @@ class AddFoodViewModel
     constructor(
         foods: FoodRepository,
         diary: FoodDiaryRepository,
+        private val log: FoodLog,
         private val clock: Clock,
         private val saved: SavedStateHandle,
     ) : ViewModel() {
@@ -67,6 +82,9 @@ class AddFoodViewModel
         private val meal = saved.getStateFlow(MEAL, Meal.at(clock.localTime().toLocalTime()))
         private val query = saved.getStateFlow(QUERY, "")
         private val attempt = MutableStateFlow(0)
+        private val copyFailed = MutableStateFlow(false)
+        private val isDone = MutableStateFlow(false)
+        private var isSaving = false
 
         init {
             saved[MEAL] = meal.value
@@ -75,7 +93,7 @@ class AddFoodViewModel
         private val eaten =
             flow {
                 val today = clock.localTime().toLocalDate()
-                emitAll(diary.since(today.minusDays(USUAL_DAYS)))
+                emitAll(diary.since(today.minusDays(USUAL_DAYS)).map { today to it })
             }
 
         @OptIn(ExperimentalCoroutinesApi::class)
@@ -83,15 +101,22 @@ class AddFoodViewModel
             attempt.flatMapLatest { foods.all.map { Result.success(it) }.catch { emit(Result.failure(it)) } }
 
         private val content =
-            combine(library, eaten, query) { library, entries, query ->
+            combine(library, eaten, meal, query) { library, (today, entries), meal, query ->
                 library.fold(
-                    onSuccess = { content(it, entries, query) },
+                    onSuccess = { content(it, entries, today.minusDays(1), meal, query) },
                     onFailure = { AddFoodContent.Failed },
                 )
             }
 
         val state: StateFlow<AddFoodState> =
-            combine(meal, query, content, ::AddFoodState).stateIn(
+            combine(
+                content,
+                combine(meal, query, ::Pair),
+                copyFailed,
+                isDone,
+            ) { content, (meal, query), copyFailed, isDone ->
+                AddFoodState(meal, query, content, copyFailed, isDone)
+            }.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
                 initialValue =
@@ -99,6 +124,8 @@ class AddFoodViewModel
                         meal = meal.value,
                         query = query.value,
                         content = AddFoodContent.Loading,
+                        copyFailed = false,
+                        isDone = false,
                     ),
             )
 
@@ -112,16 +139,39 @@ class AddFoodViewModel
 
         fun tryAgain() = attempt.update { it + 1 }
 
+        fun copyYesterday() {
+            val now = state.value
+            val yesterday = (now.content as? AddFoodContent.Ready)?.yesterday ?: return
+            if (isSaving || isDone.value) return
+            isSaving = true
+            viewModelScope.launch {
+                val isSaved = log.copyToToday(yesterday.entries, now.meal)
+                isSaving = false
+                copyFailed.value = !isSaved
+                isDone.value = isSaved
+            }
+        }
+
         private fun content(
             library: List<Food>,
             entries: List<FoodEntry>,
+            yesterday: LocalDate,
+            meal: Meal,
             query: String,
         ): AddFoodContent.Ready {
             val usual = entries.usualFoods()
             val grams = usual.associate { it.variantId to it.grams }
             val found = library.search(query).map { it.choice(grams) }
             val isSearching = query.isNotBlank()
+            val copied = entries.filter { it.date == yesterday && it.meal == meal }
             return AddFoodContent.Ready(
+                yesterday =
+                    copied.takeIf { it.isNotEmpty() && !isSearching }?.let {
+                        YesterdaysMeal(
+                            it,
+                            it.total(),
+                        )
+                    },
                 usual =
                     if (isSearching) {
                         emptyList()
