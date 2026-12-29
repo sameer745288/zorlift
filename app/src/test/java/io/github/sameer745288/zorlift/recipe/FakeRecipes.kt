@@ -61,6 +61,16 @@ class FakeRecipeRepository(
         if (canSave) all.value = all.value.map { if (it.id == id) it.copy(isSaved = isSaved) else it }
         return canSave
     }
+
+    override suspend fun save(recipe: Recipe): Boolean {
+        if (canSave) all.value = listOf(recipe) + all.value.filter { it.id != recipe.id }
+        return canSave
+    }
+
+    override suspend fun remove(id: String): Boolean {
+        if (canSave) all.value = all.value.filter { it.id != id }
+        return canSave
+    }
 }
 
 class FakeCookingRepository : CookingRepository {

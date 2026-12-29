@@ -3,6 +3,7 @@ package io.github.sameer745288.zorlift.data.food
 import android.content.Context
 import android.database.SQLException
 import androidx.room3.withReadTransaction
+import androidx.room3.withWriteTransaction
 import io.github.sameer745288.zorlift.data.catalogue.RecipeImporter
 import io.github.sameer745288.zorlift.data.database.RecipeEntity
 import io.github.sameer745288.zorlift.data.database.RecipeIngredientEntity
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import java.time.Clock
+import java.time.Instant
 
 /** Updates the built-in recipes before the first read. */
 class RoomRecipeRepository internal constructor(
@@ -59,6 +61,30 @@ class RoomRecipeRepository internal constructor(
     ): Boolean =
         try {
             dao.changeSaved(id, isSaved, clock.instant()) > 0
+        } catch (_: SQLException) {
+            false
+        }
+
+    override suspend fun save(recipe: Recipe): Boolean =
+        try {
+            database.withWriteTransaction {
+                val before = dao.byId(recipe.id)
+                if (before?.isBuiltIn == true) return@withWriteTransaction false
+                val now = clock.instant()
+                dao.save(recipe.toEntity(createdAt = before?.createdAt ?: now, updatedAt = now))
+                dao.deleteIngredients(recipe.id)
+                dao.insertIngredients(recipe.ingredientEntities())
+                dao.deleteSteps(recipe.id)
+                dao.insertSteps(recipe.stepEntities())
+                true
+            }
+        } catch (_: SQLException) {
+            false
+        }
+
+    override suspend fun remove(id: String): Boolean =
+        try {
+            dao.archive(id, clock.instant()) > 0
         } catch (_: SQLException) {
             false
         }
@@ -113,3 +139,34 @@ private fun RecipeEntity.toRecipe(
     isOwn = !isBuiltIn,
     copiedFromId = copiedFromId,
 )
+
+private fun Recipe.toEntity(
+    createdAt: Instant,
+    updatedAt: Instant,
+) = RecipeEntity(
+    id = id,
+    name = name,
+    diet = diet,
+    servings = servings,
+    minutes = minutes,
+    goodFor = goodFor,
+    toTaste = toTaste,
+    cookedGrams = cookedGrams,
+    position = 0,
+    isSaved = isSaved,
+    isBuiltIn = false,
+    copiedFromId = copiedFromId,
+    archivedAt = null,
+    createdAt = createdAt,
+    updatedAt = updatedAt,
+)
+
+private fun Recipe.ingredientEntities() =
+    ingredients.mapIndexed { position, it ->
+        RecipeIngredientEntity(it.id, id, position, it.variant.id, it.grams, it.soaksOvernight)
+    }
+
+private fun Recipe.stepEntities() =
+    steps.mapIndexed { position, it ->
+        RecipeStepEntity(id, position, it.text, it.minutes, uses = it.uses.joinToString("\n"))
+    }

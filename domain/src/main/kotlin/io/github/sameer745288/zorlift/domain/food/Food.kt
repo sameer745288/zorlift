@@ -2,7 +2,10 @@ package io.github.sameer745288.zorlift.domain.food
 
 import java.io.Serializable
 
-/** Stored by name, like every other choice about food. Renaming one needs a migration. */
+/**
+ * From what everybody eats to what the fewest do. Stored by name, like every other choice about food. Renaming one
+ * needs a migration.
+ */
 enum class Diet { VEG, EGG, NON_VEG }
 
 /** What a food was when it was weighed. */

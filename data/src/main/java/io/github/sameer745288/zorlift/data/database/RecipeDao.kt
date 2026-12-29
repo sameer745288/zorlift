@@ -23,6 +23,9 @@ interface RecipeDao {
     @Query("DELETE FROM recipe_step WHERE recipe_id = :recipeId")
     suspend fun deleteSteps(recipeId: String)
 
+    @Query("SELECT * FROM recipe WHERE id = :id")
+    suspend fun byId(id: String): RecipeEntity?
+
     /** Also the archived ones. */
     @Query("SELECT * FROM recipe WHERE is_built_in = 1")
     suspend fun builtIn(): List<RecipeEntity>
@@ -41,6 +44,13 @@ interface RecipeDao {
     suspend fun changeSaved(
         id: String,
         isSaved: Boolean,
+        now: Instant,
+    ): Int
+
+    /** Only an own one. Returns how many there were. */
+    @Query("UPDATE recipe SET archived_at = :now, updated_at = :now WHERE id = :id AND is_built_in = 0")
+    suspend fun archive(
+        id: String,
         now: Instant,
     ): Int
 }

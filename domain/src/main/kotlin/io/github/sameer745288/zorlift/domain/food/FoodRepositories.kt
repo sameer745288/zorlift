@@ -20,6 +20,12 @@ interface RecipeRepository {
         id: String,
         isSaved: Boolean,
     ): Boolean
+
+    /** Adds an own recipe, or replaces it. All of it or nothing. Returns false when nothing was saved. */
+    suspend fun save(recipe: Recipe): Boolean
+
+    /** Takes an own recipe off the list. What was logged with it stays. Returns false when nothing was changed. */
+    suspend fun remove(id: String): Boolean
 }
 
 interface CookingRepository {

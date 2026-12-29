@@ -75,6 +75,9 @@ data class Recipe(
     }
 }
 
+/** What a recipe with these in it is at least. With one egg it is not vegetarian any more. Null without any. */
+val List<Ingredient>.diet: Diet? get() = maxOfOrNull { it.food.diet }
+
 private fun Int.dividedBy(count: Int): Int = (2 * this + count) / (2 * count)
 
 /** An amount without a scale, such as 1½ katori. */

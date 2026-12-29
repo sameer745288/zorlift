@@ -32,6 +32,14 @@ class RecipeTest {
     }
 
     @Test
+    fun `one egg makes a recipe one with eggs`() {
+        val egg = food("Egg", Nutrition()).copy(diet = Diet.EGG)
+        assertEquals(Diet.EGG, recipe("Fried rice", onion to 100, egg to 50, soya to 50).ingredients.diet)
+        assertEquals(Diet.VEG, curry.ingredients.diet)
+        assertNull(emptyList<Ingredient>().diet)
+    }
+
+    @Test
     fun `cooking for more people needs more`() {
         assertEquals(listOf(8, 15, 23, 60), listOf(1, 2, 3, 8).map { curry.gramsFor(curry.ingredients.last(), it) })
     }
