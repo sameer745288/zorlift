@@ -11,17 +11,19 @@ enum class Licence(
     OPEN_FONT(R.string.licence_open_font, R.raw.licence_open_font),
     APACHE(R.string.licence_apache, R.raw.licence_apache),
     BSD(R.string.licence_bsd, R.raw.licence_bsd),
+    CC0(R.string.licence_cc0, R.raw.licence_cc0),
 }
 
-/** The work of others that ships inside the app. A new library has to be added here. */
+/** The work of others that ships inside the app. A new library or list has to be added here. */
 enum class Work(
     @StringRes val title: Int,
     @StringRes val about: Int,
     val licence: Licence,
-    /** What the licence asks to pass on with it. */
+    /** What the licence or its author asks to pass on with it. */
     @RawRes val notice: Int? = null,
 ) {
     RUBIK(R.string.work_rubik, R.string.work_rubik_about, Licence.OPEN_FONT),
+    FOOD_DATA(R.string.work_food_data, R.string.work_food_data_about, Licence.CC0, notice = R.raw.notice_usda),
     ANDROIDX(R.string.work_androidx, R.string.work_by_google, Licence.APACHE),
     HILT(R.string.work_hilt, R.string.work_by_google, Licence.APACHE),
     KOTLIN(R.string.work_kotlin, R.string.work_by_jetbrains, Licence.APACHE),

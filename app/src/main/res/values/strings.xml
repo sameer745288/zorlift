@@ -995,6 +995,9 @@
     <string name="licence_open_font" translatable="false">SIL Open Font License 1.1</string>
     <string name="licence_apache" translatable="false">Apache License 2.0</string>
     <string name="licence_bsd" translatable="false">BSD 3-Clause License</string>
+    <string name="licence_cc0" translatable="false">CC0 1.0 Universal</string>
+    <string name="work_food_data" translatable="false">USDA FoodData Central</string>
+    <string name="work_food_data_about">The values of the built-in foods.</string>
     <string name="work_rubik" translatable="false">Rubik</string>
     <string name="work_rubik_about">The typeface.</string>
     <string name="work_androidx" translatable="false">AndroidX</string>

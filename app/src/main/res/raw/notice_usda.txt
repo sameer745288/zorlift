@@ -1,0 +1,7 @@
+U.S. Department of Agriculture, Agricultural Research Service. FoodData
+Central, 2019. fdc.nal.usda.gov.
+
+The calories, protein, carbs, fat and weights of the built-in foods come from
+SR Legacy (April 2018), FNDDS 2021-2023 (October 2024) and, for two foods, the
+labels in Branded Foods. Zorlift chose which of their foods stands for each one
+in the app, and works out a katori as 150 ml.
