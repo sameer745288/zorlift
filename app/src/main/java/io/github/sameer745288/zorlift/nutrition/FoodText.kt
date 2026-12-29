@@ -54,6 +54,15 @@ internal fun kcalText(tenths: Int?): String =
 internal fun gramsText(milligrams: Int?): String =
     if (milligrams == null) "–" else stringResource(R.string.grams, wholeNumber(grams(milligrams)))
 
+/** For example "43 g protein". */
+@Composable
+internal fun proteinText(milligrams: Int?): String =
+    if (milligrams == null) {
+        stringResource(R.string.protein_missing)
+    } else {
+        stringResource(R.string.grams_protein, wholeNumber(grams(milligrams)))
+    }
+
 /** The large number that a page is about. */
 @Composable
 internal fun BigKcal(

@@ -484,7 +484,7 @@ class MainActivityTest {
         waitFor("Roti deleted")
         waitFor("Nothing logged today")
 
-        tap("Add food")
+        scrollAndTap("Add food")
         type("Search foods", "soya chaap")
         tap("Create soya chaap")
         tap("Veg")

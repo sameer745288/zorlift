@@ -1328,4 +1328,26 @@
     <string name="targets_logging_works">Logging still works</string>
     <string name="targets_go_without">Log food without targets</string>
     <string name="targets_change_age">Change my age</string>
+
+    <string name="recipes_title">Recipes</string>
+    <string name="recipes_search">Search recipes</string>
+    <string name="recipes_search_example">Dish or ingredient</string>
+    <string name="recipes_all">All</string>
+    <string name="recipes_high_protein">High protein</string>
+    <string name="recipes_quick">15 minutes</string>
+    <string name="recipes_saved">Saved</string>
+    <string name="recipes_own">Yours</string>
+    <string name="recipes_everything">Everything</string>
+    <string name="recipes_with_eggs">With eggs</string>
+    <string name="recipes_failed">The recipes can’t be shown. Your phone may be full. Free some space, then try again.</string>
+    <string name="recipes_tonight">Fits tonight</string>
+    <!-- For example "312 kcal and 15 g protein a serving. You have 588 kcal left today." -->
+    <string name="recipes_tonight_text">%1$s and %2$s protein a serving. You have %3$s kcal left today.</string>
+    <string name="recipe_minutes">%1$d min</string>
+    <string name="recipes_no_match">No recipe with “%1$s”</string>
+    <string name="recipes_none_of_both">No recipe matches both filters</string>
+    <string name="recipes_none">No recipe matches</string>
+    <string name="recipes_none_text">Try another diet or add your own.</string>
+    <string name="recipes_none_saved">Tap the heart on a recipe to find it here.</string>
+    <string name="recipes_show_all">Show all recipes</string>
 </resources>

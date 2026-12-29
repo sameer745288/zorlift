@@ -13,7 +13,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import io.github.sameer745288.zorlift.R
@@ -21,7 +20,6 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.food.Nutrition
-import io.github.sameer745288.zorlift.wholeNumber
 
 /** A meal or a food with its calories and protein. It opens when tapped. */
 @Composable
@@ -37,9 +35,7 @@ internal fun EatenRow(
     horizontalArrangement = Arrangement.spacedBy(Spacing.m),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    val protein =
-        nutrition.proteinMilligrams?.let { stringResource(R.string.grams_protein, wholeNumber(grams(it))) }
-            ?: stringResource(R.string.protein_missing)
+    val protein = proteinText(nutrition.proteinMilligrams)
     val isStacked = LocalDensity.current.fontScale > 1.3f
     val numbers: @Composable (TextAlign) -> Unit = { align ->
         Text(kcalText(nutrition.kcalTenths), fontWeight = FontWeight.SemiBold, textAlign = align)

@@ -23,10 +23,6 @@ import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
-import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.foundation.verticalScroll
@@ -47,7 +43,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -57,7 +52,6 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -99,7 +93,12 @@ fun AddFoodScreen(
             Column(Modifier.padding(horizontal = Spacing.screenEdge)) {
                 BackButton(onBack)
                 Title(state.meal, viewModel::choose)
-                SearchField(field, Modifier.padding(top = Spacing.l, bottom = Spacing.m).focusRequester(focus))
+                SearchField(
+                    field = field,
+                    label = stringResource(R.string.add_food_search),
+                    example = stringResource(R.string.add_food_search_example),
+                    modifier = Modifier.padding(top = Spacing.l, bottom = Spacing.m).focusRequester(focus),
+                )
             }
             val content = state.content
             val typed = state.query.trim()
@@ -259,50 +258,6 @@ private fun Title(
             )
         }
     }
-}
-
-@Composable
-private fun SearchField(
-    field: TextFieldState,
-    modifier: Modifier,
-) {
-    val label = stringResource(R.string.add_food_search)
-    BasicTextField(
-        state = field,
-        textStyle = ZorliftType.sub.copy(color = ZorliftTheme.colors.ink),
-        lineLimits = TextFieldLineLimits.SingleLine,
-        keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-        cursorBrush = SolidColor(ZorliftTheme.colors.hi),
-        decorator = { typed ->
-            Row(
-                modifier = Modifier.heightIn(min = 54.dp).padding(horizontal = 18.dp, vertical = Spacing.xs),
-                horizontalArrangement = Arrangement.spacedBy(Spacing.m),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                Icon(
-                    painter = painterResource(R.drawable.ic_search),
-                    contentDescription = null,
-                    tint = ZorliftTheme.colors.mut,
-                    modifier = Modifier.size(22.dp),
-                )
-                Box(Modifier.weight(1f), contentAlignment = Alignment.CenterStart) {
-                    if (field.text.isEmpty()) {
-                        Text(
-                            text = stringResource(R.string.add_food_search_example),
-                            style = ZorliftType.sub,
-                            color = ZorliftTheme.colors.mut,
-                        )
-                    }
-                    typed()
-                }
-            }
-        },
-        modifier =
-            modifier
-                .fillMaxWidth()
-                .background(ZorliftTheme.colors.card, CircleShape)
-                .semantics { contentDescription = label },
-    )
 }
 
 @Composable

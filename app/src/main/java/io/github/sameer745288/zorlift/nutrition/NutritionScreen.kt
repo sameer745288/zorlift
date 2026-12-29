@@ -44,6 +44,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.CardButton
 import io.github.sameer745288.zorlift.designsystem.ProgressRing
+import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.SmallMainButton
 import io.github.sameer745288.zorlift.designsystem.SmallStrongButton
@@ -63,6 +64,7 @@ fun NutritionScreen(
     onAddFood: () -> Unit,
     onMeal: (Meal) -> Unit,
     onTargets: () -> Unit,
+    onRecipes: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: NutritionViewModel = hiltViewModel(),
 ) {
@@ -90,6 +92,7 @@ fun NutritionScreen(
                 if (current.undoFailed) ChangeFailed()
                 if (current.offersTargets) OfferTargets(onTargets)
                 if (current.meals.isEmpty()) NothingYet() else Meals(current.meals, onMeal)
+                QuietButton(stringResource(R.string.recipes_title), onRecipes, Modifier.fillMaxWidth())
             }
             current.undoable?.let {
                 UndoBar(
