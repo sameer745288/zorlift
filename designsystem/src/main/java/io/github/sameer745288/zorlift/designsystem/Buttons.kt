@@ -157,13 +157,14 @@ fun PlainButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
 ) = PillButton(
     text = text,
     onClick = onClick,
     fill = Color.Transparent,
     textColor = ZorliftTheme.colors.ink,
     minHeight = Sizes.button,
-    enabled = true,
+    enabled = enabled,
     modifier = modifier,
 )
 
@@ -182,7 +183,13 @@ private fun PillButton(
         modifier = modifier.heightIn(min = minHeight),
         enabled = enabled,
         shape = CircleShape,
-        colors = ButtonDefaults.buttonColors(containerColor = fill, contentColor = textColor),
+        colors =
+            ButtonDefaults.buttonColors(
+                containerColor = fill,
+                contentColor = textColor,
+                // A button without a shape does not get one when it is off.
+                disabledContainerColor = if (fill == Color.Transparent) fill else Color.Unspecified,
+            ),
         contentPadding = PaddingValues(horizontal = Spacing.m, vertical = Spacing.xs),
     ) {
         Text(text, style = ZorliftType.section, textAlign = TextAlign.Center)
