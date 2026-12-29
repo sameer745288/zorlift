@@ -112,7 +112,7 @@ sealed interface RecipeEditorEnd {
 class RecipeEditorViewModel
     @AssistedInject
     constructor(
-        /** Null makes a new one. */
+        /** Null makes a new one, and a recipe of the app an own version of it. */
         @Assisted recipeId: String?,
         private val foods: FoodRepository,
         private val recipes: RecipeRepository,
@@ -160,7 +160,8 @@ class RecipeEditorViewModel
                     val start =
                         when {
                             recipe == null -> RecipeDraft(newId())
-                            else -> recipe.toDraft(::newId)
+                            recipe.isOwn -> recipe.toDraft(::newId)
+                            else -> recipe.toCopy(::newId)
                         }
                     saved[EDIT] =
                         RecipeEdit(

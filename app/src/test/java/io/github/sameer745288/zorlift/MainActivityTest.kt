@@ -17,6 +17,7 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ActivityScenario
@@ -534,6 +535,44 @@ class MainActivityTest {
         waitFor("525")
         tap("Undo")
         waitFor("Nothing logged today")
+        deleteEverything()
+    }
+
+    @Test
+    fun `an own version of a recipe is made, changed and removed`() {
+        tap("Nutrition")
+        scrollAndTap("Recipes")
+        type("Search recipes", "dahi")
+        compose.waitUntilDoesNotExist(hasText("Dal tadka"), WAIT_MS)
+        tap("Curd rice")
+        scrollAndTap("Change this recipe")
+        waitFor("Your recipe, makes 2 servings")
+        tap("Rice", substring = true)
+        waitFor("For all 2 servings together")
+        tap("More")
+        tap("Done")
+        scrollAndTap("Weight after cooking")
+        waitFor("Set the amount first")
+        tap("Back")
+        tap("Steps")
+        scrollAndTap("Add a step")
+        waitFor("Write what to do first")
+        type("What do you do?", "Eat it cold.")
+        tap("Done")
+        tap("Details")
+        compose.onNode(hasSetTextAction() and hasContentDescription("Name")).performTextReplacement("Cold rice")
+        tap("Done")
+        waitFor("Cold rice")
+        tap("Save recipe")
+        waitFor("Edit")
+        compose.onNode(hasText("Eat it cold.")).performScrollTo()
+        scrollAndTap("Edit")
+        tap("Details")
+        tap("Remove this recipe")
+        tap("Remove it")
+        waitFor("Curd rice")
+        compose.waitUntilDoesNotExist(hasText("Cold rice"), WAIT_MS)
+        tap("Back")
         deleteEverything()
     }
 

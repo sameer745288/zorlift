@@ -134,7 +134,7 @@ data class OpenRecipe(
 
 @Serializable
 data class EditRecipe(
-    /** Null makes a new one. */
+    /** Null makes a new one, and a recipe of the app an own version of it. */
     val recipeId: String? = null,
     /** Null when the user did not come from a meal. */
     val meal: Meal? = null,
@@ -489,6 +489,7 @@ private fun Screens(
                         recipeId = key.recipeId,
                         onClose = { backStack.remove(key) },
                         onSaved = { id ->
+                            // An own version takes the place of the recipe that it started as.
                             backStack.removeAll { it == key || it is OpenRecipe }
                             backStack.add(OpenRecipe(id, key.meal))
                         },

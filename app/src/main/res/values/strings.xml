@@ -1384,6 +1384,8 @@
     <!-- For example "Turmeric, chilli, salt, to taste." -->
     <string name="recipe_to_taste">%1$s, to taste. Zorlift doesn’t count these.</string>
     <string name="recipe_how_to">How to make it</string>
+    <string name="recipe_change">Change this recipe</string>
+    <string name="recipe_change_hint">You change your own copy. The one from Zorlift stays as it is.</string>
 
     <string name="recipe_new">New recipe</string>
     <string name="recipe_new_text">Zorlift adds up the calories and protein for you.</string>

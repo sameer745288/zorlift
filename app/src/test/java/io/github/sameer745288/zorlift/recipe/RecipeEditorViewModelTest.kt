@@ -96,6 +96,22 @@ class RecipeEditorViewModelTest {
         }
 
     @Test
+    fun `an own version shares nothing with the recipe of the app`() =
+        runTest(dispatcher) {
+            val editor = open(PlainRice.id)
+            assertEquals(Page.Overview, editor.page)
+            assertFalse(editor.now.edit.isChanged || editor.now.edit.isInList)
+            editor.save()
+            runCurrent()
+            val copy = recipes.all.value.first()
+            assertEquals(PlainRice.id, copy.copiedFromId)
+            assertFalse(copy.id == PlainRice.id || copy.ingredients.single().id == PlainRice.ingredients.single().id)
+            assertEquals(listOf(copy.ingredients.single().id), copy.steps.first().uses)
+            assertEquals(PlainRice.serving, copy.serving)
+            assertTrue(PlainRice in recipes.all.value)
+        }
+
+    @Test
     fun `a page changes the recipe when the user leaves it, if it is complete`() =
         runTest(dispatcher) {
             val editor = open(own.id)

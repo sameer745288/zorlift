@@ -69,7 +69,7 @@ import io.github.sameer745288.zorlift.wholeNumber
 /** Makes a recipe or changes one. Its pages belong together, because nothing is saved before the end. */
 @Composable
 fun RecipeEditorScreen(
-    /** Null makes a new one. */
+    /** Null makes a new one, and a recipe of the app an own version of it. */
     recipeId: String?,
     onClose: () -> Unit,
     onSaved: (id: String) -> Unit,

@@ -75,7 +75,7 @@ fun RecipeScreen(
     meal: Meal?,
     onBack: () -> Unit,
     onCook: (people: Int) -> Unit,
-    /** Only for an own recipe. */
+    /** Changes an own recipe, or makes an own version of one of the app. */
     onEdit: () -> Unit,
     /** A serving was added to the meal. */
     onAdded: () -> Unit,
@@ -107,6 +107,7 @@ fun RecipeScreen(
                         About(recipe)
                         Ingredients(recipe, current.people, viewModel::cookFor)
                         Steps(recipe)
+                        if (!recipe.isOwn) ChangeButton(onEdit)
                     }
                 }
                 Column(
@@ -188,6 +189,20 @@ private fun EditButton(onClick: () -> Unit) =
             contentAlignment = Alignment.Center,
         ) { Text(stringResource(R.string.demo_edit), style = ZorliftType.section) }
     }
+
+@Composable
+private fun ChangeButton(onClick: () -> Unit) {
+    QuietButton(
+        text = stringResource(R.string.recipe_change),
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.xxl, bottom = Spacing.xs),
+    )
+    Text(
+        text = stringResource(R.string.recipe_change_hint),
+        color = ZorliftTheme.colors.mut,
+        modifier = Modifier.padding(horizontal = 4.dp),
+    )
+}
 
 @Composable
 private fun HeartButton(

@@ -99,6 +99,18 @@ internal fun Recipe.toDraft(newId: () -> String) =
         steps = steps.map { StepDraft(newId(), it.text, it.minutes, it.uses) },
     )
 
+/** The start of an own version. It shares no ID with the recipe of the app. */
+internal fun Recipe.toCopy(newId: () -> String): RecipeDraft {
+    val ids = ingredients.associate { it.id to newId() }
+    val draft = toDraft(newId)
+    return draft.copy(
+        id = newId(),
+        copiedFromId = id,
+        ingredients = draft.ingredients.map { it.copy(id = ids.getValue(it.id)) },
+        steps = draft.steps.map { it.copy(uses = it.uses.mapNotNull(ids::get)) },
+    )
+}
+
 /** What the draft adds up to. An ingredient without its food is left out. */
 internal fun RecipeDraft.toRecipe(foods: List<Food>): Recipe {
     val byId = foods.associateBy { it.id }
