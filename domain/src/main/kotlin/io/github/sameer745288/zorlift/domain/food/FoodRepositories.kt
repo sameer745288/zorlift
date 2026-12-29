@@ -3,6 +3,14 @@ package io.github.sameer745288.zorlift.domain.food
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
+interface FoodRepository {
+    /** The own foods come first, and then the list of the app in its order. */
+    val all: Flow<List<Food>>
+
+    /** Returns the ID of the new food, or null when nothing was saved. */
+    suspend fun create(food: NewFood): String?
+}
+
 interface FoodDiaryRepository {
     /** The oldest comes first. */
     fun since(date: LocalDate): Flow<List<FoodEntry>>

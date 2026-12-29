@@ -3,18 +3,22 @@ package io.github.sameer745288.zorlift.data.food
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.data.catalogue.FoodImporter
 import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.DatedTargets
+import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
 import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.NewFood
 import io.github.sameer745288.zorlift.domain.food.Nutrition
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -28,11 +32,26 @@ import java.time.ZoneOffset
 class RoomFoodRepositoriesTest {
     private val db = ZorliftDatabase.inMemory(ApplicationProvider.getApplicationContext<Context>())
     private val clock = Clock.fixed(Now, ZoneOffset.UTC)
+    private val foods = RoomFoodRepository(db, clock, FoodImporter(db, clock) { """{"foods": []}""" })
     private val diary = RoomFoodDiaryRepository(db, clock)
     private val today = LocalDate.ofInstant(Now, ZoneOffset.UTC)
 
     @After
     fun close() = db.close()
+
+    @Test
+    fun `an own food keeps what is unknown and can be eaten`() =
+        runTest {
+            val id = foods.create(NewFood(" Soya chaap ", Diet.VEG, Nutrition(kcalTenths = 1_500)))
+            assertNotNull(id)
+            val food = foods.all.first().single()
+            assertEquals(listOf<Any?>(id, "Soya chaap", true), listOf<Any?>(food.id, food.name, food.isOwn))
+            assertEquals(Nutrition(kcalTenths = 1_500), food.variants.single().nutrition)
+
+            val entry = entry("1", today, variantId = food.variants.single().id)
+            assertTrue(diary.save(listOf(entry)))
+            assertEquals(listOf(entry), diary.since(today).first())
+        }
 
     @Test
     fun `saving again replaces an entry, and all of it is saved or nothing`() =

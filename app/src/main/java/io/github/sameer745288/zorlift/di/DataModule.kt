@@ -13,6 +13,7 @@ import io.github.sameer745288.zorlift.data.body.RoomBodyRepository
 import io.github.sameer745288.zorlift.data.catalogue.CataloguePlanRepository
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.food.RoomFoodDiaryRepository
+import io.github.sameer745288.zorlift.data.food.RoomFoodRepository
 import io.github.sameer745288.zorlift.data.food.RoomTargetRepository
 import io.github.sameer745288.zorlift.data.planning.RoomPlanRepository
 import io.github.sameer745288.zorlift.data.settings.DataStoreReminderRepository
@@ -27,6 +28,7 @@ import io.github.sameer745288.zorlift.domain.backup.BackupRepository
 import io.github.sameer745288.zorlift.domain.backup.ExportRepository
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
+import io.github.sameer745288.zorlift.domain.food.FoodRepository
 import io.github.sameer745288.zorlift.domain.food.TargetRepository
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.planning.ReadyPlanRepository
@@ -66,8 +68,12 @@ object DataModule {
         clock: Clock,
         version: AppVersion,
         exercises: RoomExerciseRepository,
+        foods: RoomFoodRepository,
     ): BackupRepository =
-        FileBackupRepository(context, database, BackupWriter(database, version.name, clock), exercises::updateAgain)
+        FileBackupRepository(context, database, BackupWriter(database, version.name, clock)) {
+            exercises.updateAgain()
+            foods.updateAgain()
+        }
 
     @Provides
     fun exports(
@@ -111,6 +117,17 @@ object DataModule {
         database: ZorliftDatabase,
         clock: Clock,
     ): BodyRepository = RoomBodyRepository(database, clock)
+
+    @Provides
+    @Singleton
+    fun roomFoods(
+        @ApplicationContext context: Context,
+        database: ZorliftDatabase,
+        clock: Clock,
+    ): RoomFoodRepository = RoomFoodRepository(context, database, clock)
+
+    @Provides
+    fun foods(room: RoomFoodRepository): FoodRepository = room
 
     @Provides
     @Singleton
