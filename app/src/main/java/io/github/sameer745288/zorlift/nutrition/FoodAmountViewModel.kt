@@ -7,14 +7,14 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodRepository
 import io.github.sameer745288.zorlift.domain.food.FoodVariant
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Nutrition
-import io.github.sameer745288.zorlift.domain.food.UsualFood
-import io.github.sameer745288.zorlift.domain.food.usualFoods
+import io.github.sameer745288.zorlift.domain.food.mostEaten
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -56,7 +56,7 @@ class FoodAmountViewModel
         private val saved: SavedStateHandle,
     ) : ViewModel() {
         private val food = MutableStateFlow<Food?>(null)
-        private var usual = emptyList<UsualFood>()
+        private var lastTime = emptyList<Eaten.OfFood>()
         private val draft = saved.getStateFlow<AmountDraft?>(DRAFT, null)
         private val saveFailed = MutableStateFlow(false)
         private val isDone = MutableStateFlow(false)
@@ -75,7 +75,7 @@ class FoodAmountViewModel
                 val since = clock.localTime().toLocalDate().minusDays(USUAL_DAYS)
                 val ids = found.variants.map { it.id }
                 val entries = diary.since(since).first().filter { it.variantId in ids }
-                usual = entries.usualFoods()
+                lastTime = entries.mostEaten().filterIsInstance<Eaten.OfFood>()
                 // Raw or cooked is what makes the biggest mistakes, so the first time nothing is chosen.
                 val last = entries.lastOrNull()?.variantId ?: ids.singleOrNull()
                 if (draft.value == null) saved[DRAFT] = draft(found.variants.find { it.id == last })
@@ -86,7 +86,7 @@ class FoodAmountViewModel
         private fun draft(variant: FoodVariant?) =
             AmountDraft(
                 variantId = variant?.id,
-                grams = usual.find { it.variantId == variant?.id }?.grams ?: variant?.usualGrams ?: 0,
+                grams = lastTime.find { it.variantId == variant?.id }?.grams ?: variant?.usualGrams ?: 0,
             )
 
         /** Raw and cooked have an amount of their own. */

@@ -69,7 +69,9 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftMenu
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.Nutrition
 
 @Composable
 fun AddFoodScreen(
@@ -77,6 +79,7 @@ fun AddFoodScreen(
     meal: Meal?,
     onBack: () -> Unit,
     onFood: (id: String, meal: Meal) -> Unit,
+    onRecipe: (id: String, meal: Meal) -> Unit,
     onNewFood: (name: String) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
@@ -102,7 +105,7 @@ fun AddFoodScreen(
             }
             val content = state.content
             val typed = state.query.trim()
-            if (content is AddFoodContent.Ready && content.foods.isEmpty() && typed.isNotEmpty()) {
+            if (content is AddFoodContent.Ready && content.findsNothing && typed.isNotEmpty()) {
                 NoMatch(
                     typed = typed,
                     onCreate = { onNewFood(typed) },
@@ -115,7 +118,14 @@ fun AddFoodScreen(
                 LazyColumn(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(horizontal = Spacing.screenEdge),
-                ) { content(state, viewModel) { onFood(it.food.id, state.meal) } }
+                ) {
+                    content(state, viewModel) {
+                        when (it) {
+                            is Choice.OfFood -> onFood(it.food.id, state.meal)
+                            is Choice.OfRecipe -> onRecipe(it.recipe.id, state.meal)
+                        }
+                    }
+                }
                 QuietButton(
                     text = stringResource(R.string.new_food_title),
                     onClick = { onNewFood("") },
@@ -129,7 +139,7 @@ fun AddFoodScreen(
 private fun LazyListScope.content(
     state: AddFoodState,
     viewModel: AddFoodViewModel,
-    onFood: (FoodChoice) -> Unit,
+    onChoose: (Choice) -> Unit,
 ) {
     when (val content = state.content) {
         AddFoodContent.Loading -> {}
@@ -144,26 +154,34 @@ private fun LazyListScope.content(
         }
 
         is AddFoodContent.Ready -> {
-            if (content.hasOwn) {
-                item(key = "filter") { Filter(state.onlyOwn, viewModel::showOnlyOwn) }
+            if (content.filters.size > 1) {
+                item(key = "filter") { Filter(content.filters, state.filter, viewModel::choose) }
             }
             content.yesterday?.let {
                 item(key = "yesterday") { Yesterday(it, state, viewModel::copyYesterday) }
             }
             val isSearching = state.query.isNotBlank()
             if (content.usual.isNotEmpty()) {
-                foods(R.string.add_food_often, "often", content.usual, onFood)
+                choices(R.string.add_food_often, "often", content.usual, onChoose)
             }
-            foods(R.string.add_food_all.takeIf { !isSearching }, "all", content.foods, onFood)
+            if (content.foods.isNotEmpty()) {
+                choices(R.string.add_food_all.takeIf { !isSearching }, "all", content.foods, onChoose)
+            }
+            if (content.recipes.isNotEmpty()) {
+                val title = if (isSearching) R.string.recipes_title else R.string.add_food_all_recipes
+                choices(title, "recipes", content.recipes, onChoose)
+            }
         }
     }
 }
 
-private fun LazyListScope.foods(
+private val AddFoodContent.Ready.findsNothing get() = foods.isEmpty() && recipes.isEmpty()
+
+private fun LazyListScope.choices(
     title: Int?,
     key: String,
-    foods: List<FoodChoice>,
-    onFood: (FoodChoice) -> Unit,
+    choices: List<Choice>,
+    onChoose: (Choice) -> Unit,
 ) {
     if (title != null) {
         item(key = "$key title") {
@@ -174,23 +192,30 @@ private fun LazyListScope.foods(
             )
         }
     }
-    itemsIndexed(foods, key = { _, it -> "$key ${it.variant.id}" }) { index, choice ->
+    itemsIndexed(choices, key = { _, it -> "$key ${it.key}" }) { index, choice ->
         val top = CornerSize(if (index == 0) Radius.cardLarge else 0.dp)
-        val bottom = CornerSize(if (index == foods.lastIndex) Radius.cardLarge else 0.dp)
+        val bottom = CornerSize(if (index == choices.lastIndex) Radius.cardLarge else 0.dp)
         Column(
             Modifier
                 .background(ZorliftTheme.colors.card, RoundedCornerShape(top, top, bottom, bottom))
                 .clip(RoundedCornerShape(top, top, bottom, bottom)),
         ) {
-            FoodRow(choice, onClick = { onFood(choice) })
-            if (index < foods.lastIndex) Box(Modifier.padding(horizontal = Spacing.xl)) { Line() }
+            ChoiceRow(choice, onClick = { onChoose(choice) })
+            if (index < choices.lastIndex) Box(Modifier.padding(horizontal = Spacing.xl)) { Line() }
         }
     }
 }
 
+private val Choice.key: String
+    get() =
+        when (this) {
+            is Choice.OfFood -> "food ${variant.id}"
+            is Choice.OfRecipe -> "recipe ${recipe.id}"
+        }
+
 @Composable
-private fun FoodRow(
-    choice: FoodChoice,
+private fun ChoiceRow(
+    choice: Choice,
     onClick: () -> Unit,
 ) = Row(
     modifier =
@@ -202,17 +227,30 @@ private fun FoodRow(
     horizontalArrangement = Arrangement.spacedBy(Spacing.l),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    DietMark(choice.food.diet)
+    val name: String
+    val diet: Diet
+    val amount: String
+    val nutrition: Nutrition
+    when (choice) {
+        is Choice.OfFood -> {
+            name = choice.food.name
+            diet = choice.food.diet
+            amount = amountText(choice.grams, choice.variant)
+            nutrition = choice.variant.nutrition.of(choice.grams)
+        }
+
+        is Choice.OfRecipe -> {
+            name = choice.recipe.name
+            diet = choice.recipe.diet
+            amount = stringResource(if (choice.recipe.isOwn) R.string.add_food_own_recipe else R.string.add_food_recipe)
+            nutrition = choice.recipe.serving
+        }
+    }
+    DietMark(diet)
     Column(Modifier.weight(1f)) {
-        Text(choice.food.name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
-        val nutrition = choice.variant.nutrition.of(choice.grams)
+        Text(name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
         Text(
-            text =
-                stringResource(
-                    R.string.add_food_amount,
-                    amountText(choice.grams, choice.variant),
-                    kcalText(nutrition.kcalTenths),
-                ),
+            text = stringResource(R.string.add_food_amount, amount, kcalText(nutrition.kcalTenths)),
             color = ZorliftTheme.colors.mut,
         )
     }
@@ -262,14 +300,22 @@ private fun Title(
 
 @Composable
 private fun Filter(
-    onlyOwn: Boolean,
-    onChoose: (onlyOwn: Boolean) -> Unit,
+    filters: List<AddFoodFilter>,
+    chosen: AddFoodFilter,
+    onChoose: (AddFoodFilter) -> Unit,
 ) = Row(
     modifier = Modifier.selectableGroup().horizontalScroll(rememberScrollState()).padding(bottom = Spacing.m),
     horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
 ) {
-    ZorliftChip(stringResource(R.string.add_food_recent), selected = !onlyOwn, onClick = { onChoose(false) })
-    ZorliftChip(stringResource(R.string.add_food_own), selected = onlyOwn, onClick = { onChoose(true) })
+    filters.forEach {
+        val label =
+            when (it) {
+                AddFoodFilter.RECENT -> R.string.add_food_recent
+                AddFoodFilter.RECIPES -> R.string.recipes_title
+                AddFoodFilter.OWN -> R.string.add_food_own
+            }
+        ZorliftChip(stringResource(label), selected = it == chosen, onClick = { onChoose(it) })
+    }
 }
 
 @Composable

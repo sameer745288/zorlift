@@ -504,6 +504,7 @@ private fun Screens(
                         meal = key.meal,
                         onBack = { backStack.remove(key) },
                         onFood = { id, meal -> backStack.open(FoodAmount(id, meal), from = key) },
+                        onRecipe = { id, meal -> backStack.open(OpenRecipe(id, meal), from = key) },
                         onNewFood = { backStack.open(CreateFood(it), from = key) },
                         onDone = { backStack.closeAddFood() },
                     )

@@ -299,7 +299,13 @@ class NutritionViewModelTest {
     fun `what is eaten most comes first, and a search looks through everything`() =
         runTest(dispatcher) {
             val viewModel = openAdd()
-            assertEquals(listOf("Rice" to 200, "Roti" to 80), viewModel.ready.usual.map { it.food.name to it.grams })
+            assertEquals(
+                listOf("Rice" to 200, "Roti" to 80),
+                viewModel.ready.usual.map {
+                    (it as Choice.OfFood).food.name to
+                        it.grams
+                },
+            )
             viewModel.search("chaval")
             runCurrent()
             assertEquals(listOf("Rice"), viewModel.ready.foods.map { it.food.name })
@@ -307,7 +313,6 @@ class NutritionViewModelTest {
             viewModel.search("soya chaap")
             runCurrent()
             assertTrue(viewModel.ready.foods.isEmpty())
-            assertFalse(viewModel.ready.hasOwn)
 
             val form = NewFoodViewModel("soya chaap", foods, SavedStateHandle()).also { it.collect(this) }
             assertEquals(R.string.new_food_needs_diet, form.state.value.missing)
@@ -322,12 +327,41 @@ class NutritionViewModelTest {
             assertTrue(form.state.value.isDone)
             assertEquals(listOf("Soya chaap"), viewModel.ready.foods.map { it.food.name })
             viewModel.search("")
-            viewModel.showOnlyOwn(true)
+            runCurrent()
+            assertEquals(AddFoodFilter.entries, viewModel.ready.filters)
+            viewModel.choose(AddFoodFilter.OWN)
             runCurrent()
             assertEquals(
                 listOf(Nutrition(proteinMilligrams = 14_000)),
                 viewModel.ready.foods.map { it.variant.nutrition },
             )
+        }
+
+    @Test
+    fun `recipes have a filter, and are found and remembered like foods`() =
+        runTest(dispatcher) {
+            assertTrue(log.add(EggRoll, Meal.LUNCH))
+            val viewModel = openAdd()
+            assertEquals(listOf(AddFoodFilter.RECENT, AddFoodFilter.RECIPES), viewModel.ready.filters)
+            assertTrue(Choice.OfRecipe(EggRoll) in viewModel.ready.usual)
+            assertTrue("Under their own filter", viewModel.ready.recipes.isEmpty())
+
+            viewModel.choose(AddFoodFilter.RECIPES)
+            runCurrent()
+            assertEquals(listOf(Choice.OfRecipe(EggRoll)), viewModel.ready.usual)
+            assertEquals(listOf(Choice.OfRecipe(EggRoll)), viewModel.ready.recipes)
+            assertTrue(viewModel.ready.foods.isEmpty())
+            viewModel.search("rice")
+            runCurrent()
+            assertEquals("Also what the filter hides", listOf("Rice"), viewModel.ready.foods.map { it.food.name })
+            viewModel.search("egg roll")
+            runCurrent()
+            assertEquals(listOf(Choice.OfRecipe(EggRoll)), viewModel.ready.recipes)
+
+            recipes.all.value = emptyList()
+            viewModel.search("")
+            runCurrent()
+            assertEquals(listOf(AddFoodFilter.RECENT), viewModel.ready.filters)
         }
 
     private val AddFoodViewModel.ready get() = state.value.content as AddFoodContent.Ready
@@ -356,7 +390,7 @@ class NutritionViewModelTest {
         }
 
     private fun TestScope.openAdd(meal: Meal? = null) =
-        AddFoodViewModel(meal, foods, diary, log, clock, SavedStateHandle()).also {
+        AddFoodViewModel(meal, foods, recipes, diary, log, clock, SavedStateHandle()).also {
             backgroundScope.launch { it.state.collect {} }
             runCurrent()
         }

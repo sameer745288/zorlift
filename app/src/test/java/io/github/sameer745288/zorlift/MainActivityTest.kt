@@ -490,8 +490,10 @@ class MainActivityTest {
         tap("Veg")
         type("Protein g", "14")
         tap("Save food")
-        waitFor("My foods")
-        compose.onNode(hasText("Soya chaap") and hasClickAction()).performClick()
+        // The page that closes shows the name too, but no amount.
+        val soyaChaap = hasText("Soya chaap") and hasText("100 g", substring = true)
+        compose.waitUntilAtLeastOneExists(soyaChaap, WAIT_MS)
+        compose.onNode(soyaChaap).performClick()
         waitFor("A dash means that the value is missing.")
         // The answers would outlive this test.
         tap("Back")

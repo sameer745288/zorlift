@@ -1191,6 +1191,10 @@
     <string name="add_food_copy">Copy</string>
     <string name="add_food_often">Often eaten</string>
     <string name="add_food_all">All foods</string>
+    <string name="add_food_all_recipes">All recipes</string>
+    <!-- In place of an amount, for example "Recipe, 312 kcal" -->
+    <string name="add_food_recipe">Recipe</string>
+    <string name="add_food_own_recipe">Your recipe</string>
     <!-- For example "1 medium, 108 kcal" -->
     <string name="add_food_amount">%1$s, %2$s</string>
     <string name="add_food_failed">The foods can’t be shown. Your phone may be full. Free some space, then try again.</string>
