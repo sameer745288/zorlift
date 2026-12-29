@@ -73,6 +73,7 @@ import io.github.sameer745288.zorlift.wholeNumber
 fun RecipesScreen(
     onBack: () -> Unit,
     onRecipe: (id: String) -> Unit,
+    onNewRecipe: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RecipesViewModel = hiltViewModel(),
 ) {
@@ -82,7 +83,14 @@ fun RecipesScreen(
     Surface(modifier.fillMaxSize()) {
         Column(Modifier.safeDrawingPadding().imePadding()) {
             Column(Modifier.padding(horizontal = Spacing.screenEdge)) {
-                BackButton(onBack)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    BackButton(onBack)
+                    ZorliftChip(stringResource(R.string.recipe_new), selected = false, onClick = onNewRecipe)
+                }
                 PageTitle(stringResource(R.string.recipes_title))
                 SearchField(
                     field = field,
@@ -254,7 +262,11 @@ private fun RecipeCard(
             color = ZorliftTheme.colors.mut,
             modifier = Modifier.padding(top = 4.dp),
         )
-        Text(stringResource(R.string.recipe_minutes, recipe.minutes), color = ZorliftTheme.colors.mut)
+        val minutes = stringResource(R.string.recipe_minutes, recipe.minutes)
+        Text(
+            text = if (recipe.isOwn) stringResource(R.string.recipes_minutes_and_yours, minutes) else minutes,
+            color = ZorliftTheme.colors.mut,
+        )
     }
 }
 

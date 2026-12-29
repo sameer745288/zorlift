@@ -53,6 +53,7 @@ import io.github.sameer745288.zorlift.profile.UnitsScreen
 import io.github.sameer745288.zorlift.progress.ProgressScreen
 import io.github.sameer745288.zorlift.progress.RecordsScreen
 import io.github.sameer745288.zorlift.recipe.CookScreen
+import io.github.sameer745288.zorlift.recipe.RecipeEditorScreen
 import io.github.sameer745288.zorlift.recipe.RecipeScreen
 import io.github.sameer745288.zorlift.recipe.RecipesScreen
 import io.github.sameer745288.zorlift.reminders.AskAboutRemindersScreen
@@ -127,6 +128,14 @@ data object Recipes : NavKey
 @Serializable
 data class OpenRecipe(
     val id: String,
+    /** Null when the user did not come from a meal. */
+    val meal: Meal? = null,
+) : NavKey
+
+@Serializable
+data class EditRecipe(
+    /** Null makes a new one. */
+    val recipeId: String? = null,
     /** Null when the user did not come from a meal. */
     val meal: Meal? = null,
 ) : NavKey
@@ -462,6 +471,7 @@ private fun Screens(
                     RecipesScreen(
                         onBack = { backStack.remove(key) },
                         onRecipe = { backStack.open(OpenRecipe(it), from = key) },
+                        onNewRecipe = { backStack.open(EditRecipe(), from = key) },
                     )
                 }
                 entry<OpenRecipe> { key ->
@@ -470,7 +480,20 @@ private fun Screens(
                         meal = key.meal,
                         onBack = { backStack.remove(key) },
                         onCook = { people -> backStack.open(Cook(key.id, people, key.meal), from = key) },
+                        onEdit = { backStack.open(EditRecipe(key.id, key.meal), from = key) },
                         onAdded = { backStack.closeAddFood() },
+                    )
+                }
+                entry<EditRecipe> { key ->
+                    RecipeEditorScreen(
+                        recipeId = key.recipeId,
+                        onClose = { backStack.remove(key) },
+                        onSaved = { id ->
+                            backStack.removeAll { it == key || it is OpenRecipe }
+                            backStack.add(OpenRecipe(id, key.meal))
+                        },
+                        onRemoved = { backStack.removeAll { it == key || it is OpenRecipe } },
+                        onNewFood = { backStack.open(CreateFood(it), from = key) },
                     )
                 }
                 entry<Cook> { key ->
@@ -506,6 +529,7 @@ private fun Screens(
                         onFood = { id, meal -> backStack.open(FoodAmount(id, meal), from = key) },
                         onRecipe = { id, meal -> backStack.open(OpenRecipe(id, meal), from = key) },
                         onNewFood = { backStack.open(CreateFood(it), from = key) },
+                        onNewRecipe = { meal -> backStack.open(EditRecipe(meal = meal), from = key) },
                         onDone = { backStack.closeAddFood() },
                     )
                 }

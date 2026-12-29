@@ -81,6 +81,7 @@ fun AddFoodScreen(
     onFood: (id: String, meal: Meal) -> Unit,
     onRecipe: (id: String, meal: Meal) -> Unit,
     onNewFood: (name: String) -> Unit,
+    onNewRecipe: (meal: Meal) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AddFoodViewModel =
@@ -126,12 +127,30 @@ fun AddFoodScreen(
                         }
                     }
                 }
-                QuietButton(
-                    text = stringResource(R.string.new_food_title),
-                    onClick = { onNewFood("") },
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenEdge, vertical = Spacing.m),
-                )
+                NewButtons(onFood = { onNewFood("") }, onRecipe = { onNewRecipe(state.meal) })
             }
+        }
+    }
+}
+
+/** Side by side, or below each other when large text needs the width. */
+@Composable
+private fun NewButtons(
+    onFood: () -> Unit,
+    onRecipe: () -> Unit,
+) {
+    val food = stringResource(R.string.new_food_title)
+    val recipe = stringResource(R.string.recipe_new)
+    val modifier = Modifier.padding(horizontal = Spacing.screenEdge, vertical = Spacing.m)
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(modifier, Arrangement.spacedBy(Spacing.xs)) {
+            QuietButton(food, onFood, Modifier.fillMaxWidth())
+            QuietButton(recipe, onRecipe, Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(modifier, Arrangement.spacedBy(Spacing.s)) {
+            QuietButton(food, onFood, Modifier.weight(1f))
+            QuietButton(recipe, onRecipe, Modifier.weight(1f))
         }
     }
 }
@@ -177,7 +196,7 @@ private fun LazyListScope.content(
 
 private val AddFoodContent.Ready.findsNothing get() = foods.isEmpty() && recipes.isEmpty()
 
-private fun LazyListScope.choices(
+internal fun LazyListScope.choices(
     title: Int?,
     key: String,
     choices: List<Choice>,
@@ -363,7 +382,7 @@ private fun Yesterday(
 }
 
 @Composable
-private fun NoMatch(
+internal fun NoMatch(
     typed: String,
     onCreate: () -> Unit,
     onSearchAgain: () -> Unit,

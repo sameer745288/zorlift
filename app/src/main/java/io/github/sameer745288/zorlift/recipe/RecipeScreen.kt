@@ -67,7 +67,6 @@ import io.github.sameer745288.zorlift.nutrition.PageTitle
 import io.github.sameer745288.zorlift.nutrition.RowCard
 import io.github.sameer745288.zorlift.nutrition.description
 import io.github.sameer745288.zorlift.nutrition.label
-import io.github.sameer745288.zorlift.wholeNumber
 
 @Composable
 fun RecipeScreen(
@@ -76,6 +75,8 @@ fun RecipeScreen(
     meal: Meal?,
     onBack: () -> Unit,
     onCook: (people: Int) -> Unit,
+    /** Only for an own recipe. */
+    onEdit: () -> Unit,
     /** A serving was added to the meal. */
     onAdded: () -> Unit,
     modifier: Modifier = Modifier,
@@ -94,7 +95,9 @@ fun RecipeScreen(
         Box {
             Column(Modifier.fillMaxSize()) {
                 Column(Modifier.weight(1f).verticalScroll(scroll)) {
-                    Hero(recipe, onBack) { HeartButton(recipe.isSaved, viewModel::changeSaved) }
+                    Hero(recipe, onBack) {
+                        if (recipe.isOwn) EditButton(onEdit) else HeartButton(recipe.isSaved, viewModel::changeSaved)
+                    }
                     Column(
                         Modifier
                             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
@@ -133,13 +136,15 @@ private fun Buttons(
     val add = stringResource(R.string.add_food_title, stringResource(state.meal.label).lowercase())
     val cook = stringResource(if (state.isCooking) R.string.cook_go_on else R.string.cook_start)
     val hasSteps = state.recipe?.steps?.isNotEmpty() == true
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (!hasSteps) {
+        StrongButton(add, onAdd, Modifier.fillMaxWidth())
+    } else if (LocalDensity.current.fontScale > 1.3f) {
         QuietButton(add, onAdd, Modifier.fillMaxWidth())
-        if (hasSteps) StrongButton(cook, onCook, Modifier.fillMaxWidth())
+        StrongButton(cook, onCook, Modifier.fillMaxWidth())
     } else {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
             QuietButton(add, onAdd, Modifier.weight(1f))
-            if (hasSteps) StrongButton(cook, onCook, Modifier.weight(1f))
+            StrongButton(cook, onCook, Modifier.weight(1f))
         }
     }
 }
@@ -174,6 +179,15 @@ private fun Hero(
         action()
     }
 }
+
+@Composable
+private fun EditButton(onClick: () -> Unit) =
+    Surface(onClick = onClick, shape = CircleShape, color = ZorliftTheme.colors.card) {
+        Box(
+            modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = Spacing.xl),
+            contentAlignment = Alignment.Center,
+        ) { Text(stringResource(R.string.demo_edit), style = ZorliftType.section) }
+    }
 
 @Composable
 private fun HeartButton(
@@ -232,18 +246,7 @@ private fun ColumnScope.About(recipe: Recipe) {
             )
         Text(words.joinToString(), color = ZorliftTheme.colors.mut)
     }
-    val weight = recipe.servingGrams
-    Text(
-        text =
-            if (weight == null) {
-                stringResource(R.string.recipe_one_serving)
-            } else {
-                stringResource(R.string.recipe_one_serving_weighs, wholeNumber(weight))
-            },
-        style = ZorliftType.section,
-        modifier = Modifier.padding(top = Spacing.xxl, bottom = Spacing.xs).semantics { heading() },
-    )
-    ServingNumbers(recipe.serving)
+    OneServing(recipe, Modifier.padding(top = Spacing.xxl))
     if (recipe.soaksOvernight) {
         val soaked = recipe.ingredients.filter { it.soaksOvernight }.joinToString { it.food.name }
         Notice(
@@ -332,16 +335,17 @@ private fun People(
 internal fun NameAndAmount(
     name: String,
     amount: String,
+    modifier: Modifier = Modifier,
 ) {
-    val modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics(mergeDescendants = true) {}
+    val row = modifier.fillMaxWidth().heightIn(min = 52.dp).semantics(mergeDescendants = true) {}
     if (LocalDensity.current.fontScale > 1.3f) {
-        Column(modifier.padding(vertical = Spacing.xs)) {
+        Column(row.padding(vertical = Spacing.xs)) {
             Text(name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
             Text(amount, color = ZorliftTheme.colors.mut)
         }
     } else {
         Row(
-            modifier = modifier,
+            modifier = row,
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {

@@ -97,7 +97,7 @@ private fun Servings(
     onChange: (halves: Int) -> Unit,
 ) = RowCard(Modifier.padding(top = Spacing.xxl)) {
     SmallStepper(
-        name = stringResource(R.string.logged_servings),
+        name = stringResource(R.string.servings),
         value = halvesText(halves),
         decreaseLabel = stringResource(R.string.recipe_fewer_servings),
         increaseLabel = stringResource(R.string.recipe_more_servings),

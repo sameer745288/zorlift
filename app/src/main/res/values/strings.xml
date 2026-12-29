@@ -484,6 +484,7 @@
     <string name="move_up">Move up</string>
     <string name="move_down">Move down</string>
     <string name="remove">Remove</string>
+    <string name="done">Done</string>
     <string name="open_menu_for">Move %1$s</string>
     <string name="open_menu_move_remove">Move or remove %1$s</string>
 
@@ -1356,7 +1357,9 @@
     <string name="recipes_no_match">No recipe with “%1$s”</string>
     <string name="recipes_none_of_both">No recipe matches both filters</string>
     <string name="recipes_none">No recipe matches</string>
-    <string name="recipes_none_text">Try another word or filter.</string>
+    <string name="recipes_none_text">Try another word or filter, or add your own.</string>
+    <!-- On the card of an own recipe, for example "25 min, yours" -->
+    <string name="recipes_minutes_and_yours">%1$s, yours</string>
     <string name="recipes_none_saved">Tap the heart on a recipe to find it here.</string>
     <string name="recipes_show_all">Show all recipes</string>
 
@@ -1368,7 +1371,7 @@
     <string name="recipe_soak_title">Start tonight for tomorrow</string>
     <string name="recipe_soak_text">%1$s has to soak overnight, so this can’t be tonight’s dinner.</string>
     <string name="recipe_ingredients">Ingredients</string>
-    <string name="logged_servings">Servings</string>
+    <string name="servings">Servings</string>
     <string name="recipe_fewer_servings">Fewer servings</string>
     <string name="recipe_more_servings">More servings</string>
     <!-- Below the number -->
@@ -1381,6 +1384,61 @@
     <!-- For example "Turmeric, chilli, salt, to taste." -->
     <string name="recipe_to_taste">%1$s, to taste. Zorlift doesn’t count these.</string>
     <string name="recipe_how_to">How to make it</string>
+
+    <string name="recipe_new">New recipe</string>
+    <string name="recipe_new_text">Zorlift adds up the calories and protein for you.</string>
+    <string name="recipe_add_ingredients">Add ingredients</string>
+    <string name="recipe_details">Details</string>
+    <string name="recipe_diet_follows">What is in it decides which marks are possible.</string>
+    <string name="recipe_servings_hint">How many people it feeds</string>
+    <string name="recipe_time">Time</string>
+    <string name="recipe_time_hint">Minutes, start to finish</string>
+    <string name="recipe_less_time">Less time</string>
+    <string name="recipe_more_time">More time</string>
+    <string name="recipe_good_for">Good for</string>
+    <string name="recipe_spices">Spices and salt, to taste</string>
+    <string name="recipe_spices_hint">Zorlift doesn’t count these.</string>
+    <string name="recipe_remove">Remove this recipe</string>
+    <string name="recipe_remove_text">It leaves your recipes. Meals you logged with it stay as they are.</string>
+    <plurals name="recipe_makes">
+        <item quantity="one">Your recipe, makes %1$d serving</item>
+        <item quantity="other">Your recipe, makes %1$d servings</item>
+    </plurals>
+    <string name="recipe_steps">Steps</string>
+    <string name="recipe_add_ingredient">Add ingredient</string>
+    <string name="recipe_needs_ingredient">Add an ingredient first</string>
+    <string name="recipe_weight">Weight after cooking</string>
+    <string name="recipe_weight_hint">Weigh the full pot once</string>
+    <!-- In place of the grams while there are none -->
+    <string name="recipe_weight_add">Add</string>
+    <string name="recipe_weight_text">Put the full pot on the scale, then take off what the empty pot weighs.</string>
+    <string name="recipe_weight_serving">One serving is %1$s g</string>
+    <string name="recipe_weight_serving_text">Put that much on a plate and it has the numbers of one serving.</string>
+    <string name="recipe_remove_weight">Remove the weight</string>
+    <string name="recipe_add_step">Add a step</string>
+    <string name="recipe_steps_hint">Give a step some minutes and it gets its own timer while you cook.</string>
+    <plurals name="recipe_for_all">
+        <item quantity="one">For %1$d serving</item>
+        <item quantity="other">For all %1$d servings together</item>
+    </plurals>
+    <string name="recipe_soak">Soak overnight</string>
+    <string name="recipe_soak_hint">For beans. It won’t be suggested for tonight.</string>
+    <string name="recipe_in_one_serving">In one serving</string>
+    <string name="recipe_remove_ingredient">Remove from the recipe</string>
+    <string name="recipe_step_question">What do you do?</string>
+    <string name="recipe_step_needs_text">Write what to do first</string>
+    <string name="recipe_step_timer_hint">Minutes to wait</string>
+    <!-- In place of the minutes of a timer -->
+    <string name="recipe_step_no_timer">None</string>
+    <string name="recipe_step_place">Place</string>
+    <string name="recipe_step_place_hint">Do it earlier or later</string>
+    <!-- For example "3 of 5" -->
+    <string name="recipe_step_place_of">%1$d of %2$d</string>
+    <string name="recipe_step_earlier">Earlier</string>
+    <string name="recipe_step_later">Later</string>
+    <string name="recipe_step_needs">What it needs</string>
+    <string name="recipe_step_needs_hint">Its amounts show while you cook this step.</string>
+    <string name="recipe_remove_step">Remove this step</string>
 
     <string name="cook_start">Start cooking</string>
     <string name="cook_go_on">Go on cooking</string>

@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.R
@@ -20,6 +21,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.food.FoodForm
 import io.github.sameer745288.zorlift.domain.food.FoodVariant
 import io.github.sameer745288.zorlift.domain.food.Nutrition
+import io.github.sameer745288.zorlift.domain.food.Recipe
 import io.github.sameer745288.zorlift.domain.food.closestTo
 import io.github.sameer745288.zorlift.nutrition.gramsText
 import io.github.sameer745288.zorlift.nutrition.halvesText
@@ -47,6 +49,26 @@ internal fun ingredientText(
         weight,
         stringResource(R.string.food_portions, halvesText(halves), name),
     )
+}
+
+/** What a serving weighs, if the pot was on the scale, and what is in it. */
+@Composable
+internal fun OneServing(
+    recipe: Recipe,
+    modifier: Modifier = Modifier,
+) = Column(modifier) {
+    val weight = recipe.servingGrams
+    Text(
+        text =
+            if (weight == null) {
+                stringResource(R.string.recipe_one_serving)
+            } else {
+                stringResource(R.string.recipe_one_serving_weighs, wholeNumber(weight))
+            },
+        style = ZorliftType.section,
+        modifier = Modifier.padding(bottom = Spacing.xs).semantics { heading() },
+    )
+    ServingNumbers(recipe.serving)
 }
 
 /** The four numbers of one serving, next to each other as long as the text is small enough. */
