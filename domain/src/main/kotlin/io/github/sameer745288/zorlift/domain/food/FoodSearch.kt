@@ -6,15 +6,26 @@ import java.text.Normalizer
  * The foods that have every word of [text] in their name or in what else people call them. A name that starts with it
  * comes first. Without words it is the whole list.
  */
-fun List<Food>.search(text: String): List<Food> {
+fun List<Food>.search(text: String): List<Food> = search(text, name = { it.name }, otherNames = { it.otherNames })
+
+internal fun <T> List<T>.search(
+    text: String,
+    name: (T) -> String,
+    otherNames: (T) -> List<String>,
+): List<T> {
     val words = text.simple().split(' ').filter { it.isNotEmpty() }
     if (words.isEmpty()) return this
-    return mapNotNull { food -> food.rank(words)?.let { food to it } }.sortedBy { it.second }.map { it.first }
+    return mapNotNull { item -> rank(name(item).simple(), otherNames(item), words)?.let { item to it } }
+        .sortedBy { it.second }
+        .map { it.first }
 }
 
 /** Lower is better. Null when a word is missing. */
-private fun Food.rank(words: List<String>): Int? {
-    val name = name.simple()
+private fun rank(
+    name: String,
+    otherNames: List<String>,
+    words: List<String>,
+): Int? {
     val names = otherNames.map { it.simple() } + name
     if (words.any { word -> names.none { word in it } }) return null
     val first = words.first()
