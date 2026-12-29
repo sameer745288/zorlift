@@ -1,0 +1,284 @@
+id,name,other_names,detail,diet,shop_section,raw,raw_portions,cooked,cooked_portions,sold,sold_portions,review_status
+rice,Rice,"chawal, white rice, bhaat","White, any short or long grain",veg,dry,169756,katori @150 = cup,169757,katori @150 = cup; cup = cup,,,draft
+brown-rice,Brown rice,,Long grain,veg,dry,169703,katori @150 = cup,169704,katori @150 = cup; cup = cup,,,draft
+parboiled-rice,Parboiled rice,"sela, ukda, ukadiche",,veg,dry,169758,katori @150 = cup,169759,katori @150 = cup; cup = cup,,,draft
+roti,Roti,"chapati, chapatti, phulka, fulka",Made with some oil,veg,dry,,,,,2707713,medium = medium; small = small; large = large,draft
+paratha,Paratha,parantha,Plain,veg,dry,,,,,2707715,paratha = paratha,draft
+puri,Puri,poori,,veg,dry,,,,,2707714,puri = puri,draft
+naan,Naan,,,veg,dry,,,,,2707613,large = naan,draft
+bread,White bread,"pav, double roti",,veg,dry,,,,,174924,slice = slice,draft
+brown-bread,Whole-wheat bread,"brown bread, atta bread",,veg,dry,,,,,172688,slice = slice,draft
+burger-bun,Burger bun,"pav, roll",,veg,dry,,,,,172796,bun = roll,draft
+pita,Pita bread,,,veg,dry,,,,,2707616,small = small; large = large,draft
+idli,Idli,,,veg,dry,,,,,2708346,idli = item,draft
+dosa,Dosa,dosai,Plain,veg,dry,,,,,2708347,medium = medium; small = small; large = large,draft
+masala-dosa,Masala dosa,,With filling,veg,dry,,,,,2709129,medium = medium; small = small,draft
+upma,Upma,"uppittu, rava upma",,veg,dry,,,,,2709128,katori @150 = cup; cup = cup,draft
+poha,Poha,"flattened rice, aval, chivda, pohe","Dry, before soaking",veg,dry,,,,,2265565,,draft
+puffed-rice,Puffed rice,"murmura, kurmura, muri, mamra",Plain,veg,dry,,,,,171651,cup = cup,draft
+oats,Oats,"oatmeal, porridge, rolled oats",Cooked means with water,veg,dry,173904,katori @150 = cup; cup = cup,173905,katori @150 = cup; cup = cup,,,draft
+corn-flakes,Corn flakes,cereal,,veg,dry,,,,,174648,cup = cup,draft
+granola,Granola,,,veg,dry,,,,,171646,cup = cup,draft
+atta,Wheat flour,"atta, gehun, whole wheat",Whole grain,veg,dry,,,,,168893,katori @150 = cup; cup = cup,draft
+maida,White flour,"maida, refined flour, all-purpose flour",,veg,dry,,,,,169761,katori @150 = cup; cup = cup,draft
+sooji,Semolina,"sooji, suji, rava, rawa",,veg,dry,,,,,168933,katori @150 = cup; cup = cup,draft
+besan,Besan,"gram flour, chickpea flour, chana",,veg,dry,,,,,174288,katori @150 = cup; cup = cup,draft
+maize-flour,Maize flour,"makki, makka, corn flour",Whole grain,veg,dry,,,,,170290,katori @150 = cup; cup = cup,draft
+jowar-flour,Jowar flour,"sorghum, jwari, cholam",,veg,dry,,,,,168943,katori @150 = cup; cup = cup,draft
+buckwheat-flour,Buckwheat flour,kuttu,,veg,dry,,,,,170687,katori @150 = cup; cup = cup,draft
+proso-millet,Millet,"chena, barri, proso",Proso millet,veg,dry,169702,katori @150 = cup,168871,katori @150 = cup,,,draft
+amaranth,Amaranth seeds,"rajgira, ramdana",,veg,dry,170682,katori @150 = cup,170683,katori @150 = cup,,,draft
+barley,Barley,"jau, jav",Pearled,veg,dry,170284,katori @150 = cup,170285,katori @150 = cup,,,draft
+quinoa,Quinoa,,,veg,dry,168874,katori @150 = cup,168917,katori @150 = cup,,,draft
+couscous,Couscous,,,veg,dry,,,,,169699,katori @150 = cup,draft
+pasta,Pasta,"macaroni, spaghetti, penne",,veg,dry,168927,,168928,cup = cup,,,draft
+rice-noodles,Rice noodles,"sevai, idiyappam",,veg,dry,169742,,168914,cup = cup,,,draft
+instant-noodles,Instant noodles,"ramen, masala noodles","Dry, with the flavour packet",veg,dry,,,,,171177,packet = package,draft
+sago,Sago,"sabudana, tapioca pearls","Dry, before soaking",veg,dry,,,,,169717,katori @150 = cup,draft
+toor-dal,Toor dal,"arhar, tur, tuvar, pigeon pea","Cooked means boiled, without oil",veg,dry,172436,katori @150 = cup,172437,katori @150 = cup; cup = cup,,,draft
+moong,Moong,"mung, green gram, moong dal","Whole, with the skin",veg,dry,174256,katori @150 = cup,174257,katori @150 = cup; cup = cup,,,draft
+urad,Urad,"black gram, urad dal","Cooked means boiled, without oil",veg,dry,174259,katori @150 = cup,172427,katori @150 = cup; cup = cup,,,draft
+masoor,Masoor,"brown lentils, masoor dal",Whole,veg,dry,172420,katori @150 = cup,172421,katori @150 = cup; cup = cup,,,draft
+red-lentils,Red lentils,"masoor dal, pink lentils",Dry and split,veg,dry,,,,,174284,katori @150 = cup,draft
+chana-dal,Chana dal,bengal gram,Same values as chickpeas,veg,dry,173756,katori @150 = cup,173757,katori @150 = cup,,,draft
+chickpeas,Chickpeas,"kabuli chana, chole, chhole, garbanzo","Cooked means boiled, without oil",veg,dry,173756,katori @150 = cup,173757,katori @150 = cup; cup = cup,,,draft
+kala-chana,Kala chana,"black chickpeas, desi chana",Same values as chickpeas,veg,dry,173756,katori @150 = cup,173757,katori @150 = cup,,,draft
+rajma,Rajma,kidney beans,"Cooked means boiled, without oil",veg,dry,173744,katori @150 = cup,175194,katori @150 = cup; cup = cup,,,draft
+lobia,Lobia,"black-eyed peas, chawli, cowpeas",,veg,dry,173758,katori @150 = cup,173759,katori @150 = cup,,,draft
+split-peas,Split peas,"matar dal, dry peas, vatana",,veg,dry,172428,katori @150 = cup,172429,katori @150 = cup,,,draft
+matki,Matki,"moth beans, moth",,veg,dry,172425,katori @150 = cup,172426,katori @150 = cup,,,draft
+val,Val,"vaal, hyacinth beans, sem, lablab",,veg,dry,175210,katori @150 = cup,175211,katori @150 = cup,,,draft
+soybeans,Soybeans,"soya, bhatmas",,veg,dry,174270,katori @150 = cup,174271,katori @150 = cup,,,draft
+soya-chunks,Soya chunks,"meal maker, soya bari, soya vadi, soy",Dry. Same values as soy flour without fat,veg,dry,,,,,174275,,draft
+moong-sprouts,Moong sprouts,"mung, ankurit",,veg,fresh,169957,katori @150 = cup,169137,katori @150 = cup,,,draft
+tofu,Tofu,soya paneer,Firm,veg,chilled,,,,,172475,,draft
+soy-milk,Soy milk,soya,,veg,chilled,,,,,172446,glass @200 = cup,draft
+hummus,Hummus,,,veg,chilled,,,,,174289,tablespoon = tbsp,draft
+dal,Dal,"dal tadka, dal fry, varan","Thick, with some ghee",veg,dry,,,,,2707427,katori @150 = cup; cup = cup,draft
+sambar,Sambar,sambhar,,veg,dry,,,,,2707430,katori @150 = cup; cup = cup,draft
+rajma-curry,"Rajma, cooked with oil","kidney beans, rajma masala","The beans, without the gravy",veg,dry,,,,,2707380,katori @150 = cup,draft
+chole,Chole,"chana masala, chhole, chickpeas","The chickpeas with oil, without the gravy",veg,dry,,,,,2707415,katori @150 = cup,draft
+vegetable-curry,Vegetable curry,"sabzi, sabji",,veg,fresh,,,,,2710067,katori @150 = cup; cup = cup,draft
+palak-paneer,Palak paneer,spinach,,veg,chilled,,,,,2709631,katori @150 = cup; cup = cup,draft
+bhindi-sabzi,Bhindi sabzi,"okra, lady finger",Cooked with some oil,veg,fresh,,,,,2709947,katori @150 = cup,draft
+gobi-sabzi,Gobi sabzi,"cauliflower, gobhi",Cooked with some oil,veg,fresh,,,,,2709900,katori @150 = cup,draft
+patta-gobi-sabzi,Patta gobi sabzi,cabbage,Cooked with some oil,veg,fresh,,,,,2709890,katori @150 = cup,draft
+baingan-sabzi,Baingan sabzi,"brinjal, eggplant",Cooked with some oil,veg,fresh,,,,,2709930,katori @150 = cup,draft
+palak-sabzi,Palak sabzi,"spinach, saag",Cooked with some oil,veg,fresh,,,,,2709621,katori @150 = cup,draft
+beans-sabzi,Beans sabzi,"french beans, green beans",Cooked with some oil,veg,fresh,,,,,2709856,katori @150 = cup,draft
+gajar-sabzi,Gajar sabzi,carrot,Cooked with some oil,veg,fresh,,,,,2709670,katori @150 = cup,draft
+vegetable-biryani,Vegetable biryani,"pulao, pulav",,veg,dry,,,,,2708985,cup = cup; katori @150 = cup,draft
+chicken-biryani,Chicken biryani,,,non-veg,dry,,,,,2706538,cup = cup; katori @150 = cup,draft
+meat-biryani,Mutton biryani,meat biryani,,non-veg,dry,,,,,2706490,cup = cup; katori @150 = cup,draft
+fried-rice,Vegetable fried rice,chinese,"Restaurant style, may hold egg",egg,dry,,,,,2708951,cup = cup,draft
+chicken-fried-rice,Chicken fried rice,chinese,,non-veg,dry,,,,,2708953,cup = cup,draft
+fried-noodles,Vegetable noodles,"chow mein, hakka noodles, lo mein","Restaurant style, may hold egg",egg,dry,,,,,2708799,cup = cup,draft
+chicken-curry,Chicken curry,,,non-veg,chilled,,,,,2706437,katori @150 = cup; cup = cup,draft
+fish-curry,Fish curry,macher jhol,,non-veg,chilled,,,,,2706460,katori @150 = cup; cup = cup,draft
+tomato-soup,Tomato soup,,,veg,dry,,,,,2709757,cup = cup,draft
+vegetable-soup,Vegetable soup,,,veg,dry,,,,,2710113,cup = cup,draft
+chicken-soup,Chicken soup,,,non-veg,dry,,,,,2707134,cup = cup,draft
+mashed-potato,Mashed potato,aloo,,veg,fresh,,,,,2709492,katori @150 = cup,draft
+chutney,Sweet chutney,mango chutney,,veg,dry,,,,,2709309,tablespoon = tablespoon,draft
+rice-pudding,Kheer,payasam,Values of rice pudding,veg,chilled,,,,,2705685,katori @150 = cup,draft
+burfi,Burfi,"barfi, mithai",,veg,chilled,,,,,2705700,piece = piece,draft
+samosa,Samosa,,,veg,dry,,,,,2708730,large = regular; small = small,draft
+pakora,Pakora,"bhajiya, bhajji, pakoda",,veg,dry,,,,,2710066,pakora = pakora,draft
+french-fries,French fries,finger chips,,veg,dry,,,,,2709456,cup = cup,draft
+cheese-pizza,Cheese pizza,margherita,,veg,dry,,,,,2708616,"slice = piece, medium pizza",draft
+veg-burger,Veg burger,,,veg,dry,,,,,2707481,burger = sandwich,draft
+hamburger,Hamburger,beef burger,,non-veg,dry,,,,,2706920,burger = hamburger,draft
+vegetable-sandwich,Vegetable sandwich,,,veg,dry,,,,,2709132,sandwich = regular,draft
+cheese-sandwich,Grilled cheese sandwich,cheese toast,,veg,dry,,,,,2705801,sandwich = sandwich,draft
+chips,Potato chips,"wafers, crisps",Salted,veg,dry,,,,,169677,,draft
+popcorn,Popcorn,,"Air-popped, without butter",veg,dry,,,,,167959,cup = cup,draft
+marie-biscuit,Marie biscuit,,,veg,dry,,,,,171867,biscuit = cookie,draft
+cream-crackers,Salted crackers,biscuit,,veg,dry,,,,,172746,cracker = cracker,draft
+cookie,Cookie,biscuit,,egg,dry,,,,,2707899,medium = medium,draft
+sponge-cake,Sponge cake,,,egg,dry,,,,,172706,piece = piece,draft
+doughnut,Doughnut,donut,,egg,dry,,,,,2708062,doughnut = doughnut,draft
+croissant,Croissant,,,egg,dry,,,,,2707678,medium = medium,draft
+pancake,Pancake,,,egg,dry,,,,,2708304,medium = medium,draft
+dark-chocolate,Dark chocolate,,70 to 85% cocoa,veg,dry,,,,,170273,,draft
+milk-chocolate,Milk chocolate,,,veg,dry,,,,,167587,,draft
+ice-cream,Ice cream,vanilla,Vanilla,veg,chilled,,,,,167575,serving = serving 1/2 cup,draft
+peanuts,Peanuts,"groundnut, moongphali, mungfali",Raw,veg,dry,,,,,172430,handful @60 = cup,draft
+peanuts-roasted,Roasted peanuts,"groundnut, moongphali, mungfali",Without oil or salt,veg,dry,,,,,173806,handful @60 = cup,draft
+peanut-butter,Peanut butter,,,veg,dry,,,,,172470,tablespoon = tbsp,draft
+almonds,Almonds,badam,,veg,dry,,,,,170567,"handful @60 = cup, whole",draft
+cashews,Cashews,kaju,,veg,dry,,,,,170162,,draft
+walnuts,Walnuts,akhrot,,veg,dry,,,,,170187,handful @60 = cup pieces,draft
+pistachios,Pistachios,pista,Without the shell,veg,dry,,,,,170184,handful @60 = cup,draft
+raisins,Raisins,kishmish,,veg,dry,,,,,168165,"handful @60 = cup, packed",draft
+dates,Dates,khajur,Without the stone,veg,dry,,,,,171726,date = date,draft
+medjool-dates,Medjool dates,khajur,Without the stone,veg,dry,,,,,168191,date = date,draft
+dried-figs,Dried figs,anjeer,,veg,dry,,,,,174665,fig = fig,draft
+dried-apricots,Dried apricots,khubani,,veg,dry,,,,,173941,half = half,draft
+prunes,Prunes,dried plums,,veg,dry,,,,,168162,prune = prune,draft
+coconut,Fresh coconut,nariyal,,veg,fresh,,,,,170169,"katori @150 = cup, shredded",draft
+dry-coconut,Dry coconut,"kopra, khopra, copra",Not sweetened,veg,dry,,,,,170170,,draft
+coconut-milk,Coconut milk,,From a can,veg,dry,,,,,170173,tablespoon = tbsp,draft
+sesame,Sesame seeds,til,,veg,dry,,,,,170150,tablespoon = tbsp,draft
+flaxseed,Flaxseed,"alsi, linseed",,veg,dry,,,,,169414,"tablespoon = tbsp, whole",draft
+chia,Chia seeds,,,veg,dry,,,,,170554,,draft
+sunflower-seeds,Sunflower seeds,,,veg,dry,,,,,170562,handful @60 = cup,draft
+pumpkin-seeds,Pumpkin seeds,,,veg,dry,,,,,170556,handful @60 = cup,draft
+makhana,Makhana,"fox nuts, lotus seeds, phool makhana","Plain, without oil",veg,dry,,,,,170149,cup = cup,draft
+egg,Egg,anda,Cooked means boiled,egg,chilled,171287,egg = large,173424,egg = large,,,draft
+egg-white,Egg white,anda,Raw,egg,chilled,,,,,172183,egg white = large,draft
+egg-yolk,Egg yolk,anda,Raw,egg,chilled,,,,,172184,egg yolk = large,draft
+fried-egg,Fried egg,"half fry, anda",,egg,chilled,,,,,173423,egg = large,draft
+omelette,Omelette,"omelet, anda",,egg,chilled,,,,,172185,egg = large,draft
+scrambled-egg,Scrambled egg,"bhurji, anda bhurji",With milk and fat,egg,chilled,,,,,172187,egg = large,draft
+cow-milk,Milk,"doodh, cow milk, toned milk",3.3% fat,veg,chilled,,,,,172217,glass @200 = cup,draft
+low-fat-milk,Low-fat milk,"doodh, double toned milk, semi-skimmed",2% fat,veg,chilled,,,,,172205,glass @200 = cup,draft
+skimmed-milk,Skimmed milk,"doodh, skim milk, fat-free",Under 0.5% fat,veg,chilled,,,,,173432,glass @200 = cup,draft
+buffalo-milk,Buffalo milk,"doodh, full cream milk",About 7% fat,veg,chilled,,,,,171280,glass @200 = cup,draft
+milk-powder,Milk powder,"doodh, dairy whitener",Whole milk,veg,dry,,,,,173454,katori @150 = cup,draft
+skimmed-milk-powder,Skimmed milk powder,doodh,,veg,dry,,,,,170877,katori @150 = cup,draft
+condensed-milk,Condensed milk,milkmaid,Sweetened,veg,dry,,,,,171275,,draft
+curd,Curd,"dahi, yogurt, yoghurt","From whole milk, 3.3% fat",veg,chilled,,,,,171284,katori @150 = cup; cup = cup,draft
+low-fat-curd,Low-fat curd,"dahi, yogurt, yoghurt",1.6% fat,veg,chilled,,,,,170886,katori @150 = cup,draft
+greek-yogurt,Greek yogurt,"hung curd, chakka, dahi",From whole milk,veg,chilled,,,,,171304,,draft
+greek-yogurt-low-fat,"Greek yogurt, fat-free","hung curd, dahi",,veg,chilled,,,,,170894,,draft
+buttermilk,Buttermilk,"chaas, chhachh, mattha, majjige",Not thinned with water,veg,chilled,,,,,170874,glass @200 = cup,draft
+paneer,Paneer,cottage cheese,Values of a similar fresh cheese,veg,chilled,,,,,172223,,draft
+cottage-cheese,Cottage cheese,,"Soft, with curds",veg,chilled,,,,,172179,katori @150 = cup,draft
+cheese-slice,Processed cheese,"cheese slice, cheese cube",,veg,chilled,,,,,170853,slice = slice (3/4 oz),draft
+cheddar,Cheddar cheese,,,veg,chilled,,,,,173414,slice = slice,draft
+mozzarella,Mozzarella,pizza cheese,,veg,chilled,,,,,170845,slice = slices,draft
+cream,Cream,"malai, light cream",About 19% fat,veg,chilled,,,,,170857,tablespoon = tbsp,draft
+whipping-cream,Whipping cream,"malai, heavy cream",About 36% fat,veg,chilled,,,,,170859,tablespoon = tbsp,draft
+whey-protein,Whey protein,"protein powder, protein shake",Check your packet,veg,dry,,,,,2710745,scoop = scoop,draft
+chicken-breast,Chicken breast,murgh,Without skin or bone. Cooked means roasted,non-veg,chilled,171077,,171477,,,,draft
+chicken-thigh,Chicken thigh,murgh,Without skin or bone. Cooked means roasted,non-veg,chilled,173627,,172388,,,,draft
+chicken-leg,Chicken drumstick,"murgh, leg piece",Without skin or bone. Cooked means roasted,non-veg,chilled,173614,,172376,drumstick = drumstick,,,draft
+chicken,"Chicken, mixed pieces","murgh, curry cut",Without skin or bone. Cooked means boiled,non-veg,chilled,171052,,171451,,,,draft
+chicken-liver,Chicken liver,kaleji,,non-veg,chilled,171060,,171061,,,,draft
+chicken-nuggets,Chicken nuggets,,,non-veg,chilled,,,,,2706092,nugget = nugget,draft
+mutton,Mutton,"goat, bakra, gosht","Goat meat, without bone. Cooked means roasted",non-veg,chilled,175303,,175304,,,,draft
+lamb-mince,Lamb mince,"keema, kheema",,non-veg,chilled,174370,,172544,,,,draft
+beef-mince,Beef mince,"keema, kheema, ground beef",15% fat,non-veg,chilled,171796,,174032,,,,draft
+pork,Pork,tenderloin,"Lean, without bone",non-veg,chilled,168249,,168250,,,,draft
+ham,Ham,,Sliced,non-veg,chilled,,,,,173864,slice = slice,draft
+bacon,Bacon,,Fried,non-veg,chilled,,,,,168322,slice = slice,draft
+rohu,Carp,"rohu, katla, macchi, fish","Values of common carp. Cooked means baked, without oil",non-veg,chilled,171952,,174185,,,,draft
+surmai,King mackerel,"surmai, seer, vanjaram, fish","Cooked means baked, without oil",non-veg,chilled,175122,,174236,,,,draft
+catfish,Catfish,fish,"Farmed. Cooked means baked, without oil",non-veg,chilled,175165,,175166,,,,draft
+tilapia,Tilapia,fish,"Cooked means baked, without oil",non-veg,chilled,175176,,175177,,,,draft
+snapper,Red snapper,fish,"Cooked means baked, without oil",non-veg,chilled,173698,,173699,,,,draft
+salmon,Salmon,fish,"Farmed. Cooked means baked, without oil",non-veg,chilled,175167,,175168,,,,draft
+tuna,Tuna,fish,"From a can, in water",non-veg,dry,,,,,171986,can = can,draft
+sardines,Sardines,fish,"From a can, in oil",non-veg,dry,,,,,175139,sardine = small,draft
+prawns,Prawns,"shrimp, jhinga",Without the shell,non-veg,chilled,175179,,175180,,,,draft
+crab,Crab,kekda,The meat,non-veg,chilled,174204,,174205,,,,draft
+squid,Squid,calamari,Raw,non-veg,chilled,,,,,174223,,draft
+onion,Onion,"pyaz, pyaaz, kanda",,veg,fresh,170000,medium = medium; small = small; large = large,170001,medium = medium,,,draft
+tomato,Tomato,tamatar,,veg,fresh,170457,medium = medium; small = small; large = large,170050,katori @150 = cup,,,draft
+potato,Potato,"aloo, batata",Cooked means boiled,veg,fresh,170026,katori @150 = cup,170438,medium = potato,,,draft
+sweet-potato,Sweet potato,shakarkand,Cooked means boiled,veg,fresh,168482,medium = sweetpotato,168484,medium = medium,,,draft
+carrot,Carrot,gajar,,veg,fresh,170393,medium = medium; large = large,170394,katori @150 = cup,,,draft
+cauliflower,Cauliflower,"gobi, gobhi, phool gobi",,veg,fresh,169986,katori @150 = cup,170397,katori @150 = cup,,,draft
+cabbage,Cabbage,"patta gobi, bandh gobi",,veg,fresh,169975,"katori @150 = cup, shredded",169976,katori @150 = cup,,,draft
+spinach,Spinach,palak,,veg,fresh,168462,cup = cup,168463,katori @150 = cup,,,draft
+mustard-greens,Mustard greens,"sarson, saag",,veg,fresh,169256,cup = cup,169257,katori @150 = cup,,,draft
+amaranth-leaves,Amaranth leaves,"chaulai, lal bhaji",,veg,fresh,168385,cup = cup,169202,katori @150 = cup,,,draft
+drumstick,Drumstick,"sahjan, moringa, saragva, sheng",The pods,veg,fresh,170483,pod = pod,170484,katori @150 = cup,,,draft
+drumstick-leaves,Drumstick leaves,"moringa, sahjan",,veg,fresh,,,,,168416,cup = cup,draft
+taro-leaves,Colocasia leaves,"arbi, patra, alu",,veg,fresh,,,,,168487,leaf = leaf,draft
+brinjal,Brinjal,"baingan, eggplant, aubergine",,veg,fresh,169228,katori @150 = cup,169229,katori @150 = cup,,,draft
+okra,Okra,"bhindi, lady finger",,veg,fresh,169260,katori @150 = cup,169261,katori @150 = cup,,,draft
+bitter-gourd,Bitter gourd,karela,,veg,fresh,168393,katori @150 = cup,168394,katori @150 = cup,,,draft
+bottle-gourd,Bottle gourd,"lauki, doodhi, ghiya",,veg,fresh,169232,katori @150 = cup,169233,katori @150 = cup,,,draft
+ridge-gourd,Sponge gourd,"turai, tori, gilki, ridge gourd",Raw,veg,fresh,,,,,168414,katori @150 = cup,draft
+ash-gourd,Ash gourd,"petha, winter melon",Raw,veg,fresh,,,,,170069,katori @150 = cup,draft
+pumpkin,Pumpkin,"kaddu, bhopla",,veg,fresh,168448,katori @150 = cup,168449,katori @150 = cup,,,draft
+cucumber,Cucumber,"kheera, kakdi",With the peel,veg,fresh,,,,,168409,katori @150 = cup,draft
+green-beans,Green beans,"french beans, farasbi",,veg,fresh,169961,katori @150 = cup,169141,katori @150 = cup,,,draft
+green-peas,Green peas,"matar, mutter",,veg,fresh,170419,katori @150 = cup,170420,katori @150 = cup,,,draft
+capsicum,Capsicum,"shimla mirch, green pepper","Green, raw",veg,fresh,,,,,170427,medium = medium; large = large,draft
+red-capsicum,Red capsicum,"shimla mirch, red pepper",Raw,veg,fresh,,,,,170108,medium = medium,draft
+green-chilli,Green chilli,hari mirch,,veg,fresh,,,,,170497,,draft
+radish,Radish,"mooli, muli","White, raw",veg,fresh,,,,,168451,katori @150 = cup,draft
+beetroot,Beetroot,chukandar,,veg,fresh,169145,medium = beet,169146,katori @150 = cup,,,draft
+turnip,Turnip,shalgam,Raw,veg,fresh,,,,,170465,medium = medium,draft
+corn,Sweet corn,"makka, bhutta",,veg,fresh,169998,"medium = ear, medium",169999,medium = ear,,,draft
+mushrooms,Mushrooms,khumb,,veg,fresh,169251,medium = medium,169252,katori @150 = cup,,,draft
+broccoli,Broccoli,,,veg,fresh,170379,katori @150 = cup,169967,katori @150 = cup,,,draft
+zucchini,Zucchini,courgette,Raw,veg,fresh,,,,,169291,medium = medium,draft
+lettuce,Lettuce,salad,Raw,veg,fresh,,,,,169248,cup = cup shredded,draft
+spring-onion,Spring onion,"hara pyaz, scallion",Raw,veg,fresh,,,,,170005,medium = medium,draft
+raw-banana,Raw banana,"kaccha kela, plantain",,veg,fresh,168215,,168216,katori @150 = cup,,,draft
+lotus-root,Lotus root,"kamal kakdi, bhee",,veg,fresh,169250,,168430,,,,draft
+colocasia,Colocasia,"arbi, taro",,veg,fresh,169308,katori @150 = cup,168486,katori @150 = cup,,,draft
+garlic,Garlic,"lahsun, lehsun",Raw,veg,fresh,,,,,169230,clove = clove,draft
+ginger,Ginger,adrak,Raw,veg,fresh,,,,,169231,teaspoon = tsp,draft
+coriander-leaves,Coriander leaves,"dhania, cilantro, kothimbir",Raw,veg,fresh,,,,,169997,,draft
+mint,Mint,pudina,Raw,veg,fresh,,,,,173475,tablespoon = tbsp,draft
+banana,Banana,kela,Without the peel,veg,fresh,,,,,173944,medium = medium; small = small; large = large,draft
+apple,Apple,seb,With the skin,veg,fresh,,,,,171688,medium = medium; small = small; large = large,draft
+mango,Mango,aam,The flesh,veg,fresh,,,,,169910,katori @150 = cup; large = fruit,draft
+papaya,Papaya,papita,The flesh,veg,fresh,,,,,169926,katori @150 = cup,draft
+guava,Guava,"amrood, peru",,veg,fresh,,,,,173044,small = fruit,draft
+orange,Orange,"santra, narangi",Without the peel,veg,fresh,,,,,169097,medium = fruit; small = small; large = large,draft
+mandarin,Mandarin,"santra, kinnow, tangerine",Without the peel,veg,fresh,,,,,169105,medium = medium,draft
+grapes,Grapes,angoor,,veg,fresh,,,,,174683,katori @150 = cup,draft
+watermelon,Watermelon,"tarbooz, kalingar",The flesh,veg,fresh,,,,,167765,"cup = cup, diced",draft
+muskmelon,Muskmelon,"kharbooja, cantaloupe",The flesh,veg,fresh,,,,,169092,"cup = cup, cubes",draft
+pineapple,Pineapple,ananas,The flesh,veg,fresh,,,,,169124,"katori @150 = cup, chunks",draft
+pomegranate,Pomegranate,"anaar, anar",The seeds,veg,fresh,,,,,169134,katori @150 = cup,draft
+pear,Pear,nashpati,,veg,fresh,,,,,169118,medium = medium,draft
+peach,Peach,"aadoo, aadu",,veg,fresh,,,,,169928,medium = medium,draft
+plum,Plum,aloo bukhara,,veg,fresh,,,,,169949,plum = fruit,draft
+kiwi,Kiwi,,,veg,fresh,,,,,168153,kiwi = fruit,draft
+strawberries,Strawberries,,,veg,fresh,,,,,167762,"medium = medium; katori @150 = cup, whole",draft
+blueberries,Blueberries,,,veg,fresh,,,,,171711,katori @150 = cup,draft
+avocado,Avocado,butter fruit,The flesh,veg,fresh,,,,,171705,avocado = avocado,draft
+litchi,Litchi,lychee,The flesh,veg,fresh,,,,,169086,litchi = fruit,draft
+custard-apple,Custard apple,"sitaphal, sharifa",The flesh,veg,fresh,,,,,171725,,draft
+chikoo,Chikoo,"sapota, sapodilla",The flesh,veg,fresh,,,,,167759,large = sapodilla,draft
+jamun,Jamun,java plum,,veg,fresh,,,,,168150,katori @150 = cup,draft
+ber,Ber,"jujube, indian plum",,veg,fresh,,,,,168151,,draft
+jackfruit,Jackfruit,"kathal, phanas",Ripe,veg,fresh,,,,,174687,katori @150 = cup,draft
+fig,Fresh figs,anjeer,,veg,fresh,,,,,173021,medium = medium,draft
+lemon-juice,Lemon juice,nimbu,,veg,fresh,,,,,167747,lemon = lemon yields,draft
+tamarind,Tamarind,imli,The pulp,veg,dry,,,,,167763,,draft
+ghee,Ghee,"clarified butter, tup",,veg,dry,,,,,2710168,tablespoon = tablespoon,draft
+butter,Butter,makhan,Salted,veg,chilled,,,,,173410,tablespoon = tbsp; teaspoon @4.93 = cup,draft
+sunflower-oil,Sunflower oil,"tel, refined oil",,veg,dry,,,,,171025,tablespoon = tbsp; teaspoon = tsp,draft
+mustard-oil,Mustard oil,"sarson, tel",,veg,dry,,,,,172337,tablespoon = tbsp; teaspoon = tsp,draft
+groundnut-oil,Groundnut oil,"peanut oil, tel",,veg,dry,,,,,171410,tablespoon = tbsp,draft
+soybean-oil,Soybean oil,"tel, refined oil",,veg,dry,,,,,171411,tablespoon = tbsp; teaspoon = tsp,draft
+coconut-oil,Coconut oil,"nariyal, tel",,veg,dry,,,,,171412,tablespoon = tbsp; teaspoon = tsp,draft
+sesame-oil,Sesame oil,"til, gingelly, tel",,veg,dry,,,,,171016,tablespoon = tablespoon; teaspoon = tsp,draft
+rice-bran-oil,Rice bran oil,tel,,veg,dry,,,,,171013,tablespoon = tablespoon; teaspoon = tsp,draft
+olive-oil,Olive oil,"jaitun, tel",,veg,dry,,,,,171413,tablespoon = tablespoon; teaspoon = tsp,draft
+vanaspati,Vanaspati,"dalda, vegetable shortening",,veg,dry,,,,,173584,tablespoon = tbsp,draft
+mayonnaise,Mayonnaise,mayo,With egg,egg,dry,,,,,171009,tablespoon = tbsp,draft
+sugar,Sugar,"cheeni, shakkar",,veg,dry,,,,,169655,teaspoon = tsp,draft
+jaggery,Jaggery,"gur, gud, bellam",,veg,dry,,,,,2164542,,draft
+honey,Honey,"shahad, madhu",,veg,dry,,,,,169640,tablespoon = tbsp,draft
+jam,Jam,,,veg,dry,,,,,169641,tablespoon = tbsp,draft
+ketchup,Tomato ketchup,tomato sauce,,veg,dry,,,,,168556,tablespoon = tbsp,draft
+soy-sauce,Soy sauce,,,veg,dry,,,,,174277,tablespoon = tbsp,draft
+vinegar,Vinegar,sirka,,veg,dry,,,,,172237,tablespoon = tbsp,draft
+turmeric,Turmeric,haldi,Powder,veg,dry,,,,,172231,teaspoon = tsp,draft
+chilli-powder,Red chilli powder,"lal mirch, cayenne",,veg,dry,,,,,170932,teaspoon = tsp,draft
+cumin,Cumin seeds,"jeera, zeera",,veg,dry,,,,,170923,teaspoon = tsp,draft
+coriander-seeds,Coriander seeds,dhania,,veg,dry,,,,,170922,teaspoon = tsp,draft
+mustard-seeds,Mustard seeds,"rai, sarson",,veg,dry,,,,,170929,teaspoon = tsp,draft
+fenugreek-seeds,Fenugreek seeds,methi,,veg,dry,,,,,171324,teaspoon = tsp,draft
+salt,Salt,namak,,veg,dry,,,,,173468,teaspoon = tsp,draft
+tea,Tea with milk and sugar,chai,,veg,dry,,,,,2710506,small cup @150 = cup; mug = cup,draft
+black-tea,Black tea,"chai, green tea",Without milk or sugar,veg,dry,,,,,173227,mug = cup,draft
+coffee,Black coffee,,Without milk or sugar,veg,dry,,,,,171890,mug = cup,draft
+milk-coffee,Coffee with milk,"latte, filter coffee",Without sugar,veg,dry,,,,,2710386,small cup @150 = cup; mug = cup,draft
+hot-chocolate,Hot chocolate,cocoa,,veg,dry,,,,,2705472,mug = cup,draft
+coconut-water,Coconut water,nariyal pani,,veg,fresh,,,,,170174,glass @200 = cup,draft
+sugarcane-juice,Sugarcane juice,ganne ka ras,,veg,fresh,,,,,2710606,glass @200 = fl oz (no ice),draft
+orange-juice,Orange juice,,Fresh,veg,fresh,,,,,169098,glass @200 = cup,draft
+cola,Cola,"soft drink, cold drink",Not the sugar-free one,veg,dry,,,,,174852,glass @200 = fl oz,draft
+sports-drink,Sports drink,,,veg,dry,,,,,2710771,glass @200 = cup,draft
+beer,Beer,,,veg,dry,,,,,2710616,glass @200 = fl oz,draft
+red-wine,Red wine,,,veg,dry,,,,,2710688,glass = glass,draft
+whisky,Whisky,"whiskey, rum, vodka, gin",,veg,dry,,,,,2710700,large peg @60 = fl oz; small peg @30 = fl oz,draft

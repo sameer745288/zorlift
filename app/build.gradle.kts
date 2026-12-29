@@ -140,7 +140,7 @@ abstract class CheckPermissionsTask : DefaultTask() {
     }
 }
 
-/** Fails while an exercise or a plan still waits for a trainer, because a wrong cue could hurt someone. */
+/** Fails while something in the catalogue still waits for a check, because a wrong cue could hurt someone. */
 abstract class CheckCatalogueTask : DefaultTask() {
     /** Each file has one list, named after what is in it. */
     @get:InputFiles
@@ -159,9 +159,9 @@ abstract class CheckCatalogueTask : DefaultTask() {
                     kind to (items as List<*>).map { it as Map<*, *> }.filter { it["reviewStatus"] != "checked" }
                 }.filterValues { it.isNotEmpty() }
         if (drafts.isEmpty()) return
-        val counts = drafts.entries.joinToString(" and ") { (kind, items) -> "${items.size} $kind" }
-        val ids = drafts.values.flatten().joinToString { it["id"].toString() }
-        val message = "$counts have not been checked by a trainer: $ids."
+        val counts = drafts.entries.joinToString { (kind, items) -> "${items.size} $kind" }
+        val ids = drafts.values.flatten().joinToString(limit = 60) { it["id"].toString() }
+        val message = "$counts have not been checked: $ids."
         if (!allowDrafts.get()) {
             throw GradleException("$message For a build that nobody else gets, add -Pzorlift.allowDrafts=true.")
         }
@@ -189,8 +189,8 @@ androidComponents {
         val checkCatalogue =
             tasks.register<CheckCatalogueTask>("checkReleaseCatalogue") {
                 group = "verification"
-                description = "Checks that a trainer has looked at every exercise and plan in the release."
-                catalogue.from(rootProject.files("catalogue/exercises.json", "catalogue/plans.json"))
+                description = "Checks that someone has looked at every exercise, plan and food in the release."
+                catalogue.from(rootProject.files(listOf("exercises", "plans", "foods").map { "catalogue/$it.json" }))
                 allowDrafts = providers.gradleProperty("zorlift.allowDrafts").map { it.toBoolean() }.orElse(false)
             }
         tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(checkCatalogue) }
