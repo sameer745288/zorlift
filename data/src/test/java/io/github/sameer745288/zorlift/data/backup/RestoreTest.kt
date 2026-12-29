@@ -7,14 +7,18 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.data.database.BenchPress
 import io.github.sameer745288.zorlift.data.database.CookedRice
+import io.github.sameer745288.zorlift.data.database.CurdRice
 import io.github.sameer745288.zorlift.data.database.FirstSet
+import io.github.sameer745288.zorlift.data.database.MashTheRice
 import io.github.sameer745288.zorlift.data.database.MondayPush
 import io.github.sameer745288.zorlift.data.database.MovedPush
 import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.PushPlan
+import io.github.sameer745288.zorlift.data.database.RiceInCurdRice
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.database.insertFood
 import io.github.sameer745288.zorlift.data.database.insertPlan
+import io.github.sameer745288.zorlift.data.database.insertRecipe
 import io.github.sameer745288.zorlift.data.database.logFirstSet
 import io.github.sameer745288.zorlift.domain.backup.RestoreResult
 import kotlinx.coroutines.test.runTest
@@ -154,7 +158,10 @@ class RestoreTest {
         runTest {
             db.logFirstSet()
             val now = backup()
-            val tables = now.tables.filterKeys { !it.startsWith("food") && it != "nutrition_target" }
+            val tables =
+                now.tables.filterKeys {
+                    !it.startsWith("food") && !it.startsWith("recipe") && it != "nutrition_target"
+                }
             val old = now.copy(manifest = now.manifest.copy(databaseVersion = 5), tables = tables)
             db.insertFood()
 
@@ -172,6 +179,33 @@ class RestoreTest {
             assertEquals(RestoreResult.Done, restorer.restore(saved))
             assertEquals(saved.tables, backup().tables)
             assertEquals("Unknown stays unknown", CookedRice, db.everyRow().foodVariants().single())
+        }
+
+    @Test
+    fun `a backup from version 6 has no recipes yet`() =
+        runTest {
+            db.insertFood()
+            val now = backup()
+            val tables = now.tables.filterKeys { !it.startsWith("recipe") }
+            val old = now.copy(manifest = now.manifest.copy(databaseVersion = 6), tables = tables)
+            db.insertRecipe()
+
+            assertEquals(RestoreResult.Done, restorer.restore(old))
+            assertEquals(now.tables, backup().tables)
+        }
+
+    @Test
+    fun `a recipe comes back with its ingredients and steps`() =
+        runTest {
+            db.insertFood()
+            db.insertRecipe()
+            val saved = backup()
+            db.deleteEverything()
+
+            assertEquals(RestoreResult.Done, restorer.restore(saved))
+            assertEquals(listOf(CurdRice), db.everyRow().recipes())
+            assertEquals(listOf(RiceInCurdRice), db.everyRow().recipeIngredients())
+            assertEquals(listOf(MashTheRice), db.everyRow().recipeSteps())
         }
 
     @Test

@@ -255,4 +255,50 @@ class MigrationTest {
                 db.close()
             }
         }
+
+    @Test
+    fun `6 to 7 keeps the food and what was eaten, and recipes can be added`() =
+        runTest {
+            val now = Now.toEpochMilli()
+            helper.createDatabase(6).apply {
+                execSQL(
+                    "INSERT INTO food_source (id, name, licence) VALUES ('usda', 'USDA FoodData Central', 'CC0 1.0')",
+                )
+                execSQL(
+                    """
+                    INSERT INTO food (id, name, other_names, detail, diet, shop_section, source_id, position,
+                        is_built_in, created_at, updated_at)
+                    VALUES ('rice', 'Rice', 'chawal', 'White', 'VEG', 'DRY_GOODS', 'usda', 0, 1, $now, $now)
+                    """,
+                )
+                execSQL(
+                    """
+                    INSERT INTO food_variant (id, food_id, form, kcal_tenths, protein_mg, carbs_mg)
+                    VALUES ('rice-cooked', 'rice', 'COOKED', 1300, 2690, 28170)
+                    """,
+                )
+                execSQL(
+                    """
+                    INSERT INTO food_entry (id, local_date, eaten_at, meal, name, food_variant_id, grams,
+                        kcal_tenths, protein_mg, carbs_mg, created_at, updated_at)
+                    VALUES ('lunch', '2026-12-26', $now, 'LUNCH', 'Rice', 'rice-cooked', 200,
+                        2600, 5380, 56340, $now, $now)
+                    """,
+                )
+                close()
+            }
+
+            helper.runMigrationsAndValidate(version = 7, migrations = emptyList()).close()
+
+            val db = ZorliftDatabase.open(context)
+            try {
+                assertEquals(listOf(Rice), db.food().builtIn())
+                assertEquals(listOf(RiceForLunch), db.food().entriesSince(RiceForLunch.localDate))
+                db.insertRecipe()
+                assertEquals(listOf(CurdRice), db.recipes().library())
+                assertEquals(listOf(RiceInCurdRice), db.recipes().ingredients())
+            } finally {
+                db.close()
+            }
+        }
 }

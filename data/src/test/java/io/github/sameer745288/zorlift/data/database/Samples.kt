@@ -205,3 +205,42 @@ internal suspend fun ZorliftDatabase.insertFood() {
     food().save(RiceForLunch)
     food().save(FirstTarget)
 }
+
+internal val CurdRice =
+    RecipeEntity(
+        id = "curd-rice",
+        name = "Curd rice",
+        diet = Diet.VEG,
+        servings = 2,
+        minutes = 20,
+        goodFor = listOf(Meal.LUNCH, Meal.DINNER),
+        toTaste = "Salt",
+        cookedGrams = null,
+        position = 0,
+        isSaved = true,
+        isBuiltIn = true,
+        copiedFromId = null,
+        archivedAt = null,
+        createdAt = Now,
+        updatedAt = Now,
+    )
+
+internal val RiceInCurdRice =
+    RecipeIngredientEntity(
+        id = "curd-rice/rice-cooked",
+        recipeId = CurdRice.id,
+        position = 0,
+        foodVariantId = CookedRice.id,
+        grams = 400,
+        soaksOvernight = false,
+    )
+
+internal val MashTheRice =
+    RecipeStepEntity(CurdRice.id, position = 0, text = "Mash the rice.", minutes = null, uses = RiceInCurdRice.id)
+
+/** Needs [CookedRice]. */
+internal suspend fun ZorliftDatabase.insertRecipe() {
+    recipes().save(CurdRice)
+    recipes().insertIngredients(listOf(RiceInCurdRice))
+    recipes().insertSteps(listOf(MashTheRice))
+}

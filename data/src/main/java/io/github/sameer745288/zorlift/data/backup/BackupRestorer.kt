@@ -129,6 +129,9 @@ private val ReadTable: Map<String, suspend (EveryRowDao) -> Unit> =
         "plan" to { it.plans() },
         "plan_change" to { it.planChanges() },
         "plan_day" to { it.planDays() },
+        "recipe" to { it.recipes() },
+        "recipe_ingredient" to { it.recipeIngredients() },
+        "recipe_step" to { it.recipeSteps() },
         "routine" to { it.routines() },
         "routine_exercise" to { it.routineExercises() },
         "session_exercise" to { it.sessionExercises() },
@@ -149,7 +152,8 @@ private suspend fun EveryRowDao.makesSense(): Boolean {
     val plans =
         plans().all { it.weeks == null || it.weeks > 0 } &&
             planChanges().all { (it.action == PlanAction.MOVED) == (it.newDate != null) }
-    return sets && targets && plans && measurements().all { it.value >= 0 } && foodMakesSense()
+    return sets && targets && plans && measurements().all { it.value >= 0 } && foodMakesSense() &&
+        recipesMakeSense()
 }
 
 private suspend fun EveryRowDao.foodMakesSense(): Boolean {
@@ -160,3 +164,7 @@ private suspend fun EveryRowDao.foodMakesSense(): Boolean {
     return (values + targets).all { it == null || it >= 0 } &&
         foodPortions().all { it.grams > 0 } && foodEntries().all { it.grams > 0 }
 }
+
+private suspend fun EveryRowDao.recipesMakeSense(): Boolean =
+    recipes().all { it.servings > 0 && it.minutes > 0 && (it.cookedGrams == null || it.cookedGrams > 0) } &&
+        recipeIngredients().all { it.grams > 0 } && recipeSteps().all { it.minutes == null || it.minutes > 0 }

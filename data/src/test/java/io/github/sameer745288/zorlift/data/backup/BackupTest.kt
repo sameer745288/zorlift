@@ -7,6 +7,7 @@ import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.database.insertFood
 import io.github.sameer745288.zorlift.data.database.insertPlan
+import io.github.sameer745288.zorlift.data.database.insertRecipe
 import io.github.sameer745288.zorlift.data.database.logFirstSet
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonNull
@@ -40,6 +41,7 @@ class BackupTest {
             db.logFirstSet()
             db.insertPlan()
             db.insertFood()
+            db.insertRecipe()
 
             val backup = read(backup()) as BackupResult.Good
 
@@ -61,6 +63,9 @@ class BackupTest {
                     "plan" to 1,
                     "plan_change" to 1,
                     "plan_day" to 1,
+                    "recipe" to 1,
+                    "recipe_ingredient" to 1,
+                    "recipe_step" to 1,
                     "routine" to 1,
                     "routine_exercise" to 1,
                     "session_exercise" to 1,

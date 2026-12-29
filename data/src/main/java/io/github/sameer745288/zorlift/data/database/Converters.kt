@@ -1,6 +1,7 @@
 package io.github.sameer745288.zorlift.data.database
 
 import androidx.room3.ColumnTypeConverter
+import io.github.sameer745288.zorlift.domain.food.Meal
 import java.time.Instant
 import java.time.LocalDate
 
@@ -17,4 +18,10 @@ internal class Converters {
 
     @ColumnTypeConverter
     fun textToDate(value: String?): LocalDate? = value?.let(LocalDate::parse)
+
+    @ColumnTypeConverter
+    fun mealsToText(value: List<Meal>): String = value.joinToString(",") { it.name }
+
+    @ColumnTypeConverter
+    fun textToMeals(value: String): List<Meal> = value.split(',').filter { it.isNotEmpty() }.map(Meal::valueOf)
 }
