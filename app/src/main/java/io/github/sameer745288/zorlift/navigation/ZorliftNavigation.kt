@@ -35,6 +35,7 @@ import io.github.sameer745288.zorlift.licences.LicencesScreen
 import io.github.sameer745288.zorlift.licences.Work
 import io.github.sameer745288.zorlift.nutrition.AddFoodScreen
 import io.github.sameer745288.zorlift.nutrition.FoodAmountScreen
+import io.github.sameer745288.zorlift.nutrition.NewFoodScreen
 import io.github.sameer745288.zorlift.nutrition.NutritionScreen
 import io.github.sameer745288.zorlift.planner.FirstPlanScreen
 import io.github.sameer745288.zorlift.planner.PlanBuilderScreen
@@ -118,6 +119,12 @@ data object AddFood : NavKey
 data class FoodAmount(
     val foodId: String,
     val meal: Meal,
+) : NavKey
+
+@Serializable
+data class CreateFood(
+    /** What the user searched for. */
+    val name: String,
 ) : NavKey
 
 @Serializable
@@ -411,6 +418,7 @@ private fun Screens(
                     AddFoodScreen(
                         onBack = { backStack.remove(key) },
                         onFood = { id, meal -> backStack.open(FoodAmount(id, meal), from = key) },
+                        onNewFood = { backStack.open(CreateFood(it), from = key) },
                         onDone = { backStack.switchTo(Tab.NUTRITION) },
                     )
                 }
@@ -421,6 +429,9 @@ private fun Screens(
                         onBack = { backStack.remove(key) },
                         onDone = { backStack.switchTo(Tab.NUTRITION) },
                     )
+                }
+                entry<CreateFood> { key ->
+                    NewFoodScreen(name = key.name, onClose = { backStack.remove(key) })
                 }
                 entry<Planner> { key ->
                     PlannerScreen(

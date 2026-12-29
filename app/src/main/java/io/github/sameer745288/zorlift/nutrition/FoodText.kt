@@ -144,6 +144,15 @@ internal val FoodForm.label: Int?
         }
 
 @get:StringRes
+internal val Diet.label: Int
+    get() =
+        when (this) {
+            Diet.VEG -> R.string.diet_veg
+            Diet.EGG -> R.string.diet_egg
+            Diet.NON_VEG -> R.string.diet_non_veg
+        }
+
+@get:StringRes
 internal val Diet.description: Int
     get() =
         when (this) {

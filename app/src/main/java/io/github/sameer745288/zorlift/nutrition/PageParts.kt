@@ -1,21 +1,28 @@
 package io.github.sameer745288.zorlift.nutrition
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.sameer745288.zorlift.NumberInput
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -43,6 +50,22 @@ internal fun SaveFailed() =
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
     ) { Text(stringResource(R.string.past_not_saved)) }
 
+/** Something to know before going on. */
+@Composable
+internal fun Notice(
+    title: String,
+    text: String,
+    modifier: Modifier = Modifier,
+) = ZorliftCard(
+    color = ZorliftTheme.colors.food,
+    modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Polite },
+) {
+    Column {
+        Text(title, style = ZorliftType.section)
+        Text(text, modifier = Modifier.padding(top = 4.dp))
+    }
+}
+
 @Composable
 internal fun RowCard(
     modifier: Modifier = Modifier,
@@ -58,3 +81,32 @@ internal fun RowCard(
 
 @Composable
 internal fun Line() = HorizontalDivider(color = ZorliftTheme.colors.line)
+
+/** A name on the left, and a number to type on the right. */
+@Composable
+internal fun NumberRow(
+    name: String,
+    initial: String,
+    unit: String,
+    onTyped: (String) -> Unit,
+    decimals: Int = 0,
+    isLast: Boolean = false,
+) = NumberInput(
+    initial = initial,
+    label = stringResource(R.string.number_and_unit, name, unit),
+    onTyped = onTyped,
+    style = ZorliftType.section,
+    decimals = decimals,
+    isLast = isLast,
+    modifier = Modifier.fillMaxWidth(),
+) { number ->
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+        number()
+        Text(unit, style = ZorliftType.sub, color = ZorliftTheme.colors.mut, modifier = Modifier.widthIn(min = 34.dp))
+    }
+}

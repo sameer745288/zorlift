@@ -35,6 +35,7 @@ import javax.inject.Inject
 data class AddFoodState(
     val meal: Meal,
     val query: String,
+    val onlyOwn: Boolean,
     val content: AddFoodContent,
     val copyFailed: Boolean,
     /** Yesterday's meal was added. */
@@ -53,6 +54,7 @@ sealed interface AddFoodContent {
         val usual: List<FoodChoice>,
         /** What fits the search, or everything. */
         val foods: List<FoodChoice>,
+        val hasOwn: Boolean,
     ) : AddFoodContent
 }
 
@@ -81,6 +83,7 @@ class AddFoodViewModel
         // The first guess stays, also when the next meal begins while the user is still searching.
         private val meal = saved.getStateFlow(MEAL, Meal.at(clock.localTime().toLocalTime()))
         private val query = saved.getStateFlow(QUERY, "")
+        private val onlyOwn = saved.getStateFlow(ONLY_OWN, false)
         private val attempt = MutableStateFlow(0)
         private val copyFailed = MutableStateFlow(false)
         private val isDone = MutableStateFlow(false)
@@ -101,9 +104,9 @@ class AddFoodViewModel
             attempt.flatMapLatest { foods.all.map { Result.success(it) }.catch { emit(Result.failure(it)) } }
 
         private val content =
-            combine(library, eaten, meal, query) { library, (today, entries), meal, query ->
+            combine(library, eaten, meal, query, onlyOwn) { library, (today, entries), meal, query, onlyOwn ->
                 library.fold(
-                    onSuccess = { content(it, entries, today.minusDays(1), meal, query) },
+                    onSuccess = { content(it, entries, today.minusDays(1), meal, query, onlyOwn) },
                     onFailure = { AddFoodContent.Failed },
                 )
             }
@@ -111,11 +114,11 @@ class AddFoodViewModel
         val state: StateFlow<AddFoodState> =
             combine(
                 content,
-                combine(meal, query, ::Pair),
+                combine(meal, query, onlyOwn, ::Triple),
                 copyFailed,
                 isDone,
-            ) { content, (meal, query), copyFailed, isDone ->
-                AddFoodState(meal, query, content, copyFailed, isDone)
+            ) { content, (meal, query, onlyOwn), copyFailed, isDone ->
+                AddFoodState(meal, query, onlyOwn, content, copyFailed, isDone)
             }.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000),
@@ -123,6 +126,7 @@ class AddFoodViewModel
                     AddFoodState(
                         meal = meal.value,
                         query = query.value,
+                        onlyOwn = onlyOwn.value,
                         content = AddFoodContent.Loading,
                         copyFailed = false,
                         isDone = false,
@@ -135,6 +139,10 @@ class AddFoodViewModel
 
         fun search(text: String) {
             saved[QUERY] = text
+        }
+
+        fun showOnlyOwn(onlyOwn: Boolean) {
+            saved[ONLY_OWN] = onlyOwn
         }
 
         fun tryAgain() = attempt.update { it + 1 }
@@ -158,15 +166,17 @@ class AddFoodViewModel
             yesterday: LocalDate,
             meal: Meal,
             query: String,
+            onlyOwn: Boolean,
         ): AddFoodContent.Ready {
+            val offered = if (onlyOwn) library.filter { it.isOwn } else library
             val usual = entries.usualFoods()
             val grams = usual.associate { it.variantId to it.grams }
-            val found = library.search(query).map { it.choice(grams) }
+            val found = offered.search(query).map { it.choice(grams) }
             val isSearching = query.isNotBlank()
             val copied = entries.filter { it.date == yesterday && it.meal == meal }
             return AddFoodContent.Ready(
                 yesterday =
-                    copied.takeIf { it.isNotEmpty() && !isSearching }?.let {
+                    copied.takeIf { it.isNotEmpty() && !isSearching && !onlyOwn }?.let {
                         YesterdaysMeal(
                             it,
                             it.total(),
@@ -178,7 +188,7 @@ class AddFoodViewModel
                     } else {
                         usual
                             .mapNotNull { eaten ->
-                                library.firstNotNullOfOrNull { food ->
+                                offered.firstNotNullOfOrNull { food ->
                                     food.variants
                                         .find { it.id == eaten.variantId }
                                         ?.let { FoodChoice(food, it, eaten.grams) }
@@ -186,12 +196,14 @@ class AddFoodViewModel
                             }.take(MOST_USUAL)
                     },
                 foods = found,
+                hasOwn = library.any { it.isOwn },
             )
         }
 
         private companion object {
             const val MEAL = "meal"
             const val QUERY = "query"
+            const val ONLY_OWN = "only_own"
             const val MOST_USUAL = 8
         }
     }

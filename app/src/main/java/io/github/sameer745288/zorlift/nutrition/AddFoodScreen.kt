@@ -2,6 +2,7 @@ package io.github.sameer745288.zorlift.nutrition
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -18,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -64,9 +66,12 @@ import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.CardButton
 import io.github.sameer745288.zorlift.designsystem.PlainButton
+import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
+import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
+import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftMenu
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
@@ -76,6 +81,7 @@ import io.github.sameer745288.zorlift.domain.food.Meal
 fun AddFoodScreen(
     onBack: () -> Unit,
     onFood: (id: String, meal: Meal) -> Unit,
+    onNewFood: (name: String) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: AddFoodViewModel = hiltViewModel(),
@@ -97,6 +103,7 @@ fun AddFoodScreen(
             if (content is AddFoodContent.Ready && content.foods.isEmpty() && typed.isNotEmpty()) {
                 NoMatch(
                     typed = typed,
+                    onCreate = { onNewFood(typed) },
                     onSearchAgain = {
                         field.clearText()
                         focus.requestFocus()
@@ -107,6 +114,11 @@ fun AddFoodScreen(
                     modifier = Modifier.weight(1f),
                     contentPadding = PaddingValues(horizontal = Spacing.screenEdge),
                 ) { content(state, viewModel) { onFood(it.food.id, state.meal) } }
+                QuietButton(
+                    text = stringResource(R.string.new_food_title),
+                    onClick = { onNewFood("") },
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenEdge, vertical = Spacing.m),
+                )
             }
         }
     }
@@ -130,6 +142,9 @@ private fun LazyListScope.content(
         }
 
         is AddFoodContent.Ready -> {
+            if (content.hasOwn) {
+                item(key = "filter") { Filter(state.onlyOwn, viewModel::showOnlyOwn) }
+            }
             content.yesterday?.let {
                 item(key = "yesterday") { Yesterday(it, state, viewModel::copyYesterday) }
             }
@@ -297,6 +312,18 @@ private fun SearchField(
 }
 
 @Composable
+private fun Filter(
+    onlyOwn: Boolean,
+    onChoose: (onlyOwn: Boolean) -> Unit,
+) = Row(
+    modifier = Modifier.selectableGroup().horizontalScroll(rememberScrollState()).padding(bottom = Spacing.m),
+    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+) {
+    ZorliftChip(stringResource(R.string.add_food_recent), selected = !onlyOwn, onClick = { onChoose(false) })
+    ZorliftChip(stringResource(R.string.add_food_own), selected = onlyOwn, onClick = { onChoose(true) })
+}
+
+@Composable
 private fun Yesterday(
     yesterday: YesterdaysMeal,
     state: AddFoodState,
@@ -343,6 +370,7 @@ private fun Yesterday(
 @Composable
 private fun NoMatch(
     typed: String,
+    onCreate: () -> Unit,
     onSearchAgain: () -> Unit,
 ) = Column(
     modifier = Modifier.fillMaxSize().padding(horizontal = Spacing.screenEdge),
@@ -376,5 +404,6 @@ private fun NoMatch(
             modifier = Modifier.padding(vertical = Spacing.s),
         )
     }
+    StrongButton(stringResource(R.string.add_food_create, typed), onCreate, Modifier.fillMaxWidth())
     PlainButton(stringResource(R.string.add_food_search_again), onSearchAgain, Modifier.fillMaxWidth())
 }

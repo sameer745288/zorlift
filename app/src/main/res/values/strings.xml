@@ -1129,6 +1129,9 @@
     <string name="meal_lunch">Lunch</string>
     <string name="meal_snack">Snack</string>
     <string name="meal_dinner">Dinner</string>
+    <string name="diet_veg">Veg</string>
+    <string name="diet_egg">Egg</string>
+    <string name="diet_non_veg">Non-veg</string>
     <string name="diet_vegetarian">Vegetarian</string>
     <string name="diet_contains_egg">Contains egg</string>
     <string name="diet_non_vegetarian">Non-vegetarian</string>
@@ -1163,6 +1166,8 @@
     <string name="add_food_other_meal">Choose another meal</string>
     <string name="add_food_search">Search foods</string>
     <string name="add_food_search_example">Dal, roti, paneer</string>
+    <string name="add_food_recent">Recent</string>
+    <string name="add_food_own">My foods</string>
     <string name="add_food_yesterday">Yesterday’s %1$s</string>
     <string name="add_food_copy">Copy</string>
     <string name="add_food_often">Often eaten</string>
@@ -1173,7 +1178,8 @@
     <string name="add_food_amount_and_form">%1$s %2$s, %3$s</string>
     <string name="add_food_failed">The foods can’t be shown. Your phone may be full. Free some space, then try again.</string>
     <string name="add_food_no_match">No match for “%1$s”</string>
-    <string name="add_food_no_match_text">Try a shorter word.</string>
+    <string name="add_food_no_match_text">Try a shorter word, or add it once and it stays in your list.</string>
+    <string name="add_food_create">Create %1$s</string>
     <string name="add_food_search_again">Search again</string>
 
     <string name="food_raw">Raw</string>
@@ -1193,4 +1199,17 @@
     <string name="food_dash_is_missing">A dash means that the value is missing.</string>
     <string name="food_takes_water">It takes on water, so 100 g raw becomes about %1$d g cooked. Picking the right one keeps your count honest.</string>
     <string name="food_loses_water">It loses water, so 100 g raw becomes about %1$d g cooked. Picking the right one keeps your count honest.</string>
+
+    <string name="new_food_title">New food</string>
+    <string name="new_food_text">Copy the numbers from the packet.</string>
+    <string name="new_food_name">Name</string>
+    <string name="new_food_for_100_grams">For 100 g</string>
+    <string name="new_food_calories">Calories</string>
+    <string name="new_food_unknown">Leave a number empty if you don’t know it. Zorlift marks it as missing and never guesses.</string>
+    <string name="new_food_needs_name">Give it a name first</string>
+    <string name="new_food_needs_diet">Choose veg, egg or non-veg first</string>
+    <string name="new_food_check_numbers">Check the numbers first</string>
+    <string name="new_food_impossible">These numbers don’t fit in 100 g</string>
+    <string name="new_food_impossible_text">Protein, carbs and fat can’t be more than 100 g together, and nothing has more than 900 kcal. Many packets show a serving next to 100 g.</string>
+    <string name="new_food_save">Save food</string>
 </resources>

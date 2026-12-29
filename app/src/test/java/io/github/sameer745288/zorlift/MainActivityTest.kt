@@ -3,6 +3,7 @@ package io.github.sameer745288.zorlift
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -430,7 +431,7 @@ class MainActivityTest {
     }
 
     @Test
-    fun `logs a food and takes it back`() {
+    fun `logs a food, takes it back and creates one`() {
         tap("Nutrition")
         waitFor("Nothing logged today")
         tap("Add food")
@@ -446,6 +447,20 @@ class MainActivityTest {
         waitFor("Rice added to", substring = true)
         tap("Undo")
         waitFor("Nothing logged today")
+
+        tap("Add food")
+        type("Search foods", "soya chaap")
+        tap("Create soya chaap")
+        tap("Veg")
+        type("Protein g", "14")
+        tap("Save food")
+        waitFor("My foods")
+        compose.onNode(hasText("Soya chaap") and hasClickAction()).performClick()
+        waitFor("A dash means that the value is missing.")
+        // The answers would outlive this test.
+        tap("Back")
+        tap("Back")
+        deleteEverything()
     }
 
     private fun type(

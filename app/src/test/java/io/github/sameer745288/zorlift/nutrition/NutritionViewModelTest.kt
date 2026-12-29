@@ -1,7 +1,10 @@
 package io.github.sameer745288.zorlift.nutrition
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.Nutrition
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -13,6 +16,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -157,9 +161,38 @@ class NutritionViewModelTest {
             runCurrent()
             assertEquals(listOf("Rice"), viewModel.ready.foods.map { it.food.name })
             assertTrue(viewModel.ready.usual.isEmpty())
+            viewModel.search("soya chaap")
+            runCurrent()
+            assertTrue(viewModel.ready.foods.isEmpty())
+            assertFalse(viewModel.ready.hasOwn)
+
+            val form = NewFoodViewModel("soya chaap", foods, SavedStateHandle()).also { it.collect(this) }
+            assertEquals(R.string.new_food_needs_diet, form.state.value.missing)
+            form.choose(Diet.VEG)
+            form.change { it.copy(proteinMilligrams = 140_000) }
+            runCurrent()
+            assertEquals(R.string.new_food_check_numbers, form.state.value.missing)
+            form.change { it.copy(proteinMilligrams = 14_000) }
+            runCurrent()
+            repeat(2) { form.save() }
+            runCurrent()
+            assertTrue(form.state.value.isDone)
+            assertEquals(listOf("Soya chaap"), viewModel.ready.foods.map { it.food.name })
+            viewModel.search("")
+            viewModel.showOnlyOwn(true)
+            runCurrent()
+            assertEquals(
+                listOf(Nutrition(proteinMilligrams = 14_000)),
+                viewModel.ready.foods.map { it.variant.nutrition },
+            )
         }
 
     private val AddFoodViewModel.ready get() = state.value.content as AddFoodContent.Ready
+
+    private fun NewFoodViewModel.collect(scope: TestScope) {
+        scope.backgroundScope.launch { state.collect {} }
+        scope.runCurrent()
+    }
 
     private fun TestScope.open() =
         NutritionViewModel(diary, log, clock).also {
