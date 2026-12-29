@@ -54,6 +54,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.RoundStep
 import io.github.sameer745288.zorlift.designsystem.Spacing
+import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.food.Meal
@@ -74,6 +75,7 @@ fun RecipeScreen(
     /** Null when the user did not come from a meal. */
     meal: Meal?,
     onBack: () -> Unit,
+    onCook: (people: Int) -> Unit,
     /** A serving was added to the meal. */
     onAdded: () -> Unit,
     modifier: Modifier = Modifier,
@@ -113,14 +115,31 @@ fun RecipeScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing.s),
                 ) {
                     if (current.changeFailed) ChangeFailed()
-                    QuietButton(
-                        text = stringResource(R.string.add_food_title, stringResource(current.meal.label).lowercase()),
-                        onClick = viewModel::addServing,
-                        modifier = Modifier.fillMaxWidth(),
-                    )
+                    Buttons(current, onAdd = viewModel::addServing, onCook = { onCook(current.people) })
                 }
             }
             StatusBarGround(recipe, scroll)
+        }
+    }
+}
+
+/** Side by side, or below each other when large text needs the width. */
+@Composable
+private fun Buttons(
+    state: RecipeState,
+    onAdd: () -> Unit,
+    onCook: () -> Unit,
+) {
+    val add = stringResource(R.string.add_food_title, stringResource(state.meal.label).lowercase())
+    val cook = stringResource(if (state.isCooking) R.string.cook_go_on else R.string.cook_start)
+    val hasSteps = state.recipe?.steps?.isNotEmpty() == true
+    if (LocalDensity.current.fontScale > 1.3f) {
+        QuietButton(add, onAdd, Modifier.fillMaxWidth())
+        if (hasSteps) StrongButton(cook, onCook, Modifier.fillMaxWidth())
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            QuietButton(add, onAdd, Modifier.weight(1f))
+            if (hasSteps) StrongButton(cook, onCook, Modifier.weight(1f))
         }
     }
 }
@@ -173,7 +192,7 @@ private fun HeartButton(
 }
 
 @Composable
-private fun ButtonIcon(drawing: Int) =
+internal fun ButtonIcon(drawing: Int) =
     Box(contentAlignment = Alignment.Center) { Icon(painterResource(drawing), contentDescription = null) }
 
 /** Keeps the text from running through the clock of the phone once the dish has scrolled away. */

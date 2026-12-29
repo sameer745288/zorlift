@@ -52,6 +52,7 @@ import io.github.sameer745288.zorlift.profile.SettingsScreen
 import io.github.sameer745288.zorlift.profile.UnitsScreen
 import io.github.sameer745288.zorlift.progress.ProgressScreen
 import io.github.sameer745288.zorlift.progress.RecordsScreen
+import io.github.sameer745288.zorlift.recipe.CookScreen
 import io.github.sameer745288.zorlift.recipe.RecipeScreen
 import io.github.sameer745288.zorlift.recipe.RecipesScreen
 import io.github.sameer745288.zorlift.reminders.AskAboutRemindersScreen
@@ -128,6 +129,13 @@ data class OpenRecipe(
     val id: String,
     /** Null when the user did not come from a meal. */
     val meal: Meal? = null,
+) : NavKey
+
+@Serializable
+data class Cook(
+    val recipeId: String,
+    val people: Int,
+    val meal: Meal?,
 ) : NavKey
 
 /** One meal of today. */
@@ -461,6 +469,16 @@ private fun Screens(
                         id = key.id,
                         meal = key.meal,
                         onBack = { backStack.remove(key) },
+                        onCook = { people -> backStack.open(Cook(key.id, people, key.meal), from = key) },
+                        onAdded = { backStack.closeAddFood() },
+                    )
+                }
+                entry<Cook> { key ->
+                    CookScreen(
+                        id = key.recipeId,
+                        people = key.people,
+                        meal = key.meal,
+                        onBack = { backStack.remove(key) },
                         onAdded = { backStack.closeAddFood() },
                     )
                 }
@@ -739,7 +757,7 @@ private fun NavBackStack<NavKey>.goHome() {
 
 /** Goes back to the day or the meal that the food was added to. */
 private fun NavBackStack<NavKey>.closeAddFood() {
-    removeAll { it is AddFood || it is FoodAmount || it is Recipes || it is OpenRecipe }
+    removeAll { it is AddFood || it is FoodAmount || it is Recipes || it is OpenRecipe || it is Cook }
 }
 
 /** Only from the screen on top, so that a double tap opens one screen. */

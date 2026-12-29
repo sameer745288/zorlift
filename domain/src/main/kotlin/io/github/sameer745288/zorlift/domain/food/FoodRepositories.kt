@@ -22,6 +22,14 @@ interface RecipeRepository {
     ): Boolean
 }
 
+interface CookingRepository {
+    /** Null when nothing is on the stove. */
+    val current: Flow<Cooking?>
+
+    /** Returns false when nothing was saved. */
+    suspend fun change(cooking: Cooking?): Boolean
+}
+
 interface FoodDiaryRepository {
     /** The oldest comes first. */
     fun since(date: LocalDate): Flow<List<FoodEntry>>

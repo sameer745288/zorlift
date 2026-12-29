@@ -17,6 +17,7 @@ import io.github.sameer745288.zorlift.data.food.RoomFoodRepository
 import io.github.sameer745288.zorlift.data.food.RoomRecipeRepository
 import io.github.sameer745288.zorlift.data.food.RoomTargetRepository
 import io.github.sameer745288.zorlift.data.planning.RoomPlanRepository
+import io.github.sameer745288.zorlift.data.settings.DataStoreCookingRepository
 import io.github.sameer745288.zorlift.data.settings.DataStoreReminderRepository
 import io.github.sameer745288.zorlift.data.settings.DataStoreSettingsRepository
 import io.github.sameer745288.zorlift.data.training.RoomEquipmentRepository
@@ -28,6 +29,7 @@ import io.github.sameer745288.zorlift.data.training.RoomWorkoutRepository
 import io.github.sameer745288.zorlift.domain.backup.BackupRepository
 import io.github.sameer745288.zorlift.domain.backup.ExportRepository
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
+import io.github.sameer745288.zorlift.domain.food.CookingRepository
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodRepository
 import io.github.sameer745288.zorlift.domain.food.RecipeRepository
@@ -144,6 +146,12 @@ object DataModule {
 
     @Provides
     fun recipes(room: RoomRecipeRepository): RecipeRepository = room
+
+    @Provides
+    @Singleton
+    fun cooking(
+        @ApplicationContext context: Context,
+    ): CookingRepository = DataStoreCookingRepository(context)
 
     @Provides
     @Singleton

@@ -1,5 +1,7 @@
 package io.github.sameer745288.zorlift.recipe
 
+import io.github.sameer745288.zorlift.domain.food.Cooking
+import io.github.sameer745288.zorlift.domain.food.CookingRepository
 import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.Ingredient
 import io.github.sameer745288.zorlift.domain.food.Meal
@@ -58,5 +60,14 @@ class FakeRecipeRepository(
     ): Boolean {
         if (canSave) all.value = all.value.map { if (it.id == id) it.copy(isSaved = isSaved) else it }
         return canSave
+    }
+}
+
+class FakeCookingRepository : CookingRepository {
+    override val current = MutableStateFlow<Cooking?>(null)
+
+    override suspend fun change(cooking: Cooking?): Boolean {
+        current.value = cooking
+        return true
     }
 }

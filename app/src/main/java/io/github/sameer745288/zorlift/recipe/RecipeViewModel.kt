@@ -7,6 +7,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.food.CookingRepository
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Recipe
 import io.github.sameer745288.zorlift.domain.food.RecipeRepository
@@ -29,6 +30,8 @@ data class RecipeState(
     /** Where one serving goes. */
     val meal: Meal,
     val changeFailed: Boolean,
+    /** The user left in the middle of it. */
+    val isCooking: Boolean = false,
 )
 
 @HiltViewModel(assistedFactory = RecipeViewModel.Factory::class)
@@ -39,6 +42,7 @@ class RecipeViewModel
         /** Null when the user did not come from a meal. */
         @Assisted private val forMeal: Meal?,
         private val recipes: RecipeRepository,
+        stove: CookingRepository,
         private val log: FoodLog,
         private val clock: Clock,
         private val saved: SavedStateHandle,
@@ -58,13 +62,17 @@ class RecipeViewModel
                 recipes.all.catch { emit(emptyList()) },
                 people,
                 changeFailed,
-            ) { all, people, changeFailed ->
+                stove.current,
+            ) { all, people, changeFailed, cooking ->
                 val recipe = all.find { it.id == id }
                 RecipeState(
                     recipe = recipe,
                     people = people.takeIf { it > 0 } ?: recipe?.servings ?: 1,
-                    meal = forMeal ?: recipe.usualMeal(),
+                    meal = forMeal ?: recipe.usualMeal(clock),
                     changeFailed = changeFailed,
+                    isCooking =
+                        recipe != null && cooking?.recipeId == id &&
+                            cooking.goesOn(recipe.steps.size, clock.instant()),
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -89,13 +97,6 @@ class RecipeViewModel
             }
         }
 
-        /** The meal of this hour if the recipe suits it. */
-        private fun Recipe?.usualMeal(): Meal {
-            val next = Meal.at(clock.localTime().toLocalTime())
-            val meals = this?.goodFor.orEmpty()
-            return if (next in meals) next else meals.firstOrNull() ?: next
-        }
-
         @AssistedFactory
         interface Factory {
             fun create(
@@ -108,3 +109,10 @@ class RecipeViewModel
             const val PEOPLE = "people"
         }
     }
+
+/** The meal of this hour if the recipe suits it. */
+internal fun Recipe?.usualMeal(clock: Clock): Meal {
+    val next = Meal.at(clock.localTime().toLocalTime())
+    val meals = this?.goodFor.orEmpty()
+    return if (next in meals) next else meals.firstOrNull() ?: next
+}

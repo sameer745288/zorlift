@@ -1,6 +1,7 @@
 package io.github.sameer745288.zorlift.recipe
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.sameer745288.zorlift.domain.food.Cooking
 import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
@@ -32,6 +33,7 @@ class RecipeViewModelTest {
     private val today = LocalDate.of(2026, 12, 30)
     private val recipes = FakeRecipeRepository(PlainRice, EggRoll)
     private val diary = FakeFoodDiaryRepository()
+    private val stove = FakeCookingRepository()
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -103,6 +105,20 @@ class RecipeViewModelTest {
         }
 
     @Test
+    fun `the page knows that the user left in the middle of cooking`() =
+        runTest(dispatcher) {
+            val evening = today.atTime(20, 0).atZone(zone).toInstant()
+            val cooking = Cooking(PlainRice.id, people = 2, step = 1, timers = emptyMap(), changedAt = evening)
+            stove.current.value = cooking
+            val viewModel = open()
+            assertEquals(true, viewModel.state.value?.isCooking)
+            assertEquals("Another recipe", false, open(id = EggRoll.id).state.value?.isCooking)
+            stove.current.value = cooking.copy(changedAt = evening.minusSeconds(86_400))
+            runCurrent()
+            assertEquals("Forgotten", false, viewModel.state.value?.isCooking)
+        }
+
+    @Test
     fun `a recipe that is gone has no page`() =
         runTest(dispatcher) { assertNull(checkNotNull(open(id = "gone").state.value).recipe) }
 
@@ -113,7 +129,7 @@ class RecipeViewModelTest {
         handle: SavedStateHandle = SavedStateHandle(),
     ): RecipeViewModel {
         val clock = Clock.fixed(today.atTime(hour, 0).atZone(zone).toInstant(), zone)
-        val viewModel = RecipeViewModel(id, meal, recipes, FoodLog(diary, clock), clock, handle)
+        val viewModel = RecipeViewModel(id, meal, recipes, stove, FoodLog(diary, clock), clock, handle)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

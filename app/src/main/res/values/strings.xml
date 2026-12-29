@@ -1377,4 +1377,28 @@
     <!-- For example "Turmeric, chilli, salt, to taste." -->
     <string name="recipe_to_taste">%1$s, to taste. Zorlift doesn’t count these.</string>
     <string name="recipe_how_to">How to make it</string>
+
+    <string name="cook_start">Start cooking</string>
+    <string name="cook_go_on">Go on cooking</string>
+    <string name="cook_close">Close</string>
+    <string name="cook_step_of">Step %1$d of %2$d</string>
+    <!-- For example "Onion, 100 g, 1 medium" -->
+    <string name="cook_name_and_amount">%1$s, %2$s</string>
+    <string name="cook_timer">Timer</string>
+    <string name="cook_timer_running">Keep an eye on it</string>
+    <string name="cook_timer_over">Time is up</string>
+    <string name="cook_timer_start">Start</string>
+    <string name="cook_timer_pause">Pause</string>
+    <string name="cook_timer_resume">Resume</string>
+    <string name="cook_timer_reset">Reset</string>
+    <!-- Next to its timer, while another step is on screen -->
+    <string name="cook_other_step">Step %1$d</string>
+    <string name="cook_next">Next step</string>
+    <string name="cook_finish">Finish</string>
+    <string name="cook_screen_stays_on">The screen stays on while you cook</string>
+    <string name="cook_enjoy">Enjoy your meal</string>
+    <!-- For example "One serving is 312 kcal with 15 g of protein." -->
+    <string name="cook_one_serving">One serving is %1$s with %2$s of protein.</string>
+    <string name="cook_add">Add 1 serving to %1$s</string>
+    <string name="cook_back_to_recipe">Back to the recipe</string>
 </resources>

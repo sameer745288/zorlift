@@ -1,8 +1,5 @@
 package io.github.sameer745288.zorlift.workout
 
-import android.content.Context
-import android.os.VibrationEffect
-import android.os.Vibrator
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material3.Surface
@@ -18,6 +15,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.LocalLargerNumbers
 import io.github.sameer745288.zorlift.designsystem.LocalNumberScale
+import io.github.sameer745288.zorlift.vibrate
 
 private const val LARGER_NUMBERS = 1.35f
 
@@ -110,9 +108,4 @@ fun LiveWorkoutScreen(
             }
         }
     }
-}
-
-/** Milliseconds on and off, in turn. */
-private fun Context.vibrate(vararg pattern: Long) {
-    getSystemService(Vibrator::class.java)?.vibrate(VibrationEffect.createWaveform(longArrayOf(0, *pattern), -1))
 }
