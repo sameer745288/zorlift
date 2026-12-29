@@ -2,6 +2,7 @@ package io.github.sameer745288.zorlift.recipe
 
 import androidx.annotation.StringRes
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -71,6 +72,7 @@ import io.github.sameer745288.zorlift.wholeNumber
 @Composable
 fun RecipesScreen(
     onBack: () -> Unit,
+    onRecipe: (id: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RecipesViewModel = hiltViewModel(),
 ) {
@@ -100,6 +102,7 @@ fun RecipesScreen(
                 wide("filters") { Filters(state, viewModel) }
                 content(
                     state = state,
+                    onRecipe = onRecipe,
                     onTryAgain = viewModel::tryAgain,
                     onShowAll = {
                         field.clearText()
@@ -119,6 +122,7 @@ private fun LazyGridScope.wide(
 
 private fun LazyGridScope.content(
     state: RecipesState,
+    onRecipe: (id: String) -> Unit,
     onTryAgain: () -> Unit,
     onShowAll: () -> Unit,
 ) {
@@ -135,8 +139,8 @@ private fun LazyGridScope.content(
         }
 
         is RecipesContent.Ready -> {
-            content.tonight?.let { wide("tonight") { FitsTonight(it) } }
-            items(content.recipes, key = { it.id }) { RecipeCard(it) }
+            content.tonight?.let { wide("tonight") { FitsTonight(it, onClick = { onRecipe(it.recipe.id) }) } }
+            items(content.recipes, key = { it.id }) { RecipeCard(it, onClick = { onRecipe(it.id) }) }
             if (content.recipes.isEmpty()) wide("none") { NoRecipe(state, onShowAll) }
         }
     }
@@ -180,73 +184,79 @@ private fun Modifier.toScreenEdges() =
     }
 
 @Composable
-private fun FitsTonight(tonight: Tonight) =
-    Box(
-        Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius.hero))
-            .background(ZorliftTheme.colors.acc),
-    ) {
-        val recipe = tonight.recipe
-        val colors = ZorliftTheme.colors
-        val isLarge = LocalDensity.current.fontScale > 1.3f
-        if (!isLarge) {
-            DishPicture(recipe, 164.dp, Modifier.align(Alignment.CenterEnd).offset(x = 30.dp))
-        }
-        Column(
-            Modifier
-                .heightIn(min = 176.dp)
-                .padding(start = Spacing.screenEdge, top = Spacing.xl, bottom = Spacing.xl)
-                .padding(end = if (isLarge) Spacing.screenEdge else 150.dp),
-        ) {
-            Text(stringResource(R.string.recipes_tonight), color = colors.on)
-            Text(recipe.name, style = ZorliftType.heading, color = colors.on)
-            Text(
-                text =
-                    stringResource(
-                        R.string.recipes_tonight_text,
-                        kcalText(recipe.serving.kcalTenths),
-                        gramsText(recipe.serving.proteinMilligrams),
-                        wholeNumber(tonight.kcalLeft),
-                    ),
-                color = colors.on,
-                modifier = Modifier.padding(top = Spacing.xs),
-            )
-        }
+private fun FitsTonight(
+    tonight: Tonight,
+    onClick: () -> Unit,
+) = Box(
+    Modifier
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(Radius.hero))
+        .background(ZorliftTheme.colors.acc)
+        .clickable(onClick = onClick),
+) {
+    val recipe = tonight.recipe
+    val colors = ZorliftTheme.colors
+    val isLarge = LocalDensity.current.fontScale > 1.3f
+    if (!isLarge) {
+        DishPicture(recipe, 164.dp, Modifier.align(Alignment.CenterEnd).offset(x = 30.dp))
     }
-
-@Composable
-private fun RecipeCard(recipe: Recipe) =
     Column(
         Modifier
-            .fillMaxWidth()
-            .clip(RoundedCornerShape(Radius.cardLarge))
-            .background(ZorliftTheme.colors.card),
+            .heightIn(min = 176.dp)
+            .padding(start = Spacing.screenEdge, top = Spacing.xl, bottom = Spacing.xl)
+            .padding(end = if (isLarge) Spacing.screenEdge else 150.dp),
     ) {
-        Box(
-            modifier = Modifier.fillMaxWidth().height(118.dp).background(recipe.ground),
-            contentAlignment = Alignment.Center,
-        ) { DishPicture(recipe, 100.dp) }
-        Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
-                Text(
-                    text = recipe.name,
-                    style = ZorliftType.sub,
-                    fontWeight = FontWeight.SemiBold,
-                    // Two lines, so that the cards of a row are equally high.
-                    minLines = 2,
-                    modifier = Modifier.weight(1f),
-                )
-                DietMark(recipe.diet, Modifier.padding(top = 3.dp))
-            }
-            Text(
-                text = proteinText(recipe.serving.proteinMilligrams),
-                color = ZorliftTheme.colors.mut,
-                modifier = Modifier.padding(top = 4.dp),
-            )
-            Text(stringResource(R.string.recipe_minutes, recipe.minutes), color = ZorliftTheme.colors.mut)
-        }
+        Text(stringResource(R.string.recipes_tonight), color = colors.on)
+        Text(recipe.name, style = ZorliftType.heading, color = colors.on)
+        Text(
+            text =
+                stringResource(
+                    R.string.recipes_tonight_text,
+                    kcalText(recipe.serving.kcalTenths),
+                    gramsText(recipe.serving.proteinMilligrams),
+                    wholeNumber(tonight.kcalLeft),
+                ),
+            color = colors.on,
+            modifier = Modifier.padding(top = Spacing.xs),
+        )
     }
+}
+
+@Composable
+private fun RecipeCard(
+    recipe: Recipe,
+    onClick: () -> Unit,
+) = Column(
+    Modifier
+        .fillMaxWidth()
+        .clip(RoundedCornerShape(Radius.cardLarge))
+        .background(ZorliftTheme.colors.card)
+        .clickable(onClick = onClick),
+) {
+    Box(
+        modifier = Modifier.fillMaxWidth().height(118.dp).background(recipe.ground),
+        contentAlignment = Alignment.Center,
+    ) { DishPicture(recipe, 100.dp) }
+    Column(Modifier.padding(horizontal = Spacing.l, vertical = Spacing.m)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
+            Text(
+                text = recipe.name,
+                style = ZorliftType.sub,
+                fontWeight = FontWeight.SemiBold,
+                // The cards of a row are equally high.
+                minLines = if (LocalDensity.current.fontScale > 1.3f) 1 else 2,
+                modifier = Modifier.weight(1f),
+            )
+            DietMark(recipe.diet, Modifier.padding(top = 3.dp))
+        }
+        Text(
+            text = proteinText(recipe.serving.proteinMilligrams),
+            color = ZorliftTheme.colors.mut,
+            modifier = Modifier.padding(top = 4.dp),
+        )
+        Text(stringResource(R.string.recipe_minutes, recipe.minutes), color = ZorliftTheme.colors.mut)
+    }
+}
 
 @Composable
 private fun NoRecipe(

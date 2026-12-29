@@ -52,6 +52,7 @@ import io.github.sameer745288.zorlift.profile.SettingsScreen
 import io.github.sameer745288.zorlift.profile.UnitsScreen
 import io.github.sameer745288.zorlift.progress.ProgressScreen
 import io.github.sameer745288.zorlift.progress.RecordsScreen
+import io.github.sameer745288.zorlift.recipe.RecipeScreen
 import io.github.sameer745288.zorlift.recipe.RecipesScreen
 import io.github.sameer745288.zorlift.reminders.AskAboutRemindersScreen
 import io.github.sameer745288.zorlift.reminders.RemindersScreen
@@ -121,6 +122,11 @@ data object SetTargets : NavKey
 
 @Serializable
 data object Recipes : NavKey
+
+@Serializable
+data class OpenRecipe(
+    val id: String,
+) : NavKey
 
 /** One meal of today. */
 @Serializable
@@ -443,7 +449,13 @@ private fun Screens(
                     )
                 }
                 entry<Recipes> { key ->
-                    RecipesScreen(onBack = { backStack.remove(key) })
+                    RecipesScreen(
+                        onBack = { backStack.remove(key) },
+                        onRecipe = { backStack.open(OpenRecipe(it), from = key) },
+                    )
+                }
+                entry<OpenRecipe> { key ->
+                    RecipeScreen(id = key.id, onBack = { backStack.remove(key) })
                 }
                 entry<SetTargets> { key ->
                     TargetsScreen(

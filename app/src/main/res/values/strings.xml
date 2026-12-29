@@ -1350,4 +1350,25 @@
     <string name="recipes_none_text">Try another diet or add your own.</string>
     <string name="recipes_none_saved">Tap the heart on a recipe to find it here.</string>
     <string name="recipes_show_all">Show all recipes</string>
+
+    <string name="recipe_save">Save recipe</string>
+    <!-- For example "Vegetarian, 50 min, soak overnight" -->
+    <string name="recipe_soaks">soak overnight</string>
+    <string name="recipe_one_serving">One serving</string>
+    <string name="recipe_one_serving_weighs">One serving, %1$s g</string>
+    <string name="recipe_soak_title">Start tonight for tomorrow</string>
+    <string name="recipe_soak_text">%1$s has to soak overnight, so this can’t be tonight’s dinner.</string>
+    <string name="recipe_ingredients">Ingredients</string>
+    <string name="recipe_fewer_servings">Fewer servings</string>
+    <string name="recipe_more_servings">More servings</string>
+    <!-- Below the number -->
+    <plurals name="recipe_servings">
+        <item quantity="one">serving</item>
+        <item quantity="other">servings</item>
+    </plurals>
+    <!-- For example "150 g, 1½ medium" -->
+    <string name="recipe_weight_and_portion">%1$s, %2$s</string>
+    <!-- For example "Turmeric, chilli, salt, to taste." -->
+    <string name="recipe_to_taste">%1$s, to taste. Zorlift doesn’t count these.</string>
+    <string name="recipe_how_to">How to make it</string>
 </resources>

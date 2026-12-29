@@ -1,0 +1,351 @@
+package io.github.sameer745288.zorlift.recipe
+
+import androidx.compose.foundation.ScrollState
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.layout.windowInsetsTopHeight
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.sameer745288.zorlift.DarkStatusBarIcons
+import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.RoundStep
+import io.github.sameer745288.zorlift.designsystem.Spacing
+import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
+import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.food.Recipe
+import io.github.sameer745288.zorlift.nutrition.ChangeFailed
+import io.github.sameer745288.zorlift.nutrition.DietMark
+import io.github.sameer745288.zorlift.nutrition.Line
+import io.github.sameer745288.zorlift.nutrition.Notice
+import io.github.sameer745288.zorlift.nutrition.PageTitle
+import io.github.sameer745288.zorlift.nutrition.RowCard
+import io.github.sameer745288.zorlift.nutrition.description
+import io.github.sameer745288.zorlift.wholeNumber
+
+@Composable
+fun RecipeScreen(
+    id: String,
+    onBack: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: RecipeViewModel =
+        hiltViewModel<RecipeViewModel, RecipeViewModel.Factory>(creationCallback = { it.create(id) }),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val isGone = state?.let { it.recipe == null } == true
+    LaunchedEffect(isGone) { if (isGone) onBack() }
+    Surface(modifier.fillMaxSize()) {
+        val current = state ?: return@Surface
+        val recipe = current.recipe ?: return@Surface
+        val scroll = rememberScrollState()
+        Box {
+            Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
+                Hero(recipe, onBack) { HeartButton(recipe.isSaved, viewModel::changeSaved) }
+                Column(
+                    Modifier
+                        .windowInsetsPadding(
+                            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                        ).padding(horizontal = Spacing.screenEdge)
+                        .padding(top = Spacing.screenEdge, bottom = Spacing.xxl),
+                ) {
+                    if (current.changeFailed) ChangeFailed(Modifier.padding(bottom = Spacing.m))
+                    About(recipe)
+                    Ingredients(recipe, current.people, viewModel::cookFor)
+                    Steps(recipe)
+                }
+            }
+            StatusBarGround(recipe, scroll)
+        }
+    }
+}
+
+private val HeroHeight = 234.dp
+
+/** The dish behind the clock of the phone, with the buttons on top. */
+@Composable
+private fun Hero(
+    recipe: Recipe,
+    onBack: () -> Unit,
+    action: @Composable () -> Unit,
+) = Box(
+    Modifier
+        .fillMaxWidth()
+        .background(recipe.ground, RoundedCornerShape(bottomStart = 48.dp, bottomEnd = 48.dp))
+        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal))
+        .height(HeroHeight),
+) {
+    DishPicture(recipe, 212.dp, Modifier.align(Alignment.Center))
+    Row(
+        modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenEdge, vertical = 4.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+    ) {
+        val back = stringResource(R.string.back)
+        Surface(
+            onClick = onBack,
+            shape = CircleShape,
+            color = ZorliftTheme.colors.card,
+            modifier = Modifier.size(48.dp).semantics { contentDescription = back },
+        ) { ButtonIcon(R.drawable.ic_back) }
+        action()
+    }
+}
+
+@Composable
+private fun HeartButton(
+    isSaved: Boolean,
+    onChange: (Boolean) -> Unit,
+) {
+    val label = stringResource(R.string.recipe_save)
+    Surface(
+        checked = isSaved,
+        onCheckedChange = onChange,
+        shape = CircleShape,
+        color = ZorliftTheme.colors.card,
+        contentColor = if (isSaved) ZorliftTheme.colors.hi else ZorliftTheme.colors.ink,
+        modifier = Modifier.size(48.dp).semantics { contentDescription = label },
+    ) { ButtonIcon(if (isSaved) R.drawable.ic_heart_filled else R.drawable.ic_heart) }
+}
+
+@Composable
+private fun ButtonIcon(drawing: Int) =
+    Box(contentAlignment = Alignment.Center) { Icon(painterResource(drawing), contentDescription = null) }
+
+/** Keeps the text from running through the clock of the phone once the dish has scrolled away. */
+@Composable
+private fun StatusBarGround(
+    recipe: Recipe,
+    scroll: ScrollState,
+) {
+    val isDishGone = scroll.value > with(LocalDensity.current) { HeroHeight.roundToPx() }
+    if (isDishGone) {
+        Box(
+            Modifier
+                .fillMaxWidth()
+                .windowInsetsTopHeight(WindowInsets.safeDrawing)
+                .background(ZorliftTheme.colors.bg),
+        )
+    } else if (recipe.ground == ZorliftTheme.colors.acc) {
+        // Lime is as light in the dark.
+        DarkStatusBarIcons()
+    }
+}
+
+@Composable
+private fun ColumnScope.About(recipe: Recipe) {
+    PageTitle(recipe.name)
+    Row(
+        modifier = Modifier.padding(top = Spacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DietMark(recipe.diet, isSpoken = false)
+        val words =
+            listOfNotNull(
+                stringResource(recipe.diet.description),
+                stringResource(R.string.recipe_minutes, recipe.minutes),
+                stringResource(R.string.recipe_soaks).takeIf { recipe.soaksOvernight },
+            )
+        Text(words.joinToString(), color = ZorliftTheme.colors.mut)
+    }
+    val weight = recipe.servingGrams
+    Text(
+        text =
+            if (weight == null) {
+                stringResource(R.string.recipe_one_serving)
+            } else {
+                stringResource(R.string.recipe_one_serving_weighs, wholeNumber(weight))
+            },
+        style = ZorliftType.section,
+        modifier = Modifier.padding(top = Spacing.xxl, bottom = Spacing.xs).semantics { heading() },
+    )
+    ServingNumbers(recipe.serving)
+    if (recipe.soaksOvernight) {
+        val soaked = recipe.ingredients.filter { it.soaksOvernight }.joinToString { it.food.name }
+        Notice(
+            title = stringResource(R.string.recipe_soak_title),
+            text = stringResource(R.string.recipe_soak_text, soaked),
+            modifier = Modifier.padding(top = Spacing.screenEdge),
+        )
+    }
+}
+
+@Composable
+private fun Ingredients(
+    recipe: Recipe,
+    people: Int,
+    onPeople: (Int) -> Unit,
+) {
+    val title: @Composable () -> Unit = {
+        Text(
+            text = stringResource(R.string.recipe_ingredients),
+            style = ZorliftType.card,
+            modifier = Modifier.semantics { heading() },
+        )
+    }
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(Modifier.padding(top = Spacing.xxl), Arrangement.spacedBy(Spacing.xs)) {
+            title()
+            People(people, onPeople)
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth().padding(top = Spacing.xxl),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            title()
+            People(people, onPeople)
+        }
+    }
+    RowCard(Modifier.padding(top = Spacing.m)) {
+        recipe.ingredients.forEachIndexed { index, ingredient ->
+            if (index > 0) Line()
+            NameAndAmount(ingredient.food.name, ingredientText(recipe.gramsFor(ingredient, people), ingredient.variant))
+        }
+    }
+    recipe.toTaste?.let {
+        Text(
+            text = stringResource(R.string.recipe_to_taste, it),
+            color = ZorliftTheme.colors.mut,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = Spacing.m),
+        )
+    }
+}
+
+@Composable
+private fun People(
+    people: Int,
+    onChange: (Int) -> Unit,
+) = Row(verticalAlignment = Alignment.CenterVertically) {
+    val fill = ZorliftTheme.colors.surf
+    RoundStep(
+        sign = "−",
+        label = stringResource(R.string.recipe_fewer_servings),
+        onClick = { onChange(people - 1) },
+        fill = fill,
+        enabled = people > Recipe.Servings.first,
+    )
+    Column(
+        modifier =
+            Modifier.widthIn(min = 92.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(people.toString(), style = ZorliftType.heading)
+        Text(pluralStringResource(R.plurals.recipe_servings, people))
+    }
+    RoundStep(
+        sign = "+",
+        label = stringResource(R.string.recipe_more_servings),
+        onClick = { onChange(people + 1) },
+        fill = fill,
+        enabled = people < Recipe.Servings.last,
+    )
+}
+
+/** Next to each other, or below each other when large text needs the width. */
+@Composable
+internal fun NameAndAmount(
+    name: String,
+    amount: String,
+) {
+    val modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).semantics(mergeDescendants = true) {}
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(modifier.padding(vertical = Spacing.xs)) {
+            Text(name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
+            Text(amount, color = ZorliftTheme.colors.mut)
+        }
+    } else {
+        Row(
+            modifier = modifier,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold, modifier = Modifier.weight(1f))
+            Text(amount, color = ZorliftTheme.colors.mut, textAlign = TextAlign.End)
+        }
+    }
+}
+
+@Composable
+private fun Steps(recipe: Recipe) {
+    if (recipe.steps.isEmpty()) return
+    Text(
+        text = stringResource(R.string.recipe_how_to),
+        style = ZorliftType.card,
+        modifier = Modifier.padding(top = Spacing.m).semantics { heading() },
+    )
+    Column(Modifier.padding(top = Spacing.m), Arrangement.spacedBy(Spacing.l)) {
+        recipe.steps.forEachIndexed { index, step ->
+            Row(
+                modifier = Modifier.semantics(mergeDescendants = true) {},
+                horizontalArrangement = Arrangement.spacedBy(Spacing.l),
+            ) {
+                StepNumber(index + 1)
+                val minutes = step.minutes?.let { stringResource(R.string.recipe_minutes, it) }
+                val quiet = ZorliftTheme.colors.mut
+                Text(
+                    text =
+                        buildAnnotatedString {
+                            append(step.text)
+                            if (minutes != null) withStyle(SpanStyle(color = quiet)) { append(" $minutes") }
+                        },
+                    modifier = Modifier.weight(1f).padding(top = 5.dp),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+internal fun StepNumber(number: Int) =
+    Box(
+        modifier =
+            Modifier
+                .heightIn(
+                    min = 32.dp,
+                ).widthIn(min = 32.dp)
+                .background(ZorliftTheme.colors.surf, CircleShape),
+        contentAlignment = Alignment.Center,
+    ) { Text(number.toString(), fontWeight = FontWeight.SemiBold) }

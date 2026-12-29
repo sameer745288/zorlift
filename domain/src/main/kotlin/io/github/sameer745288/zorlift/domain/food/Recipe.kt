@@ -1,5 +1,7 @@
 package io.github.sameer745288.zorlift.domain.food
 
+import kotlin.math.abs
+
 data class Ingredient(
     val id: String,
     val food: Food,
@@ -66,7 +68,7 @@ data class Recipe(
     fun gramsFor(
         ingredient: Ingredient,
         people: Int,
-    ): Int = (ingredient.grams * people).dividedBy(servings)
+    ): Int = (ingredient.grams * people).dividedBy(servings).coerceAtLeast(1)
 
     companion object {
         val Servings = 1..8
@@ -81,11 +83,11 @@ data class PortionCount(
     val halves: Int,
 )
 
-/** The portion that comes closest in whole and half ones. Null when even that is more than a tenth off. */
+/** The portion that comes closest, rather in whole than in half ones. Null when none comes within a tenth. */
 fun List<FoodPortion>.closestTo(grams: Int): PortionCount? =
     map { PortionCount(it, halves = (2 * grams).dividedBy(it.grams)) }
         .filter { it.halves > 0 && 10 * it.gramsOff(grams) <= 2 * grams }
-        .minByOrNull { it.gramsOff(grams) }
+        .minWithOrNull(compareBy({ it.halves % 2 }, { it.gramsOff(grams) }))
 
 /** Twice as many grams as it is off, which keeps it a whole number. */
-private fun PortionCount.gramsOff(grams: Int): Int = kotlin.math.abs(halves * portion.grams - 2 * grams)
+private fun PortionCount.gramsOff(grams: Int): Int = abs(halves * portion.grams - 2 * grams)

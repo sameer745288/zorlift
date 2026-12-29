@@ -44,6 +44,8 @@ class RecipeTest {
         assertEquals(PortionCount(medium.single(), halves = 1), medium.closestTo(60))
         assertNull("Between a half and a whole", medium.closestTo(80))
         assertNull(medium.closestTo(5))
+        val sizes = medium + FoodPortion("small", "small", 70)
+        assertEquals("Rather one than one and a half", medium.single(), sizes.closestTo(100)?.portion)
         val spoons = oil.variants.single().portions
         assertEquals(PortionCount(spoons.last(), halves = 4), spoons.closestTo(10))
         assertEquals("Three small spoons are closer than a large one", spoons.last(), spoons.closestTo(15)?.portion)
