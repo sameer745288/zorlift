@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
+import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.FoodForm
 import io.github.sameer745288.zorlift.domain.food.FoodPortion
@@ -51,34 +52,52 @@ internal fun kcalText(tenths: Int?): String =
 internal fun gramsText(milligrams: Int?): String =
     if (milligrams == null) "–" else stringResource(R.string.grams, wholeNumber(grams(milligrams)))
 
+/** For example "93 / 130 g". */
+@Composable
+internal fun EatenOf(
+    milligrams: Int?,
+    target: Int?,
+) = Row {
+    if (target == null) {
+        Text(gramsText(milligrams), fontWeight = FontWeight.SemiBold)
+    } else {
+        Text(milligrams?.let { wholeNumber(grams(it)) } ?: "–", fontWeight = FontWeight.SemiBold)
+        Text(stringResource(R.string.nutrition_of_grams, wholeNumber(target)), color = ZorliftTheme.colors.mut)
+    }
+}
+
 /** Next to each other, or below each other when large text needs the width. */
 @Composable
 internal fun Nutrients(
     nutrition: Nutrition,
     style: TextStyle,
     modifier: Modifier = Modifier,
+    targets: DailyTargets? = null,
 ) {
     val parts =
         listOf(
-            stringResource(R.string.protein) to nutrition.proteinMilligrams,
-            stringResource(R.string.carbs) to nutrition.carbsMilligrams,
-            stringResource(R.string.fat) to nutrition.fatMilligrams,
+            Triple(stringResource(R.string.protein), nutrition.proteinMilligrams, targets?.proteinGrams),
+            Triple(stringResource(R.string.carbs), nutrition.carbsMilligrams, targets?.carbsGrams),
+            Triple(stringResource(R.string.fat), nutrition.fatMilligrams, targets?.fatGrams),
         )
     if (LocalDensity.current.fontScale > 1.3f) {
         Column(modifier, Arrangement.spacedBy(4.dp)) {
-            parts.forEach { (name, milligrams) ->
+            parts.forEach { (name, milligrams, target) ->
                 Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.SpaceBetween) {
                     Text(name, color = ZorliftTheme.colors.mut)
-                    Text(gramsText(milligrams), fontWeight = FontWeight.SemiBold)
+                    EatenOf(milligrams, target)
                 }
             }
         }
     } else {
         Row(modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.s)) {
-            parts.forEach { (name, milligrams) ->
+            parts.forEach { (name, milligrams, target) ->
                 Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
                     Text(gramsText(milligrams), style = style)
                     Text(name.lowercase(), color = ZorliftTheme.colors.mut)
+                    target?.let {
+                        Text(stringResource(R.string.nutrition_of, wholeNumber(it)), color = ZorliftTheme.colors.mut)
+                    }
                 }
             }
         }

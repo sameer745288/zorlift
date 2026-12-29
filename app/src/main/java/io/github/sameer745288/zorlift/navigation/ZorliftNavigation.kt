@@ -37,6 +37,7 @@ import io.github.sameer745288.zorlift.nutrition.AddFoodScreen
 import io.github.sameer745288.zorlift.nutrition.FoodAmountScreen
 import io.github.sameer745288.zorlift.nutrition.NewFoodScreen
 import io.github.sameer745288.zorlift.nutrition.NutritionScreen
+import io.github.sameer745288.zorlift.nutrition.TargetsScreen
 import io.github.sameer745288.zorlift.planner.FirstPlanScreen
 import io.github.sameer745288.zorlift.planner.PlanBuilderScreen
 import io.github.sameer745288.zorlift.planner.PlannerScreen
@@ -111,6 +112,9 @@ data class BuildPlan(
 
 @Serializable
 data object Nutrition : NavKey
+
+@Serializable
+data object SetTargets : NavKey
 
 @Serializable
 data object AddFood : NavKey
@@ -412,6 +416,13 @@ private fun Screens(
                 entry<Nutrition> { key ->
                     NutritionScreen(
                         onAddFood = { backStack.open(AddFood, from = key) },
+                        onTargets = { backStack.open(SetTargets, from = key) },
+                    )
+                }
+                entry<SetTargets> { key ->
+                    TargetsScreen(
+                        onClose = { backStack.remove(key) },
+                        onGoal = { backStack.open(ChooseGoal(), from = key) },
                     )
                 }
                 entry<AddFood> { key ->

@@ -2,9 +2,13 @@ package io.github.sameer745288.zorlift.nutrition
 
 import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.domain.food.Age
+import io.github.sameer745288.zorlift.domain.food.BodyAnswers
+import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Nutrition
+import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -40,6 +44,8 @@ class NutritionViewModelTest {
             eaten("2", yesterday.plusMinutes(1), Meal.DINNER, Rice, grams = 150),
             lunch,
         )
+    private val targets = FakeTargetRepository(now.toLocalDate())
+    private val settings = FakeSettingsRepository()
     private val log = FoodLog(diary, clock)
 
     @Before
@@ -49,11 +55,22 @@ class NutritionViewModelTest {
     fun tearDown() = Dispatchers.resetMain()
 
     @Test
-    fun `adds up today and leaves out yesterday`() =
+    fun `adds up today and offers targets until there are some`() =
         runTest(dispatcher) {
-            val state = checkNotNull(open().state.value)
+            val viewModel = open()
+            val state = checkNotNull(viewModel.state.value)
             assertEquals(2_600, state.total.nutrition.kcalTenths)
             assertEquals(listOf(Meal.LUNCH), state.meals.map { it.meal })
+            assertTrue(state.offersTargets)
+
+            targets.change(DailyTargets(kcal = 2_000))
+            runCurrent()
+            assertEquals(DailyTargets(kcal = 2_000), viewModel.state.value?.targets)
+            assertEquals(false, viewModel.state.value?.offersTargets)
+            targets.change(DailyTargets())
+            settings.bodyAnswers.value = BodyAnswers(age = Age(17, on = now.toLocalDate()))
+            runCurrent()
+            assertEquals("Too young", false, viewModel.state.value?.offersTargets)
         }
 
     @Test
@@ -195,7 +212,7 @@ class NutritionViewModelTest {
     }
 
     private fun TestScope.open() =
-        NutritionViewModel(diary, log, clock).also {
+        NutritionViewModel(diary, targets, settings, log, clock).also {
             backgroundScope.launch { it.state.collect {} }
             runCurrent()
         }

@@ -1,5 +1,7 @@
 package io.github.sameer745288.zorlift.nutrition
 
+import io.github.sameer745288.zorlift.domain.food.DailyTargets
+import io.github.sameer745288.zorlift.domain.food.DatedTargets
 import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
@@ -11,6 +13,7 @@ import io.github.sameer745288.zorlift.domain.food.FoodVariant
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.NewFood
 import io.github.sameer745288.zorlift.domain.food.Nutrition
+import io.github.sameer745288.zorlift.domain.food.TargetRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -88,6 +91,20 @@ class FakeFoodDiaryRepository(
 
     override suspend fun delete(ids: List<String>): Boolean {
         if (canSave) entries.value = entries.value.filterNot { it.id in ids }
+        return canSave
+    }
+}
+
+class FakeTargetRepository(
+    private val today: LocalDate,
+    targets: DailyTargets? = null,
+) : TargetRepository {
+    var canSave = true
+
+    override val all = MutableStateFlow(listOfNotNull(targets?.let { DatedTargets(today, it) }))
+
+    override suspend fun change(targets: DailyTargets): Boolean {
+        if (canSave) all.value = all.value.filterNot { it.since == today } + DatedTargets(today, targets)
         return canSave
     }
 }

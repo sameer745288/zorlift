@@ -431,9 +431,21 @@ class MainActivityTest {
     }
 
     @Test
-    fun `logs a food, takes it back and creates one`() {
+    fun `works out targets, logs a food and takes it back`() {
         tap("Nutrition")
         waitFor("Nothing logged today")
+        tap("Set daily targets")
+        waitFor("Add your weight first")
+        type("Weight", "71.4")
+        type("Height", "175")
+        type("Age", "25")
+        scrollAndTap("Rather not say")
+        scrollAndTap("Mostly sitting")
+        tap("Work out my targets")
+        waitFor("2,250")
+        tap("Use these targets")
+        waitFor("0 of 2,250 kcal eaten")
+
         tap("Add food")
         waitFor("All foods")
         type("Search foods", "chaval")
@@ -444,6 +456,7 @@ class MainActivityTest {
         tap("2 katori")
         waitFor("260")
         tap("Add to", substring = true)
+        waitFor("260 of 2,250 kcal eaten")
         waitFor("Rice added to", substring = true)
         tap("Undo")
         waitFor("Nothing logged today")

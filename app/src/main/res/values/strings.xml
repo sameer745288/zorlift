@@ -1117,8 +1117,11 @@
     <string name="protein">Protein</string>
     <string name="carbs">Carbs</string>
     <string name="fat">Fat</string>
+    <string name="water">Water</string>
     <string name="unit_g">g</string>
+    <string name="unit_litres">L</string>
     <string name="grams">%1$s g</string>
+    <string name="litres">%1$s L</string>
     <string name="unit_kcal">kcal</string>
     <string name="kcal">%1$s kcal</string>
     <string name="kcal_missing">calories missing</string>
@@ -1138,7 +1141,16 @@
 
     <string name="nutrition_today">Today’s food</string>
     <string name="nutrition_add">Add food</string>
+    <string name="nutrition_kcal_left">kcal left</string>
+    <string name="nutrition_kcal_over">kcal over</string>
     <string name="nutrition_kcal_eaten">kcal eaten</string>
+    <!-- For a screen reader -->
+    <string name="nutrition_eaten_of">%1$s of %2$s kcal eaten</string>
+    <!-- After what was eaten: "93 / 130 g" -->
+    <string name="nutrition_of_grams">" / %1$s g"</string>
+    <!-- Below what was eaten: "of 130 g" -->
+    <string name="nutrition_of">of %1$s g</string>
+    <string name="nutrition_change_targets">Change your daily targets</string>
     <plurals name="nutrition_without_kcal">
         <item quantity="one">%1$d food has no calorie value</item>
         <item quantity="other">%1$d foods have no calorie value</item>
@@ -1155,6 +1167,9 @@
         <item quantity="one">%1$d food has no fat value</item>
         <item quantity="other">%1$d foods have no fat value</item>
     </plurals>
+    <string name="nutrition_offer">How much do you need?</string>
+    <string name="nutrition_offer_text">Answer a few questions and Zorlift works it out. You can also type your own numbers.</string>
+    <string name="nutrition_set_targets">Set daily targets</string>
     <!-- For example "Rice added to dinner" -->
     <string name="nutrition_added">%1$s added to %2$s</string>
     <string name="nutrition_copied">Yesterday’s %1$s added</string>
@@ -1212,4 +1227,95 @@
     <string name="new_food_impossible">These numbers don’t fit in 100 g</string>
     <string name="new_food_impossible_text">Protein, carbs and fat can’t be more than 100 g together, and nothing has more than 900 kcal. Many packets show a serving next to 100 g.</string>
     <string name="new_food_save">Save food</string>
+
+    <string name="targets_title">Your daily targets</string>
+    <string name="targets_text">You see how every number is worked out. Your answers stay on this phone.</string>
+    <string name="targets_weight_average">7-day average</string>
+    <string name="targets_height">Height</string>
+    <string name="targets_age">Age</string>
+    <string name="targets_formula">Which formula fits you?</string>
+    <string name="targets_man">Man</string>
+    <string name="targets_woman">Woman</string>
+    <string name="targets_rather_not_say">Rather not say</string>
+    <string name="targets_formula_middle">“Rather not say” takes the middle of the two.</string>
+    <string name="targets_day">Your day, apart from workouts</string>
+    <string name="targets_sitting">Mostly sitting</string>
+    <string name="targets_sitting_text">Desk, classes, driving</string>
+    <string name="targets_on_feet">On my feet a lot</string>
+    <string name="targets_on_feet_text">Shop, teaching, housework</string>
+    <string name="targets_heavy_work">Heavy work</string>
+    <string name="targets_heavy_work_text">Building, farming, loading</string>
+    <string name="targets_workouts">Workouts a week</string>
+    <string name="targets_from_plan">From your plan</string>
+    <string name="targets_fewer_workouts">Fewer workouts</string>
+    <string name="targets_more_workouts">More workouts</string>
+    <string name="targets_work_out">Work out my targets</string>
+    <string name="targets_type_own">Type my own numbers</string>
+    <string name="targets_type_own_needs_age">Add your age to type your own numbers</string>
+    <string name="targets_needs_weight">Add your weight first</string>
+    <string name="targets_check_weight">Check your weight first</string>
+    <string name="targets_needs_height">Add your height first</string>
+    <string name="targets_check_height">Check your height first</string>
+    <string name="targets_needs_age">Add your age first</string>
+    <string name="targets_check_age">Check your age first</string>
+    <string name="targets_needs_formula">Choose a formula first</string>
+    <string name="targets_needs_day">Choose your usual day first</string>
+    <string name="targets_needs_number">Type a number first</string>
+    <string name="targets_check_numbers">Check the numbers first</string>
+    <string name="targets_for_muscle">For building muscle.</string>
+    <string name="targets_for_strength">For getting stronger.</string>
+    <string name="targets_for_losing_fat">For losing fat.</string>
+    <string name="targets_for_staying_active">For staying active.</string>
+    <string name="targets_for_keeping">For keeping your weight.</string>
+    <string name="targets_change_goal">Change goal</string>
+    <string name="targets_choose_goal">Choose a goal</string>
+    <string name="targets_kcal_a_day">kcal a day</string>
+    <string name="targets_fewer_kcal">Fewer calories</string>
+    <string name="targets_more_kcal">More calories</string>
+    <!-- For example "Less protein" -->
+    <string name="targets_less_of">Less %1$s</string>
+    <string name="targets_more_of">More %1$s</string>
+    <string name="targets_protein_text">Dal, paneer, eggs</string>
+    <string name="targets_fat_text">Oil, ghee, nuts</string>
+    <string name="targets_carbs_text">They fill up the rest</string>
+    <string name="targets_water_text">More when it’s hot</string>
+    <string name="targets_lowest">This is the lowest Zorlift sets</string>
+    <string name="targets_goal_too_low">Your goal would give %1$s kcal. Eating less than %2$s is something to plan with a doctor or dietitian.</string>
+    <string name="targets_lowest_text">Eating less than %1$s kcal is something to plan with a doctor or dietitian.</string>
+    <string name="targets_too_low">Lower than Zorlift sets</string>
+    <string name="targets_no_cut">No cut for now</string>
+    <string name="targets_no_cut_text">Your goal is losing fat, but your weight is already low for your height. So these numbers keep it steady.</string>
+    <string name="targets_overfull">Protein and fat are too much together</string>
+    <string name="targets_overfull_text">They hold more than %1$s kcal. Lower one of them, or eat more.</string>
+    <string name="targets_how">How it’s worked out</string>
+    <string name="targets_at_rest">Your body at rest</string>
+    <string name="targets_at_rest_text">From weight, height and age</string>
+    <string name="targets_day_sitting">Sitting most of the day</string>
+    <string name="targets_day_on_feet">On your feet a lot</string>
+    <string name="targets_day_heavy_work">Heavy work all day</string>
+    <!-- For example "Sitting most of the day, 4 workouts" -->
+    <string name="targets_day_and_workouts">%1$s, %2$s</string>
+    <plurals name="targets_workouts">
+        <item quantity="one">%1$d workout</item>
+        <item quantity="other">%1$d workouts</item>
+    </plurals>
+    <string name="targets_times">× %1$s</string>
+    <string name="targets_percent_more">%1$d%% more</string>
+    <string name="targets_percent_less">%1$d%% less</string>
+    <string name="targets_kcal_less">%1$s kcal less</string>
+    <!-- For example "1.6 g for each kg you weigh" -->
+    <string name="targets_protein_rule">%1$s g for each %2$s you weigh</string>
+    <string name="targets_protein_up_to">%1$s g for each %2$s, up to %3$s</string>
+    <string name="targets_fat_rule">A quarter of the calories</string>
+    <string name="targets_first_guess">A good first guess</string>
+    <string name="targets_first_guess_text">If your weight doesn’t do what you want for three weeks, change this by 100 to 200 kcal.</string>
+    <string name="targets_ask_doctor">Pregnant, breastfeeding or unwell? Ask your doctor for your numbers and type them in.</string>
+    <string name="targets_own_text">Leave a number empty if you don’t want a target for it.</string>
+    <string name="targets_use">Use these targets</string>
+    <string name="targets_remove">Remove my targets</string>
+    <string name="targets_too_young">Targets start at 18</string>
+    <string name="targets_too_young_text">You are still growing, so Zorlift sets no numbers to stay under.</string>
+    <string name="targets_logging_works">Logging still works</string>
+    <string name="targets_go_without">Log food without targets</string>
+    <string name="targets_change_age">Change my age</string>
 </resources>
