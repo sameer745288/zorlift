@@ -48,6 +48,7 @@ sealed interface RecipesContent {
     data class Ready(
         /** Null when nothing fits, and when it is too early to know what is left for the evening. */
         val tonight: Tonight?,
+        val filters: List<RecipeFilter>,
         val recipes: List<Recipe>,
     ) : RecipesContent
 }
@@ -88,6 +89,7 @@ class RecipesViewModel
                                 tonight =
                                     tonight(all, entries, targets, diet)
                                         .takeIf { query.isBlank() && filter == RecipeFilter.ALL },
+                                filters = RecipeFilter.entries.filter { it != RecipeFilter.OWN || all.any(it::fits) },
                                 recipes = all.filter { filter.fits(it) && it.diet in diet.diets }.search(query),
                             )
                         },

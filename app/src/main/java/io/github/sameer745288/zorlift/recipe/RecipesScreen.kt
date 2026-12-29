@@ -152,7 +152,7 @@ private fun Filters(
     viewModel: RecipesViewModel,
 ) = Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
     ChipRow {
-        RecipeFilter.entries.forEach {
+        (state.content as? RecipesContent.Ready)?.filters.orEmpty().forEach {
             ZorliftChip(stringResource(it.label), selected = it == state.filter, onClick = { viewModel.choose(it) })
         }
     }

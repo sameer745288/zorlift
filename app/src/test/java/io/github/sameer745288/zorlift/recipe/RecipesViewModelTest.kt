@@ -20,6 +20,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -59,6 +60,20 @@ class RecipesViewModelTest {
             viewModel.search("chaval")
             runCurrent()
             assertEquals("By what is in it", listOf(PlainRice), viewModel.ready.recipes)
+        }
+
+    @Test
+    fun `there is a filter for own recipes once there are some`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            assertFalse(RecipeFilter.OWN in viewModel.ready.filters)
+            val own = PlainRice.copy(id = "own", isOwn = true)
+            recipes.all.value += own
+            runCurrent()
+            assertEquals(RecipeFilter.entries, viewModel.ready.filters)
+            viewModel.choose(RecipeFilter.OWN)
+            runCurrent()
+            assertEquals(listOf(own), viewModel.ready.recipes)
         }
 
     @Test

@@ -1356,7 +1356,7 @@
     <string name="recipes_no_match">No recipe with “%1$s”</string>
     <string name="recipes_none_of_both">No recipe matches both filters</string>
     <string name="recipes_none">No recipe matches</string>
-    <string name="recipes_none_text">Try another diet or add your own.</string>
+    <string name="recipes_none_text">Try another word or filter.</string>
     <string name="recipes_none_saved">Tap the heart on a recipe to find it here.</string>
     <string name="recipes_show_all">Show all recipes</string>
 
