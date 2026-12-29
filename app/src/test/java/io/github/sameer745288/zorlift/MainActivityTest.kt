@@ -430,6 +430,33 @@ class MainActivityTest {
     }
 
     @Test
+    fun `logs a food and takes it back`() {
+        tap("Nutrition")
+        waitFor("Nothing logged today")
+        tap("Add food")
+        waitFor("All foods")
+        type("Search foods", "chaval")
+        compose.waitUntilDoesNotExist(hasText("Roti"), WAIT_MS)
+        tap("Rice")
+        waitFor("Choose raw or cooked first")
+        tap("Cooked")
+        tap("2 katori")
+        waitFor("260")
+        tap("Add to", substring = true)
+        waitFor("Rice added to", substring = true)
+        tap("Undo")
+        waitFor("Nothing logged today")
+    }
+
+    private fun type(
+        field: String,
+        text: String,
+    ) {
+        waitFor(field)
+        compose.onNode(hasSetTextAction() and hasContentDescription(field)).performTextInput(text)
+    }
+
+    @Test
     fun `the tabs lead to the settings and back`() {
         tap("Profile")
         waitFor("No backup yet")
@@ -461,9 +488,12 @@ class MainActivityTest {
         compose.mainClock.advanceTimeBy(1_000)
     }
 
-    private fun tap(text: String) {
-        waitFor(text)
-        compose.onNode(hasText(text) or hasContentDescription(text)).performClick()
+    private fun tap(
+        text: String,
+        substring: Boolean = false,
+    ) {
+        waitFor(text, substring)
+        compose.onNode(hasText(text, substring) or hasContentDescription(text)).performClick()
     }
 
     private fun scrollTo(exercise: String) {

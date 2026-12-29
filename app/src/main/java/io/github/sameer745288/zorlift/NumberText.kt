@@ -3,6 +3,11 @@ package io.github.sameer745288.zorlift
 import android.icu.text.MessageFormat
 import androidx.compose.runtime.Composable
 import io.github.sameer745288.zorlift.history.currentLocale
+import java.text.NumberFormat
+
+/** For example "2,750". */
+@Composable
+internal fun wholeNumber(number: Int): String = NumberFormat.getIntegerInstance(currentLocale()).format(number)
 
 /** For example "three", or "Three" for the start of a sentence. */
 @Composable

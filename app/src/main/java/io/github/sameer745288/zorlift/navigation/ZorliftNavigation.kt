@@ -20,6 +20,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.body.BodyScreen
 import io.github.sameer745288.zorlift.designsystem.ZorliftTab
 import io.github.sameer745288.zorlift.designsystem.ZorliftTabBar
+import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.equipment.EquipmentScreen
 import io.github.sameer745288.zorlift.exercise.ExerciseFormScreen
 import io.github.sameer745288.zorlift.exercise.ExerciseScreen
@@ -32,6 +33,9 @@ import io.github.sameer745288.zorlift.insights.InsightsScreen
 import io.github.sameer745288.zorlift.licences.LicenceScreen
 import io.github.sameer745288.zorlift.licences.LicencesScreen
 import io.github.sameer745288.zorlift.licences.Work
+import io.github.sameer745288.zorlift.nutrition.AddFoodScreen
+import io.github.sameer745288.zorlift.nutrition.FoodAmountScreen
+import io.github.sameer745288.zorlift.nutrition.NutritionScreen
 import io.github.sameer745288.zorlift.planner.FirstPlanScreen
 import io.github.sameer745288.zorlift.planner.PlanBuilderScreen
 import io.github.sameer745288.zorlift.planner.PlannerScreen
@@ -102,6 +106,18 @@ data class BuildPlan(
     val planId: String? = null,
     /** What a new one starts as. */
     val readyPlanId: String? = null,
+) : NavKey
+
+@Serializable
+data object Nutrition : NavKey
+
+@Serializable
+data object AddFood : NavKey
+
+@Serializable
+data class FoodAmount(
+    val foodId: String,
+    val meal: Meal,
 ) : NavKey
 
 @Serializable
@@ -247,7 +263,7 @@ fun ZorliftNavigation(
     }
 }
 
-private enum class Tab { HOME, WORKOUT, PLANNER, PROFILE }
+private enum class Tab { HOME, WORKOUT, NUTRITION, PLANNER, PROFILE }
 
 /** Null on a screen that needs the whole phone, such as a workout. */
 private val NavKey.tab: Tab?
@@ -255,6 +271,7 @@ private val NavKey.tab: Tab?
         when (this) {
             Home -> Tab.HOME
             WorkoutHome, Library, History, Plans -> Tab.WORKOUT
+            Nutrition -> Tab.NUTRITION
             Planner -> Tab.PLANNER
             Profile, Insights, Records, is Settings -> Tab.PROFILE
             else -> null
@@ -269,6 +286,7 @@ private fun Tabs(
         listOf(
             ZorliftTab(stringResource(R.string.home_title), DesignR.drawable.ic_tab_home),
             ZorliftTab(stringResource(R.string.workout_title), DesignR.drawable.ic_tab_workout),
+            ZorliftTab(stringResource(R.string.nutrition_title), DesignR.drawable.ic_tab_nutrition),
             ZorliftTab(stringResource(R.string.planner_title), DesignR.drawable.ic_tab_planner),
             ZorliftTab(stringResource(R.string.profile_title), DesignR.drawable.ic_tab_profile),
         ),
@@ -284,6 +302,10 @@ private fun NavBackStack<NavKey>.switchTo(tab: Tab) {
 
         Tab.WORKOUT -> {
             add(WorkoutHome)
+        }
+
+        Tab.NUTRITION -> {
+            add(Nutrition)
         }
 
         Tab.PLANNER -> {
@@ -378,6 +400,25 @@ private fun Screens(
                         onExercises = { backStack.open(Library, from = key) },
                         onHistory = { backStack.open(History, from = key) },
                         onPlans = { backStack.open(Plans, from = key) },
+                    )
+                }
+                entry<Nutrition> { key ->
+                    NutritionScreen(
+                        onAddFood = { backStack.open(AddFood, from = key) },
+                    )
+                }
+                entry<AddFood> { key ->
+                    AddFoodScreen(
+                        onBack = { backStack.remove(key) },
+                        onFood = { id, meal -> backStack.open(FoodAmount(id, meal), from = key) },
+                    )
+                }
+                entry<FoodAmount> { key ->
+                    FoodAmountScreen(
+                        foodId = key.foodId,
+                        meal = key.meal,
+                        onBack = { backStack.remove(key) },
+                        onDone = { backStack.switchTo(Tab.NUTRITION) },
                     )
                 }
                 entry<Planner> { key ->

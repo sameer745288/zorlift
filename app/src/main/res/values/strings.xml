@@ -1112,4 +1112,82 @@
     <string name="body_delete">Delete this entry</string>
     <!-- For example "Waist of 20 December deleted" -->
     <string name="body_deleted">%1$s of %2$s deleted</string>
+
+    <string name="nutrition_title">Nutrition</string>
+    <string name="protein">Protein</string>
+    <string name="carbs">Carbs</string>
+    <string name="fat">Fat</string>
+    <string name="unit_g">g</string>
+    <string name="grams">%1$s g</string>
+    <string name="unit_kcal">kcal</string>
+    <string name="kcal">%1$s kcal</string>
+    <string name="kcal_missing">calories missing</string>
+    <string name="grams_protein">%1$s g protein</string>
+    <string name="protein_missing">protein missing</string>
+
+    <string name="meal_breakfast">Breakfast</string>
+    <string name="meal_lunch">Lunch</string>
+    <string name="meal_snack">Snack</string>
+    <string name="meal_dinner">Dinner</string>
+    <string name="diet_vegetarian">Vegetarian</string>
+    <string name="diet_contains_egg">Contains egg</string>
+    <string name="diet_non_vegetarian">Non-vegetarian</string>
+
+    <string name="nutrition_today">Today’s food</string>
+    <string name="nutrition_add">Add food</string>
+    <string name="nutrition_kcal_eaten">kcal eaten</string>
+    <plurals name="nutrition_without_kcal">
+        <item quantity="one">%1$d food has no calorie value</item>
+        <item quantity="other">%1$d foods have no calorie value</item>
+    </plurals>
+    <plurals name="nutrition_without_protein">
+        <item quantity="one">%1$d food has no protein value</item>
+        <item quantity="other">%1$d foods have no protein value</item>
+    </plurals>
+    <plurals name="nutrition_without_carbs">
+        <item quantity="one">%1$d food has no carbs value</item>
+        <item quantity="other">%1$d foods have no carbs value</item>
+    </plurals>
+    <plurals name="nutrition_without_fat">
+        <item quantity="one">%1$d food has no fat value</item>
+        <item quantity="other">%1$d foods have no fat value</item>
+    </plurals>
+    <!-- For example "Rice added to dinner" -->
+    <string name="nutrition_added">%1$s added to %2$s</string>
+    <string name="nutrition_nothing">Nothing logged today</string>
+    <string name="nutrition_nothing_text">Add what you eat and see your calories, protein, carbs and fat for the day.</string>
+
+    <!-- For example "Add to dinner" -->
+    <string name="add_food_title">Add to %1$s</string>
+    <string name="add_food_other_meal">Choose another meal</string>
+    <string name="add_food_search">Search foods</string>
+    <string name="add_food_search_example">Dal, roti, paneer</string>
+    <string name="add_food_often">Often eaten</string>
+    <string name="add_food_all">All foods</string>
+    <!-- For example "1 medium, 108 kcal" -->
+    <string name="add_food_amount">%1$s, %2$s</string>
+    <!-- For example "1 katori cooked, 195 kcal" -->
+    <string name="add_food_amount_and_form">%1$s %2$s, %3$s</string>
+    <string name="add_food_failed">The foods can’t be shown. Your phone may be full. Free some space, then try again.</string>
+    <string name="add_food_no_match">No match for “%1$s”</string>
+    <string name="add_food_no_match_text">Try a shorter word.</string>
+    <string name="add_food_search_again">Search again</string>
+
+    <string name="food_raw">Raw</string>
+    <string name="food_cooked">Cooked</string>
+    <string name="food_raw_or_cooked">Did you weigh it raw or cooked?</string>
+    <string name="food_needs_form">Choose raw or cooked first</string>
+    <string name="food_needs_amount">Set the amount first</string>
+    <string name="food_less">Less</string>
+    <string name="food_more">More</string>
+    <string name="food_type">Type the grams</string>
+    <!-- For example "Half katori" -->
+    <string name="food_half">Half %1$s</string>
+    <!-- For example "2 katori" -->
+    <string name="food_portions">%1$s %2$s</string>
+    <!-- For example "About 1½ katori" -->
+    <string name="food_about">About %1$s %2$s</string>
+    <string name="food_dash_is_missing">A dash means that the value is missing.</string>
+    <string name="food_takes_water">It takes on water, so 100 g raw becomes about %1$d g cooked. Picking the right one keeps your count honest.</string>
+    <string name="food_loses_water">It loses water, so 100 g raw becomes about %1$d g cooked. Picking the right one keeps your count honest.</string>
 </resources>

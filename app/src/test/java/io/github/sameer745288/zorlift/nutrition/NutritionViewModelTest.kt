@@ -1,0 +1,153 @@
+package io.github.sameer745288.zorlift.nutrition
+
+import androidx.lifecycle.SavedStateHandle
+import io.github.sameer745288.zorlift.domain.food.Meal
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import java.time.Clock
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+/** The food tab and the three screens that add to it. */
+@OptIn(ExperimentalCoroutinesApi::class)
+class NutritionViewModelTest {
+    private val dispatcher = StandardTestDispatcher()
+    private val now = LocalDateTime.of(2026, 12, 29, 20, 0)
+    private val clock = Clock.fixed(now.atZone(ZoneId.systemDefault()).toInstant(), ZoneId.systemDefault())
+    private val foods = FakeFoodRepository(Rice, Roti)
+    private val lunch = eaten("lunch", now.minusHours(7), Meal.LUNCH, Rice, grams = 200)
+    private val yesterday = now.minusDays(1)
+    private val diary =
+        FakeFoodDiaryRepository(
+            eaten("1", yesterday, Meal.DINNER, Roti, grams = 80),
+            eaten("2", yesterday.plusMinutes(1), Meal.DINNER, Rice, grams = 150),
+            lunch,
+        )
+    private val log = FoodLog(diary, clock)
+
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun `adds up today and leaves out yesterday`() =
+        runTest(dispatcher) {
+            val state = checkNotNull(open().state.value)
+            assertEquals(2_600, state.total.nutrition.kcalTenths)
+            assertEquals(listOf(Meal.LUNCH), state.meals.map { it.meal })
+        }
+
+    @Test
+    fun `raw or cooked is asked once and then remembered`() =
+        runTest(dispatcher) {
+            diary.entries.value = emptyList()
+            val first = openAmount(Rice.id)
+            assertNull(first.state.value?.variant)
+            first.add()
+            runCurrent()
+            assertTrue(diary.entries.value.isEmpty())
+            first.choose(Rice.variants.last())
+            runCurrent()
+            assertEquals("A usual portion", 100, first.state.value?.grams)
+            first.change(180)
+            first.step(up = true)
+            // A quick double tap.
+            repeat(2) { first.add() }
+            runCurrent()
+            assertEquals(listOf(190), diary.entries.value.map { it.grams })
+
+            val again = openAmount(Rice.id).state.value
+            assertEquals(Rice.variants.last(), again?.variant)
+            assertEquals(190, again?.grams)
+            assertEquals("One kind has no question", Roti.variants.single(), openAmount(Roti.id).state.value?.variant)
+        }
+
+    @Test
+    fun `what was added can be taken back`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            val amount = openAmount(Roti.id)
+            diary.canSave = false
+            amount.add()
+            runCurrent()
+            assertEquals(true, amount.state.value?.saveFailed)
+            diary.canSave = true
+            amount.add()
+            runCurrent()
+            assertEquals(true, amount.state.value?.isDone)
+            assertEquals(
+                "Roti",
+                viewModel.state.value
+                    ?.added
+                    ?.name,
+            )
+            assertEquals(
+                listOf(Meal.DINNER, Meal.LUNCH),
+                viewModel.state.value
+                    ?.meals
+                    ?.map { it.meal },
+            )
+
+            diary.canSave = false
+            viewModel.undo()
+            runCurrent()
+            assertEquals(true, viewModel.state.value?.undoFailed)
+            diary.canSave = true
+            viewModel.undo()
+            runCurrent()
+            assertNull(viewModel.state.value?.added)
+            assertEquals(
+                listOf(Meal.LUNCH),
+                viewModel.state.value
+                    ?.meals
+                    ?.map { it.meal },
+            )
+        }
+
+    @Test
+    fun `what is eaten most comes first, and a search looks through everything`() =
+        runTest(dispatcher) {
+            val viewModel = openAdd()
+            assertEquals("From the clock", Meal.DINNER, viewModel.state.value.meal)
+            assertEquals(listOf("Rice" to 200, "Roti" to 80), viewModel.ready.usual.map { it.food.name to it.grams })
+            viewModel.search("chaval")
+            runCurrent()
+            assertEquals(listOf("Rice"), viewModel.ready.foods.map { it.food.name })
+            assertTrue(viewModel.ready.usual.isEmpty())
+        }
+
+    private val AddFoodViewModel.ready get() = state.value.content as AddFoodContent.Ready
+
+    private fun TestScope.open() =
+        NutritionViewModel(diary, log, clock).also {
+            backgroundScope.launch { it.state.collect {} }
+            runCurrent()
+        }
+
+    private fun TestScope.openAdd() =
+        AddFoodViewModel(foods, diary, clock, SavedStateHandle()).also {
+            backgroundScope.launch { it.state.collect {} }
+            runCurrent()
+        }
+
+    private fun TestScope.openAmount(foodId: String) =
+        FoodAmountViewModel(foodId, Meal.DINNER, foods, diary, log, clock, SavedStateHandle()).also {
+            backgroundScope.launch { it.state.collect {} }
+            runCurrent()
+        }
+}
