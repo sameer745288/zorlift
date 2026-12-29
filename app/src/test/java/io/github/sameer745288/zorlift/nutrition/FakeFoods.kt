@@ -3,6 +3,7 @@ package io.github.sameer745288.zorlift.nutrition
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.DatedTargets
 import io.github.sameer745288.zorlift.domain.food.Diet
+import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
@@ -122,7 +123,6 @@ internal fun eaten(
     eatenAt = at.atZone(ZoneId.systemDefault()).toInstant(),
     meal = meal,
     name = food.name,
-    variantId = variant.id,
-    grams = grams,
+    eaten = Eaten.OfFood(variant.id, grams),
     nutrition = variant.nutrition.of(grams),
 )

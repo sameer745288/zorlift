@@ -8,6 +8,7 @@ import androidx.room3.executeSQL
 import androidx.room3.useReaderConnection
 import androidx.room3.useWriterConnection
 import io.github.sameer745288.zorlift.data.database.EveryRowDao
+import io.github.sameer745288.zorlift.data.database.FoodEntryEntity
 import io.github.sameer745288.zorlift.data.database.PlanAction
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.domain.backup.RestoreResult
@@ -162,8 +163,16 @@ private suspend fun EveryRowDao.foodMakesSense(): Boolean {
     val targets =
         nutritionTargets().flatMap { listOf(it.kcal, it.proteinGrams, it.fatGrams, it.waterMillilitres) }
     return (values + targets).all { it == null || it >= 0 } &&
-        foodPortions().all { it.grams > 0 } && foodEntries().all { it.grams > 0 }
+        foodPortions().all { it.grams > 0 } && foodEntries().all { it.saysHowMuch() }
 }
+
+/** Either the grams of a food or the servings of a recipe. */
+private fun FoodEntryEntity.saysHowMuch(): Boolean =
+    if (recipeId == null) {
+        halfServings == null && grams != null && grams > 0
+    } else {
+        halfServings != null && halfServings > 0 && grams == null && foodVariantId == null
+    }
 
 private suspend fun EveryRowDao.recipesMakeSense(): Boolean =
     recipes().all { it.servings > 0 && it.minutes > 0 && (it.cookedGrams == null || it.cookedGrams > 0) } &&

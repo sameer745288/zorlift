@@ -182,6 +182,8 @@ internal val RiceForLunch =
         name = Rice.name,
         foodVariantId = CookedRice.id,
         grams = 200,
+        recipeId = null,
+        halfServings = null,
         nutrition = NutritionColumns(2_600, 5_380, 56_340, fatMilligrams = null),
         createdAt = Now,
         updatedAt = Now,
@@ -238,9 +240,21 @@ internal val RiceInCurdRice =
 internal val MashTheRice =
     RecipeStepEntity(CurdRice.id, position = 0, text = "Mash the rice.", minutes = null, uses = RiceInCurdRice.id)
 
+internal val CurdRiceForDinner =
+    RiceForLunch.copy(
+        id = "dinner",
+        meal = Meal.DINNER,
+        name = CurdRice.name,
+        foodVariantId = null,
+        grams = null,
+        recipeId = CurdRice.id,
+        halfServings = 3,
+    )
+
 /** Needs [CookedRice]. */
 internal suspend fun ZorliftDatabase.insertRecipe() {
     recipes().save(CurdRice)
     recipes().insertIngredients(listOf(RiceInCurdRice))
     recipes().insertSteps(listOf(MashTheRice))
+    food().save(CurdRiceForDinner)
 }

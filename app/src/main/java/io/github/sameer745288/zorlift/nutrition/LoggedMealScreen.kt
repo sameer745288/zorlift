@@ -18,6 +18,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.routine.EditorPage
 
@@ -79,10 +80,14 @@ private fun Foods(
         if (index > 0) Line()
         EatenRow(
             name = logged.entry.name,
-            text = amountText(logged.entry.grams, logged.variant),
+            text =
+                when (val eaten = logged.entry.eaten) {
+                    is Eaten.OfFood -> amountText(eaten.grams, logged.variant)
+                    is Eaten.OfRecipe -> servingsText(eaten.halfServings)
+                },
             nutrition = logged.entry.nutrition,
             onClick = { onFood(logged.entry.id) },
-            mark = logged.food?.let { { DietMark(it.diet) } },
+            mark = logged.diet?.let { { DietMark(it) } },
         )
     }
 }

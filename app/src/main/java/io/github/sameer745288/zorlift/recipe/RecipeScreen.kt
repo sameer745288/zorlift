@@ -51,10 +51,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.DarkStatusBarIcons
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.RoundStep
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Recipe
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
 import io.github.sameer745288.zorlift.nutrition.DietMark
@@ -63,37 +65,59 @@ import io.github.sameer745288.zorlift.nutrition.Notice
 import io.github.sameer745288.zorlift.nutrition.PageTitle
 import io.github.sameer745288.zorlift.nutrition.RowCard
 import io.github.sameer745288.zorlift.nutrition.description
+import io.github.sameer745288.zorlift.nutrition.label
 import io.github.sameer745288.zorlift.wholeNumber
 
 @Composable
 fun RecipeScreen(
     id: String,
+    /** Null when the user did not come from a meal. */
+    meal: Meal?,
     onBack: () -> Unit,
+    /** A serving was added to the meal. */
+    onAdded: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RecipeViewModel =
-        hiltViewModel<RecipeViewModel, RecipeViewModel.Factory>(creationCallback = { it.create(id) }),
+        hiltViewModel<RecipeViewModel, RecipeViewModel.Factory>(creationCallback = { it.create(id, meal) }),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isGone = state?.let { it.recipe == null } == true
     LaunchedEffect(isGone) { if (isGone) onBack() }
+    val isDone by viewModel.isDone.collectAsStateWithLifecycle()
+    LaunchedEffect(isDone) { if (isDone) onAdded() }
     Surface(modifier.fillMaxSize()) {
         val current = state ?: return@Surface
         val recipe = current.recipe ?: return@Surface
         val scroll = rememberScrollState()
         Box {
-            Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
-                Hero(recipe, onBack) { HeartButton(recipe.isSaved, viewModel::changeSaved) }
+            Column(Modifier.fillMaxSize()) {
+                Column(Modifier.weight(1f).verticalScroll(scroll)) {
+                    Hero(recipe, onBack) { HeartButton(recipe.isSaved, viewModel::changeSaved) }
+                    Column(
+                        Modifier
+                            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+                            .padding(horizontal = Spacing.screenEdge)
+                            .padding(top = Spacing.screenEdge, bottom = Spacing.xxl),
+                    ) {
+                        About(recipe)
+                        Ingredients(recipe, current.people, viewModel::cookFor)
+                        Steps(recipe)
+                    }
+                }
                 Column(
-                    Modifier
-                        .windowInsetsPadding(
-                            WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
-                        ).padding(horizontal = Spacing.screenEdge)
-                        .padding(top = Spacing.screenEdge, bottom = Spacing.xxl),
+                    modifier =
+                        Modifier
+                            .windowInsetsPadding(
+                                WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom),
+                            ).padding(horizontal = Spacing.screenEdge, vertical = Spacing.m),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.s),
                 ) {
-                    if (current.changeFailed) ChangeFailed(Modifier.padding(bottom = Spacing.m))
-                    About(recipe)
-                    Ingredients(recipe, current.people, viewModel::cookFor)
-                    Steps(recipe)
+                    if (current.changeFailed) ChangeFailed()
+                    QuietButton(
+                        text = stringResource(R.string.add_food_title, stringResource(current.meal.label).lowercase()),
+                        onClick = viewModel::addServing,
+                        modifier = Modifier.fillMaxWidth(),
+                    )
                 }
             }
             StatusBarGround(recipe, scroll)

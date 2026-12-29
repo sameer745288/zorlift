@@ -52,5 +52,13 @@ class FoodDiaryTest {
     }
 
     private fun entry(nutrition: Nutrition) =
-        FoodEntry("id", LocalDate.EPOCH, Instant.EPOCH, Meal.LUNCH, "Food", variantId = null, grams = 100, nutrition)
+        FoodEntry(
+            "id",
+            LocalDate.EPOCH,
+            Instant.EPOCH,
+            Meal.LUNCH,
+            "Food",
+            Eaten.OfFood(variantId = null, grams = 100),
+            nutrition,
+        )
 }

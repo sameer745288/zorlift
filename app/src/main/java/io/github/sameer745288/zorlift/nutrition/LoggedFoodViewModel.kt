@@ -7,6 +7,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
 import io.github.sameer745288.zorlift.domain.food.FoodRepository
@@ -27,17 +28,23 @@ import java.time.Clock
 data class LoggedFoodState(
     /** As it is saved. */
     val logged: LoggedFood,
-    val variant: FoodVariant?,
-    val grams: Int,
-    val meal: Meal,
-    val nutrition: Nutrition,
+    /** With what is on screen and not saved yet. */
+    val corrected: LoggedFood,
     val saveFailed: Boolean,
-)
+) {
+    val canSave: Boolean
+        get() =
+            when (val eaten = corrected.entry.eaten) {
+                is Eaten.OfFood -> eaten.grams > 0
+                is Eaten.OfRecipe -> true
+            }
+}
 
 /** What is on screen and not saved yet. It survives the app being closed by Android. */
 data class LoggedFoodDraft(
     val variantId: String?,
-    val grams: Int,
+    /** The grams of a food, or the half servings of a recipe. */
+    val amount: Int,
     val meal: Meal,
 ) : Serializable
 
@@ -63,15 +70,7 @@ class LoggedFoodViewModel
         val state: StateFlow<LoggedFoodState?> =
             combine(logged, draft, saveFailed) { logged, draft, saveFailed ->
                 if (logged == null || draft == null) return@combine null
-                val entry = logged.corrected(draft)
-                LoggedFoodState(
-                    logged = logged,
-                    variant = logged.food?.variants?.find { it.id == entry.variantId },
-                    grams = entry.grams,
-                    meal = entry.meal,
-                    nutrition = entry.nutrition,
-                    saveFailed = saveFailed,
-                )
+                LoggedFoodState(logged, logged.copy(entry = logged.corrected(draft)), saveFailed)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
         /** Also when there is nothing to correct, for example because midnight has passed. */
@@ -86,7 +85,14 @@ class LoggedFoodViewModel
                     return@launch
                 }
                 val list = foods.all.catch { emit(emptyList()) }.first()
-                if (draft.value == null) saved[DRAFT] = LoggedFoodDraft(entry.variantId, entry.grams, entry.meal)
+                if (draft.value == null) {
+                    val amount =
+                        when (val eaten = entry.eaten) {
+                            is Eaten.OfFood -> eaten.grams
+                            is Eaten.OfRecipe -> eaten.halfServings
+                        }
+                    saved[DRAFT] = LoggedFoodDraft(entry.variantId, amount, entry.meal)
+                }
                 logged.value = LoggedFood(entry, list.withVariant(entry.variantId))
             }
         }
@@ -94,7 +100,9 @@ class LoggedFoodViewModel
         /** The scale showed the same, so the amount stays. */
         fun choose(variant: FoodVariant) = edit { it.copy(variantId = variant.id) }
 
-        fun change(grams: Int) = edit { it.copy(grams = grams.coerceIn(0, MOST_GRAMS)) }
+        fun change(grams: Int) = edit { it.copy(amount = grams.coerceIn(0, MOST_GRAMS)) }
+
+        fun changeServings(halves: Int) = edit { it.copy(amount = halves.coerceIn(1, MOST_HALF_SERVINGS)) }
 
         fun choose(meal: Meal) = edit { it.copy(meal = meal) }
 
@@ -103,7 +111,7 @@ class LoggedFoodViewModel
         }
 
         fun save() {
-            val now = draft.value?.takeIf { it.grams > 0 } ?: return
+            val now = draft.value?.takeIf { it.amount > 0 } ?: return
             finish { log.correct(it.corrected(now)) }
         }
 
@@ -131,10 +139,24 @@ class LoggedFoodViewModel
         }
     }
 
+internal const val MOST_HALF_SERVINGS = 20
+
 /** Another meal keeps the numbers. Another amount works them out again. */
 private fun LoggedFood.corrected(draft: LoggedFoodDraft): FoodEntry {
     val moved = entry.copy(meal = draft.meal)
-    if (draft.variantId == entry.variantId && draft.grams == entry.grams) return moved
-    val variant = food?.variants?.find { it.id == draft.variantId } ?: return moved
-    return moved.copy(variantId = variant.id, grams = draft.grams, nutrition = variant.nutrition.of(draft.grams))
+    return when (val eaten = entry.eaten) {
+        is Eaten.OfFood -> {
+            if (draft.variantId == eaten.variantId && draft.amount == eaten.grams) return moved
+            val variant = food?.variants?.find { it.id == draft.variantId } ?: return moved
+            moved.copy(eaten = Eaten.OfFood(variant.id, draft.amount), nutrition = variant.nutrition.of(draft.amount))
+        }
+
+        // The recipe may have changed since, so this starts from what was in it then.
+        is Eaten.OfRecipe -> {
+            moved.copy(
+                eaten = eaten.copy(halfServings = draft.amount),
+                nutrition = entry.nutrition.parts(draft.amount, of = eaten.halfServings),
+            )
+        }
+    }
 }

@@ -22,6 +22,7 @@ import io.github.sameer745288.zorlift.domain.food.FoodVariant
 import io.github.sameer745288.zorlift.domain.food.Nutrition
 import io.github.sameer745288.zorlift.domain.food.closestTo
 import io.github.sameer745288.zorlift.nutrition.gramsText
+import io.github.sameer745288.zorlift.nutrition.halvesText
 import io.github.sameer745288.zorlift.nutrition.kcal
 import io.github.sameer745288.zorlift.wholeNumber
 
@@ -47,10 +48,6 @@ internal fun ingredientText(
         stringResource(R.string.food_portions, halvesText(halves), name),
     )
 }
-
-/** For example "1½". */
-internal fun halvesText(halves: Int): String =
-    (halves / 2).takeIf { it > 0 }?.toString().orEmpty() + if (halves % 2 == 1) "½" else ""
 
 /** The four numbers of one serving, next to each other as long as the text is small enough. */
 @Composable

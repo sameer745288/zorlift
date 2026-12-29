@@ -126,6 +126,8 @@ data object Recipes : NavKey
 @Serializable
 data class OpenRecipe(
     val id: String,
+    /** Null when the user did not come from a meal. */
+    val meal: Meal? = null,
 ) : NavKey
 
 /** One meal of today. */
@@ -455,7 +457,12 @@ private fun Screens(
                     )
                 }
                 entry<OpenRecipe> { key ->
-                    RecipeScreen(id = key.id, onBack = { backStack.remove(key) })
+                    RecipeScreen(
+                        id = key.id,
+                        meal = key.meal,
+                        onBack = { backStack.remove(key) },
+                        onAdded = { backStack.closeAddFood() },
+                    )
                 }
                 entry<SetTargets> { key ->
                     TargetsScreen(
@@ -732,7 +739,7 @@ private fun NavBackStack<NavKey>.goHome() {
 
 /** Goes back to the day or the meal that the food was added to. */
 private fun NavBackStack<NavKey>.closeAddFood() {
-    removeAll { it is AddFood || it is FoodAmount }
+    removeAll { it is AddFood || it is FoodAmount || it is Recipes || it is OpenRecipe }
 }
 
 /** Only from the screen on top, so that a double tap opens one screen. */

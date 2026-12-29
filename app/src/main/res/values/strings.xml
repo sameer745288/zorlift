@@ -1221,6 +1221,11 @@
     <string name="food_amount_and_form">%1$s %2$s</string>
     <!-- For example "About 1½ katori" -->
     <string name="food_about">About %1$s %2$s</string>
+    <!-- For example "1½ servings". The number can hold a half. -->
+    <plurals name="food_servings">
+        <item quantity="one">%1$s serving</item>
+        <item quantity="other">%1$s servings</item>
+    </plurals>
     <string name="food_dash_is_missing">A dash means that the value is missing.</string>
     <string name="food_takes_water">It takes on water, so 100 g raw becomes about %1$d g cooked. Picking the right one keeps your count honest.</string>
     <string name="food_loses_water">It loses water, so 100 g raw becomes about %1$d g cooked. Picking the right one keeps your count honest.</string>
@@ -1359,6 +1364,7 @@
     <string name="recipe_soak_title">Start tonight for tomorrow</string>
     <string name="recipe_soak_text">%1$s has to soak overnight, so this can’t be tonight’s dinner.</string>
     <string name="recipe_ingredients">Ingredients</string>
+    <string name="logged_servings">Servings</string>
     <string name="recipe_fewer_servings">Fewer servings</string>
     <string name="recipe_more_servings">More servings</string>
     <!-- Below the number -->

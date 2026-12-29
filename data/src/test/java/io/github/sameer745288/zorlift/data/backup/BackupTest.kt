@@ -54,7 +54,7 @@ class BackupTest {
                     "exercise_muscle" to 0,
                     "exercise_need" to 0,
                     "food" to 1,
-                    "food_entry" to 1,
+                    "food_entry" to 2,
                     "food_portion" to 1,
                     "food_source" to 1,
                     "food_variant" to 1,

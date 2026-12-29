@@ -6,9 +6,12 @@ import io.github.sameer745288.zorlift.domain.food.Age
 import io.github.sameer745288.zorlift.domain.food.BodyAnswers
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.Diet
+import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Nutrition
 import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
+import io.github.sameer745288.zorlift.recipe.EggRoll
+import io.github.sameer745288.zorlift.recipe.FakeRecipeRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -44,6 +47,7 @@ class NutritionViewModelTest {
             eaten("2", yesterday.plusMinutes(1), Meal.DINNER, Rice, grams = 150),
             lunch,
         )
+    private val recipes = FakeRecipeRepository(EggRoll)
     private val targets = FakeTargetRepository(now.toLocalDate())
     private val settings = FakeSettingsRepository()
     private val log = FoodLog(diary, clock)
@@ -90,7 +94,7 @@ class NutritionViewModelTest {
             // A quick double tap.
             repeat(2) { first.add() }
             runCurrent()
-            assertEquals(listOf(190), diary.entries.value.map { it.grams })
+            assertEquals(listOf(Eaten.OfFood("rice-cooked", 190)), diary.entries.value.map { it.eaten })
 
             val again = openAmount(Rice.id).state.value
             assertEquals(Rice.variants.last(), again?.variant)
@@ -168,10 +172,24 @@ class NutritionViewModelTest {
             val viewModel = openLogged("lunch")
             viewModel.choose(Meal.BREAKFAST)
             runCurrent()
-            assertEquals("Another meal keeps them", old.nutrition, viewModel.state.value?.nutrition)
+            assertEquals(
+                "Another meal keeps them",
+                old.nutrition,
+                viewModel.state.value
+                    ?.corrected
+                    ?.entry
+                    ?.nutrition,
+            )
             viewModel.choose(Rice.variants.first())
             runCurrent()
-            assertEquals("The scale showed the same", 200, viewModel.state.value?.grams)
+            assertEquals(
+                "The scale showed the same",
+                Eaten.OfFood("rice-raw", 200),
+                viewModel.state.value
+                    ?.corrected
+                    ?.entry
+                    ?.eaten,
+            )
             viewModel.change(0)
             viewModel.save()
             runCurrent()
@@ -187,9 +205,47 @@ class NutritionViewModelTest {
             assertTrue(viewModel.isDone.value)
             val raw = Rice.variants.first()
             val corrected =
-                lunch.copy(meal = Meal.BREAKFAST, variantId = raw.id, grams = 100, nutrition = raw.nutrition)
+                lunch.copy(meal = Meal.BREAKFAST, eaten = Eaten.OfFood(raw.id, 100), nutrition = raw.nutrition)
             val today = diary.entries.value.filter { it.date == now.toLocalDate() }
             assertEquals(setOf(other, corrected), today.toSet())
+        }
+
+    @Test
+    fun `servings of a recipe are corrected in halves, from what was in it then`() =
+        runTest(dispatcher) {
+            assertTrue(log.add(EggRoll, Meal.DINNER))
+            val logged = diary.entries.value.last()
+            assertEquals(EggRoll.serving, logged.nutrition)
+            recipes.all.value = listOf(EggRoll.copy(servings = 4))
+            val meal = openMeal(Meal.DINNER)
+            assertEquals(
+                Diet.EGG,
+                meal.state.value
+                    ?.foods
+                    ?.single()
+                    ?.diet,
+            )
+
+            val viewModel = openLogged(logged.id)
+            viewModel.changeServings(0)
+            runCurrent()
+            assertEquals(
+                "At least a half",
+                Eaten.OfRecipe(EggRoll.id, 1),
+                viewModel.state.value
+                    ?.corrected
+                    ?.entry
+                    ?.eaten,
+            )
+            viewModel.changeServings(3)
+            viewModel.save()
+            runCurrent()
+            val corrected =
+                logged.copy(
+                    eaten = Eaten.OfRecipe(EggRoll.id, 3),
+                    nutrition = Nutrition(7_200, 19_200, 110_400, 21_600),
+                )
+            assertEquals(corrected, diary.entries.value.last())
         }
 
     @Test
@@ -232,8 +288,8 @@ class NutritionViewModelTest {
             assertTrue(viewModel.state.value.isDone)
             val dinner = diary.entries.value.filter { it.date == now.toLocalDate() && it.meal == Meal.DINNER }
             assertEquals(
-                listOf("Roti" to 80, "Rice" to 150),
-                dinner.sortedBy { it.eatenAt }.map { it.name to it.grams },
+                listOf(Eaten.OfFood("roti-as-sold", 80), Eaten.OfFood("rice-cooked", 150)),
+                dinner.sortedBy { it.eatenAt }.map { it.eaten },
             )
             log.undo()
             assertEquals(3, diary.entries.value.size)
@@ -288,7 +344,7 @@ class NutritionViewModelTest {
         }
 
     private fun TestScope.openMeal(meal: Meal) =
-        LoggedMealViewModel(meal, diary, foods, log, clock).also {
+        LoggedMealViewModel(meal, diary, foods, recipes, log, clock).also {
             backgroundScope.launch { it.state.collect {} }
             runCurrent()
         }

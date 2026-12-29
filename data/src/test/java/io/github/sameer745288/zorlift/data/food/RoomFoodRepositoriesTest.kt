@@ -9,6 +9,7 @@ import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.DatedTargets
 import io.github.sameer745288.zorlift.domain.food.Diet
+import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.NewFood
@@ -59,9 +60,15 @@ class RoomFoodRepositoriesTest {
             val lunch = entry("1", today)
             val before = entry("2", today.minusDays(1))
             assertTrue(diary.save(listOf(lunch, before)))
-            assertTrue(diary.save(listOf(lunch.copy(grams = 250))))
-            assertEquals(listOf(before, lunch.copy(grams = 250)), diary.since(today.minusDays(1)).first())
-            assertEquals(listOf(lunch.copy(grams = 250)), diary.since(today).first())
+            assertTrue(diary.save(listOf(lunch.copy(eaten = Eaten.OfFood(variantId = null, grams = 250)))))
+            assertEquals(
+                listOf(before, lunch.copy(eaten = Eaten.OfFood(variantId = null, grams = 250))),
+                diary.since(today.minusDays(1)).first(),
+            )
+            assertEquals(
+                listOf(lunch.copy(eaten = Eaten.OfFood(variantId = null, grams = 250))),
+                diary.since(today).first(),
+            )
 
             assertFalse(diary.save(listOf(entry("3", today), entry("4", today, variantId = "no such food"))))
             assertEquals(1, diary.since(today).first().size)
@@ -90,5 +97,13 @@ class RoomFoodRepositoriesTest {
         id: String,
         date: LocalDate,
         variantId: String? = null,
-    ) = FoodEntry(id, date, Instant.EPOCH, Meal.LUNCH, "Rice", variantId, grams = 200, Nutrition(kcalTenths = 2_600))
+    ) = FoodEntry(
+        id,
+        date,
+        Instant.EPOCH,
+        Meal.LUNCH,
+        "Rice",
+        Eaten.OfFood(variantId, grams = 200),
+        Nutrition(kcalTenths = 2_600),
+    )
 }

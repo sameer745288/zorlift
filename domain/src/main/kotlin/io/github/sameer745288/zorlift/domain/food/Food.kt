@@ -20,13 +20,19 @@ data class Nutrition(
     val fatMilligrams: Int? = null,
 ) : Serializable {
     /** Turns the values of 100 g into those of [grams]. */
-    fun of(grams: Int): Nutrition {
-        fun Int.ofGrams() = ((toLong() * grams * 2 + 100) / 200).toInt()
+    fun of(grams: Int): Nutrition = parts(grams, of = 100)
+
+    /** For example three halves of a serving, from what is in one or in two of them. */
+    fun parts(
+        count: Int,
+        of: Int,
+    ): Nutrition {
+        fun Int.part() = ((toLong() * count * 2 + of) / (2 * of)).toInt()
         return Nutrition(
-            kcalTenths = kcalTenths?.ofGrams(),
-            proteinMilligrams = proteinMilligrams?.ofGrams(),
-            carbsMilligrams = carbsMilligrams?.ofGrams(),
-            fatMilligrams = fatMilligrams?.ofGrams(),
+            kcalTenths = kcalTenths?.part(),
+            proteinMilligrams = proteinMilligrams?.part(),
+            carbsMilligrams = carbsMilligrams?.part(),
+            fatMilligrams = fatMilligrams?.part(),
         )
     }
 

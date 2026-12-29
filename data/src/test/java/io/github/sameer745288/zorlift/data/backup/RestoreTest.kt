@@ -187,7 +187,7 @@ class RestoreTest {
             db.insertFood()
             val now = backup()
             val tables = now.tables.filterKeys { !it.startsWith("recipe") }
-            val old = now.copy(manifest = now.manifest.copy(databaseVersion = 6), tables = tables)
+            val old = now.copy(manifest = now.manifest.copy(databaseVersion = 6), tables = tables.withoutServings())
             db.insertRecipe()
 
             assertEquals(RestoreResult.Done, restorer.restore(old))
@@ -206,6 +206,20 @@ class RestoreTest {
             assertEquals(listOf(CurdRice), db.everyRow().recipes())
             assertEquals(listOf(RiceInCurdRice), db.everyRow().recipeIngredients())
             assertEquals(listOf(MashTheRice), db.everyRow().recipeSteps())
+            assertEquals(saved.tables, backup().tables)
+        }
+
+    @Test
+    fun `an entry is a food or a recipe, and never both`() =
+        runTest {
+            db.insertFood()
+            db.insertRecipe()
+            val before = backup()
+            val entries = before.tables.getValue("food_entry").map { JsonObject(it + ("grams" to JsonPrimitive(200))) }
+            val damaged = before.copy(tables = before.tables + ("food_entry" to entries))
+
+            assertEquals(RestoreResult.Damaged, restorer.restore(damaged))
+            assertEquals(before.tables, backup().tables)
         }
 
     @Test
@@ -310,6 +324,10 @@ class RestoreTest {
 
     private fun BackupTables.changeSet(change: (JsonObject) -> JsonObject) =
         this + ("set_entry" to getValue("set_entry").map(change))
+
+    /** Before version 8 an entry was always a food. */
+    private fun BackupTables.withoutServings() =
+        this + ("food_entry" to getValue("food_entry").map { JsonObject(it - "recipe_id" - "half_servings") })
 
     private suspend fun backup(): BackupResult.Good {
         val out = ByteArrayOutputStream()

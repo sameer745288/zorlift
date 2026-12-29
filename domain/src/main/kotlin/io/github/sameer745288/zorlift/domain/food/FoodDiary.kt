@@ -24,6 +24,20 @@ enum class Meal {
     }
 }
 
+/** What was eaten, and how much of it. */
+sealed interface Eaten {
+    data class OfFood(
+        /** Null when it is no food of the list. */
+        val variantId: String?,
+        val grams: Int,
+    ) : Eaten
+
+    data class OfRecipe(
+        val recipeId: String,
+        val halfServings: Int,
+    ) : Eaten
+}
+
 /** Something that was eaten. It keeps its own values, so a correction of a food never changes an old day. */
 data class FoodEntry(
     val id: String,
@@ -32,10 +46,8 @@ data class FoodEntry(
     val eatenAt: Instant,
     val meal: Meal,
     val name: String,
-    /** Null when it is no food of the list. */
-    val variantId: String?,
-    val grams: Int,
-    /** Of all [grams] together. */
+    val eaten: Eaten,
+    /** Of all of it together. */
     val nutrition: Nutrition,
 )
 

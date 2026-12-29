@@ -1,6 +1,10 @@
 package io.github.sameer745288.zorlift.recipe
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.sameer745288.zorlift.domain.food.Eaten
+import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
+import io.github.sameer745288.zorlift.nutrition.FoodLog
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -12,14 +16,22 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.Clock
+import java.time.LocalDate
+import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipeViewModelTest {
     private val dispatcher = StandardTestDispatcher()
+    private val zone = ZoneId.systemDefault()
+    private val today = LocalDate.of(2026, 12, 30)
     private val recipes = FakeRecipeRepository(PlainRice, EggRoll)
+    private val diary = FakeFoodDiaryRepository()
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -32,7 +44,10 @@ class RecipeViewModelTest {
         runTest(dispatcher) {
             val handle = SavedStateHandle()
             val viewModel = open(handle = handle)
-            assertEquals(RecipeState(PlainRice, people = 2, changeFailed = false), viewModel.state.value)
+            assertEquals(
+                RecipeState(PlainRice, people = 2, meal = Meal.DINNER, changeFailed = false),
+                viewModel.state.value,
+            )
             viewModel.cookFor(9)
             runCurrent()
             assertEquals(8, viewModel.state.value?.people)
@@ -49,12 +64,42 @@ class RecipeViewModelTest {
             recipes.canSave = false
             viewModel.changeSaved(true)
             runCurrent()
-            assertEquals(RecipeState(PlainRice, people = 2, changeFailed = true), viewModel.state.value)
+            assertEquals(
+                RecipeState(PlainRice, people = 2, meal = Meal.DINNER, changeFailed = true),
+                viewModel.state.value,
+            )
             recipes.canSave = true
             viewModel.changeSaved(true)
             runCurrent()
             val saved = PlainRice.copy(isSaved = true)
-            assertEquals(RecipeState(saved, people = 2, changeFailed = false), viewModel.state.value)
+            assertEquals(
+                RecipeState(saved, people = 2, meal = Meal.DINNER, changeFailed = false),
+                viewModel.state.value,
+            )
+        }
+
+    @Test
+    fun `one serving goes to the meal of the hour, if the recipe suits it`() =
+        runTest(dispatcher) {
+            assertEquals(Meal.LUNCH, open(hour = 13).state.value?.meal)
+            assertEquals("Its usual meal", Meal.LUNCH, open(hour = 8).state.value?.meal)
+            assertEquals("The user came from there", Meal.SNACK, open(meal = Meal.SNACK).state.value?.meal)
+
+            val viewModel = open()
+            viewModel.cookFor(4)
+            diary.canSave = false
+            viewModel.addServing()
+            runCurrent()
+            assertEquals(true, viewModel.state.value?.changeFailed)
+            assertFalse(viewModel.isDone.value)
+            diary.canSave = true
+            repeat(2) { viewModel.addServing() }
+            runCurrent()
+            assertTrue(viewModel.isDone.value)
+            val entry = diary.entries.value.single()
+            assertEquals(Eaten.OfRecipe(PlainRice.id, halfServings = 2), entry.eaten)
+            assertEquals("Not of all four", PlainRice.serving, entry.nutrition)
+            assertEquals(listOf(Meal.DINNER, today), listOf(entry.meal, entry.date))
         }
 
     @Test
@@ -63,9 +108,12 @@ class RecipeViewModelTest {
 
     private fun TestScope.open(
         id: String = PlainRice.id,
+        meal: Meal? = null,
+        hour: Int = 20,
         handle: SavedStateHandle = SavedStateHandle(),
     ): RecipeViewModel {
-        val viewModel = RecipeViewModel(id, recipes, handle)
+        val clock = Clock.fixed(today.atTime(hour, 0).atZone(zone).toInstant(), zone)
+        val viewModel = RecipeViewModel(id, meal, recipes, FoodLog(diary, clock), clock, handle)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

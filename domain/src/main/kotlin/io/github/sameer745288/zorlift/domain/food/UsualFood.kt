@@ -9,7 +9,8 @@ data class UsualFood(
 /** What is eaten most often comes first, and of those what was eaten last. Expects the oldest entry first. */
 fun List<FoodEntry>.usualFoods(): List<UsualFood> =
     asReversed()
-        .mapNotNull { entry -> entry.variantId?.let { UsualFood(it, entry.grams) } }
+        .mapNotNull { it.eaten as? Eaten.OfFood }
+        .mapNotNull { eaten -> eaten.variantId?.let { UsualFood(it, eaten.grams) } }
         .groupBy { it.variantId }
         .values
         .sortedByDescending { it.size }

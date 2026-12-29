@@ -1,11 +1,14 @@
 package io.github.sameer745288.zorlift.nutrition
 
 import dagger.hilt.android.scopes.ActivityRetainedScoped
+import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
 import io.github.sameer745288.zorlift.domain.food.FoodVariant
 import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.Nutrition
+import io.github.sameer745288.zorlift.domain.food.Recipe
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -45,20 +48,31 @@ class FoodLog
             variant: FoodVariant,
             grams: Int,
             meal: Meal,
+        ): Boolean = add(food.name, Eaten.OfFood(variant.id, grams), variant.nutrition.of(grams), meal)
+
+        /** One serving. Returns false when nothing was saved. */
+        suspend fun add(
+            recipe: Recipe,
+            meal: Meal,
+        ): Boolean = add(recipe.name, Eaten.OfRecipe(recipe.id, halfServings = 2), recipe.serving, meal)
+
+        private suspend fun add(
+            name: String,
+            eaten: Eaten,
+            nutrition: Nutrition,
+            meal: Meal,
         ): Boolean {
-            val now = clock.localTime()
             val entry =
                 FoodEntry(
                     id = UUID.randomUUID().toString(),
-                    date = now.toLocalDate(),
+                    date = clock.localTime().toLocalDate(),
                     eatenAt = clock.instant(),
                     meal = meal,
-                    name = food.name,
-                    variantId = variant.id,
-                    grams = grams,
-                    nutrition = variant.nutrition.of(grams),
+                    name = name,
+                    eaten = eaten,
+                    nutrition = nutrition,
                 )
-            return save(listOf(entry), meal, food.name)
+            return save(listOf(entry), meal, name)
         }
 
         /** Eats the same again. Returns false when nothing was saved. */

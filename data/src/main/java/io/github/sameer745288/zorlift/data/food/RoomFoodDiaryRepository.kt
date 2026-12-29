@@ -4,6 +4,7 @@ import android.database.SQLException
 import androidx.room3.withWriteTransaction
 import io.github.sameer745288.zorlift.data.database.FoodEntryEntity
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
 import kotlinx.coroutines.flow.Flow
@@ -29,6 +30,8 @@ class RoomFoodDiaryRepository(
             database.withWriteTransaction {
                 val now = clock.instant()
                 entries.forEach { entry ->
+                    val food = entry.eaten as? Eaten.OfFood
+                    val recipe = entry.eaten as? Eaten.OfRecipe
                     dao.save(
                         FoodEntryEntity(
                             id = entry.id,
@@ -36,8 +39,10 @@ class RoomFoodDiaryRepository(
                             eatenAt = entry.eatenAt,
                             meal = entry.meal,
                             name = entry.name,
-                            foodVariantId = entry.variantId,
-                            grams = entry.grams,
+                            foodVariantId = food?.variantId,
+                            grams = food?.grams,
+                            recipeId = recipe?.recipeId,
+                            halfServings = recipe?.halfServings,
                             nutrition = entry.nutrition.toColumns(),
                             createdAt = dao.createdAt(entry.id) ?: now,
                             updatedAt = now,
@@ -65,7 +70,11 @@ private fun FoodEntryEntity.toEntry() =
         eatenAt = eatenAt,
         meal = meal,
         name = name,
-        variantId = foodVariantId,
-        grams = grams,
+        eaten =
+            if (recipeId == null) {
+                Eaten.OfFood(foodVariantId, checkNotNull(grams))
+            } else {
+                Eaten.OfRecipe(recipeId, checkNotNull(halfServings))
+            },
         nutrition = nutrition.toNutrition(),
     )

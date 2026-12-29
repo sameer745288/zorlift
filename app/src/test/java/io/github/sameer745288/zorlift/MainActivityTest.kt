@@ -499,6 +499,26 @@ class MainActivityTest {
         deleteEverything()
     }
 
+    @Test
+    fun `a recipe is saved, and one serving of it is added to a meal`() {
+        tap("Nutrition")
+        scrollAndTap("Recipes")
+        type("Search recipes", "dahi")
+        waitFor("Curd rice")
+        compose.waitUntilDoesNotExist(hasText("Dal tadka"), WAIT_MS)
+        tap("Curd rice")
+        waitFor("Mustard seeds, curry leaves, salt, to taste. Zorlift doesn’t count these.")
+        tap("Save recipe")
+        compose.onNode(hasContentDescription("More servings")).performScrollTo().performClick()
+        waitFor("225 g, 2 katori")
+        tap("Add to", substring = true)
+        waitFor("Curd rice added to", substring = true)
+        waitFor("525")
+        tap("Undo")
+        waitFor("Nothing logged today")
+        deleteEverything()
+    }
+
     private fun type(
         field: String,
         text: String,

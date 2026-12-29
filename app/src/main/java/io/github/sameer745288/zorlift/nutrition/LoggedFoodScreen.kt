@@ -18,10 +18,12 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.PlainButton
+import io.github.sameer745288.zorlift.designsystem.SmallStepper
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
+import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.routine.EditorPage
 
@@ -45,7 +47,7 @@ fun LoggedFoodScreen(
             action = { food?.let { DietLabel(it.diet) } },
             button = {
                 if (current.saveFailed) SaveFailed()
-                val canSave = current.grams > 0
+                val canSave = current.canSave
                 StrongButton(
                     text = stringResource(if (canSave) R.string.logged_save else R.string.food_needs_amount),
                     onClick = viewModel::save,
@@ -62,21 +64,48 @@ fun LoggedFoodScreen(
         ) {
             PageTitle(entry.name)
             food?.detail?.let { PageText(it) }
-            if (food == null) {
-                Totals(entry.nutrition)
-            } else {
-                AmountEditor(
-                    food = food,
-                    variant = current.variant,
-                    grams = current.grams,
-                    nutrition = current.nutrition,
-                    onForm = viewModel::choose,
-                    onGrams = viewModel::change,
-                )
+            val corrected = current.corrected
+            when (val eaten = corrected.entry.eaten) {
+                is Eaten.OfFood -> {
+                    if (food == null) {
+                        Totals(entry.nutrition)
+                    } else {
+                        AmountEditor(
+                            food = food,
+                            variant = corrected.variant,
+                            grams = eaten.grams,
+                            nutrition = corrected.entry.nutrition,
+                            onForm = viewModel::choose,
+                            onGrams = viewModel::change,
+                        )
+                    }
+                }
+
+                is Eaten.OfRecipe -> {
+                    Servings(eaten.halfServings, viewModel::changeServings)
+                    Totals(corrected.entry.nutrition)
+                }
             }
-            WhichMeal(current.meal, viewModel::choose)
+            WhichMeal(corrected.entry.meal, viewModel::choose)
         }
     }
+}
+
+@Composable
+private fun Servings(
+    halves: Int,
+    onChange: (halves: Int) -> Unit,
+) = RowCard(Modifier.padding(top = Spacing.xxl)) {
+    SmallStepper(
+        name = stringResource(R.string.logged_servings),
+        value = halvesText(halves),
+        decreaseLabel = stringResource(R.string.recipe_fewer_servings),
+        increaseLabel = stringResource(R.string.recipe_more_servings),
+        onDecrease = { onChange(halves - 1) },
+        onIncrease = { onChange(halves + 1) },
+        canDecrease = halves > 1,
+        fill = ZorliftTheme.colors.surf,
+    )
 }
 
 @Composable

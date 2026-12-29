@@ -17,6 +17,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -168,10 +169,17 @@ internal fun aboutText(
     val portion = portions.firstOrNull { grams % it.grams == 0 } ?: portions.firstOrNull() ?: return null
     val halves = (4 * grams + portion.grams) / (2 * portion.grams)
     if (halves == 0) return null
-    val whole = (halves / 2).takeIf { it > 0 }?.toString().orEmpty()
-    val count = whole + if (halves % 2 == 1) "½" else ""
-    return stringResource(R.string.food_about, count, if (halves <= 2) portion.name else portion.plural)
+    return stringResource(R.string.food_about, halvesText(halves), if (halves <= 2) portion.name else portion.plural)
 }
+
+/** For example "1½ servings". */
+@Composable
+internal fun servingsText(halves: Int): String =
+    pluralStringResource(R.plurals.food_servings, if (halves <= 2) 1 else 2, halvesText(halves))
+
+/** For example "1½". */
+internal fun halvesText(halves: Int): String =
+    (halves / 2).takeIf { it > 0 }?.toString().orEmpty() + if (halves % 2 == 1) "½" else ""
 
 internal val FoodPortion.halfGrams: Int get() = (grams + 1) / 2
 

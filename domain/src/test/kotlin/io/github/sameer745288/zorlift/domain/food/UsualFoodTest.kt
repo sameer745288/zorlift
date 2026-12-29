@@ -19,5 +19,5 @@ class UsualFoodTest {
     private fun entry(
         variantId: String?,
         grams: Int,
-    ) = FoodEntry("", LocalDate.EPOCH, Instant.EPOCH, Meal.LUNCH, "", variantId, grams, Nutrition())
+    ) = FoodEntry("", LocalDate.EPOCH, Instant.EPOCH, Meal.LUNCH, "", Eaten.OfFood(variantId, grams), Nutrition())
 }
