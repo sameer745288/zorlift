@@ -3,6 +3,10 @@ package io.github.sameer745288.zorlift.data.settings
 import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
+import io.github.sameer745288.zorlift.domain.food.Age
+import io.github.sameer745288.zorlift.domain.food.BodyAnswers
+import io.github.sameer745288.zorlift.domain.food.Formula
+import io.github.sameer745288.zorlift.domain.food.UsualDay
 import io.github.sameer745288.zorlift.domain.settings.Aim
 import io.github.sameer745288.zorlift.domain.settings.Experience
 import io.github.sameer745288.zorlift.domain.settings.Goal
@@ -20,6 +24,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
+import java.time.LocalDate
 
 class DataStoreSettingsRepositoryTest {
     @get:Rule
@@ -91,6 +96,27 @@ class DataStoreSettingsRepositoryTest {
 
             store.edit { it[stringPreferencesKey("days_a_week")] = "12" }
             assertEquals("Nobody can choose that", TrainingTime(minutes = 45), settings.trainingTime.first())
+        }
+
+    @Test
+    fun `the answers about the body are kept and go into a backup`() =
+        runTest {
+            val file = folder.root.resolve("s.preferences_pb")
+            val store = PreferenceDataStoreFactory.create(scope = backgroundScope) { file }
+            val settings = DataStoreSettingsRepository(store)
+            assertEquals(BodyAnswers(), settings.bodyAnswers.first())
+
+            val age = Age(25, on = LocalDate.of(2026, 12, 29))
+            val answers = BodyAnswers(1_750, age, Formula.MIDDLE, UsualDay.ON_FEET, workoutsAWeek = 0)
+            assertTrue(settings.changeBodyAnswers(answers))
+            val backup = store.data.first().forBackup()
+            settings.changeBodyAnswers(BodyAnswers(heightMillimetres = 1_600))
+            assertEquals(BodyAnswers(heightMillimetres = 1_600), settings.bodyAnswers.first())
+            store.edit { it.restoreFrom(backup) }
+            assertEquals(answers, settings.bodyAnswers.first())
+
+            store.edit { it[stringPreferencesKey("age_on")] = "yesterday" }
+            assertEquals("Nobody knows how old that is", answers.copy(age = null), settings.bodyAnswers.first())
         }
 
     @Test

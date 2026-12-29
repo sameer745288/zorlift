@@ -9,6 +9,10 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import io.github.sameer745288.zorlift.domain.food.Age
+import io.github.sameer745288.zorlift.domain.food.BodyAnswers
+import io.github.sameer745288.zorlift.domain.food.Formula
+import io.github.sameer745288.zorlift.domain.food.UsualDay
 import io.github.sameer745288.zorlift.domain.settings.Aim
 import io.github.sameer745288.zorlift.domain.settings.Experience
 import io.github.sameer745288.zorlift.domain.settings.Goal
@@ -25,6 +29,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import java.io.IOException
+import java.time.LocalDate
 
 internal val Context.settings by preferencesDataStore("settings")
 
@@ -75,6 +80,29 @@ class DataStoreSettingsRepository internal constructor(
         settings.change {
             it.write(SettingKeys.DaysAWeek, time.daysAWeek)
             it.write(SettingKeys.Minutes, time.minutes)
+        }
+
+    override val bodyAnswers: Flow<BodyAnswers> =
+        settings.readable
+            .map {
+                BodyAnswers(
+                    heightMillimetres =
+                        it.number(SettingKeys.Height)?.takeIf(BodyAnswers.HeightMillimetres::contains),
+                    age = it.age(),
+                    formula = it.oneOf<Formula>(SettingKeys.Formula),
+                    day = it.oneOf<UsualDay>(SettingKeys.UsualDay),
+                    workoutsAWeek = it.number(SettingKeys.WorkoutsAWeek)?.takeIf(BodyAnswers.WorkoutsAWeek::contains),
+                )
+            }.distinctUntilChanged()
+
+    override suspend fun changeBodyAnswers(answers: BodyAnswers): Boolean =
+        settings.change {
+            it.write(SettingKeys.Height, answers.heightMillimetres)
+            it.write(SettingKeys.Age, answers.age?.years)
+            it.write(SettingKeys.AgeOn, answers.age?.on)
+            it.write(SettingKeys.Formula, answers.formula?.name)
+            it.write(SettingKeys.UsualDay, answers.day?.name)
+            it.write(SettingKeys.WorkoutsAWeek, answers.workoutsAWeek)
         }
 
     override val units: Flow<Units> =
@@ -128,6 +156,12 @@ internal object SettingKeys {
     val Experience = stringPreferencesKey("experience")
     val DaysAWeek = stringPreferencesKey("days_a_week")
     val Minutes = stringPreferencesKey("minutes_per_workout")
+    val Height = stringPreferencesKey("height_mm")
+    val Age = stringPreferencesKey("age")
+    val AgeOn = stringPreferencesKey("age_on")
+    val Formula = stringPreferencesKey("calorie_formula")
+    val UsualDay = stringPreferencesKey("usual_day")
+    val WorkoutsAWeek = stringPreferencesKey("workouts_a_week")
     val Weights = stringPreferencesKey("weight_unit")
     val Plates = stringPreferencesKey("plate_unit")
     val Lengths = stringPreferencesKey("length_unit")
@@ -146,6 +180,12 @@ internal object SettingKeys {
             Experience,
             DaysAWeek,
             Minutes,
+            Height,
+            Age,
+            AgeOn,
+            Formula,
+            UsualDay,
+            WorkoutsAWeek,
             Weights,
             Plates,
             Lengths,
@@ -158,6 +198,13 @@ internal object SettingKeys {
 /** A name from a newer version of the app is the same as none. */
 private inline fun <reified T : Enum<T>> Preferences.oneOf(key: Preferences.Key<String>): T? =
     enumValues<T>().firstOrNull { it.name == this[key] }
+
+/** The number says little without the day that it was given. */
+private fun Preferences.age(): Age? {
+    val years = number(SettingKeys.Age)?.takeIf(BodyAnswers.AgeYears::contains) ?: return null
+    val on = this[SettingKeys.AgeOn]?.let { runCatching { LocalDate.parse(it) }.getOrNull() } ?: return null
+    return Age(years, on)
+}
 
 private fun Preferences.number(key: Preferences.Key<String>): Int? = this[key]?.toIntOrNull()
 

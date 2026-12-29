@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.profile
 
+import io.github.sameer745288.zorlift.domain.food.BodyAnswers
 import io.github.sameer745288.zorlift.domain.settings.Aim
 import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
@@ -25,6 +26,13 @@ class FakeSettingsRepository(
 
     override suspend fun changeTrainingTime(time: TrainingTime): Boolean {
         if (canSave) trainingTime.value = time
+        return canSave
+    }
+
+    override val bodyAnswers = MutableStateFlow(BodyAnswers())
+
+    override suspend fun changeBodyAnswers(answers: BodyAnswers): Boolean {
+        if (canSave) bodyAnswers.value = answers
         return canSave
     }
 

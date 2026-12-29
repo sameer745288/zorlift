@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.domain.settings
 
+import io.github.sameer745288.zorlift.domain.food.BodyAnswers
 import kotlinx.coroutines.flow.Flow
 
 interface SettingsRepository {
@@ -18,6 +19,12 @@ interface SettingsRepository {
 
     /** Returns false when nothing was saved. */
     suspend fun changeTrainingTime(time: TrainingTime): Boolean
+
+    /** For the daily targets. */
+    val bodyAnswers: Flow<BodyAnswers>
+
+    /** Returns false when nothing was saved. */
+    suspend fun changeBodyAnswers(answers: BodyAnswers): Boolean
 
     val units: Flow<Units>
 
