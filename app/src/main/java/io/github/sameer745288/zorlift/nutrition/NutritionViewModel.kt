@@ -31,8 +31,7 @@ data class NutritionState(
     val meals: List<EatenMeal>,
     /** Not to someone who is too young for them. */
     val offersTargets: Boolean,
-    /** What can still be taken back. */
-    val added: Added?,
+    val undoable: FoodChange?,
     val undoFailed: Boolean,
 )
 
@@ -60,9 +59,9 @@ class NutritionViewModel
                 diary.today(clock),
                 targets.all,
                 settings.bodyAnswers,
-                log.added,
+                log.undoable,
                 undoFailed,
-            ) { (today, entries), targets, answers, added, undoFailed ->
+            ) { (today, entries), targets, answers, undoable, undoFailed ->
                 val now = targets.on(today)
                 val age = answers.age?.yearsOn(today)
                 NutritionState(
@@ -74,7 +73,7 @@ class NutritionViewModel
                             .map { (meal, eaten) -> EatenMeal(meal, eaten.map { it.name }.distinct(), eaten.total()) }
                             .sortedByDescending { it.meal },
                     offersTargets = now == null && (age == null || age >= DailyTargets.LOWEST_AGE),
-                    added = added,
+                    undoable = undoable,
                     undoFailed = undoFailed,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -83,5 +82,5 @@ class NutritionViewModel
             viewModelScope.launch { undoFailed.value = !log.undo() }
         }
 
-        fun forgetAdded() = log.forget()
+        fun forgetUndo() = log.forget()
     }

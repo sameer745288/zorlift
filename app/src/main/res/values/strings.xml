@@ -1176,6 +1176,7 @@
     <!-- For example "Rice added to dinner" -->
     <string name="nutrition_added">%1$s added to %2$s</string>
     <string name="nutrition_copied">Yesterday’s %1$s added</string>
+    <string name="nutrition_deleted">%1$s deleted</string>
     <string name="nutrition_nothing">Nothing logged today</string>
     <string name="nutrition_nothing_text">Add what you eat and see your calories, protein, carbs and fat for the day.</string>
 
@@ -1199,6 +1200,10 @@
     <string name="add_food_search_again">Search again</string>
 
     <string name="logged_today">Today</string>
+    <string name="logged_which_meal">Which meal was it?</string>
+    <string name="logged_save">Save</string>
+    <!-- For example "Delete from dinner" -->
+    <string name="logged_delete">Delete from %1$s</string>
 
     <string name="food_raw">Raw</string>
     <string name="food_cooked">Cooked</string>

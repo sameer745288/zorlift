@@ -26,6 +26,7 @@ fun LoggedMealScreen(
     meal: Meal,
     onBack: () -> Unit,
     onAddFood: () -> Unit,
+    onFood: (entryId: String) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LoggedMealViewModel =
         hiltViewModel<LoggedMealViewModel, LoggedMealViewModel.Factory>(creationCallback = { it.create(meal) }),
@@ -39,12 +40,12 @@ fun LoggedMealScreen(
             onBack = onBack,
             action = {},
             button = {
-                current.added?.let {
+                current.undoable?.let {
                     UndoBar(
-                        text = addedText(it),
+                        text = undoText(it),
                         undo = stringResource(R.string.undo),
                         onUndo = viewModel::undo,
-                        onGone = viewModel::forgetAdded,
+                        onGone = viewModel::forgetUndo,
                     )
                 }
                 MainButton(
@@ -64,21 +65,24 @@ fun LoggedMealScreen(
             }
             Missing(current.total, Modifier.padding(bottom = Spacing.m))
             if (current.undoFailed) ChangeFailed(Modifier.padding(bottom = Spacing.m))
-            Foods(current.foods)
+            Foods(current.foods, onFood)
         }
     }
 }
 
 @Composable
-private fun Foods(foods: List<LoggedFood>) =
-    RowCard {
-        foods.forEachIndexed { index, logged ->
-            if (index > 0) Line()
-            EatenRow(
-                name = logged.entry.name,
-                text = amountText(logged.entry.grams, logged.variant),
-                nutrition = logged.entry.nutrition,
-                mark = logged.food?.let { { DietMark(it.diet) } },
-            )
-        }
+private fun Foods(
+    foods: List<LoggedFood>,
+    onFood: (entryId: String) -> Unit,
+) = RowCard {
+    foods.forEachIndexed { index, logged ->
+        if (index > 0) Line()
+        EatenRow(
+            name = logged.entry.name,
+            text = amountText(logged.entry.grams, logged.variant),
+            nutrition = logged.entry.nutrition,
+            onClick = { onFood(logged.entry.id) },
+            mark = logged.food?.let { { DietMark(it.diet) } },
+        )
     }
+}

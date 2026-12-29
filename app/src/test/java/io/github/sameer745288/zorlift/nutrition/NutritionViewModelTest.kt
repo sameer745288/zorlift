@@ -86,7 +86,7 @@ class NutritionViewModelTest {
             runCurrent()
             assertEquals("A usual portion", 100, first.state.value?.grams)
             first.change(180)
-            first.step(up = true)
+            first.change(180.nextGrams(up = true))
             // A quick double tap.
             repeat(2) { first.add() }
             runCurrent()
@@ -111,12 +111,7 @@ class NutritionViewModelTest {
             amount.add()
             runCurrent()
             assertEquals(true, amount.state.value?.isDone)
-            assertEquals(
-                "Roti",
-                viewModel.state.value
-                    ?.added
-                    ?.name,
-            )
+            assertEquals("Roti", (viewModel.state.value?.undoable as FoodChange.Added).name)
             assertEquals(
                 listOf(Meal.DINNER, Meal.LUNCH),
                 viewModel.state.value
@@ -131,7 +126,7 @@ class NutritionViewModelTest {
             diary.canSave = true
             viewModel.undo()
             runCurrent()
-            assertNull(viewModel.state.value?.added)
+            assertNull(viewModel.state.value?.undoable)
             assertEquals(
                 listOf(Meal.LUNCH),
                 viewModel.state.value
@@ -156,11 +151,63 @@ class NutritionViewModelTest {
                     .entry.nutrition,
                 state.total.nutrition,
             )
-            assertEquals("Roti", state.added?.name)
+            assertEquals("Roti", (state.undoable as FoodChange.Added).name)
             viewModel.undo()
             runCurrent()
             assertEquals(emptyList<LoggedFood>(), viewModel.state.value?.foods)
             assertEquals("The meal that was open", Meal.LUNCH, openAdd(Meal.LUNCH).state.value.meal)
+        }
+
+    @Test
+    fun `a correction works the numbers out again, and only for that food`() =
+        runTest(dispatcher) {
+            val other = eaten("tea", now.minusHours(6), Meal.LUNCH, Roti, grams = 40)
+            // From a time when the list had other values.
+            val old = lunch.copy(nutrition = Nutrition(kcalTenths = 2_000))
+            diary.save(listOf(other, old))
+            val viewModel = openLogged("lunch")
+            viewModel.choose(Meal.BREAKFAST)
+            runCurrent()
+            assertEquals("Another meal keeps them", old.nutrition, viewModel.state.value?.nutrition)
+            viewModel.choose(Rice.variants.first())
+            runCurrent()
+            assertEquals("The scale showed the same", 200, viewModel.state.value?.grams)
+            viewModel.change(0)
+            viewModel.save()
+            runCurrent()
+            assertFalse(viewModel.isDone.value)
+            viewModel.change(100)
+            diary.canSave = false
+            viewModel.save()
+            runCurrent()
+            assertEquals(true, viewModel.state.value?.saveFailed)
+            diary.canSave = true
+            repeat(2) { viewModel.save() }
+            runCurrent()
+            assertTrue(viewModel.isDone.value)
+            val raw = Rice.variants.first()
+            val corrected =
+                lunch.copy(meal = Meal.BREAKFAST, variantId = raw.id, grams = 100, nutrition = raw.nutrition)
+            val today = diary.entries.value.filter { it.date == now.toLocalDate() }
+            assertEquals(setOf(other, corrected), today.toSet())
+        }
+
+    @Test
+    fun `a deleted food comes back as it was`() =
+        runTest(dispatcher) {
+            val before = diary.entries.value.toSet()
+            val meal = openMeal(Meal.LUNCH)
+            val viewModel = openLogged("lunch")
+            repeat(2) { viewModel.delete() }
+            runCurrent()
+            assertTrue(viewModel.isDone.value)
+            assertEquals(FoodChange.Deleted(lunch), meal.state.value?.undoable)
+            assertEquals(emptyList<LoggedFood>(), meal.state.value?.foods)
+            assertTrue("Nothing to correct any more", openLogged("lunch").isDone.value)
+            meal.undo()
+            runCurrent()
+            assertEquals(before, diary.entries.value.toSet())
+            assertNull(meal.state.value?.undoable)
         }
 
     @Test
@@ -242,6 +289,12 @@ class NutritionViewModelTest {
 
     private fun TestScope.openMeal(meal: Meal) =
         LoggedMealViewModel(meal, diary, foods, log, clock).also {
+            backgroundScope.launch { it.state.collect {} }
+            runCurrent()
+        }
+
+    private fun TestScope.openLogged(id: String) =
+        LoggedFoodViewModel(id, diary, foods, log, clock, SavedStateHandle()).also {
             backgroundScope.launch { it.state.collect {} }
             runCurrent()
         }

@@ -27,8 +27,7 @@ data class LoggedMealState(
     /** Empty when the last one was taken away. */
     val foods: List<LoggedFood>,
     val total: FoodTotal,
-    /** What can still be taken back. */
-    val added: Added?,
+    val undoable: FoodChange?,
     val undoFailed: Boolean,
 )
 
@@ -59,14 +58,14 @@ class LoggedMealViewModel
                 diary.today(clock),
                 // The entries have their own values, so the page also works without the list.
                 foods.all.catch { emit(emptyList()) },
-                log.added,
+                log.undoable,
                 undoFailed,
-            ) { (_, entries), foods, added, undoFailed ->
+            ) { (_, entries), foods, undoable, undoFailed ->
                 val eaten = entries.filter { it.meal == meal }
                 LoggedMealState(
                     foods = eaten.map { LoggedFood(it, foods.withVariant(it.variantId)) },
                     total = eaten.total(),
-                    added = added,
+                    undoable = undoable,
                     undoFailed = undoFailed,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -75,7 +74,7 @@ class LoggedMealViewModel
             viewModelScope.launch { undoFailed.value = !log.undo() }
         }
 
-        fun forgetAdded() = log.forget()
+        fun forgetUndo() = log.forget()
 
         @AssistedFactory
         interface Factory {

@@ -99,19 +99,6 @@ class FoodAmountViewModel
             if (now.variantId != null) saved[DRAFT] = now.copy(grams = grams.coerceIn(0, MOST_GRAMS))
         }
 
-        /** Smaller steps for smaller amounts, such as a spoon of ghee. */
-        fun step(up: Boolean) {
-            val grams = draft.value?.grams ?: return
-            val from = if (up) grams else grams - 1
-            val step =
-                when {
-                    from < 20 -> 1
-                    from < 50 -> 5
-                    else -> 10
-                }
-            change(if (up) (grams / step + 1) * step else from / step * step)
-        }
-
         fun add() {
             // The draft itself, because the screen can be a moment behind the last change.
             val amount = draft.value?.takeIf { it.grams > 0 && !isSaving && !isDone.value } ?: return
@@ -136,6 +123,8 @@ class FoodAmountViewModel
 
         private companion object {
             const val DRAFT = "draft"
-            const val MOST_GRAMS = 5_000
         }
     }
+
+/** More than anybody eats of one food. */
+internal const val MOST_GRAMS = 5_000

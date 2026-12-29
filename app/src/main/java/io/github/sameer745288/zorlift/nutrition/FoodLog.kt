@@ -13,15 +13,21 @@ import java.time.Clock
 import java.util.UUID
 import javax.inject.Inject
 
-/** What was just added. */
-data class Added(
-    val ids: List<String>,
-    val meal: Meal,
-    /** Null when it is the whole meal of yesterday. */
-    val name: String?,
-)
+/** What was just done and can still be taken back. */
+sealed interface FoodChange {
+    data class Added(
+        val ids: List<String>,
+        val meal: Meal,
+        /** Null when it is the whole meal of yesterday. */
+        val name: String?,
+    ) : FoodChange
 
-/** Adds food to today. The screen that adds is gone by the time that the user can take it back. */
+    data class Deleted(
+        val entry: FoodEntry,
+    ) : FoodChange
+}
+
+/** Changes what was eaten today. The screen that did it is gone by the time that the user can take it back. */
 @ActivityRetainedScoped
 class FoodLog
     @Inject
@@ -29,10 +35,9 @@ class FoodLog
         private val diary: FoodDiaryRepository,
         private val clock: Clock,
     ) {
-        private val mutableAdded = MutableStateFlow<Added?>(null)
+        private val mutableUndoable = MutableStateFlow<FoodChange?>(null)
 
-        /** What can still be taken back. */
-        val added: StateFlow<Added?> = mutableAdded.asStateFlow()
+        val undoable: StateFlow<FoodChange?> = mutableUndoable.asStateFlow()
 
         /** Returns false when nothing was saved. */
         suspend fun add(
@@ -74,14 +79,28 @@ class FoodLog
             return save(copies, meal, name = null)
         }
 
+        /** Returns false when nothing was changed. */
+        suspend fun correct(entry: FoodEntry): Boolean =
+            // What the bar says about it is no longer true.
+            diary.save(listOf(entry)).also { if (it) forget() }
+
         /** Returns false when it is still there. */
+        suspend fun delete(entry: FoodEntry): Boolean =
+            diary.delete(listOf(entry.id)).also { if (it) mutableUndoable.value = FoodChange.Deleted(entry) }
+
+        /** Returns false when nothing was taken back. */
         suspend fun undo(): Boolean {
-            val ids = mutableAdded.value?.ids ?: return true
-            return diary.delete(ids).also { if (it) mutableAdded.value = null }
+            val isUndone =
+                when (val change = mutableUndoable.value) {
+                    null -> true
+                    is FoodChange.Added -> diary.delete(change.ids)
+                    is FoodChange.Deleted -> diary.save(listOf(change.entry))
+                }
+            return isUndone.also { if (it) forget() }
         }
 
         fun forget() {
-            mutableAdded.value = null
+            mutableUndoable.value = null
         }
 
         private suspend fun save(
@@ -90,6 +109,6 @@ class FoodLog
             name: String?,
         ): Boolean =
             diary.save(entries).also {
-                if (it) mutableAdded.value = Added(entries.map { entry -> entry.id }, meal, name)
+                if (it) mutableUndoable.value = FoodChange.Added(entries.map { entry -> entry.id }, meal, name)
             }
     }

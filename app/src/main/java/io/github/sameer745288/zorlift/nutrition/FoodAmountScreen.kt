@@ -60,13 +60,7 @@ fun FoodAmountScreen(
         EditorPage(
             onBack = onBack,
             action = {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    DietMark(food.diet, isSpoken = false)
-                    Text(stringResource(food.diet.description))
-                }
+                DietLabel(food.diet)
             },
             button = {
                 if (current.saveFailed) SaveFailed()
@@ -86,115 +80,18 @@ fun FoodAmountScreen(
         ) {
             PageTitle(food.name)
             food.detail?.let { PageText(it) }
-            if (food.variants.size > 1) RawOrCooked(food, current.variant, viewModel::choose)
-            current.variant?.let { variant ->
-                NumberStepper(
-                    value = current.grams.toString(),
-                    unit = stringResource(R.string.unit_g),
-                    labels =
-                        StepperLabels(
-                            decrease = stringResource(R.string.food_less),
-                            increase = stringResource(R.string.food_more),
-                            type = stringResource(R.string.food_type),
-                        ),
-                    onDecrease = { viewModel.step(up = false) },
-                    onIncrease = { viewModel.step(up = true) },
-                    onTyped = { viewModel.change(it.toIntOrNull() ?: 0) },
-                    modifier = Modifier.padding(top = Spacing.xxl),
-                )
-                Portions(variant.portions, current.grams, viewModel::change)
-                current.nutrition?.let { Totals(it) }
-            }
+            AmountEditor(
+                food = food,
+                variant = current.variant,
+                grams = current.grams,
+                nutrition = current.nutrition,
+                onForm = viewModel::choose,
+                onGrams = viewModel::change,
+            )
             WaterNote(food)
         }
     }
 }
-
-@Composable
-private fun RawOrCooked(
-    food: Food,
-    chosen: FoodVariant?,
-    onChoose: (FoodVariant) -> Unit,
-) = Column(Modifier.padding(top = Spacing.xl)) {
-    Text(stringResource(R.string.food_raw_or_cooked), color = ZorliftTheme.colors.mut)
-    FlowRow(
-        modifier = Modifier.selectableGroup().padding(top = Spacing.xs),
-        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
-        verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-    ) {
-        food.variants.forEach { variant ->
-            variant.form.label?.let {
-                ZorliftChip(stringResource(it), selected = variant == chosen, onClick = { onChoose(variant) })
-            }
-        }
-    }
-}
-
-/** The usual portion also shows as a half and two, unless there are several sizes, such as small and large. */
-@Composable
-private fun Portions(
-    portions: List<FoodPortion>,
-    grams: Int,
-    onChoose: (grams: Int) -> Unit,
-) {
-    if (portions.isEmpty()) return
-    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            // Keeps its place, so that the page does not jump.
-            text = aboutText(grams, portions) ?: " ",
-            color = ZorliftTheme.colors.mut,
-            textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = Spacing.xs, bottom = Spacing.l),
-        )
-        FlowRow(
-            modifier = Modifier.selectableGroup(),
-            horizontalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterHorizontally),
-            verticalArrangement = Arrangement.spacedBy(Spacing.xs),
-        ) {
-            val usual = portions.first()
-            val hasSizes = portions.size > 2
-            if (!hasSizes) {
-                ZorliftChip(
-                    text = stringResource(R.string.food_half, usual.name),
-                    selected = grams == usual.halfGrams,
-                    onClick = { onChoose(usual.halfGrams) },
-                )
-            }
-            ZorliftChip(portionText(usual, 1), grams == usual.grams, onClick = { onChoose(usual.grams) })
-            if (!hasSizes) {
-                ZorliftChip(portionText(usual, 2), grams == usual.grams * 2, onClick = { onChoose(usual.grams * 2) })
-            }
-            portions.drop(1).forEach {
-                ZorliftChip(portionText(it, 1), selected = grams == it.grams, onClick = { onChoose(it.grams) })
-            }
-        }
-    }
-}
-
-@Composable
-private fun Totals(nutrition: Nutrition) =
-    ZorliftCard(Modifier.fillMaxWidth().padding(top = Spacing.xxl)) {
-        BigKcal(
-            tenths = nutrition.kcalTenths,
-            unit = stringResource(R.string.unit_kcal),
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
-        )
-        Nutrients(nutrition, ZorliftType.heading, Modifier.padding(top = Spacing.m))
-        val values =
-            listOf(
-                nutrition.kcalTenths,
-                nutrition.proteinMilligrams,
-                nutrition.carbsMilligrams,
-                nutrition.fatMilligrams,
-            )
-        if (null in values) {
-            Text(
-                text = stringResource(R.string.food_dash_is_missing),
-                color = ZorliftTheme.colors.mut,
-                modifier = Modifier.padding(top = Spacing.s),
-            )
-        }
-    }
 
 /** Only where the difference is large enough to spoil a day. */
 @Composable

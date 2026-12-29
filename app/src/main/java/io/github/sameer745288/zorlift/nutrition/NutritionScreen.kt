@@ -74,7 +74,9 @@ fun NutritionScreen(
                 modifier =
                     Modifier
                         .verticalScroll(rememberScrollState())
-                        .padding(horizontal = Spacing.screenEdge, vertical = Spacing.xxl),
+                        .padding(horizontal = Spacing.screenEdge, vertical = Spacing.xxl)
+                        // Room to scroll the last meal out from under the bar.
+                        .padding(bottom = if (current.undoable == null) 0.dp else 72.dp),
                 verticalArrangement = Arrangement.spacedBy(Spacing.m),
             ) {
                 Heading(hasTargets = current.targets != null, onAddFood)
@@ -89,12 +91,12 @@ fun NutritionScreen(
                 if (current.offersTargets) OfferTargets(onTargets)
                 if (current.meals.isEmpty()) NothingYet() else Meals(current.meals, onMeal)
             }
-            current.added?.let {
+            current.undoable?.let {
                 UndoBar(
-                    text = addedText(it),
+                    text = undoText(it),
                     undo = stringResource(R.string.undo),
                     onUndo = viewModel::undo,
-                    onGone = viewModel::forgetAdded,
+                    onGone = viewModel::forgetUndo,
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Spacing.m),
                 )
             }
@@ -103,11 +105,18 @@ fun NutritionScreen(
 }
 
 @Composable
-internal fun addedText(added: Added): String {
-    val meal = stringResource(added.meal.label).lowercase()
-    val name = added.name ?: return stringResource(R.string.nutrition_copied, meal)
-    return stringResource(R.string.nutrition_added, name, meal)
-}
+internal fun undoText(change: FoodChange): String =
+    when (change) {
+        is FoodChange.Added -> {
+            val meal = stringResource(change.meal.label).lowercase()
+            change.name?.let { stringResource(R.string.nutrition_added, it, meal) }
+                ?: stringResource(R.string.nutrition_copied, meal)
+        }
+
+        is FoodChange.Deleted -> {
+            stringResource(R.string.nutrition_deleted, change.entry.name)
+        }
+    }
 
 @Composable
 private fun Heading(

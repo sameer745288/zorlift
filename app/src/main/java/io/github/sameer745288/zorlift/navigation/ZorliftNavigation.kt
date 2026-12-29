@@ -35,6 +35,7 @@ import io.github.sameer745288.zorlift.licences.LicencesScreen
 import io.github.sameer745288.zorlift.licences.Work
 import io.github.sameer745288.zorlift.nutrition.AddFoodScreen
 import io.github.sameer745288.zorlift.nutrition.FoodAmountScreen
+import io.github.sameer745288.zorlift.nutrition.LoggedFoodScreen
 import io.github.sameer745288.zorlift.nutrition.LoggedMealScreen
 import io.github.sameer745288.zorlift.nutrition.NewFoodScreen
 import io.github.sameer745288.zorlift.nutrition.NutritionScreen
@@ -121,6 +122,12 @@ data object SetTargets : NavKey
 @Serializable
 data class LoggedMeal(
     val meal: Meal,
+) : NavKey
+
+/** Something in a meal of today. */
+@Serializable
+data class CorrectFood(
+    val entryId: String,
 ) : NavKey
 
 @Serializable
@@ -441,7 +448,11 @@ private fun Screens(
                         meal = key.meal,
                         onBack = { backStack.remove(key) },
                         onAddFood = { backStack.open(AddFood(key.meal), from = key) },
+                        onFood = { backStack.open(CorrectFood(it), from = key) },
                     )
+                }
+                entry<CorrectFood> { key ->
+                    LoggedFoodScreen(entryId = key.entryId, onClose = { backStack.remove(key) })
                 }
                 entry<AddFood> { key ->
                     AddFoodScreen(

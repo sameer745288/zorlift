@@ -5,6 +5,7 @@ import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
@@ -16,6 +17,8 @@ import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import androidx.test.core.app.ActivityScenario
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.workout.DOUBLE_TAP_MS
@@ -459,6 +462,26 @@ class MainActivityTest {
         waitFor("260 of 2,250 kcal eaten")
         waitFor("Rice added to", substring = true)
         tap("Undo")
+        waitFor("Nothing logged today")
+
+        tap("Add food")
+        type("Search foods", "roti")
+        tap("Roti")
+        tap("Add to", substring = true)
+        waitFor("Roti added to", substring = true)
+        // Its meal depends on the clock.
+        compose.onNode(hasScrollAction()).performTouchInput { swipeUp() }
+        compose.onNode(hasText("Roti") and hasClickAction()).performClick()
+        waitFor("Today")
+        compose.onNode(hasText("Roti") and hasClickAction()).performClick()
+        waitFor("Which meal was it?")
+        tap("1 large")
+        tap("Save")
+        compose.waitUntilDoesNotExist(hasText("Which meal was it?"), WAIT_MS)
+        waitFor("1 large")
+        compose.onNode(hasText("Roti") and hasClickAction()).performClick()
+        tap("Delete from", substring = true)
+        waitFor("Roti deleted")
         waitFor("Nothing logged today")
 
         tap("Add food")

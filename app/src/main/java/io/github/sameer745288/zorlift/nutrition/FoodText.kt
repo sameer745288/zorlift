@@ -231,3 +231,14 @@ internal fun DietMark(
         contentAlignment = Alignment.Center,
     ) { Box(Modifier.size(6.dp).background(color, CircleShape)) }
 }
+
+/** The mark with its meaning next to it. */
+@Composable
+internal fun DietLabel(diet: Diet) =
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        DietMark(diet, isSpoken = false)
+        Text(stringResource(diet.description))
+    }
