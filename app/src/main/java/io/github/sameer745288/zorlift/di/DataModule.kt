@@ -14,6 +14,7 @@ import io.github.sameer745288.zorlift.data.catalogue.CataloguePlanRepository
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.food.RoomFoodDiaryRepository
 import io.github.sameer745288.zorlift.data.food.RoomFoodRepository
+import io.github.sameer745288.zorlift.data.food.RoomRecipeRepository
 import io.github.sameer745288.zorlift.data.food.RoomTargetRepository
 import io.github.sameer745288.zorlift.data.planning.RoomPlanRepository
 import io.github.sameer745288.zorlift.data.settings.DataStoreReminderRepository
@@ -29,6 +30,7 @@ import io.github.sameer745288.zorlift.domain.backup.ExportRepository
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodRepository
+import io.github.sameer745288.zorlift.domain.food.RecipeRepository
 import io.github.sameer745288.zorlift.domain.food.TargetRepository
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.planning.ReadyPlanRepository
@@ -69,10 +71,12 @@ object DataModule {
         version: AppVersion,
         exercises: RoomExerciseRepository,
         foods: RoomFoodRepository,
+        recipes: RoomRecipeRepository,
     ): BackupRepository =
         FileBackupRepository(context, database, BackupWriter(database, version.name, clock)) {
             exercises.updateAgain()
             foods.updateAgain()
+            recipes.updateAgain()
         }
 
     @Provides
@@ -128,6 +132,18 @@ object DataModule {
 
     @Provides
     fun foods(room: RoomFoodRepository): FoodRepository = room
+
+    @Provides
+    @Singleton
+    fun roomRecipes(
+        @ApplicationContext context: Context,
+        database: ZorliftDatabase,
+        clock: Clock,
+        foods: RoomFoodRepository,
+    ): RoomRecipeRepository = RoomRecipeRepository(context, database, clock, foods)
+
+    @Provides
+    fun recipes(room: RoomRecipeRepository): RecipeRepository = room
 
     @Provides
     @Singleton

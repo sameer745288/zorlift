@@ -189,8 +189,10 @@ androidComponents {
         val checkCatalogue =
             tasks.register<CheckCatalogueTask>("checkReleaseCatalogue") {
                 group = "verification"
-                description = "Checks that someone has looked at every exercise, plan and food in the release."
-                catalogue.from(rootProject.files(listOf("exercises", "plans", "foods").map { "catalogue/$it.json" }))
+                description = "Checks that someone has looked at every exercise, plan, food and recipe in the release."
+                catalogue.from(
+                    rootProject.files(listOf("exercises", "plans", "foods", "recipes").map { "catalogue/$it.json" }),
+                )
                 allowDrafts = providers.gradleProperty("zorlift.allowDrafts").map { it.toBoolean() }.orElse(false)
             }
         tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn(checkCatalogue) }

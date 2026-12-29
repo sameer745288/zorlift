@@ -11,6 +11,17 @@ interface FoodRepository {
     suspend fun create(food: NewFood): String?
 }
 
+interface RecipeRepository {
+    /** The own recipes come first, and then the ones of the app in its order. */
+    val all: Flow<List<Recipe>>
+
+    /** Returns false when nothing was changed. */
+    suspend fun changeSaved(
+        id: String,
+        isSaved: Boolean,
+    ): Boolean
+}
+
 interface FoodDiaryRepository {
     /** The oldest comes first. */
     fun since(date: LocalDate): Flow<List<FoodEntry>>

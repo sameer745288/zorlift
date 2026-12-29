@@ -1,0 +1,251 @@
+{
+  "recipes": [
+    {
+      "id": "paneer-bhurji",
+      "name": "Paneer bhurji",
+      "diet": "VEG",
+      "servings": 2,
+      "minutes": 15,
+      "goodFor": ["DINNER", "LUNCH"],
+      "toTaste": "Turmeric, chilli, cumin, salt",
+      "ingredients": [
+        { "food": "paneer-as-sold", "grams": 160 },
+        { "food": "onion-raw", "grams": 100 },
+        { "food": "tomato-raw", "grams": 100 },
+        { "food": "sunflower-oil-as-sold", "grams": 10 }
+      ],
+      "steps": [
+        { "text": "Chop the onion and tomato small. Crumble the paneer with your fingers.", "uses": ["onion-raw", "tomato-raw", "paneer-as-sold"] },
+        { "text": "Warm the oil on medium heat. Add the cumin, then the onion, and cook until it turns soft and golden.", "minutes": 5, "uses": ["sunflower-oil-as-sold", "onion-raw"] },
+        { "text": "Add the tomato, turmeric, chilli and salt. Cook until the tomato breaks down.", "minutes": 4, "uses": ["tomato-raw"] },
+        { "text": "Stir in the paneer and warm it through. Longer than this and it turns rubbery.", "minutes": 2, "uses": ["paneer-as-sold"] }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "soya-chunk-curry",
+      "name": "Soya chunk curry",
+      "diet": "VEG",
+      "servings": 2,
+      "minutes": 25,
+      "goodFor": ["DINNER", "LUNCH"],
+      "toTaste": "Turmeric, chilli, coriander powder, salt",
+      "ingredients": [
+        { "food": "soya-chunks-as-sold", "grams": 100 },
+        { "food": "onion-raw", "grams": 100 },
+        { "food": "tomato-raw", "grams": 100 },
+        { "food": "sunflower-oil-as-sold", "grams": 15 }
+      ],
+      "steps": [
+        { "text": "Boil the soya chunks in plenty of water until they are soft.", "minutes": 8, "uses": ["soya-chunks-as-sold"] },
+        { "text": "Drain them, rinse with cold water and squeeze out as much water as you can.", "uses": ["soya-chunks-as-sold"] },
+        { "text": "Chop the onion and tomato. Heat the oil and cook the onion until golden.", "minutes": 6, "uses": ["onion-raw", "sunflower-oil-as-sold"] },
+        { "text": "Add the tomato, spices and salt. Cook until the oil starts to separate.", "minutes": 5, "uses": ["tomato-raw"] },
+        { "text": "Add the soya and one cup of water. Cover and simmer.", "minutes": 6, "uses": ["soya-chunks-as-sold"] }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "besan-chilla-and-curd",
+      "name": "Besan chilla and curd",
+      "diet": "VEG",
+      "servings": 2,
+      "minutes": 15,
+      "goodFor": ["BREAKFAST", "DINNER"],
+      "toTaste": "Ajwain, chilli, salt",
+      "ingredients": [
+        { "food": "besan-as-sold", "grams": 220 },
+        { "food": "onion-raw", "grams": 60 },
+        { "food": "tomato-raw", "grams": 60 },
+        { "food": "coriander-leaves-as-sold", "grams": 10 },
+        { "food": "sunflower-oil-as-sold", "grams": 16 },
+        { "food": "curd-as-sold", "grams": 400 }
+      ],
+      "steps": [
+        { "text": "Whisk the besan with water until it pours like thin curd. No lumps.", "uses": ["besan-as-sold"] },
+        { "text": "Chop the onion, tomato and coriander very small. Stir them in with the salt and spices.", "uses": ["onion-raw", "tomato-raw", "coriander-leaves-as-sold"] },
+        { "text": "Heat a pan and spread a few drops of oil. Pour a ladle of batter and spread it thin.", "uses": ["sunflower-oil-as-sold"] },
+        { "text": "Cook until the edges lift, then flip and cook the other side. Repeat for the rest.", "minutes": 3 },
+        { "text": "Serve hot with the curd.", "uses": ["curd-as-sold"] }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "dal-tadka",
+      "name": "Dal tadka",
+      "diet": "VEG",
+      "servings": 2,
+      "minutes": 30,
+      "goodFor": ["DINNER", "LUNCH"],
+      "toTaste": "Turmeric, cumin, garlic, dried chilli, salt",
+      "ingredients": [
+        { "food": "toor-dal-raw", "grams": 120 },
+        { "food": "onion-raw", "grams": 60 },
+        { "food": "tomato-raw", "grams": 100 },
+        { "food": "sunflower-oil-as-sold", "grams": 15 }
+      ],
+      "steps": [
+        { "text": "Rinse the dal until the water runs clear.", "uses": ["toor-dal-raw"] },
+        { "text": "Pressure cook the dal with turmeric, salt and three times as much water. Let the pressure drop by itself.", "minutes": 15, "uses": ["toor-dal-raw"] },
+        { "text": "Chop the onion and tomato. Heat the oil, then add cumin, garlic and dried chilli.", "uses": ["sunflower-oil-as-sold"] },
+        { "text": "Add the onion and cook until golden, then the tomato until soft.", "minutes": 7, "uses": ["onion-raw", "tomato-raw"] },
+        { "text": "Pour this over the dal, stir and simmer.", "minutes": 3 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "rajma-rice",
+      "name": "Rajma rice",
+      "diet": "VEG",
+      "servings": 2,
+      "minutes": 50,
+      "goodFor": ["LUNCH", "DINNER"],
+      "toTaste": "Cumin, chilli, garam masala, salt",
+      "ingredients": [
+        { "food": "rajma-raw", "grams": 120, "soaksOvernight": true },
+        { "food": "rice-raw", "grams": 150 },
+        { "food": "onion-raw", "grams": 100 },
+        { "food": "tomato-raw", "grams": 150 },
+        { "food": "sunflower-oil-as-sold", "grams": 15 }
+      ],
+      "steps": [
+        { "text": "Soak the rajma overnight. Throw that water away and rinse the beans.", "uses": ["rajma-raw"] },
+        { "text": "Pressure cook the rajma in fresh water until a bean squashes easily. Never eat it undercooked.", "minutes": 30, "uses": ["rajma-raw"] },
+        { "text": "While it cooks, rinse the rice and cook it in twice as much water.", "minutes": 15, "uses": ["rice-raw"] },
+        { "text": "Heat the oil with cumin. Cook the onion until golden, then the tomato and spices until thick.", "minutes": 10, "uses": ["sunflower-oil-as-sold", "onion-raw", "tomato-raw"] },
+        { "text": "Add the rajma with some of its water and simmer until creamy.", "minutes": 8, "uses": ["rajma-raw"] }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "egg-bhurji",
+      "name": "Egg bhurji",
+      "diet": "EGG",
+      "servings": 2,
+      "minutes": 10,
+      "goodFor": ["BREAKFAST", "DINNER"],
+      "toTaste": "Turmeric, chilli, salt",
+      "ingredients": [
+        { "food": "egg-raw", "grams": 300 },
+        { "food": "onion-raw", "grams": 100 },
+        { "food": "tomato-raw", "grams": 100 },
+        { "food": "sunflower-oil-as-sold", "grams": 15 }
+      ],
+      "steps": [
+        { "text": "Chop the onion and tomato small. Beat the eggs with a pinch of salt.", "uses": ["onion-raw", "tomato-raw", "egg-raw"] },
+        { "text": "Heat the oil and cook the onion until soft. Add the tomato and spices.", "minutes": 4, "uses": ["sunflower-oil-as-sold", "onion-raw", "tomato-raw"] },
+        { "text": "Pour in the eggs and keep stirring until they are fully set.", "minutes": 3, "uses": ["egg-raw"] }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "curd-rice",
+      "name": "Curd rice",
+      "diet": "VEG",
+      "servings": 2,
+      "minutes": 20,
+      "goodFor": ["LUNCH", "DINNER"],
+      "toTaste": "Mustard seeds, curry leaves, salt",
+      "ingredients": [
+        { "food": "rice-raw", "grams": 150 },
+        { "food": "curd-as-sold", "grams": 400 },
+        { "food": "peanuts-as-sold", "grams": 30 },
+        { "food": "sunflower-oil-as-sold", "grams": 10 }
+      ],
+      "steps": [
+        { "text": "Rinse the rice and cook it a little softer than usual.", "minutes": 15, "uses": ["rice-raw"] },
+        { "text": "Mash it lightly and let it cool until it is just warm, or the curd will split." },
+        { "text": "Stir in the curd and salt.", "uses": ["curd-as-sold"] },
+        { "text": "Heat the oil. Fry the peanuts, mustard seeds and curry leaves until they crackle, then pour over.", "minutes": 2, "uses": ["sunflower-oil-as-sold", "peanuts-as-sold"] }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "chicken-curry",
+      "name": "Chicken curry",
+      "diet": "NON_VEG",
+      "servings": 2,
+      "minutes": 40,
+      "goodFor": ["DINNER", "LUNCH"],
+      "toTaste": "Turmeric, chilli, garam masala, ginger, garlic, salt",
+      "ingredients": [
+        { "food": "chicken-breast-raw", "grams": 300 },
+        { "food": "onion-raw", "grams": 150 },
+        { "food": "tomato-raw", "grams": 150 },
+        { "food": "curd-as-sold", "grams": 100 },
+        { "food": "sunflower-oil-as-sold", "grams": 20 }
+      ],
+      "steps": [
+        { "text": "Cut the chicken into even pieces and mix with the curd, turmeric and salt. Wash your hands and the board after.", "uses": ["chicken-breast-raw", "curd-as-sold"] },
+        { "text": "Chop the onion and tomato. Heat the oil and cook the onion until deep golden.", "minutes": 8, "uses": ["onion-raw", "sunflower-oil-as-sold"] },
+        { "text": "Add ginger, garlic, tomato and spices. Cook until thick.", "minutes": 7, "uses": ["tomato-raw"] },
+        { "text": "Add the chicken and stir until no raw surface shows.", "minutes": 5, "uses": ["chicken-breast-raw"] },
+        { "text": "Add half a cup of water, cover and simmer. Cut the thickest piece open: no pink, and the juices run clear.", "minutes": 12 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "moong-sprout-chaat",
+      "name": "Moong sprout chaat",
+      "diet": "VEG",
+      "servings": 2,
+      "minutes": 10,
+      "goodFor": ["SNACK"],
+      "toTaste": "Chaat masala, chilli, salt",
+      "ingredients": [
+        { "food": "moong-sprouts-raw", "grams": 300 },
+        { "food": "onion-raw", "grams": 60 },
+        { "food": "tomato-raw", "grams": 100 },
+        { "food": "peanuts-as-sold", "grams": 40 },
+        { "food": "lemon-juice-as-sold", "grams": 24 }
+      ],
+      "steps": [
+        { "text": "Rinse the sprouts well, then steam or boil them until hot all the way through.", "minutes": 5, "uses": ["moong-sprouts-raw"] },
+        { "text": "Chop the onion and tomato small.", "uses": ["onion-raw", "tomato-raw"] },
+        { "text": "Mix everything with the peanuts, spices and a squeeze of lemon.", "uses": ["peanuts-as-sold", "lemon-juice-as-sold"] }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "peanut-banana-oats",
+      "name": "Peanut banana oats",
+      "diet": "VEG",
+      "servings": 2,
+      "minutes": 5,
+      "goodFor": ["BREAKFAST", "SNACK"],
+      "toTaste": "Cinnamon",
+      "ingredients": [
+        { "food": "oats-raw", "grams": 120 },
+        { "food": "cow-milk-as-sold", "grams": 500 },
+        { "food": "banana-as-sold", "grams": 220 },
+        { "food": "peanuts-as-sold", "grams": 40 }
+      ],
+      "steps": [
+        { "text": "Warm the milk with the oats, stirring, until it thickens.", "minutes": 3, "uses": ["cow-milk-as-sold", "oats-raw"] },
+        { "text": "Slice the banana and crush the peanuts a little.", "uses": ["banana-as-sold", "peanuts-as-sold"] },
+        { "text": "Put them on top and eat it warm." }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    }
+  ]
+}
