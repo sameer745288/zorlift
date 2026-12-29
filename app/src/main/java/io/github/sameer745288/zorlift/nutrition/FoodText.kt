@@ -26,10 +26,12 @@ import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
+import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.FoodForm
 import io.github.sameer745288.zorlift.domain.food.FoodPortion
+import io.github.sameer745288.zorlift.domain.food.FoodVariant
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Nutrition
 import io.github.sameer745288.zorlift.wholeNumber
@@ -51,6 +53,18 @@ internal fun kcalText(tenths: Int?): String =
 @Composable
 internal fun gramsText(milligrams: Int?): String =
     if (milligrams == null) "–" else stringResource(R.string.grams, wholeNumber(grams(milligrams)))
+
+/** The large number that a page is about. */
+@Composable
+internal fun BigKcal(
+    tenths: Int?,
+    unit: String,
+    modifier: Modifier = Modifier,
+) = Row(modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp)) {
+    val number = tenths?.let { wholeNumber(kcal(it)) } ?: "–"
+    Text(number, style = ZorliftType.bigNumber, modifier = Modifier.alignByBaseline())
+    Text(unit, style = ZorliftType.sub, color = ZorliftTheme.colors.mut, modifier = Modifier.alignByBaseline())
+}
 
 /** For example "93 / 130 g". */
 @Composable
@@ -116,6 +130,17 @@ internal fun amountText(
         if (grams % it.grams == 0 && count in 1..MOST_PORTIONS) return portionText(it, count)
     }
     return stringResource(R.string.grams, wholeNumber(grams))
+}
+
+/** For example "1 katori cooked" or "80 g". */
+@Composable
+internal fun amountText(
+    grams: Int,
+    variant: FoodVariant?,
+): String {
+    val amount = amountText(grams, variant?.portions.orEmpty())
+    val form = variant?.form?.label?.let { stringResource(it).lowercase() } ?: return amount
+    return stringResource(R.string.food_amount_and_form, amount, form)
 }
 
 /** For example "1 katori". */

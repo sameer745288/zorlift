@@ -50,6 +50,13 @@ internal fun SaveFailed() =
         modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
     ) { Text(stringResource(R.string.past_not_saved)) }
 
+@Composable
+internal fun ChangeFailed(modifier: Modifier = Modifier) =
+    ZorliftCard(
+        color = ZorliftTheme.colors.food,
+        modifier = modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
+    ) { Text(stringResource(R.string.change_failed)) }
+
 /** Something to know before going on. */
 @Composable
 internal fun Notice(

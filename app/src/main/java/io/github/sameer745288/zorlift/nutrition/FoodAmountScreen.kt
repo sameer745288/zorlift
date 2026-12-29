@@ -174,15 +174,11 @@ private fun Portions(
 @Composable
 private fun Totals(nutrition: Nutrition) =
     ZorliftCard(Modifier.fillMaxWidth().padding(top = Spacing.xxl)) {
-        Row(
-            modifier =
-                Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-        ) {
-            val kcal = nutrition.kcalTenths?.let { wholeNumber(kcal(it)) } ?: "–"
-            Text(kcal, style = ZorliftType.bigNumber, modifier = Modifier.alignByBaseline())
-            Text(stringResource(R.string.unit_kcal), style = ZorliftType.sub, modifier = Modifier.alignByBaseline())
-        }
+        BigKcal(
+            tenths = nutrition.kcalTenths,
+            unit = stringResource(R.string.unit_kcal),
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
         Nutrients(nutrition, ZorliftType.heading, Modifier.padding(top = Spacing.m))
         val values =
             listOf(

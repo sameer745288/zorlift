@@ -35,6 +35,7 @@ import io.github.sameer745288.zorlift.licences.LicencesScreen
 import io.github.sameer745288.zorlift.licences.Work
 import io.github.sameer745288.zorlift.nutrition.AddFoodScreen
 import io.github.sameer745288.zorlift.nutrition.FoodAmountScreen
+import io.github.sameer745288.zorlift.nutrition.LoggedMealScreen
 import io.github.sameer745288.zorlift.nutrition.NewFoodScreen
 import io.github.sameer745288.zorlift.nutrition.NutritionScreen
 import io.github.sameer745288.zorlift.nutrition.TargetsScreen
@@ -116,8 +117,17 @@ data object Nutrition : NavKey
 @Serializable
 data object SetTargets : NavKey
 
+/** One meal of today. */
 @Serializable
-data object AddFood : NavKey
+data class LoggedMeal(
+    val meal: Meal,
+) : NavKey
+
+@Serializable
+data class AddFood(
+    /** Null when the clock has to guess it. */
+    val meal: Meal? = null,
+) : NavKey
 
 @Serializable
 data class FoodAmount(
@@ -415,7 +425,8 @@ private fun Screens(
                 }
                 entry<Nutrition> { key ->
                     NutritionScreen(
-                        onAddFood = { backStack.open(AddFood, from = key) },
+                        onAddFood = { backStack.open(AddFood(), from = key) },
+                        onMeal = { backStack.open(LoggedMeal(it), from = key) },
                         onTargets = { backStack.open(SetTargets, from = key) },
                     )
                 }
@@ -425,12 +436,20 @@ private fun Screens(
                         onGoal = { backStack.open(ChooseGoal(), from = key) },
                     )
                 }
+                entry<LoggedMeal> { key ->
+                    LoggedMealScreen(
+                        meal = key.meal,
+                        onBack = { backStack.remove(key) },
+                        onAddFood = { backStack.open(AddFood(key.meal), from = key) },
+                    )
+                }
                 entry<AddFood> { key ->
                     AddFoodScreen(
+                        meal = key.meal,
                         onBack = { backStack.remove(key) },
                         onFood = { id, meal -> backStack.open(FoodAmount(id, meal), from = key) },
                         onNewFood = { backStack.open(CreateFood(it), from = key) },
-                        onDone = { backStack.switchTo(Tab.NUTRITION) },
+                        onDone = { backStack.closeAddFood() },
                     )
                 }
                 entry<FoodAmount> { key ->
@@ -438,7 +457,7 @@ private fun Screens(
                         foodId = key.foodId,
                         meal = key.meal,
                         onBack = { backStack.remove(key) },
-                        onDone = { backStack.switchTo(Tab.NUTRITION) },
+                        onDone = { backStack.closeAddFood() },
                     )
                 }
                 entry<CreateFood> { key ->
@@ -678,6 +697,11 @@ private fun Screens(
 
 private fun NavBackStack<NavKey>.goHome() {
     removeAll { it != Home }
+}
+
+/** Goes back to the day or the meal that the food was added to. */
+private fun NavBackStack<NavKey>.closeAddFood() {
+    removeAll { it is AddFood || it is FoodAmount }
 }
 
 /** Only from the screen on top, so that a double tap opens one screen. */

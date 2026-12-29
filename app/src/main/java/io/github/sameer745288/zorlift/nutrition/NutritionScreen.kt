@@ -54,12 +54,14 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.FoodTotal
+import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.wholeNumber
 import kotlin.math.abs
 
 @Composable
 fun NutritionScreen(
     onAddFood: () -> Unit,
+    onMeal: (Meal) -> Unit,
     onTargets: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: NutritionViewModel = hiltViewModel(),
@@ -83,14 +85,9 @@ fun NutritionScreen(
                     Left(kcal, current.total, current.targets, onTargets)
                 }
                 Missing(current.total)
-                if (current.undoFailed) {
-                    ZorliftCard(
-                        color = ZorliftTheme.colors.food,
-                        modifier = Modifier.fillMaxWidth().semantics { liveRegion = LiveRegionMode.Assertive },
-                    ) { Text(stringResource(R.string.change_failed)) }
-                }
+                if (current.undoFailed) ChangeFailed()
                 if (current.offersTargets) OfferTargets(onTargets)
-                if (current.meals.isEmpty()) NothingYet() else Meals(current.meals)
+                if (current.meals.isEmpty()) NothingYet() else Meals(current.meals, onMeal)
             }
             current.added?.let {
                 UndoBar(
@@ -106,7 +103,7 @@ fun NutritionScreen(
 }
 
 @Composable
-private fun addedText(added: Added): String {
+internal fun addedText(added: Added): String {
     val meal = stringResource(added.meal.label).lowercase()
     val name = added.name ?: return stringResource(R.string.nutrition_copied, meal)
     return stringResource(R.string.nutrition_added, name, meal)
@@ -254,25 +251,16 @@ private fun Eaten(
                 },
             ).padding(Spacing.xxl),
 ) {
-    Row(
-        modifier = Modifier.semantics(mergeDescendants = true) {},
-        horizontalArrangement = Arrangement.spacedBy(6.dp),
-    ) {
-        val kcal = total.nutrition.kcalTenths?.let { wholeNumber(kcal(it)) } ?: "–"
-        Text(kcal, style = ZorliftType.bigNumber, modifier = Modifier.alignByBaseline())
-        Text(
-            text = stringResource(R.string.nutrition_kcal_eaten),
-            style = ZorliftType.sub,
-            color = ZorliftTheme.colors.mut,
-            modifier = Modifier.alignByBaseline(),
-        )
-    }
+    BigKcal(total.nutrition.kcalTenths, stringResource(R.string.nutrition_kcal_eaten))
     Nutrients(total.nutrition, ZorliftType.card, Modifier.padding(top = Spacing.l), targets)
 }
 
 /** A total that leaves something out says so. */
 @Composable
-private fun Missing(total: FoodTotal) {
+internal fun Missing(
+    total: FoodTotal,
+    modifier: Modifier = Modifier,
+) {
     val missing =
         listOf(
             R.plurals.nutrition_without_kcal to total.withoutKcal,
@@ -281,7 +269,7 @@ private fun Missing(total: FoodTotal) {
             R.plurals.nutrition_without_fat to total.withoutFat,
         ).filter { (_, count) -> count > 0 }
     if (missing.isEmpty()) return
-    Column {
+    Column(modifier) {
         missing.forEach { (text, count) ->
             Text(pluralStringResource(text, count, count), color = ZorliftTheme.colors.mut)
         }
@@ -308,40 +296,17 @@ private fun NothingYet() =
     }
 
 @Composable
-private fun Meals(meals: List<EatenMeal>) =
-    RowCard {
-        meals.forEachIndexed { index, meal ->
-            if (index > 0) Line()
-            MealRow(meal)
-        }
-    }
-
-@Composable
-private fun MealRow(meal: EatenMeal) {
-    val eaten = meal.total.nutrition
-    val protein =
-        eaten.proteinMilligrams?.let { stringResource(R.string.grams_protein, wholeNumber(grams(it))) }
-            ?: stringResource(R.string.protein_missing)
-    val words: @Composable (Modifier) -> Unit = {
-        Column(it) {
-            Text(stringResource(meal.meal.label), style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
-            Text(meal.names.joinToString(), color = ZorliftTheme.colors.mut)
-        }
-    }
-    val numbers: @Composable (TextAlign) -> Unit = { align ->
-        Text(kcalText(eaten.kcalTenths), fontWeight = FontWeight.SemiBold, textAlign = align)
-        Text(protein, color = ZorliftTheme.colors.mut, textAlign = align)
-    }
-    val modifier = Modifier.fillMaxWidth().padding(vertical = Spacing.m).semantics(mergeDescendants = true) {}
-    if (LocalDensity.current.fontScale > 1.3f) {
-        Column(modifier) {
-            words(Modifier)
-            numbers(TextAlign.Start)
-        }
-    } else {
-        Row(modifier, Arrangement.spacedBy(Spacing.m)) {
-            words(Modifier.weight(1f))
-            Column(horizontalAlignment = Alignment.End) { numbers(TextAlign.End) }
-        }
+private fun Meals(
+    meals: List<EatenMeal>,
+    onMeal: (Meal) -> Unit,
+) = RowCard {
+    meals.forEachIndexed { index, meal ->
+        if (index > 0) Line()
+        EatenRow(
+            name = stringResource(meal.meal.label),
+            text = meal.names.joinToString(),
+            nutrition = meal.total.nutrition,
+            onClick = { onMeal(meal.meal) },
+        )
     }
 }

@@ -79,12 +79,15 @@ import io.github.sameer745288.zorlift.domain.food.Meal
 
 @Composable
 fun AddFoodScreen(
+    /** Null when the clock has to guess it. */
+    meal: Meal?,
     onBack: () -> Unit,
     onFood: (id: String, meal: Meal) -> Unit,
     onNewFood: (name: String) -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: AddFoodViewModel = hiltViewModel(),
+    viewModel: AddFoodViewModel =
+        hiltViewModel<AddFoodViewModel, AddFoodViewModel.Factory>(creationCallback = { it.create(meal) }),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.isDone) { if (state.isDone) onDone() }
@@ -203,23 +206,14 @@ private fun FoodRow(
     DietMark(choice.food.diet)
     Column(Modifier.weight(1f)) {
         Text(choice.food.name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
-        val amount = amountText(choice.grams, choice.variant.portions)
-        val form =
-            choice.variant.form.label
-                ?.let { stringResource(it).lowercase() }
-        val kcal =
-            kcalText(
-                choice.variant.nutrition
-                    .of(choice.grams)
-                    .kcalTenths,
-            )
+        val nutrition = choice.variant.nutrition.of(choice.grams)
         Text(
             text =
-                if (form == null) {
-                    stringResource(R.string.add_food_amount, amount, kcal)
-                } else {
-                    stringResource(R.string.add_food_amount_and_form, amount, form, kcal)
-                },
+                stringResource(
+                    R.string.add_food_amount,
+                    amountText(choice.grams, choice.variant),
+                    kcalText(nutrition.kcalTenths),
+                ),
             color = ZorliftTheme.colors.mut,
         )
     }

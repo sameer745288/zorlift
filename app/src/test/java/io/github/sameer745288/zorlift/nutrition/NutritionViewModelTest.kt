@@ -141,6 +141,29 @@ class NutritionViewModelTest {
         }
 
     @Test
+    fun `a meal shows its foods and is empty once they are gone`() =
+        runTest(dispatcher) {
+            val viewModel = openMeal(Meal.DINNER)
+            assertEquals("Not those of yesterday", emptyList<LoggedFood>(), viewModel.state.value?.foods)
+            openAmount(Roti.id).add()
+            runCurrent()
+            val state = checkNotNull(viewModel.state.value)
+            assertEquals(listOf(Roti), state.foods.map { it.food })
+            assertEquals(Roti.variants.single(), state.foods.single().variant)
+            assertEquals(
+                state.foods
+                    .single()
+                    .entry.nutrition,
+                state.total.nutrition,
+            )
+            assertEquals("Roti", state.added?.name)
+            viewModel.undo()
+            runCurrent()
+            assertEquals(emptyList<LoggedFood>(), viewModel.state.value?.foods)
+            assertEquals("The meal that was open", Meal.LUNCH, openAdd(Meal.LUNCH).state.value.meal)
+        }
+
+    @Test
     fun `the clock guesses the meal, and yesterday's can be copied`() =
         runTest(dispatcher) {
             val viewModel = openAdd()
@@ -217,8 +240,14 @@ class NutritionViewModelTest {
             runCurrent()
         }
 
-    private fun TestScope.openAdd() =
-        AddFoodViewModel(foods, diary, log, clock, SavedStateHandle()).also {
+    private fun TestScope.openMeal(meal: Meal) =
+        LoggedMealViewModel(meal, diary, foods, log, clock).also {
+            backgroundScope.launch { it.state.collect {} }
+            runCurrent()
+        }
+
+    private fun TestScope.openAdd(meal: Meal? = null) =
+        AddFoodViewModel(meal, foods, diary, log, clock, SavedStateHandle()).also {
             backgroundScope.launch { it.state.collect {} }
             runCurrent()
         }

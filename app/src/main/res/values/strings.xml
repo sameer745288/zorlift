@@ -1192,13 +1192,13 @@
     <string name="add_food_all">All foods</string>
     <!-- For example "1 medium, 108 kcal" -->
     <string name="add_food_amount">%1$s, %2$s</string>
-    <!-- For example "1 katori cooked, 195 kcal" -->
-    <string name="add_food_amount_and_form">%1$s %2$s, %3$s</string>
     <string name="add_food_failed">The foods can’t be shown. Your phone may be full. Free some space, then try again.</string>
     <string name="add_food_no_match">No match for “%1$s”</string>
     <string name="add_food_no_match_text">Try a shorter word, or add it once and it stays in your list.</string>
     <string name="add_food_create">Create %1$s</string>
     <string name="add_food_search_again">Search again</string>
+
+    <string name="logged_today">Today</string>
 
     <string name="food_raw">Raw</string>
     <string name="food_cooked">Cooked</string>
@@ -1212,6 +1212,8 @@
     <string name="food_half">Half %1$s</string>
     <!-- For example "2 katori" -->
     <string name="food_portions">%1$s %2$s</string>
+    <!-- For example "1 katori cooked" -->
+    <string name="food_amount_and_form">%1$s %2$s</string>
     <!-- For example "About 1½ katori" -->
     <string name="food_about">About %1$s %2$s</string>
     <string name="food_dash_is_missing">A dash means that the value is missing.</string>

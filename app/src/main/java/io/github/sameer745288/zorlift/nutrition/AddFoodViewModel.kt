@@ -3,6 +3,9 @@ package io.github.sameer745288.zorlift.nutrition
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
@@ -30,7 +33,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
-import javax.inject.Inject
 
 data class AddFoodState(
     val meal: Meal,
@@ -70,10 +72,12 @@ data class FoodChoice(
     val grams: Int,
 )
 
-@HiltViewModel
+@HiltViewModel(assistedFactory = AddFoodViewModel.Factory::class)
 class AddFoodViewModel
-    @Inject
+    @AssistedInject
     constructor(
+        /** Null when the clock has to guess it. */
+        @Assisted forMeal: Meal?,
         foods: FoodRepository,
         diary: FoodDiaryRepository,
         private val log: FoodLog,
@@ -81,7 +85,7 @@ class AddFoodViewModel
         private val saved: SavedStateHandle,
     ) : ViewModel() {
         // The first guess stays, also when the next meal begins while the user is still searching.
-        private val meal = saved.getStateFlow(MEAL, Meal.at(clock.localTime().toLocalTime()))
+        private val meal = saved.getStateFlow(MEAL, forMeal ?: Meal.at(clock.localTime().toLocalTime()))
         private val query = saved.getStateFlow(QUERY, "")
         private val onlyOwn = saved.getStateFlow(ONLY_OWN, false)
         private val attempt = MutableStateFlow(0)
@@ -198,6 +202,11 @@ class AddFoodViewModel
                 foods = found,
                 hasOwn = library.any { it.isOwn },
             )
+        }
+
+        @AssistedFactory
+        interface Factory {
+            fun create(forMeal: Meal?): AddFoodViewModel
         }
 
         private companion object {

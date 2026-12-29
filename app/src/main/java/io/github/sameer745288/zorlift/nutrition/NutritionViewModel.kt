@@ -50,21 +50,14 @@ class NutritionViewModel
         targets: TargetRepository,
         settings: SettingsRepository,
         private val log: FoodLog,
-        private val clock: Clock,
+        clock: Clock,
     ) : ViewModel() {
         private val undoFailed = MutableStateFlow(false)
-
-        /** Looks at the clock each time that the screen comes back, because it may be another day. */
-        private val eaten =
-            flow {
-                val today = clock.localTime().toLocalDate()
-                emitAll(diary.since(today).map { entries -> today to entries.filter { it.date == today } })
-            }
 
         /** Null until everything has been read. */
         val state: StateFlow<NutritionState?> =
             combine(
-                eaten,
+                diary.today(clock),
                 targets.all,
                 settings.bodyAnswers,
                 log.added,
