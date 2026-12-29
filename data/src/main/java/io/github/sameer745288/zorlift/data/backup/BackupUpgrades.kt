@@ -40,6 +40,18 @@ internal val Upgrades: Map<Int, (BackupTables) -> BackupTables> =
                     .withColumns("session_exercise", "step_answer" to JsonNull)
                     .suggestingMoreWeight()
             },
+        5 to
+            { tables ->
+                tables +
+                    listOf(
+                        "food_source",
+                        "food",
+                        "food_variant",
+                        "food_portion",
+                        "food_entry",
+                        "nutrition_target",
+                    ).associateWith { emptyList() }
+            },
     )
 
 /** The same as in the database migration. */

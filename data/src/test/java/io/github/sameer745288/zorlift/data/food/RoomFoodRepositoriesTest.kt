@@ -1,0 +1,75 @@
+package io.github.sameer745288.zorlift.data.food
+
+import android.content.Context
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.data.database.Now
+import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.domain.food.DailyTargets
+import io.github.sameer745288.zorlift.domain.food.DatedTargets
+import io.github.sameer745288.zorlift.domain.food.FoodEntry
+import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.Nutrition
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.test.runTest
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+
+@RunWith(AndroidJUnit4::class)
+class RoomFoodRepositoriesTest {
+    private val db = ZorliftDatabase.inMemory(ApplicationProvider.getApplicationContext<Context>())
+    private val clock = Clock.fixed(Now, ZoneOffset.UTC)
+    private val diary = RoomFoodDiaryRepository(db, clock)
+    private val today = LocalDate.ofInstant(Now, ZoneOffset.UTC)
+
+    @After
+    fun close() = db.close()
+
+    @Test
+    fun `saving again replaces an entry, and all of it is saved or nothing`() =
+        runTest {
+            val lunch = entry("1", today)
+            val before = entry("2", today.minusDays(1))
+            assertTrue(diary.save(listOf(lunch, before)))
+            assertTrue(diary.save(listOf(lunch.copy(grams = 250))))
+            assertEquals(listOf(before, lunch.copy(grams = 250)), diary.since(today.minusDays(1)).first())
+            assertEquals(listOf(lunch.copy(grams = 250)), diary.since(today).first())
+
+            assertFalse(diary.save(listOf(entry("3", today), entry("4", today, variantId = "no such food"))))
+            assertEquals(1, diary.since(today).first().size)
+
+            assertTrue(diary.delete(listOf("1", "2")))
+            assertFalse("Already gone", diary.delete(listOf("1")))
+        }
+
+    @Test
+    fun `new targets start today and leave earlier days as they were`() =
+        runTest {
+            val first = DailyTargets(kcal = 2_750, proteinGrams = 115, fatGrams = 75)
+            val nextWeek = Clock.offset(clock, Duration.ofDays(7))
+            assertTrue(targets().change(DailyTargets(kcal = 2_000)))
+            assertTrue("The same day has one", targets().change(first))
+            assertTrue(targets(nextWeek).change(DailyTargets(kcal = 2_600)))
+            assertEquals(
+                listOf(DatedTargets(today, first), DatedTargets(today.plusDays(7), DailyTargets(kcal = 2_600))),
+                targets().all.first(),
+            )
+        }
+
+    private fun targets(clock: Clock = this.clock) = RoomTargetRepository(db, clock) { ZoneOffset.UTC }
+
+    private fun entry(
+        id: String,
+        date: LocalDate,
+        variantId: String? = null,
+    ) = FoodEntry(id, date, Instant.EPOCH, Meal.LUNCH, "Rice", variantId, grams = 200, Nutrition(kcalTenths = 2_600))
+}

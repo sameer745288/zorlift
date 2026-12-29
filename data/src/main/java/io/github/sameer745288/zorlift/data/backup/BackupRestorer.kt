@@ -119,6 +119,12 @@ private val ReadTable: Map<String, suspend (EveryRowDao) -> Unit> =
         "exercise" to { it.exercises() },
         "exercise_muscle" to { it.exerciseMuscles() },
         "exercise_need" to { it.exerciseNeeds() },
+        "food" to { it.foods() },
+        "food_entry" to { it.foodEntries() },
+        "food_portion" to { it.foodPortions() },
+        "food_source" to { it.foodSources() },
+        "food_variant" to { it.foodVariants() },
+        "nutrition_target" to { it.nutritionTargets() },
         "owned_equipment" to { it.ownedEquipment() },
         "plan" to { it.plans() },
         "plan_change" to { it.planChanges() },
@@ -143,5 +149,14 @@ private suspend fun EveryRowDao.makesSense(): Boolean {
     val plans =
         plans().all { it.weeks == null || it.weeks > 0 } &&
             planChanges().all { (it.action == PlanAction.MOVED) == (it.newDate != null) }
-    return sets && targets && plans && measurements().all { it.value >= 0 }
+    return sets && targets && plans && measurements().all { it.value >= 0 } && foodMakesSense()
+}
+
+private suspend fun EveryRowDao.foodMakesSense(): Boolean {
+    val nutrition = foodVariants().map { it.nutrition } + foodEntries().map { it.nutrition }
+    val values = nutrition.flatMap { listOf(it.kcalTenths, it.proteinMilligrams, it.carbsMilligrams, it.fatMilligrams) }
+    val targets =
+        nutritionTargets().flatMap { listOf(it.kcal, it.proteinGrams, it.fatGrams, it.waterMillilitres) }
+    return (values + targets).all { it == null || it >= 0 } &&
+        foodPortions().all { it.grams > 0 } && foodEntries().all { it.grams > 0 }
 }

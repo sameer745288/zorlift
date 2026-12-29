@@ -1,5 +1,9 @@
 package io.github.sameer745288.zorlift.data.database
 
+import io.github.sameer745288.zorlift.domain.food.Diet
+import io.github.sameer745288.zorlift.domain.food.FoodForm
+import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.ShopSection
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LoadType
 import io.github.sameer745288.zorlift.domain.training.LogType
@@ -138,4 +142,66 @@ internal suspend fun ZorliftDatabase.insertPlan() {
     plans().save(PushPlan)
     plans().insert(listOf(MondayPush))
     plans().save(MovedPush)
+}
+
+internal val Usda = FoodSourceEntity("usda", "USDA FoodData Central", "CC0 1.0")
+
+internal val Rice =
+    FoodEntity(
+        id = "rice",
+        name = "Rice",
+        otherNames = "chawal",
+        detail = "White",
+        diet = Diet.VEG,
+        shopSection = ShopSection.DRY_GOODS,
+        sourceId = Usda.id,
+        position = 0,
+        isBuiltIn = true,
+        copiedFromId = null,
+        archivedAt = null,
+        createdAt = Now,
+        updatedAt = Now,
+    )
+
+internal val CookedRice =
+    FoodVariantEntity(
+        "rice-cooked",
+        Rice.id,
+        FoodForm.COOKED,
+        NutritionColumns(1_300, 2_690, 28_170, fatMilligrams = null),
+    )
+
+internal val Katori = FoodPortionEntity(CookedRice.id, position = 0, name = "katori", plural = "katori", grams = 100)
+
+internal val RiceForLunch =
+    FoodEntryEntity(
+        id = "lunch",
+        localDate = LocalDate.parse("2026-12-26"),
+        eatenAt = Now,
+        meal = Meal.LUNCH,
+        name = Rice.name,
+        foodVariantId = CookedRice.id,
+        grams = 200,
+        nutrition = NutritionColumns(2_600, 5_380, 56_340, fatMilligrams = null),
+        createdAt = Now,
+        updatedAt = Now,
+    )
+
+internal val FirstTarget =
+    NutritionTargetEntity(
+        sinceDate = LocalDate.parse("2026-12-26"),
+        kcal = 2_750,
+        proteinGrams = 115,
+        fatGrams = 75,
+        waterMillilitres = null,
+        updatedAt = Now,
+    )
+
+internal suspend fun ZorliftDatabase.insertFood() {
+    food().save(Usda)
+    food().save(Rice)
+    food().save(CookedRice)
+    food().insertPortions(listOf(Katori))
+    food().save(RiceForLunch)
+    food().save(FirstTarget)
 }

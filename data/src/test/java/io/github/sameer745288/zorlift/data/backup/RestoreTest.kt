@@ -6,12 +6,14 @@ import androidx.room3.useWriterConnection
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.data.database.BenchPress
+import io.github.sameer745288.zorlift.data.database.CookedRice
 import io.github.sameer745288.zorlift.data.database.FirstSet
 import io.github.sameer745288.zorlift.data.database.MondayPush
 import io.github.sameer745288.zorlift.data.database.MovedPush
 import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.PushPlan
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.data.database.insertFood
 import io.github.sameer745288.zorlift.data.database.insertPlan
 import io.github.sameer745288.zorlift.data.database.logFirstSet
 import io.github.sameer745288.zorlift.domain.backup.RestoreResult
@@ -145,6 +147,43 @@ class RestoreTest {
             assertEquals(listOf(PushPlan), db.everyRow().plans())
             assertEquals(listOf(MondayPush), db.everyRow().planDays())
             assertEquals(listOf(MovedPush), db.everyRow().planChanges())
+        }
+
+    @Test
+    fun `a backup from version 5 has no food yet`() =
+        runTest {
+            db.logFirstSet()
+            val now = backup()
+            val tables = now.tables.filterKeys { !it.startsWith("food") && it != "nutrition_target" }
+            val old = now.copy(manifest = now.manifest.copy(databaseVersion = 5), tables = tables)
+            db.insertFood()
+
+            assertEquals(RestoreResult.Done, restorer.restore(old))
+            assertEquals(now.tables, backup().tables)
+        }
+
+    @Test
+    fun `food comes back with its values, its portions and the targets`() =
+        runTest {
+            db.insertFood()
+            val saved = backup()
+            db.deleteEverything()
+
+            assertEquals(RestoreResult.Done, restorer.restore(saved))
+            assertEquals(saved.tables, backup().tables)
+            assertEquals("Unknown stays unknown", CookedRice, db.everyRow().foodVariants().single())
+        }
+
+    @Test
+    fun `an amount below zero is refused`() =
+        runTest {
+            db.insertFood()
+            val before = backup()
+            val entry = JsonObject(before.tables.getValue("food_entry").single() + ("grams" to JsonPrimitive(-200)))
+            val damaged = before.copy(tables = before.tables + ("food_entry" to listOf(entry)))
+
+            assertEquals(RestoreResult.Damaged, restorer.restore(damaged))
+            assertEquals(before.tables, backup().tables)
         }
 
     @Test

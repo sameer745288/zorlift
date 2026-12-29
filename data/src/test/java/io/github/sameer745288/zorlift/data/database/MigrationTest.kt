@@ -215,4 +215,44 @@ class MigrationTest {
                 db.close()
             }
         }
+
+    @Test
+    fun `5 to 6 keeps the weight and the plan, and food can be logged`() =
+        runTest {
+            val now = Now.toEpochMilli()
+            helper.createDatabase(5).apply {
+                execSQL(
+                    """
+                    INSERT INTO body_measurement (id, kind, value, measured_at, local_date, created_at, updated_at)
+                    VALUES ('weight', 'WEIGHT', 71400, $now, '2026-12-26', $now, $now)
+                    """,
+                )
+                execSQL(
+                    """
+                    INSERT INTO `plan` (id, name, start_date, weeks, is_active, created_at, updated_at)
+                    VALUES ('plan', 'Push only', '2026-12-21', 8, 1, $now, $now)
+                    """,
+                )
+                close()
+            }
+
+            helper.runMigrationsAndValidate(version = 6, migrations = emptyList()).close()
+
+            val db = ZorliftDatabase.open(context)
+            try {
+                assertEquals(
+                    71_400,
+                    db
+                        .body()
+                        .all()
+                        .single()
+                        .value,
+                )
+                assertEquals(listOf(PushPlan), db.everyRow().plans())
+                db.insertFood()
+                assertEquals(listOf(RiceForLunch), db.food().entriesSince(RiceForLunch.localDate))
+            } finally {
+                db.close()
+            }
+        }
 }

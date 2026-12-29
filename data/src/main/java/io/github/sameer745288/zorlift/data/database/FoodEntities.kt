@@ -1,0 +1,115 @@
+package io.github.sameer745288.zorlift.data.database
+
+import androidx.room3.ColumnInfo
+import androidx.room3.Embedded
+import androidx.room3.Entity
+import androidx.room3.ForeignKey
+import androidx.room3.Index
+import androidx.room3.PrimaryKey
+import io.github.sameer745288.zorlift.domain.food.Diet
+import io.github.sameer745288.zorlift.domain.food.FoodForm
+import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.ShopSection
+import java.time.Instant
+import java.time.LocalDate
+
+/** Where the values of a food come from. */
+@Entity(tableName = "food_source")
+data class FoodSourceEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    val licence: String,
+)
+
+@Entity(
+    tableName = "food",
+    foreignKeys = [
+        ForeignKey(FoodSourceEntity::class, parentColumns = ["id"], childColumns = ["source_id"]),
+        ForeignKey(FoodEntity::class, parentColumns = ["id"], childColumns = ["copied_from_id"]),
+    ],
+    indices = [Index("source_id"), Index("copied_from_id")],
+)
+data class FoodEntity(
+    @PrimaryKey val id: String,
+    val name: String,
+    /** One on each line. */
+    @ColumnInfo("other_names") val otherNames: String,
+    val detail: String?,
+    val diet: Diet,
+    /** Null when the user did not say. */
+    @ColumnInfo("shop_section") val shopSection: ShopSection?,
+    /** Null for a food of the user. */
+    @ColumnInfo("source_id") val sourceId: String?,
+    val position: Int,
+    @ColumnInfo("is_built_in") val isBuiltIn: Boolean,
+    @ColumnInfo("copied_from_id") val copiedFromId: String?,
+    @ColumnInfo("archived_at") val archivedAt: Instant?,
+    @ColumnInfo("created_at") val createdAt: Instant,
+    @ColumnInfo("updated_at") val updatedAt: Instant,
+)
+
+/** Null is unknown. */
+data class NutritionColumns(
+    @ColumnInfo("kcal_tenths") val kcalTenths: Int?,
+    @ColumnInfo("protein_mg") val proteinMilligrams: Int?,
+    @ColumnInfo("carbs_mg") val carbsMilligrams: Int?,
+    @ColumnInfo("fat_mg") val fatMilligrams: Int?,
+)
+
+@Entity(
+    tableName = "food_variant",
+    foreignKeys = [ForeignKey(FoodEntity::class, parentColumns = ["id"], childColumns = ["food_id"])],
+    indices = [Index("food_id", "form", unique = true)],
+)
+data class FoodVariantEntity(
+    @PrimaryKey val id: String,
+    @ColumnInfo("food_id") val foodId: String,
+    val form: FoodForm,
+    /** Of 100 g. */
+    @Embedded val nutrition: NutritionColumns,
+)
+
+@Entity(
+    tableName = "food_portion",
+    primaryKeys = ["food_variant_id", "position"],
+    foreignKeys = [ForeignKey(FoodVariantEntity::class, parentColumns = ["id"], childColumns = ["food_variant_id"])],
+)
+data class FoodPortionEntity(
+    @ColumnInfo("food_variant_id") val foodVariantId: String,
+    val position: Int,
+    val name: String,
+    val plural: String,
+    val grams: Int,
+)
+
+@Entity(
+    tableName = "food_entry",
+    foreignKeys = [ForeignKey(FoodVariantEntity::class, parentColumns = ["id"], childColumns = ["food_variant_id"])],
+    indices = [Index("local_date"), Index("food_variant_id")],
+)
+data class FoodEntryEntity(
+    @PrimaryKey val id: String,
+    /** The date the user saw. It stays the same after a change of time zone. */
+    @ColumnInfo("local_date") val localDate: LocalDate,
+    @ColumnInfo("eaten_at") val eatenAt: Instant,
+    val meal: Meal,
+    val name: String,
+    @ColumnInfo("food_variant_id") val foodVariantId: String?,
+    val grams: Int,
+    /** Of all grams together, copied when it was logged. */
+    @Embedded val nutrition: NutritionColumns,
+    @ColumnInfo("created_at") val createdAt: Instant,
+    @ColumnInfo("updated_at") val updatedAt: Instant,
+)
+
+/** Carbs are worked out from the other three. */
+@Entity(tableName = "nutrition_target")
+data class NutritionTargetEntity(
+    /** A new target is a new row, so that old days keep the one they had. */
+    @PrimaryKey @ColumnInfo("since_date") val sinceDate: LocalDate,
+    val kcal: Int?,
+    @ColumnInfo("protein_g") val proteinGrams: Int?,
+    @ColumnInfo("fat_g") val fatGrams: Int?,
+    @ColumnInfo("water_ml") val waterMillilitres: Int?,
+    @ColumnInfo("updated_at") val updatedAt: Instant,
+)

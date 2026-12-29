@@ -5,6 +5,7 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.data.database.insertFood
 import io.github.sameer745288.zorlift.data.database.insertPlan
 import io.github.sameer745288.zorlift.data.database.logFirstSet
 import kotlinx.coroutines.test.runTest
@@ -38,6 +39,7 @@ class BackupTest {
         runTest {
             db.logFirstSet()
             db.insertPlan()
+            db.insertFood()
 
             val backup = read(backup()) as BackupResult.Good
 
@@ -49,6 +51,12 @@ class BackupTest {
                     "exercise" to 1,
                     "exercise_muscle" to 0,
                     "exercise_need" to 0,
+                    "food" to 1,
+                    "food_entry" to 1,
+                    "food_portion" to 1,
+                    "food_source" to 1,
+                    "food_variant" to 1,
+                    "nutrition_target" to 1,
                     "owned_equipment" to 0,
                     "plan" to 1,
                     "plan_change" to 1,

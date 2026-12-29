@@ -52,6 +52,24 @@ internal interface EveryRowDao {
     @Query("SELECT * FROM plan_change")
     suspend fun planChanges(): List<PlanChangeEntity>
 
+    @Query("SELECT * FROM food_source")
+    suspend fun foodSources(): List<FoodSourceEntity>
+
+    @Query("SELECT * FROM food")
+    suspend fun foods(): List<FoodEntity>
+
+    @Query("SELECT * FROM food_variant")
+    suspend fun foodVariants(): List<FoodVariantEntity>
+
+    @Query("SELECT * FROM food_portion")
+    suspend fun foodPortions(): List<FoodPortionEntity>
+
+    @Query("SELECT * FROM food_entry")
+    suspend fun foodEntries(): List<FoodEntryEntity>
+
+    @Query("SELECT * FROM nutrition_target")
+    suspend fun nutritionTargets(): List<NutritionTargetEntity>
+
     /** Counted the same way as in a backup. */
     @Query(
         """

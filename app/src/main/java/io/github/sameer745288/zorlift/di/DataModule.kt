@@ -12,6 +12,8 @@ import io.github.sameer745288.zorlift.data.backup.FileExportRepository
 import io.github.sameer745288.zorlift.data.body.RoomBodyRepository
 import io.github.sameer745288.zorlift.data.catalogue.CataloguePlanRepository
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.data.food.RoomFoodDiaryRepository
+import io.github.sameer745288.zorlift.data.food.RoomTargetRepository
 import io.github.sameer745288.zorlift.data.planning.RoomPlanRepository
 import io.github.sameer745288.zorlift.data.settings.DataStoreReminderRepository
 import io.github.sameer745288.zorlift.data.settings.DataStoreSettingsRepository
@@ -24,6 +26,8 @@ import io.github.sameer745288.zorlift.data.training.RoomWorkoutRepository
 import io.github.sameer745288.zorlift.domain.backup.BackupRepository
 import io.github.sameer745288.zorlift.domain.backup.ExportRepository
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
+import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
+import io.github.sameer745288.zorlift.domain.food.TargetRepository
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.planning.ReadyPlanRepository
 import io.github.sameer745288.zorlift.domain.reminders.ReminderRepository
@@ -107,6 +111,20 @@ object DataModule {
         database: ZorliftDatabase,
         clock: Clock,
     ): BodyRepository = RoomBodyRepository(database, clock)
+
+    @Provides
+    @Singleton
+    fun foodDiary(
+        database: ZorliftDatabase,
+        clock: Clock,
+    ): FoodDiaryRepository = RoomFoodDiaryRepository(database, clock)
+
+    @Provides
+    @Singleton
+    fun targets(
+        database: ZorliftDatabase,
+        clock: Clock,
+    ): TargetRepository = RoomTargetRepository(database, clock)
 
     @Provides
     @Singleton

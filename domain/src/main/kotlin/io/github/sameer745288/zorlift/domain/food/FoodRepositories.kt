@@ -1,0 +1,23 @@
+package io.github.sameer745288.zorlift.domain.food
+
+import kotlinx.coroutines.flow.Flow
+import java.time.LocalDate
+
+interface FoodDiaryRepository {
+    /** The oldest comes first. */
+    fun since(date: LocalDate): Flow<List<FoodEntry>>
+
+    /** Adds what is new and replaces what is there. All of it or nothing. Returns false when nothing was saved. */
+    suspend fun save(entries: List<FoodEntry>): Boolean
+
+    /** Returns false when nothing was deleted. */
+    suspend fun delete(ids: List<String>): Boolean
+}
+
+interface TargetRepository {
+    /** The oldest comes first. */
+    val all: Flow<List<DatedTargets>>
+
+    /** From today on. Earlier days keep what they had. Returns false when nothing was saved. */
+    suspend fun change(targets: DailyTargets): Boolean
+}
