@@ -189,6 +189,16 @@ internal val RiceForLunch =
         updatedAt = Now,
     )
 
+internal val MorningWater =
+    WaterEntryEntity(
+        id = "morning-water",
+        localDate = LocalDate.parse("2026-12-26"),
+        drunkAt = Now,
+        millilitres = 250,
+        createdAt = Now,
+        updatedAt = Now,
+    )
+
 internal val FirstTarget =
     NutritionTargetEntity(
         sinceDate = LocalDate.parse("2026-12-26"),

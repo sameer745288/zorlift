@@ -60,6 +60,7 @@ internal val Upgrades: Map<Int, (BackupTables) -> BackupTables> =
             { tables ->
                 tables.withColumns("food_entry", "recipe_id" to JsonNull, "half_servings" to JsonNull)
             },
+        8 to { tables -> tables + ("water_entry" to emptyList()) },
     )
 
 /** The same as in the database migration. */

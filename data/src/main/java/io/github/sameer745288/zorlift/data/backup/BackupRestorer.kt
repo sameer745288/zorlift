@@ -137,6 +137,7 @@ private val ReadTable: Map<String, suspend (EveryRowDao) -> Unit> =
         "routine_exercise" to { it.routineExercises() },
         "session_exercise" to { it.sessionExercises() },
         "set_entry" to { it.sets() },
+        "water_entry" to { it.water() },
         "workout_session" to { it.sessions() },
     )
 
@@ -163,7 +164,8 @@ private suspend fun EveryRowDao.foodMakesSense(): Boolean {
     val targets =
         nutritionTargets().flatMap { listOf(it.kcal, it.proteinGrams, it.fatGrams, it.waterMillilitres) }
     return (values + targets).all { it == null || it >= 0 } &&
-        foodPortions().all { it.grams > 0 } && foodEntries().all { it.saysHowMuch() }
+        foodPortions().all { it.grams > 0 } && foodEntries().all { it.saysHowMuch() } &&
+        water().all { it.millilitres > 0 }
 }
 
 /** Either the grams of a food or the servings of a recipe. */

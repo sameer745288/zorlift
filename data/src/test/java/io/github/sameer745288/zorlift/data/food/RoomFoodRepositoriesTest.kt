@@ -9,6 +9,7 @@ import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.DatedTargets
 import io.github.sameer745288.zorlift.domain.food.Diet
+import io.github.sameer745288.zorlift.domain.food.Drink
 import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
 import io.github.sameer745288.zorlift.domain.food.Meal
@@ -89,6 +90,20 @@ class RoomFoodRepositoriesTest {
                 listOf(DatedTargets(today, first), DatedTargets(today.plusDays(7), DailyTargets(kcal = 2_600))),
                 targets().all.first(),
             )
+        }
+
+    @Test
+    fun `water is added, corrected and taken back`() =
+        runTest {
+            val water = RoomWaterRepository(db, clock)
+            val glass = Drink("1", today, Now, millilitres = 250)
+            val before = Drink("2", today.minusDays(1), Now.minus(Duration.ofDays(1)), millilitres = 500)
+            assertTrue(water.save(glass) && water.save(before))
+            assertEquals(listOf(before, glass), water.since(today.minusDays(1)).first())
+            assertTrue(water.save(glass.copy(millilitres = 300)))
+            assertEquals(listOf(glass.copy(millilitres = 300)), water.since(today).first())
+            assertTrue(water.delete("1"))
+            assertFalse("Already gone", water.delete("1"))
         }
 
     private fun targets(clock: Clock = this.clock) = RoomTargetRepository(db, clock) { ZoneOffset.UTC }

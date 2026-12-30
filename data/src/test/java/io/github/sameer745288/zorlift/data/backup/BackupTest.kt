@@ -3,6 +3,7 @@ package io.github.sameer745288.zorlift.data.backup
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.data.database.MorningWater
 import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.database.insertFood
@@ -42,6 +43,7 @@ class BackupTest {
             db.insertPlan()
             db.insertFood()
             db.insertRecipe()
+            db.food().save(MorningWater)
 
             val backup = read(backup()) as BackupResult.Good
 
@@ -70,6 +72,7 @@ class BackupTest {
                     "routine_exercise" to 1,
                     "session_exercise" to 1,
                     "set_entry" to 1,
+                    "water_entry" to 1,
                     "workout_session" to 1,
                 ),
                 backup.tables.mapValues { it.value.size },

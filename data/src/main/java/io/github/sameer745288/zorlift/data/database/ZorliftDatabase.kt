@@ -33,6 +33,7 @@ import androidx.sqlite.execSQL
         FoodPortionEntity::class,
         FoodEntryEntity::class,
         NutritionTargetEntity::class,
+        WaterEntryEntity::class,
         RecipeEntity::class,
         RecipeIngredientEntity::class,
         RecipeStepEntity::class,
@@ -45,6 +46,7 @@ import androidx.sqlite.execSQL
         AutoMigration(from = 5, to = 6),
         AutoMigration(from = 6, to = 7),
         AutoMigration(from = 7, to = 8),
+        AutoMigration(from = 8, to = 9),
     ],
 )
 @ColumnTypeConverters(Converters::class)
@@ -66,7 +68,7 @@ abstract class ZorliftDatabase : RoomDatabase() {
     internal abstract fun everyRow(): EveryRowDao
 
     companion object {
-        const val VERSION = 8
+        const val VERSION = 9
         const val FILE_NAME = "zorlift.db"
 
         /** Without a migration this fails instead of erasing data. Never add a destructive fallback. */

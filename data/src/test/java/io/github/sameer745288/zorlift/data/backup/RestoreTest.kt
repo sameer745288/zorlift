@@ -11,6 +11,7 @@ import io.github.sameer745288.zorlift.data.database.CurdRice
 import io.github.sameer745288.zorlift.data.database.FirstSet
 import io.github.sameer745288.zorlift.data.database.MashTheRice
 import io.github.sameer745288.zorlift.data.database.MondayPush
+import io.github.sameer745288.zorlift.data.database.MorningWater
 import io.github.sameer745288.zorlift.data.database.MovedPush
 import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.PushPlan
@@ -192,6 +193,37 @@ class RestoreTest {
 
             assertEquals(RestoreResult.Done, restorer.restore(old))
             assertEquals(now.tables, backup().tables)
+        }
+
+    @Test
+    fun `a backup from version 8 has no water yet`() =
+        runTest {
+            db.insertFood()
+            val now = backup()
+            val old = now.copy(manifest = now.manifest.copy(databaseVersion = 8), tables = now.tables - "water_entry")
+            db.food().save(MorningWater)
+
+            assertEquals(RestoreResult.Done, restorer.restore(old))
+            assertEquals(now.tables, backup().tables)
+        }
+
+    @Test
+    fun `water comes back, but never less than nothing`() =
+        runTest {
+            db.food().save(MorningWater)
+            val saved = backup()
+            db.deleteEverything()
+
+            assertEquals(RestoreResult.Done, restorer.restore(saved))
+            assertEquals(listOf(MorningWater), db.everyRow().water())
+            val broken =
+                saved.tables.getValue("water_entry").map {
+                    JsonObject(it + ("millilitres" to JsonPrimitive(-250)))
+                }
+            assertEquals(
+                RestoreResult.Damaged,
+                restorer.restore(saved.copy(tables = saved.tables + ("water_entry" to broken))),
+            )
         }
 
     @Test

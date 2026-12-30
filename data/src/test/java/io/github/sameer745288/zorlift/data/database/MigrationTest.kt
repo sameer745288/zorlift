@@ -300,7 +300,28 @@ class MigrationTest {
             }
         }
 
-    /** As in versions 6 and 7. */
+    @Test
+    fun `8 to 9 keeps what was eaten, and water can be added`() =
+        runTest {
+            val now = Now.toEpochMilli()
+            helper.createDatabase(8).apply {
+                insertRiceForLunch(now)
+                close()
+            }
+
+            helper.runMigrationsAndValidate(version = 9, migrations = emptyList()).close()
+
+            val db = ZorliftDatabase.open(context)
+            try {
+                assertEquals(listOf(RiceForLunch), db.everyRow().foodEntries())
+                db.food().save(MorningWater)
+                assertEquals(listOf(MorningWater), db.everyRow().water())
+            } finally {
+                db.close()
+            }
+        }
+
+    /** As in versions 6 to 8. */
     private fun SQLiteConnection.insertRiceForLunch(now: Long) {
         execSQL(
             "INSERT INTO food_source (id, name, licence) VALUES ('usda', 'USDA FoodData Central', 'CC0 1.0')",

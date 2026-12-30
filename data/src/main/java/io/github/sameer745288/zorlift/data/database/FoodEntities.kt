@@ -109,6 +109,17 @@ data class FoodEntryEntity(
     @ColumnInfo("updated_at") val updatedAt: Instant,
 )
 
+@Entity(tableName = "water_entry", indices = [Index("local_date")])
+data class WaterEntryEntity(
+    @PrimaryKey val id: String,
+    /** The date the user saw. It stays the same after a change of time zone. */
+    @ColumnInfo("local_date") val localDate: LocalDate,
+    @ColumnInfo("drunk_at") val drunkAt: Instant,
+    val millilitres: Int,
+    @ColumnInfo("created_at") val createdAt: Instant,
+    @ColumnInfo("updated_at") val updatedAt: Instant,
+)
+
 /** Carbs are worked out from the other three. */
 @Entity(tableName = "nutrition_target")
 data class NutritionTargetEntity(

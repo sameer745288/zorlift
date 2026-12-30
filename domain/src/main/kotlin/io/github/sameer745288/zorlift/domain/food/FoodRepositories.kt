@@ -47,6 +47,17 @@ interface FoodDiaryRepository {
     suspend fun delete(ids: List<String>): Boolean
 }
 
+interface WaterRepository {
+    /** The oldest comes first. */
+    fun since(date: LocalDate): Flow<List<Drink>>
+
+    /** Adds it, or replaces it when it is there. Returns false when nothing was saved. */
+    suspend fun save(drink: Drink): Boolean
+
+    /** Returns false when nothing was deleted. */
+    suspend fun delete(id: String): Boolean
+}
+
 interface TargetRepository {
     /** The oldest comes first. */
     val all: Flow<List<DatedTargets>>

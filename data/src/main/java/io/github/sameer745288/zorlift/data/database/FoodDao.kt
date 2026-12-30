@@ -53,6 +53,19 @@ interface FoodDao {
     @Query("DELETE FROM food_entry WHERE id IN (:ids)")
     suspend fun deleteEntries(ids: List<String>): Int
 
+    @Query("SELECT * FROM water_entry WHERE local_date >= :date ORDER BY local_date, drunk_at, created_at")
+    suspend fun waterSince(date: LocalDate): List<WaterEntryEntity>
+
+    @Query("SELECT created_at FROM water_entry WHERE id = :id")
+    suspend fun waterCreatedAt(id: String): Instant?
+
+    @Upsert
+    suspend fun save(water: WaterEntryEntity)
+
+    /** Returns how many there were. */
+    @Query("DELETE FROM water_entry WHERE id = :id")
+    suspend fun deleteWater(id: String): Int
+
     @Query("SELECT * FROM nutrition_target ORDER BY since_date")
     suspend fun targets(): List<NutritionTargetEntity>
 
