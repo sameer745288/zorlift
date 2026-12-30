@@ -65,6 +65,7 @@ fun NutritionScreen(
     onMeal: (Meal) -> Unit,
     onTargets: () -> Unit,
     onRecipes: () -> Unit,
+    onWeek: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: NutritionViewModel = hiltViewModel(),
 ) {
@@ -92,7 +93,7 @@ fun NutritionScreen(
                 if (current.undoFailed) ChangeFailed()
                 if (current.offersTargets) OfferTargets(onTargets)
                 if (current.meals.isEmpty()) NothingYet() else Meals(current.meals, onMeal)
-                QuietButton(stringResource(R.string.recipes_title), onRecipes, Modifier.fillMaxWidth())
+                MorePages(onRecipes, onWeek)
             }
             current.undoable?.let {
                 UndoBar(
@@ -103,6 +104,24 @@ fun NutritionScreen(
                     modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = Spacing.m),
                 )
             }
+        }
+    }
+}
+
+@Composable
+private fun MorePages(
+    onRecipes: () -> Unit,
+    onWeek: () -> Unit,
+) {
+    val recipes = stringResource(R.string.recipes_title)
+    val week = stringResource(R.string.nutrition_your_week)
+    if (LocalDensity.current.fontScale > 1.3f) {
+        QuietButton(recipes, onRecipes, Modifier.fillMaxWidth())
+        QuietButton(week, onWeek, Modifier.fillMaxWidth())
+    } else {
+        Row(horizontalArrangement = Arrangement.spacedBy(Spacing.m)) {
+            QuietButton(recipes, onRecipes, Modifier.weight(1f))
+            QuietButton(week, onWeek, Modifier.weight(1f))
         }
     }
 }

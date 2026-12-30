@@ -494,6 +494,11 @@ class MainActivityTest {
         tap("Delete from", substring = true)
         waitFor("Roti deleted")
         waitFor("Nothing logged today")
+        // To the end of the page, where the undo bar leaves room.
+        compose.onNode(hasScrollAction()).performTouchInput { swipeUp() }
+        tap("Your week")
+        waitFor("Nothing logged in these seven days")
+        tap("Back")
 
         scrollAndTap("Add food")
         type("Search foods", "soya chaap")

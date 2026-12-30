@@ -1165,6 +1165,44 @@
     <!-- Below what was eaten: "of 130 g" -->
     <string name="nutrition_of">of %1$s g</string>
     <string name="nutrition_change_targets">Change your daily targets</string>
+    <string name="nutrition_your_week">Your week</string>
+
+    <string name="food_week_title">Your week in food</string>
+    <!-- For example "19 December to 25 December" -->
+    <string name="food_week_dates">%1$s to %2$s</string>
+    <string name="food_week_nothing">Nothing logged in these seven days</string>
+    <string name="food_week_nothing_text">Log what you eat for a few days and your week shows up here. Today counts from tomorrow.</string>
+    <plurals name="food_week_without">
+        <item quantity="one">%1$d day has no food logged and is left out.</item>
+        <item quantity="other">%1$d days have no food logged and are left out.</item>
+    </plurals>
+    <string name="food_week_hit">Hit protein</string>
+    <string name="food_week_missed">Missed it</string>
+    <!-- Read aloud, where "it" would not be clear -->
+    <string name="food_week_missed_protein">Missed protein</string>
+    <!-- A food of that day has no protein value, or there was no goal yet -->
+    <string name="food_week_unknown">Not known</string>
+    <string name="food_week_kcal">kcal a day</string>
+    <string name="food_week_kcal_goal">kcal a day, goal %1$s</string>
+    <string name="food_week_protein">protein a day</string>
+    <string name="food_week_protein_goal">protein a day, goal %1$s</string>
+    <string name="food_week_spoken_nothing">%1$s, nothing logged</string>
+    <string name="food_week_reached">Protein is going well</string>
+    <plurals name="food_week_reached_text">
+        <item quantity="one">%1$d logged day reached your goal or came very close.</item>
+        <item quantity="other">All %1$d logged days reached your goal or came very close.</item>
+    </plurals>
+    <string name="food_week_rest_days">Rest days are where it slips</string>
+    <plurals name="food_week_short">
+        <item quantity="one">One day was short on protein</item>
+        <item quantity="other">%1$d days were short on protein</item>
+    </plurals>
+    <!-- For example "Sunday was about 30 g short." -->
+    <string name="food_week_one_day">%1$s was about %2$d\u00A0g short.</string>
+    <string name="food_week_two_days">%1$s and %2$s were about %3$d\u00A0g short.</string>
+    <string name="food_week_more_days">They were about %1$d\u00A0g short.</string>
+    <string name="food_week_milk_and_dal">A glass of milk and a katori of dal together have about %1$d\u00A0g.</string>
+
     <plurals name="nutrition_without_kcal">
         <item quantity="one">%1$d food has no calorie value</item>
         <item quantity="other">%1$d foods have no calorie value</item>

@@ -35,6 +35,7 @@ import io.github.sameer745288.zorlift.licences.LicencesScreen
 import io.github.sameer745288.zorlift.licences.Work
 import io.github.sameer745288.zorlift.nutrition.AddFoodScreen
 import io.github.sameer745288.zorlift.nutrition.FoodAmountScreen
+import io.github.sameer745288.zorlift.nutrition.FoodWeekScreen
 import io.github.sameer745288.zorlift.nutrition.LoggedFoodScreen
 import io.github.sameer745288.zorlift.nutrition.LoggedMealScreen
 import io.github.sameer745288.zorlift.nutrition.NewFoodScreen
@@ -121,6 +122,9 @@ data object Nutrition : NavKey
 
 @Serializable
 data object SetTargets : NavKey
+
+@Serializable
+data object WeekInFood : NavKey
 
 @Serializable
 data object Recipes : NavKey
@@ -466,7 +470,11 @@ private fun Screens(
                         onMeal = { backStack.open(LoggedMeal(it), from = key) },
                         onTargets = { backStack.open(SetTargets, from = key) },
                         onRecipes = { backStack.open(Recipes, from = key) },
+                        onWeek = { backStack.open(WeekInFood, from = key) },
                     )
+                }
+                entry<WeekInFood> { key ->
+                    FoodWeekScreen(onBack = { backStack.remove(key) })
                 }
                 entry<Recipes> { key ->
                     RecipesScreen(
