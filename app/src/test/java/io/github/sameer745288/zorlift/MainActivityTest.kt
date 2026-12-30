@@ -458,6 +458,17 @@ class MainActivityTest {
         waitFor("of 2 L")
         scrollAndTap("Undo")
         waitFor("0 L")
+
+        scrollAndTap("Water")
+        waitFor("No water logged today")
+        tap("Bottle, 0.5 L")
+        waitFor("What you drank")
+        tap("Remove 0.5 L from", substring = true)
+        waitFor("0.5 L removed")
+        tap("Undo")
+        waitFor("What you drank")
+        tap("Back")
+        waitFor("0.5 L")
         scrollAndTap("kcal left")
 
         tap("Add food")
@@ -636,7 +647,7 @@ class MainActivityTest {
         substring: Boolean = false,
     ) {
         waitFor(text, substring)
-        compose.onNode(hasText(text, substring) or hasContentDescription(text)).performClick()
+        compose.onNode(hasText(text, substring) or hasContentDescription(text, substring)).performClick()
     }
 
     private fun scrollTo(exercise: String) {
@@ -652,7 +663,7 @@ class MainActivityTest {
     private fun waitFor(
         text: String,
         substring: Boolean = false,
-    ) = compose.waitUntilAtLeastOneExists(hasText(text, substring) or hasContentDescription(text), WAIT_MS)
+    ) = compose.waitUntilAtLeastOneExists(hasText(text, substring) or hasContentDescription(text, substring), WAIT_MS)
 
     private companion object {
         const val WAIT_MS = 10_000L

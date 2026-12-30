@@ -87,6 +87,7 @@ fun HomeScreen(
     onRecords: () -> Unit,
     onEquipment: () -> Unit,
     onFood: () -> Unit,
+    onWater: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: HomeViewModel = hiltViewModel(),
 ) {
@@ -135,10 +136,10 @@ fun HomeScreen(
                     onEquipment = onEquipment.takeIf { !current.knowsEquipment },
                     onName = onName.takeIf { current.name == null },
                 )
-                current.eating?.takeIf { it.hasStarted }?.let { EatingCards(it, onFood, viewModel) }
+                current.eating?.takeIf { it.hasStarted }?.let { EatingCards(it, onFood, onWater, viewModel) }
             } else {
                 Week(current.week, current.today)
-                current.eating?.let { EatingCards(it, onFood, viewModel) }
+                current.eating?.let { EatingCards(it, onFood, onWater, viewModel) }
                 Bodyweight(current.weight, current.today, onAddWeight, onBody)
                 current.latestRecord?.let { LatestRecord(it, onRecords) }
             }

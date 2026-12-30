@@ -1,6 +1,5 @@
 package io.github.sameer745288.zorlift.home
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -11,11 +10,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
@@ -28,7 +25,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.sameer745288.zorlift.R
@@ -39,10 +35,13 @@ import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
+import io.github.sameer745288.zorlift.nutrition.GLASS
+import io.github.sameer745288.zorlift.nutrition.WaterBar
 import io.github.sameer745288.zorlift.nutrition.grams
 import io.github.sameer745288.zorlift.nutrition.kcal
 import io.github.sameer745288.zorlift.nutrition.litres
 import io.github.sameer745288.zorlift.nutrition.proteinText
+import io.github.sameer745288.zorlift.nutrition.waterGoalText
 import io.github.sameer745288.zorlift.wholeNumber
 import io.github.sameer745288.zorlift.workout.DOUBLE_TAP_MS
 import kotlinx.coroutines.delay
@@ -53,17 +52,18 @@ import kotlin.math.abs
 internal fun EatingCards(
     eating: Eating,
     onFood: () -> Unit,
+    onWater: () -> Unit,
     viewModel: HomeViewModel,
 ) = Column {
     if (LocalDensity.current.fontScale > 1.3f) {
         FoodCard(eating, onFood, Modifier.fillMaxWidth())
         Spacer(Modifier.height(Spacing.m))
-        WaterCard(eating, viewModel::drink, Modifier.fillMaxWidth())
+        WaterCard(eating, onWater, viewModel::drink, Modifier.fillMaxWidth())
     } else {
         Row(Modifier.height(IntrinsicSize.Min), Arrangement.spacedBy(Spacing.m)) {
             val modifier = Modifier.weight(1f).fillMaxHeight()
             FoodCard(eating, onFood, modifier)
-            WaterCard(eating, viewModel::drink, modifier)
+            WaterCard(eating, onWater, viewModel::drink, modifier)
         }
     }
     if (eating.waterFailed) ChangeFailed(Modifier.padding(top = Spacing.m))
@@ -142,27 +142,23 @@ private fun FoodCard(
 @Composable
 private fun WaterCard(
     eating: Eating,
+    onClick: () -> Unit,
     onDrink: () -> Unit,
     modifier: Modifier,
 ) = Surface(
+    onClick = onClick,
     shape = RoundedCornerShape(Radius.cardLarge),
     color = ZorliftTheme.colors.water,
     modifier = modifier,
 ) {
     Box {
-        Column(Modifier.heightIn(min = 172.dp).padding(18.dp).semantics(mergeDescendants = true) {}) {
+        Column(Modifier.heightIn(min = 172.dp).padding(18.dp)) {
             val target = eating.targets?.waterMillilitres
             Text(stringResource(R.string.water), style = ZorliftType.section, modifier = Modifier.padding(end = 48.dp))
             Spacer(Modifier.weight(1f).heightIn(min = Spacing.s))
             Number(litres(eating.waterMillilitres))
-            Text(
-                if (target == null) {
-                    stringResource(R.string.home_water_today)
-                } else {
-                    stringResource(R.string.home_water_of, litres(target))
-                },
-            )
-            if (target != null) Bar(eating.waterMillilitres.toFloat() / target)
+            Text(waterGoalText(target))
+            if (target != null) WaterBar(eating.waterMillilitres, target, Modifier.padding(top = Spacing.m))
         }
         RoundStep(
             sign = "+",
@@ -173,26 +169,6 @@ private fun WaterCard(
         )
     }
 }
-
-@Composable
-private fun Bar(fraction: Float) =
-    Box(
-        Modifier
-            .padding(top = Spacing.m)
-            .fillMaxWidth()
-            .height(10.dp)
-            .background(ZorliftTheme.colors.card, CircleShape),
-    ) {
-        // A round dot is the least that still looks like a bar.
-        if (fraction > 0) {
-            Box(
-                Modifier
-                    .fillMaxWidth(fraction.coerceIn(0.08f, 1f))
-                    .height(10.dp)
-                    .background(ZorliftTheme.colors.chartFat, CircleShape),
-            )
-        }
-    }
 
 /** Null is unknown. It gets smaller in a narrow card. */
 @Composable

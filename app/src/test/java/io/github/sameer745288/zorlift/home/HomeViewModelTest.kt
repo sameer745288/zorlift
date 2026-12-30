@@ -301,6 +301,24 @@ class HomeViewModelTest {
         }
 
     @Test
+    fun `a glass that was removed on its own page is not taken back again`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            repeat(2) { viewModel.drink() }
+            runCurrent()
+            water.delete(
+                water.drinks.value
+                    .first()
+                    .id,
+            )
+            runCurrent()
+            assertEquals(250 to 250, viewModel.eating().run { waterMillilitres to justDrunkMillilitres })
+            viewModel.undoWater()
+            runCurrent()
+            assertEquals(0 to false, viewModel.eating().run { waterMillilitres to waterFailed })
+        }
+
+    @Test
     fun `water that was not saved is not counted`() =
         runTest(dispatcher) {
             val viewModel = open()

@@ -9,7 +9,6 @@ import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.body.weightTrend
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
-import io.github.sameer745288.zorlift.domain.food.Drink
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodTotal
 import io.github.sameer745288.zorlift.domain.food.TargetRepository
@@ -33,6 +32,8 @@ import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import io.github.sameer745288.zorlift.domain.training.records
 import io.github.sameer745288.zorlift.domain.training.upNext
 import io.github.sameer745288.zorlift.domain.training.weekStart
+import io.github.sameer745288.zorlift.nutrition.GLASS
+import io.github.sameer745288.zorlift.nutrition.drink
 import io.github.sameer745288.zorlift.nutrition.localTime
 import io.github.sameer745288.zorlift.nutrition.today
 import io.github.sameer745288.zorlift.workout.StartResult
@@ -53,7 +54,6 @@ import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneId
-import java.util.UUID
 import javax.inject.Inject
 
 data class HomeState(
@@ -149,7 +149,9 @@ class HomeViewModel
         private val startFailed = MutableStateFlow(false)
         private val eventChannel = Channel<HomeEvent>(Channel.BUFFERED)
         private var isStarting = false
-        private val justDrunk = MutableStateFlow(emptyList<Drink>())
+
+        /** The ids. One of them can be gone, because the page about water removes them too. */
+        private val justDrunk = MutableStateFlow(emptyList<String>())
         private val waterFailed = MutableStateFlow(false)
 
         val events: Flow<HomeEvent> = eventChannel.receiveAsFlow()
@@ -166,7 +168,7 @@ class HomeViewModel
                     targets = targets.on(today),
                     total = entries.total(),
                     waterMillilitres = drinks.sumOf { it.millilitres },
-                    justDrunkMillilitres = justDrunk.sumOf { it.millilitres },
+                    justDrunkMillilitres = drinks.filter { it.id in justDrunk }.sumOf { it.millilitres },
                     waterFailed = waterFailed,
                 )
             }
@@ -213,16 +215,16 @@ class HomeViewModel
         /** One glass. Another one soon after it is taken back together with it. */
         fun drink() {
             viewModelScope.launch {
-                val drink = Drink(UUID.randomUUID().toString(), clock.localTime().toLocalDate(), clock.instant(), GLASS)
-                val isSaved = water.save(drink)
-                waterFailed.value = !isSaved
-                if (isSaved) justDrunk.update { it + drink }
+                val drink = water.drink(GLASS, clock)
+                waterFailed.value = drink == null
+                if (drink != null) justDrunk.update { it + drink.id }
             }
         }
 
         fun undoWater() {
             viewModelScope.launch {
-                val left = justDrunk.value.filterNot { water.delete(it.id) }
+                val there = water.today(clock).first().map { it.id }
+                val left = justDrunk.value.filter { it in there && !water.delete(it) }
                 waterFailed.value = left.isNotEmpty()
                 justDrunk.value = left
             }
@@ -266,9 +268,6 @@ class HomeViewModel
             const val CHECKED = "checked"
         }
     }
-
-/** In millilitres. */
-internal const val GLASS = 250
 
 private fun now(
     routines: List<RoutineSummary>,

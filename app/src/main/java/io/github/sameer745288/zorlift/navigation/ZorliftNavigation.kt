@@ -41,6 +41,7 @@ import io.github.sameer745288.zorlift.nutrition.LoggedMealScreen
 import io.github.sameer745288.zorlift.nutrition.NewFoodScreen
 import io.github.sameer745288.zorlift.nutrition.NutritionScreen
 import io.github.sameer745288.zorlift.nutrition.TargetsScreen
+import io.github.sameer745288.zorlift.nutrition.WaterScreen
 import io.github.sameer745288.zorlift.planner.FirstPlanScreen
 import io.github.sameer745288.zorlift.planner.PlanBuilderScreen
 import io.github.sameer745288.zorlift.planner.PlannerScreen
@@ -122,6 +123,9 @@ data object Nutrition : NavKey
 
 @Serializable
 data object SetTargets : NavKey
+
+@Serializable
+data object WaterToday : NavKey
 
 @Serializable
 data object WeekInFood : NavKey
@@ -409,6 +413,7 @@ private fun Screens(
                         onRecords = { backStack.open(Records, from = key) },
                         onEquipment = { backStack.open(ChooseEquipment(), from = key) },
                         onFood = { backStack.switchTo(Tab.NUTRITION) },
+                        onWater = { backStack.open(WaterToday, from = key) },
                     )
                 }
                 entry<Welcome> { key ->
@@ -472,6 +477,9 @@ private fun Screens(
                         onRecipes = { backStack.open(Recipes, from = key) },
                         onWeek = { backStack.open(WeekInFood, from = key) },
                     )
+                }
+                entry<WaterToday> { key ->
+                    WaterScreen(onBack = { backStack.remove(key) })
                 }
                 entry<WeekInFood> { key ->
                     FoodWeekScreen(onBack = { backStack.remove(key) })

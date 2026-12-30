@@ -1165,6 +1165,17 @@
     <!-- Below what was eaten: "of 130 g" -->
     <string name="nutrition_of">of %1$s g</string>
     <string name="nutrition_change_targets">Change your daily targets</string>
+    <string name="water_add">Add</string>
+    <!-- For example "Glass, 0.25 L" -->
+    <string name="water_glass">Glass, %1$s</string>
+    <string name="water_bottle">Bottle, %1$s</string>
+    <string name="water_drinks">What you drank</string>
+    <!-- Read aloud, for example "Remove 0.5 L from 4:20 pm" -->
+    <string name="water_remove">Remove %1$s from %2$s</string>
+    <!-- For example "0.5 L removed" -->
+    <string name="water_removed">%1$s removed</string>
+    <string name="water_nothing">No water logged today</string>
+    <string name="water_nothing_text">Tap an amount when you drink something.</string>
     <string name="nutrition_your_week">Your week</string>
 
     <string name="food_week_title">Your week in food</string>

@@ -1,9 +1,7 @@
 package io.github.sameer745288.zorlift.nutrition
 
-import io.github.sameer745288.zorlift.domain.food.Drink
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
-import io.github.sameer745288.zorlift.domain.food.WaterRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.flow
@@ -21,10 +19,4 @@ internal fun FoodDiaryRepository.today(clock: Clock): Flow<Pair<LocalDate, List<
     flow {
         val today = clock.localTime().toLocalDate()
         emitAll(since(today).map { entries -> today to entries.filter { it.date == today } })
-    }
-
-internal fun WaterRepository.today(clock: Clock): Flow<List<Drink>> =
-    flow {
-        val today = clock.localTime().toLocalDate()
-        emitAll(since(today).map { drinks -> drinks.filter { it.date == today } })
     }
