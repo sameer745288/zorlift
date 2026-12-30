@@ -450,6 +450,16 @@ class MainActivityTest {
         tap("Use these targets")
         waitFor("0 of 2,250 kcal eaten")
 
+        tap("Home")
+        scrollAndTap("Add 250 ml of water")
+        waitFor("0.25 L of water added")
+        scrollAndTap("Add 250 ml of water")
+        waitFor("0.5 L of water added")
+        waitFor("of 2 L")
+        scrollAndTap("Undo")
+        waitFor("0 L")
+        scrollAndTap("kcal left")
+
         tap("Add food")
         waitFor("All foods")
         type("Search foods", "chaval")
@@ -631,7 +641,7 @@ class MainActivityTest {
 
     private fun scrollAndTap(text: String) {
         waitFor(text)
-        compose.onNodeWithText(text).performScrollTo().performClick()
+        compose.onNode(hasText(text) or hasContentDescription(text)).performScrollTo().performClick()
     }
 
     private fun waitFor(

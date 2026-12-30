@@ -8,6 +8,14 @@ import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.body.weightTrend
+import io.github.sameer745288.zorlift.domain.food.DailyTargets
+import io.github.sameer745288.zorlift.domain.food.Drink
+import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
+import io.github.sameer745288.zorlift.domain.food.FoodTotal
+import io.github.sameer745288.zorlift.domain.food.TargetRepository
+import io.github.sameer745288.zorlift.domain.food.WaterRepository
+import io.github.sameer745288.zorlift.domain.food.on
+import io.github.sameer745288.zorlift.domain.food.total
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.planning.PlannedWorkout
 import io.github.sameer745288.zorlift.domain.planning.Schedule
@@ -25,6 +33,8 @@ import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import io.github.sameer745288.zorlift.domain.training.records
 import io.github.sameer745288.zorlift.domain.training.upNext
 import io.github.sameer745288.zorlift.domain.training.weekStart
+import io.github.sameer745288.zorlift.nutrition.localTime
+import io.github.sameer745288.zorlift.nutrition.today
 import io.github.sameer745288.zorlift.workout.StartResult
 import io.github.sameer745288.zorlift.workout.StartWorkout
 import kotlinx.coroutines.channels.Channel
@@ -38,10 +48,12 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.UUID
 import javax.inject.Inject
 
 data class HomeState(
@@ -61,7 +73,23 @@ data class HomeState(
     /** Whether the user said what there is to train with. */
     val knowsEquipment: Boolean = false,
     val startFailed: Boolean = false,
+    /** Null until it has been read. */
+    val eating: Eating? = null,
 )
+
+/** What was eaten and drunk today. */
+data class Eating(
+    /** Null when there are none. */
+    val targets: DailyTargets?,
+    val total: FoodTotal,
+    val waterMillilitres: Int,
+    /** What was just added and can still be taken back. */
+    val justDrunkMillilitres: Int,
+    val waterFailed: Boolean,
+) {
+    /** Until then the first day only shows what there is to set up. */
+    val hasStarted: Boolean get() = targets != null || total.nutrition.kcalTenths != 0 || waterMillilitres > 0
+}
 
 /** The one thing to do now. */
 sealed interface Now {
@@ -111,6 +139,9 @@ class HomeViewModel
         body: BodyRepository,
         equipment: EquipmentRepository,
         plans: PlanRepository,
+        diary: FoodDiaryRepository,
+        targets: TargetRepository,
+        private val water: WaterRepository,
         private val startWorkout: StartWorkout,
         private val clock: Clock,
         saved: SavedStateHandle,
@@ -118,8 +149,27 @@ class HomeViewModel
         private val startFailed = MutableStateFlow(false)
         private val eventChannel = Channel<HomeEvent>(Channel.BUFFERED)
         private var isStarting = false
+        private val justDrunk = MutableStateFlow(emptyList<Drink>())
+        private val waterFailed = MutableStateFlow(false)
 
         val events: Flow<HomeEvent> = eventChannel.receiveAsFlow()
+
+        private val eating: Flow<Eating> =
+            combine(
+                diary.today(clock),
+                targets.all,
+                water.today(clock),
+                justDrunk,
+                waterFailed,
+            ) { (today, entries), targets, drinks, justDrunk, waterFailed ->
+                Eating(
+                    targets = targets.on(today),
+                    total = entries.total(),
+                    waterMillilitres = drinks.sumOf { it.millilitres },
+                    justDrunkMillilitres = justDrunk.sumOf { it.millilitres },
+                    waterFailed = waterFailed,
+                )
+            }
 
         /** Null until everything has been read. */
         val state: StateFlow<HomeState?> =
@@ -135,7 +185,8 @@ class HomeViewModel
                 // Every set of every year is read for this, so the rest of the screen does not wait for it.
                 .combine(history.exercises.map { it.latestRecord() }.onStart { emit(null) }) { home, record ->
                     home.copy(latestRecord = record)
-                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+                }.combine(eating) { home, eating -> home.copy(eating = eating) }
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
         init {
             // Only once for each time the app is opened. Going back to this screen does not ask again.
@@ -157,6 +208,28 @@ class HomeViewModel
                 if (result == StartResult.ALREADY_OPEN) eventChannel.send(HomeEvent.AskAboutOpen(wasClosed = false))
                 isStarting = false
             }
+        }
+
+        /** One glass. Another one soon after it is taken back together with it. */
+        fun drink() {
+            viewModelScope.launch {
+                val drink = Drink(UUID.randomUUID().toString(), clock.localTime().toLocalDate(), clock.instant(), GLASS)
+                val isSaved = water.save(drink)
+                waterFailed.value = !isSaved
+                if (isSaved) justDrunk.update { it + drink }
+            }
+        }
+
+        fun undoWater() {
+            viewModelScope.launch {
+                val left = justDrunk.value.filterNot { water.delete(it.id) }
+                waterFailed.value = left.isNotEmpty()
+                justDrunk.value = left
+            }
+        }
+
+        fun forgetWater() {
+            justDrunk.value = emptyList()
         }
 
         private fun home(
@@ -193,6 +266,9 @@ class HomeViewModel
             const val CHECKED = "checked"
         }
     }
+
+/** In millilitres. */
+internal const val GLASS = 250
 
 private fun now(
     routines: List<RoutineSummary>,

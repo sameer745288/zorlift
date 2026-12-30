@@ -261,6 +261,16 @@
     <string name="welcome_no_files">This phone has no app to choose a file with.</string>
     <string name="home_loading">Loading your day</string>
     <string name="home_equipment">Choose your equipment</string>
+    <string name="home_food">Food</string>
+    <string name="home_protein_to_go">%1$s g protein to go</string>
+    <string name="home_protein_reached">Enough protein for today</string>
+    <!-- Below the litres when there is no target -->
+    <string name="home_water_today">today</string>
+    <!-- For example "of 3 L" -->
+    <string name="home_water_of">of %1$s</string>
+    <string name="home_drink">Add %1$d ml of water</string>
+    <!-- For example "0.25 L of water added" -->
+    <string name="home_water_added">%1$s of water added</string>
     <string name="home_latest_record">Latest record</string>
     <!-- For example "Deadlift, 110 kg × 5" -->
     <string name="home_record">%1$s, %2$s</string>

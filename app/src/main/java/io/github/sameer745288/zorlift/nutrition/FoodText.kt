@@ -35,6 +35,7 @@ import io.github.sameer745288.zorlift.domain.food.FoodPortion
 import io.github.sameer745288.zorlift.domain.food.FoodVariant
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Nutrition
+import io.github.sameer745288.zorlift.short
 import io.github.sameer745288.zorlift.wholeNumber
 
 /** Only what is shown is rounded. */
@@ -63,6 +64,11 @@ internal fun proteinText(milligrams: Int?): String =
     } else {
         stringResource(R.string.grams_protein, wholeNumber(grams(milligrams)))
     }
+
+/** For example "1.75 L". */
+@Composable
+internal fun litres(millilitres: Int?): String =
+    stringResource(R.string.litres, (millilitres ?: 0).toBigDecimal().movePointLeft(3).short())
 
 /** The large number that a page is about. */
 @Composable

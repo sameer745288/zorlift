@@ -4,6 +4,12 @@ import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.body.FakeBodyRepository
 import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
+import io.github.sameer745288.zorlift.domain.food.DailyTargets
+import io.github.sameer745288.zorlift.domain.food.Drink
+import io.github.sameer745288.zorlift.domain.food.Eaten
+import io.github.sameer745288.zorlift.domain.food.FoodEntry
+import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.Nutrition
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
@@ -17,6 +23,9 @@ import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import io.github.sameer745288.zorlift.equipment.FakeEquipmentRepository
 import io.github.sameer745288.zorlift.history.FakeHistoryRepository
 import io.github.sameer745288.zorlift.history.weekly
+import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
+import io.github.sameer745288.zorlift.nutrition.FakeTargetRepository
+import io.github.sameer745288.zorlift.nutrition.FakeWaterRepository
 import io.github.sameer745288.zorlift.planner.FakePlanRepository
 import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import io.github.sameer745288.zorlift.workout.StartWorkout
@@ -60,6 +69,9 @@ class HomeViewModelTest {
     private val body = FakeBodyRepository()
     private val equipment = FakeEquipmentRepository()
     private val plans = FakePlanRepository()
+    private val diary = FakeFoodDiaryRepository()
+    private val targets = FakeTargetRepository(today)
+    private val water = FakeWaterRepository()
     private val events = mutableListOf<HomeEvent>()
 
     private val routines =
@@ -266,6 +278,68 @@ class HomeViewModelTest {
             assertEquals(emptyList<HomeEvent>(), events)
         }
 
+    @Test
+    fun `glasses of water add up, and those of one moment go back together`() =
+        runTest(dispatcher) {
+            val yesterday = Drink("old", today.minusDays(1), clock.instant().minusSeconds(86_400), millilitres = 1_000)
+            water.drinks.value = listOf(yesterday)
+            val viewModel = open()
+            assertFalse(viewModel.eating().hasStarted)
+
+            viewModel.drink()
+            runCurrent()
+            viewModel.forgetWater()
+            repeat(2) { viewModel.drink() }
+            runCurrent()
+            assertEquals(750 to 500, viewModel.eating().run { waterMillilitres to justDrunkMillilitres })
+            assertTrue(viewModel.eating().hasStarted)
+
+            viewModel.undoWater()
+            runCurrent()
+            assertEquals(250 to 0, viewModel.eating().run { waterMillilitres to justDrunkMillilitres })
+            assertTrue(yesterday in water.drinks.value)
+        }
+
+    @Test
+    fun `water that was not saved is not counted`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            water.canSave = false
+            viewModel.drink()
+            runCurrent()
+            assertEquals(0 to true, viewModel.eating().run { waterMillilitres to waterFailed })
+            water.canSave = true
+            viewModel.drink()
+            runCurrent()
+            water.canSave = false
+            viewModel.undoWater()
+            runCurrent()
+            assertEquals("Still there, and can still be taken back", 250, viewModel.eating().justDrunkMillilitres)
+            assertTrue(viewModel.eating().waterFailed)
+        }
+
+    @Test
+    fun `shows what was eaten today next to the targets`() =
+        runTest(dispatcher) {
+            val lunch =
+                FoodEntry(
+                    id = "lunch",
+                    date = today,
+                    eatenAt = clock.instant(),
+                    meal = Meal.LUNCH,
+                    name = "Rice",
+                    eaten = Eaten.OfFood(variantId = null, grams = 200),
+                    nutrition = Nutrition(kcalTenths = 2_600, proteinMilligrams = 5_380),
+                )
+            diary.save(listOf(lunch, lunch.copy(id = "old", date = today.minusDays(1))))
+            targets.change(DailyTargets(kcal = 2_000, waterMillilitres = 3_000))
+            val eating = open().eating()
+            assertEquals(2_600, eating.total.nutrition.kcalTenths)
+            assertEquals(DailyTargets(kcal = 2_000, waterMillilitres = 3_000), eating.targets)
+        }
+
+    private fun HomeViewModel.eating() = checkNotNull(home().eating)
+
     private fun workout(date: LocalDate) = FinishedWorkout("w", "Push A", date, minutes = 50, sets = 16)
 
     private fun TestScope.open(saved: SavedStateHandle = SavedStateHandle()): HomeViewModel {
@@ -278,6 +352,9 @@ class HomeViewModelTest {
                 body,
                 equipment,
                 plans,
+                diary,
+                targets,
+                water,
                 StartWorkout(workouts),
                 clock,
                 saved,

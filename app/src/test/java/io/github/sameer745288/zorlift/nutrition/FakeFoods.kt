@@ -3,6 +3,7 @@ package io.github.sameer745288.zorlift.nutrition
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.DatedTargets
 import io.github.sameer745288.zorlift.domain.food.Diet
+import io.github.sameer745288.zorlift.domain.food.Drink
 import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
@@ -15,6 +16,7 @@ import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.NewFood
 import io.github.sameer745288.zorlift.domain.food.Nutrition
 import io.github.sameer745288.zorlift.domain.food.TargetRepository
+import io.github.sameer745288.zorlift.domain.food.WaterRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -93,6 +95,26 @@ class FakeFoodDiaryRepository(
     override suspend fun delete(ids: List<String>): Boolean {
         if (canSave) entries.value = entries.value.filterNot { it.id in ids }
         return canSave
+    }
+}
+
+class FakeWaterRepository : WaterRepository {
+    var canSave = true
+
+    val drinks = MutableStateFlow(emptyList<Drink>())
+
+    override fun since(date: LocalDate): Flow<List<Drink>> =
+        drinks.map { all -> all.filter { it.date >= date }.sortedBy { it.drunkAt } }
+
+    override suspend fun save(drink: Drink): Boolean {
+        if (canSave) drinks.value = drinks.value.filterNot { it.id == drink.id } + drink
+        return canSave
+    }
+
+    override suspend fun delete(id: String): Boolean {
+        val isThere = drinks.value.any { it.id == id }
+        if (canSave) drinks.value = drinks.value.filterNot { it.id == id }
+        return canSave && isThere
     }
 }
 

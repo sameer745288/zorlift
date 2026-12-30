@@ -425,10 +425,6 @@ private fun Step(
 @Composable
 private fun grams(grams: Int?): String = stringResource(R.string.grams, wholeNumber(grams ?: 0))
 
-@Composable
-private fun litres(millilitres: Int?): String =
-    stringResource(R.string.litres, (millilitres ?: 0).toBigDecimal().movePointLeft(3).short())
-
 @get:StringRes
 private val Goal?.purpose: Int
     get() =

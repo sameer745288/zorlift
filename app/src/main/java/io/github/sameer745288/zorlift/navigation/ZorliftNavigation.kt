@@ -404,6 +404,7 @@ private fun Screens(
                         onName = { backStack.open(YourName, from = key) },
                         onRecords = { backStack.open(Records, from = key) },
                         onEquipment = { backStack.open(ChooseEquipment(), from = key) },
+                        onFood = { backStack.switchTo(Tab.NUTRITION) },
                     )
                 }
                 entry<Welcome> { key ->
