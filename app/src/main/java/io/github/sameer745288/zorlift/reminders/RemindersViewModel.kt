@@ -3,10 +3,13 @@ package io.github.sameer745288.zorlift.reminders
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.food.TargetRepository
+import io.github.sameer745288.zorlift.domain.food.on
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.reminders.ReminderChoices
 import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
 import io.github.sameer745288.zorlift.domain.reminders.ReminderRepository
+import io.github.sameer745288.zorlift.nutrition.localTime
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -16,7 +19,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
 import java.time.LocalTime
-import java.time.ZoneId
 import javax.inject.Inject
 
 data class RemindersState(
@@ -24,6 +26,7 @@ data class RemindersState(
     /** Those that the phone's settings do not let through. */
     val blocked: Set<ReminderKind>,
     val hasPlan: Boolean,
+    val hasWaterGoal: Boolean,
     val saveFailed: Boolean,
 ) {
     /** The user wants something that cannot come. */
@@ -36,6 +39,7 @@ class RemindersViewModel
     constructor(
         private val reminders: ReminderRepository,
         plans: PlanRepository,
+        targets: TargetRepository,
         private val notifications: ReminderNotifications,
         private val clock: Clock,
     ) : ViewModel() {
@@ -44,12 +48,19 @@ class RemindersViewModel
 
         /** Null until the choices have been read. */
         val state: StateFlow<RemindersState?> =
-            combine(reminders.choices, blocked, plans.schedule, saveFailed) { choices, blocked, schedule, failed ->
-                val today = clock.instant().atZone(ZoneId.systemDefault()).toLocalDate()
+            combine(
+                reminders.choices,
+                blocked,
+                plans.schedule,
+                targets.all,
+                saveFailed,
+            ) { choices, blocked, schedule, targets, failed ->
+                val today = clock.localTime().toLocalDate()
                 RemindersState(
                     choices = choices,
                     blocked = blocked,
                     hasPlan = (schedule.now(today) ?: schedule.next(today)) != null,
+                    hasWaterGoal = targets.on(today)?.waterMillilitres != null,
                     saveFailed = failed,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

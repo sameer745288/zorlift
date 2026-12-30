@@ -67,8 +67,9 @@ internal fun proteinText(milligrams: Int?): String =
 
 /** For example "1.75 L". */
 @Composable
-internal fun litres(millilitres: Int?): String =
-    stringResource(R.string.litres, (millilitres ?: 0).toBigDecimal().movePointLeft(3).short())
+internal fun litres(millilitres: Int?): String = stringResource(R.string.litres, litreNumber(millilitres ?: 0))
+
+internal fun litreNumber(millilitres: Int): String = millilitres.toBigDecimal().movePointLeft(3).short()
 
 /** The large number that a page is about. */
 @Composable

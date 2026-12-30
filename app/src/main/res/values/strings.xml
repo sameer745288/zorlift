@@ -584,7 +584,16 @@
     <string name="reminder_backup_last">Your last one was on %1$s.</string>
     <string name="reminder_backup_never">Your training is only on this phone so far.</string>
     <string name="reminder_back_up">Back up now</string>
+    <string name="reminder_dinner">Did you have dinner?</string>
+    <string name="reminder_dinner_text">Nothing is logged for it yet.</string>
+    <string name="reminder_add_dinner">Add dinner</string>
+    <string name="reminder_water">Time for some water?</string>
+    <string name="reminder_water_text">You are not halfway to today’s goal yet.</string>
+    <!-- For example "0.5 L of 2 L so far." -->
+    <string name="reminder_water_numbers">%1$s of %2$s so far.</string>
+    <string name="reminder_add_glass">Add a glass</string>
     <string name="reminders_training">Training</string>
+    <string name="reminders_food">Food</string>
     <string name="reminders_body">Body and backup</string>
     <string name="reminders_title">Reminders</string>
     <string name="reminders_text">Two a day at most, and none from 10 pm to 7 am.</string>
@@ -599,13 +608,20 @@
     <string name="reminders_no_plan">Comes once you have a weekly plan</string>
     <string name="reminders_look_back">Weekly look back</string>
     <string name="reminders_look_back_text">Sunday evening</string>
+    <string name="reminders_dinner">Dinner not logged</string>
+    <!-- For example "Around 9:30 pm" -->
+    <string name="reminders_around">Around %1$s</string>
+    <string name="reminders_water">Water</string>
+    <!-- For example "Once, around 4 pm, if you are behind" -->
+    <string name="reminders_water_text">Once, around %1$s, if you are behind</string>
+    <string name="reminders_no_water_goal">Comes once you have a water goal</string>
     <string name="reminders_weigh_in">Weigh-in</string>
     <string name="reminders_weigh_in_text">Sunday morning</string>
     <string name="reminders_backup">Backup</string>
     <string name="reminders_backup_text">Once a month</string>
     <string name="reminders_privacy">Privacy</string>
     <string name="reminders_hide_numbers">Hide numbers on the lock screen</string>
-    <string name="reminders_hide_numbers_text">Open Zorlift to see weights</string>
+    <string name="reminders_hide_numbers_text">Open Zorlift to see them</string>
     <string name="reminders_about">Android can hold a reminder back to save battery, sometimes by up to an hour. That is why the times say about.</string>
     <string name="reminders_blocked">Your phone is blocking these</string>
     <string name="reminders_blocked_text">Notifications for Zorlift are off in Android settings. Your choices below are kept and start working once you allow them.</string>

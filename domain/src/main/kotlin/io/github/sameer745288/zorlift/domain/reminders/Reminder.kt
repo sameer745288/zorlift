@@ -6,7 +6,17 @@ import java.time.LocalDateTime
 import java.time.LocalTime
 
 /** Stored by name. The most important one comes first, for a day with too many. */
-enum class ReminderKind { WORKOUT, BACKUP, WEIGH_IN, LOOK_BACK }
+enum class ReminderKind(
+    /** Whether a yes to reminders turns it on. The others wait for their own switch. */
+    val comesWithYes: Boolean = true,
+) {
+    WORKOUT,
+    BACKUP,
+    WEIGH_IN,
+    LOOK_BACK,
+    DINNER(comesWithYes = false),
+    WATER(comesWithYes = false),
+}
 
 /** What the user decided. Nothing comes before they said yes. */
 data class ReminderChoices(

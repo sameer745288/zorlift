@@ -1,10 +1,12 @@
 package io.github.sameer745288.zorlift.reminders
 
 import androidx.navigation3.runtime.NavKey
+import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.history.FakeHistoryRepository
+import io.github.sameer745288.zorlift.navigation.AddFood
 import io.github.sameer745288.zorlift.navigation.Body
 import io.github.sameer745288.zorlift.navigation.Insights
 import io.github.sameer745288.zorlift.navigation.LiveWorkout
@@ -71,5 +73,6 @@ class ArrivalViewModelTest {
             assertEquals(Body(startsAdding = true), arrive(Arrival.ADD_WEIGHT))
             assertEquals(Settings(), arrive(Arrival.BACK_UP))
             assertEquals(Insights, arrive(Arrival.LOOK_BACK))
+            assertEquals(AddFood(Meal.DINNER), arrive(Arrival.ADD_DINNER))
         }
 }

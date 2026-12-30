@@ -3,6 +3,13 @@ package io.github.sameer745288.zorlift.reminders
 import io.github.sameer745288.zorlift.domain.backup.BackupRepository
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
+import io.github.sameer745288.zorlift.domain.food.DatedTargets
+import io.github.sameer745288.zorlift.domain.food.Drink
+import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
+import io.github.sameer745288.zorlift.domain.food.FoodEntry
+import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.TargetRepository
+import io.github.sameer745288.zorlift.domain.food.WaterRepository
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.reminders.Reminder
 import io.github.sameer745288.zorlift.domain.reminders.ReminderFacts
@@ -14,11 +21,15 @@ import io.github.sameer745288.zorlift.domain.reminders.next
 import io.github.sameer745288.zorlift.domain.reminders.stillApplies
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import io.github.sameer745288.zorlift.nutrition.GLASS
+import io.github.sameer745288.zorlift.nutrition.drink
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -39,6 +50,9 @@ class Reminders
         workouts: WorkoutRepository,
         body: BodyRepository,
         backups: BackupRepository,
+        diary: FoodDiaryRepository,
+        private val water: WaterRepository,
+        targets: TargetRepository,
         private val clock: Clock,
         private val alarm: ReminderAlarm,
         private val notifications: ReminderNotifications,
@@ -46,14 +60,21 @@ class Reminders
         /** An alarm can come while the user changes the plan. */
         private val oneAtATime = Mutex()
 
+        private val eating: Flow<Eating> =
+            flow {
+                // Also later days, for an app that stays open over midnight.
+                val today = now().toLocalDate()
+                emitAll(combine(diary.since(today), water.since(today), targets.all, ::Eating))
+            }
+
         private val facts: Flow<ReminderFacts> =
             combine(
                 combine(reminders.choices, reminders.memory, ::Pair),
                 plans.schedule,
                 history.workouts,
                 workouts.live.map { it != null }.distinctUntilChanged(),
-                combine(body.entries, backups.lastBackup, ::Pair),
-            ) { (choices, memory), schedule, finished, isTraining, (entries, lastBackup) ->
+                combine(body.entries, backups.lastBackup, eating, ::Triple),
+            ) { (choices, memory), schedule, finished, isTraining, (entries, lastBackup, eating) ->
                 ReminderFacts(
                     choices = choices,
                     memory = memory,
@@ -62,6 +83,16 @@ class Reminders
                     isTraining = isTraining,
                     lastWeighIn = entries.filter { it.kind == MeasurementKind.WEIGHT }.maxOfOrNull { it.date },
                     lastBackup = lastBackup?.atZone(ZoneId.systemDefault())?.toLocalDate(),
+                    dinners =
+                        eating.entries
+                            .filter { it.meal == Meal.DINNER }
+                            .map { it.date }
+                            .toSet(),
+                    water =
+                        eating.drinks.groupBy { it.date }.mapValues { (_, drinks) ->
+                            drinks.sumOf { it.millilitres }
+                        },
+                    targets = eating.targets,
                 )
             }.distinctUntilChanged()
 
@@ -94,6 +125,11 @@ class Reminders
         /** The workout stays in the plan. Only the reminders of today stop. */
         suspend fun notToday() = answer { it.copy(notToday = now().toLocalDate(), againAt = null) }
 
+        /** Without opening the app. The reminder stays when the glass was not saved. */
+        suspend fun addGlass() {
+            if (water.drink(GLASS, clock) != null) notifications.remove(ReminderKind.WATER)
+        }
+
         private suspend fun answer(change: (ReminderMemory) -> ReminderMemory) {
             if (reminders.remember(change)) notifications.remove(ReminderKind.WORKOUT)
             showDue()
@@ -122,3 +158,9 @@ class Reminders
             const val MINUTES_LATER = 30L
         }
     }
+
+private class Eating(
+    val entries: List<FoodEntry>,
+    val drinks: List<Drink>,
+    val targets: List<DatedTargets>,
+)

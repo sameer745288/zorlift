@@ -4,10 +4,12 @@ import android.app.NotificationManager
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
+import io.github.sameer745288.zorlift.nutrition.FakeTargetRepository
 import io.github.sameer745288.zorlift.planner.FakePlanRepository
 import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import io.github.sameer745288.zorlift.workout.FakeNextStepRepository
@@ -30,6 +32,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import java.time.Clock
+import java.time.LocalDate
 import java.time.LocalTime
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -39,6 +42,7 @@ class RemindersViewModelTest {
     private val context = ApplicationProvider.getApplicationContext<Context>()
     private val phone = shadowOf(context.getSystemService(NotificationManager::class.java))
     private val repository = FakeReminderRepository()
+    private val targets = FakeTargetRepository(LocalDate.of(2026, 12, 1))
     private val routines =
         object : RoutineRepository {
             override val all = flowOf(emptyList<RoutineSummary>())
@@ -102,7 +106,7 @@ class RemindersViewModelTest {
         }
 
     @Test
-    fun `yes turns everything on, and not now nothing`() =
+    fun `yes turns on all but dinner and water, and not now nothing`() =
         runTest(dispatcher) {
             val no = AskAboutRemindersViewModel(repository, notifications)
             no.answer(isYes = false)
@@ -118,11 +122,24 @@ class RemindersViewModelTest {
             yes.answer(isYes = true)
             runCurrent()
             assertEquals(true, yes.answer.value)
-            assertEquals(ReminderKind.entries.toSet(), repository.choices.value.on)
+            assertEquals(
+                ReminderKind.entries.toSet() - ReminderKind.DINNER - ReminderKind.WATER,
+                repository.choices.value.on,
+            )
+        }
+
+    @Test
+    fun `the page knows whether there is a water goal`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            assertFalse(viewModel.now().hasWaterGoal)
+            targets.change(DailyTargets(waterMillilitres = 2_000))
+            runCurrent()
+            assertTrue(viewModel.now().hasWaterGoal)
         }
 
     private fun TestScope.open(): RemindersViewModel {
-        val viewModel = RemindersViewModel(repository, FakePlanRepository(), notifications, Clock.systemUTC())
+        val viewModel = RemindersViewModel(repository, FakePlanRepository(), targets, notifications, Clock.systemUTC())
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

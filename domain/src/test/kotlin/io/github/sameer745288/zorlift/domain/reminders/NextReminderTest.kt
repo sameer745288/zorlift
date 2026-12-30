@@ -1,5 +1,7 @@
 package io.github.sameer745288.zorlift.domain.reminders
 
+import io.github.sameer745288.zorlift.domain.food.DailyTargets
+import io.github.sameer745288.zorlift.domain.food.DatedTargets
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlanChange
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
@@ -23,13 +25,16 @@ class NextReminderTest {
         Plan("plan", "Plan", monday, weeks = null, days = mapOf(DayOfWeek.MONDAY to push, DayOfWeek.SUNDAY to push))
     private val facts =
         ReminderFacts(
-            choices = ReminderChoices(on = ReminderKind.entries.toSet()),
+            choices = ReminderChoices(on = ReminderKind.entries.filter { it.comesWithYes }.toSet()),
             memory = ReminderMemory(),
             schedule = Schedule(listOf(plan)),
             workouts = emptyList(),
             isTraining = false,
             lastWeighIn = null,
             lastBackup = null,
+            dinners = emptySet(),
+            water = emptyMap(),
+            targets = emptyList(),
         )
 
     @Test
@@ -184,6 +189,45 @@ class NextReminderTest {
         assertEquals(monday.plusWeeks(1), full.next(sunday.at(19))?.from?.toLocalDate())
         val one = full.copy(memory = ReminderMemory(lastShown = mapOf(ReminderKind.WEIGH_IN to sunday)))
         assertEquals(ReminderKind.LOOK_BACK, one.next(sunday.at(19))?.kind)
+    }
+
+    @Test
+    fun `dinner is asked about late in the evening, unless it is logged`() {
+        val only = facts.only(ReminderKind.DINNER)
+        val next = checkNotNull(only.next(monday.at(9)))
+        assertEquals(monday.at(21, 30) to monday.at(22), next.from to next.until)
+        assertTrue(only.stillApplies(ReminderKind.DINNER, monday))
+
+        val logged = only.copy(dinners = setOf(monday))
+        assertEquals("Tomorrow is another day", monday.plusDays(1).at(21, 30), logged.next(monday.at(21, 30))?.from)
+        assertFalse(logged.stillApplies(ReminderKind.DINNER, monday))
+    }
+
+    @Test
+    fun `water is mentioned once in the afternoon when less than half of the goal is drunk`() {
+        val only = facts.only(ReminderKind.WATER)
+        assertNull("Without a goal nobody is behind", only.next(monday.at(9)))
+
+        val targets = listOf(DatedTargets(monday, DailyTargets(waterMillilitres = 2_000)))
+        val behind = only.copy(targets = targets, water = mapOf(monday to 750))
+        val next = checkNotNull(behind.next(monday.at(9)))
+        assertEquals(monday.at(16) to monday.at(18), next.from to next.until)
+        assertTrue(behind.stillApplies(ReminderKind.WATER, monday))
+        assertEquals("Too late to help", monday.plusDays(1).at(16), behind.next(monday.at(18, 1))?.from)
+
+        val half = behind.copy(water = mapOf(monday to 1_000))
+        assertEquals(monday.plusDays(1).at(16), half.next(monday.at(9))?.from)
+        assertFalse(half.stillApplies(ReminderKind.WATER, monday))
+    }
+
+    @Test
+    fun `dinner and water give way to the others`() {
+        val targets = listOf(DatedTargets(monday, DailyTargets(waterMillilitres = 2_000)))
+        val all = facts.copy(choices = ReminderChoices(on = ReminderKind.entries.toSet()), targets = targets)
+        assertEquals("Workout and dinner are the two of the day", ReminderKind.WORKOUT, all.next(monday.at(9))?.kind)
+        val eaten = all.copy(dinners = setOf(monday))
+        assertEquals(ReminderKind.WATER, eaten.next(monday.at(9))?.kind)
+        assertEquals(ReminderKind.WATER, all.next(monday.plusDays(1).at(9))?.kind)
     }
 
     private fun ReminderFacts.only(

@@ -3,12 +3,15 @@ package io.github.sameer745288.zorlift.reminders
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.body.FakeBodyRepository
 import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
+import io.github.sameer745288.zorlift.domain.food.DailyTargets
+import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.reminders.ReminderChoices
@@ -22,6 +25,13 @@ import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.domain.training.Targets
 import io.github.sameer745288.zorlift.history.FakeHistoryRepository
+import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
+import io.github.sameer745288.zorlift.nutrition.FakeTargetRepository
+import io.github.sameer745288.zorlift.nutrition.FakeWaterRepository
+import io.github.sameer745288.zorlift.nutrition.GLASS
+import io.github.sameer745288.zorlift.nutrition.Rice
+import io.github.sameer745288.zorlift.nutrition.drink
+import io.github.sameer745288.zorlift.nutrition.eaten
 import io.github.sameer745288.zorlift.planner.FakePlanRepository
 import io.github.sameer745288.zorlift.profile.FakeBackupRepository
 import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
@@ -65,12 +75,16 @@ class RemindersTest {
             override fun withZone(zone: ZoneId) = error("Not used here")
         }
 
-    private val repository = FakeReminderRepository(ReminderChoices(on = ReminderKind.entries.toSet()))
+    private val repository =
+        FakeReminderRepository(ReminderChoices(on = ReminderKind.entries.filter { it.comesWithYes }.toSet()))
     private val workouts = FakeWorkoutRepository()
     private val nextSteps = FakeNextStepRepository()
     private val history = FakeHistoryRepository()
     private val body = FakeBodyRepository()
     private val backups = FakeBackupRepository()
+    private val diary = FakeFoodDiaryRepository()
+    private val water = FakeWaterRepository()
+    private val targets = FakeTargetRepository(monday, DailyTargets(waterMillilitres = 2_000))
     private val push = PlannedRoutine("push", "Push A")
     private val plans =
         FakePlanRepository(
@@ -113,6 +127,9 @@ class RemindersTest {
             workouts,
             body,
             backups,
+            diary,
+            water,
+            targets,
             clock,
             ReminderAlarm(context),
             ReminderNotifications(context, routines, nextSteps, FakeSettingsRepository()),
@@ -256,6 +273,64 @@ class RemindersTest {
             assertEquals(listOf("Open Insights"), notification.actions.map { it.title.toString() })
             reminders.showDue()
             assertEquals("Not twice", 1, shown.size())
+        }
+
+    @Test
+    fun `dinner is asked about until it is logged`() =
+        runTest {
+            repository.choices.value = ReminderChoices(on = setOf(ReminderKind.DINNER))
+            diary.entries.value = listOf(eaten("1", monday.atTime(13, 0), Meal.LUNCH, Rice, grams = 200))
+            now = monday.atTime(21, 40)
+            reminders.showDue()
+            val notification = shown.allNotifications.single()
+            assertEquals("Did you have dinner?", notification.title)
+            assertEquals("Nothing is logged for it yet.", notification.text)
+            assertEquals(listOf("Add dinner"), notification.actions.map { it.title.toString() })
+            assertEquals(
+                Arrival.ADD_DINNER.name,
+                shadowOf(notification.actions.single().actionIntent).savedIntent.action,
+            )
+
+            diary.entries.value += eaten("2", now, Meal.DINNER, Rice, grams = 200)
+            reminders.showDue()
+            assertEquals(0, shown.size())
+        }
+
+    @Test
+    fun `a glass can be added from the reminder about water`() =
+        runTest {
+            repository.choices.value = ReminderChoices(on = setOf(ReminderKind.WATER))
+            water.drink(GLASS, clock)
+            now = monday.atTime(16, 5)
+            reminders.showDue()
+            val notification = shown.allNotifications.single()
+            assertEquals("Time for some water?", notification.title)
+            assertEquals("You are not halfway to today’s goal yet.", notification.text)
+            val button = notification.actions.single()
+            assertEquals("Add a glass", button.title.toString())
+            assertEquals(ReminderReceiver.ADD_GLASS, shadowOf(button.actionIntent).savedIntent.action)
+            val flags = shadowOf(button.actionIntent).flags
+            assertTrue("A double tap is one glass", flags and PendingIntent.FLAG_ONE_SHOT != 0)
+
+            water.canSave = false
+            reminders.addGlass()
+            assertEquals("Nothing was saved", 1, shown.size())
+            water.canSave = true
+            reminders.addGlass()
+            assertEquals(0, shown.size())
+            assertEquals(listOf(250, 250), water.drinks.value.map { it.millilitres })
+            reminders.showDue()
+            assertEquals("Once a day, also when it is still less than half", 0, shown.size())
+        }
+
+    @Test
+    fun `the water says its numbers only when they are not hidden`() =
+        runTest {
+            repository.choices.value = ReminderChoices(on = setOf(ReminderKind.WATER), hidesNumbers = false)
+            repeat(2) { water.drink(GLASS, clock) }
+            now = monday.atTime(16, 5)
+            reminders.showDue()
+            assertEquals("0.5 L of 2 L so far.", shown.allNotifications.single().text)
         }
 
     private fun alarm(): LocalDateTime? =

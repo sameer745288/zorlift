@@ -27,10 +27,13 @@ class AskAboutRemindersViewModel
         /** Before Android 13 an app may send notifications without a question from Android. */
         val isAllowed: Boolean get() = !notifications.isBlocked(ReminderKind.WORKOUT)
 
-        /** Nothing is on without a yes, and then everything can be turned off one by one. */
+        /** Nothing is on without a yes, and then each can be turned off on its own. */
         fun answer(isYes: Boolean) {
             viewModelScope.launch {
-                if (isYes) reminders.change(reminders.choices.first().copy(on = ReminderKind.entries.toSet()))
+                if (isYes) {
+                    val choices = reminders.choices.first()
+                    reminders.change(choices.copy(on = choices.on + ReminderKind.entries.filter { it.comesWithYes }))
+                }
                 reminders.asked()
                 _answer.value = isYes
             }

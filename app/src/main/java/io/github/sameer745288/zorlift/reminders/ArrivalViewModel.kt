@@ -4,10 +4,12 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import androidx.navigation3.runtime.NavKey
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.planning.PlannedStatus
 import io.github.sameer745288.zorlift.domain.planning.nextUp
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
+import io.github.sameer745288.zorlift.navigation.AddFood
 import io.github.sameer745288.zorlift.navigation.Body
 import io.github.sameer745288.zorlift.navigation.Insights
 import io.github.sameer745288.zorlift.navigation.LiveWorkout
@@ -25,7 +27,7 @@ import java.time.ZoneId
 import javax.inject.Inject
 
 /** Where a button of a reminder leads. */
-enum class Arrival { START_WORKOUT, ADD_WEIGHT, BACK_UP, LOOK_BACK }
+enum class Arrival { START_WORKOUT, ADD_WEIGHT, BACK_UP, LOOK_BACK, ADD_DINNER }
 
 @HiltViewModel
 class ArrivalViewModel
@@ -48,6 +50,7 @@ class ArrivalViewModel
                     Arrival.ADD_WEIGHT -> Body(startsAdding = true)
                     Arrival.BACK_UP -> Settings()
                     Arrival.LOOK_BACK -> Insights
+                    Arrival.ADD_DINNER -> AddFood(Meal.DINNER)
                 }?.let { ready.send(it) }
             }
         }

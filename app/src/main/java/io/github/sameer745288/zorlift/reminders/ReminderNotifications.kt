@@ -12,6 +12,7 @@ import androidx.annotation.StringRes
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.sameer745288.zorlift.MainActivity
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.domain.food.on
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.reminders.Reminder
 import io.github.sameer745288.zorlift.domain.reminders.ReminderChoices
@@ -25,6 +26,7 @@ import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
 import io.github.sameer745288.zorlift.domain.training.weekStart
 import io.github.sameer745288.zorlift.history.format
+import io.github.sameer745288.zorlift.nutrition.litreNumber
 import io.github.sameer745288.zorlift.short
 import io.github.sameer745288.zorlift.symbolText
 import kotlinx.coroutines.flow.first
@@ -75,6 +77,8 @@ class ReminderNotifications
                     ReminderKind.BACKUP -> backup(facts.lastBackup, now.toLocalDate())
                     ReminderKind.WEIGH_IN -> weighIn()
                     ReminderKind.LOOK_BACK -> lookBack(facts.workouts, now.toLocalDate())
+                    ReminderKind.DINNER -> dinner()
+                    ReminderKind.WATER -> water(facts, now.toLocalDate()) ?: return
                 }
             val builder =
                 builder(reminder.kind, message.title, message.text)
@@ -110,6 +114,16 @@ class ReminderNotifications
 
                 ReminderKind.LOOK_BACK -> {
                     builder.button(R.string.reminder_open_insights, open(Arrival.LOOK_BACK))
+                }
+
+                ReminderKind.DINNER -> {
+                    builder.button(R.string.reminder_add_dinner, open(Arrival.ADD_DINNER))
+                }
+
+                ReminderKind.WATER -> {
+                    // Only once, so that a double tap is one glass.
+                    val glass = ReminderReceiver.intent(context, ReminderReceiver.ADD_GLASS, isOneShot = true)
+                    builder.button(R.string.reminder_add_glass, glass)
                 }
             }
             manager.notify(reminder.kind.name, ID, builder.build())
@@ -221,6 +235,31 @@ class ReminderNotifications
             )
         }
 
+        private fun dinner(): Message {
+            val title = context.getString(R.string.reminder_dinner)
+            val text = context.getString(R.string.reminder_dinner_text)
+            return Message(title, text, publicTitle = title, publicText = text)
+        }
+
+        private fun water(
+            facts: ReminderFacts,
+            today: LocalDate,
+        ): Message? {
+            val target = facts.targets.on(today)?.waterMillilitres ?: return null
+            val title = context.getString(R.string.reminder_water)
+            val text = context.getString(R.string.reminder_water_text)
+            // As with the weight of a workout, many phones would show the numbers on the lock screen.
+            val numbers =
+                if (facts.choices.hidesNumbers) {
+                    text
+                } else {
+                    context.getString(R.string.reminder_water_numbers, litres(facts.water[today] ?: 0), litres(target))
+                }
+            return Message(title, numbers, publicTitle = title, publicText = text)
+        }
+
+        private fun litres(millilitres: Int) = context.getString(R.string.litres, litreNumber(millilitres))
+
         /** Opens the app where the user left it, or where a button leads. */
         private fun open(arrival: Arrival?): PendingIntent {
             val intent =
@@ -251,6 +290,7 @@ private enum class Channel(
     @param:StringRes val title: Int,
 ) {
     TRAINING("training", R.string.reminders_training),
+    FOOD("food", R.string.reminders_food),
     BODY_AND_BACKUP("body_and_backup", R.string.reminders_body),
 }
 
@@ -259,6 +299,7 @@ private val ReminderKind.channel: Channel
         when (this) {
             ReminderKind.WORKOUT, ReminderKind.LOOK_BACK -> Channel.TRAINING
             ReminderKind.BACKUP, ReminderKind.WEIGH_IN -> Channel.BODY_AND_BACKUP
+            ReminderKind.DINNER, ReminderKind.WATER -> Channel.FOOD
         }
 
 /** As the phone shows the time, for example "6:30 pm" or "18:30". */

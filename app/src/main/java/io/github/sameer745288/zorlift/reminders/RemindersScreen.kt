@@ -48,8 +48,10 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.reminders.DinnerTime
 import io.github.sameer745288.zorlift.domain.reminders.MINUTES_BEFORE
 import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
+import io.github.sameer745288.zorlift.domain.reminders.WaterTime
 import io.github.sameer745288.zorlift.domain.reminders.workoutReminderTime
 import java.time.LocalTime
 
@@ -142,6 +144,28 @@ private fun Choices(
             kind = ReminderKind.LOOK_BACK,
             title = stringResource(R.string.reminders_look_back),
             text = stringResource(R.string.reminders_look_back_text),
+            state = state,
+            onTurn = onTurn,
+        )
+    }
+    Group(stringResource(R.string.reminders_food)) {
+        KindRow(
+            kind = ReminderKind.DINNER,
+            title = stringResource(R.string.reminders_dinner),
+            text = stringResource(R.string.reminders_around, DinnerTime.text(LocalContext.current)),
+            state = state,
+            onTurn = onTurn,
+        )
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+        KindRow(
+            kind = ReminderKind.WATER,
+            title = stringResource(R.string.reminders_water),
+            text =
+                if (state.hasWaterGoal) {
+                    stringResource(R.string.reminders_water_text, WaterTime.text(LocalContext.current))
+                } else {
+                    stringResource(R.string.reminders_no_water_goal)
+                },
             state = state,
             onTurn = onTurn,
         )

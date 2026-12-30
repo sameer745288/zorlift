@@ -26,6 +26,8 @@ class ReminderReceiver : BroadcastReceiver() {
 
                 NOT_TODAY -> reminders::notToday
 
+                ADD_GLASS -> reminders::addGlass
+
                 SHOW,
                 Intent.ACTION_BOOT_COMPLETED,
                 Intent.ACTION_MY_PACKAGE_REPLACED,
@@ -49,16 +51,19 @@ class ReminderReceiver : BroadcastReceiver() {
         const val SHOW = "show"
         const val IN_AN_HOUR = "in_an_hour"
         const val NOT_TODAY = "not_today"
+        const val ADD_GLASS = "add_glass"
 
         fun intent(
             context: Context,
             action: String,
+            isOneShot: Boolean = false,
         ): PendingIntent =
             PendingIntent.getBroadcast(
                 context,
                 0,
                 Intent(context, ReminderReceiver::class.java).setAction(action),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE or
+                    if (isOneShot) PendingIntent.FLAG_ONE_SHOT else 0,
             )
     }
 }
