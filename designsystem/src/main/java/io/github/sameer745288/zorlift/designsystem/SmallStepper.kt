@@ -99,7 +99,12 @@ fun RoundStep(
     shape = CircleShape,
     color = fill,
     contentColor = textColor,
-    modifier = modifier.alpha(if (enabled) 1f else 0.45f).size(size).semantics { contentDescription = label },
+    modifier =
+        modifier
+            .alpha(if (enabled) 1f else 0.45f)
+            .size(size)
+            .asButton()
+            .semantics { contentDescription = label },
 ) {
     Box(contentAlignment = Alignment.Center) { Text(sign, style = ZorliftType.heading, fontWeight = FontWeight.Medium) }
 }

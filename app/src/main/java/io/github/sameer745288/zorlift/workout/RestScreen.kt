@@ -17,6 +17,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.QuietButton
@@ -86,8 +88,20 @@ private fun Next(
         modifier = Modifier.padding(top = Spacing.screenEdge),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        QuietButton(stringResource(R.string.rest_less), onLess, Modifier.weight(1f), large = true)
-        QuietButton(stringResource(R.string.rest_more), onMore, Modifier.weight(1f), large = true)
+        val less = stringResource(R.string.spoken_rest_less)
+        val more = stringResource(R.string.spoken_rest_more)
+        QuietButton(
+            text = stringResource(R.string.rest_less),
+            onClick = onLess,
+            modifier = Modifier.weight(1f).semantics { contentDescription = less },
+            large = true,
+        )
+        QuietButton(
+            text = stringResource(R.string.rest_more),
+            onClick = onMore,
+            modifier = Modifier.weight(1f).semantics { contentDescription = more },
+            large = true,
+        )
         if (!largeText) StrongButton(skip, onSkip, Modifier.weight(2.2f), large = true)
     }
     if (largeText) {

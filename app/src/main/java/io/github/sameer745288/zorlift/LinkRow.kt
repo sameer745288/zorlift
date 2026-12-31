@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -36,8 +37,10 @@ fun LinkRow(
     modifier =
         Modifier
             .fillMaxWidth()
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier.semantics(true) {})
-            .padding(horizontal = Spacing.xl, vertical = Spacing.s),
+            .then(
+                onClick?.let { Modifier.clickable(role = Role.Button, onClick = it) }
+                    ?: Modifier.semantics(mergeDescendants = true) {},
+            ).padding(horizontal = Spacing.xl, vertical = Spacing.s),
     horizontalArrangement = Arrangement.spacedBy(Spacing.l),
     verticalAlignment = Alignment.CenterVertically,
 ) {

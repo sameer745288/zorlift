@@ -374,9 +374,8 @@ private fun SlotRow(
     modifier =
         Modifier
             .fillMaxWidth()
-            .clickable(
-                onClick = onClick,
-            ).heightIn(min = 82.dp)
+            .clickable(role = Role.Button, onClick = onClick)
+            .heightIn(min = 82.dp)
             .padding(vertical = Spacing.xs),
     horizontalArrangement = Arrangement.spacedBy(Spacing.l),
     verticalAlignment = Alignment.CenterVertically,

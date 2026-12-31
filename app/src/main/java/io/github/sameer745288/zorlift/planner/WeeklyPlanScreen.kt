@@ -140,7 +140,7 @@ private fun Days(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .clickable { onDay(day) }
+                        .clickable(role = Role.Button) { onDay(day) }
                         .heightIn(min = 53.dp)
                         .padding(horizontal = Spacing.xl, vertical = Spacing.xs),
                 verticalAlignment = Alignment.CenterVertically,

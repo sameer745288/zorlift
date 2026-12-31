@@ -29,6 +29,7 @@ import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.asButton
 import io.github.sameer745288.zorlift.domain.food.Way
 import io.github.sameer745288.zorlift.shopping.SectionTitle
 
@@ -91,7 +92,7 @@ internal fun WayCard(
     shape = RoundedCornerShape(Radius.card),
     color = ZorliftTheme.colors.card,
     contentColor = ZorliftTheme.colors.ink,
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth().asButton(),
 ) {
     Row(
         modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.m),

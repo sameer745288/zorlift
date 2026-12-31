@@ -21,6 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -30,11 +31,11 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.NumberStepper
+import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StepperLabels
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
-import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.food.DietFilter
@@ -191,12 +192,12 @@ private fun AtHome(
     verticalArrangement = Arrangement.spacedBy(Spacing.xs),
 ) {
     state.kitchen.forEach { (food, isAtHome) ->
-        TickChip(food.name, isAtHome, onClick = { onChange(food, !isAtHome) })
+        TickChip(food.name, isAtHome, onClick = { onChange(food, !isAtHome) }, role = Role.Checkbox)
     }
     if (state.moreAtHome == 0) {
-        ZorliftChip(stringResource(R.string.budget_add), selected = false, onClick = onAdd)
+        SmallCardButton(stringResource(R.string.budget_add), onClick = onAdd)
     } else {
-        ZorliftChip(stringResource(R.string.budget_more_at_home, state.moreAtHome), selected = false, onKitchen)
+        SmallCardButton(stringResource(R.string.budget_more_at_home, state.moreAtHome), onKitchen)
     }
 }
 
@@ -254,7 +255,7 @@ private fun AllPricesRow(
     modifier =
         Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 60.dp)
             .padding(vertical = 10.dp),
     horizontalArrangement = Arrangement.spacedBy(Spacing.s),

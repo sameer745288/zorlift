@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -38,8 +39,8 @@ import io.github.sameer745288.zorlift.LinkRow
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.budget.wholeRupees
 import io.github.sameer745288.zorlift.designsystem.Radius
+import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
-import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.equipment.equipmentText
@@ -166,7 +167,7 @@ private fun Header(
             )
             Training(training)
             Spacer(Modifier.height(Spacing.l))
-            ZorliftChip(stringResource(R.string.home_add_name), selected = false, onClick = onName)
+            SmallCardButton(stringResource(R.string.home_add_name), onClick = onName)
         }
         return
     }
@@ -175,7 +176,7 @@ private fun Header(
         modifier =
             Modifier
                 .clip(RoundedCornerShape(Radius.cardLarge))
-                .clickable(onClickLabel = change, onClick = onName)
+                .clickable(onClickLabel = change, role = Role.Button, onClick = onName)
                 .fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(Spacing.l),
         verticalAlignment = Alignment.CenterVertically,

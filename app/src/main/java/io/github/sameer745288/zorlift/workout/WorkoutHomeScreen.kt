@@ -61,12 +61,13 @@ import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.OnLimeButton
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
+import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
-import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftMenu
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.asButton
 import io.github.sameer745288.zorlift.domain.training.LastDone
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.routine.size
@@ -118,7 +119,7 @@ fun WorkoutHomeScreen(
                     style = ZorliftType.title,
                     modifier = Modifier.semantics { heading() },
                 )
-                ZorliftChip(stringResource(R.string.workout_new_routine), selected = false, onClick = onNewRoutine)
+                SmallCardButton(stringResource(R.string.workout_new_routine), onClick = onNewRoutine)
             }
             state?.let {
                 Content(
@@ -329,7 +330,7 @@ private fun Tile(
     shape = RoundedCornerShape(Radius.cardLarge),
     color = color,
     contentColor = ZorliftTheme.colors.ink,
-    modifier = modifier,
+    modifier = modifier.asButton(),
 ) {
     Column(Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(Spacing.screenEdge)) {
         Icon(painterResource(icon), contentDescription = null)
@@ -351,6 +352,7 @@ private fun RoutineRow(
         modifier =
             Modifier
                 .combinedClickable(
+                    role = Role.Button,
                     onClick = onClick,
                     onLongClickLabel = stringResource(R.string.open_menu_for, routine.name),
                     onLongClick = { menuOpen = onMoveUp != null || onMoveDown != null },

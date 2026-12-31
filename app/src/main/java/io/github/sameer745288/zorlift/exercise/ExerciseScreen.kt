@@ -35,7 +35,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -55,6 +57,7 @@ import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.QuestionSheet
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Sizes
+import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
@@ -95,10 +98,10 @@ fun ExerciseScreen(
                     BackButton(onBack)
                     FlowRow(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                         if (state?.hasHistory == true) {
-                            ZorliftChip(stringResource(R.string.demo_progress), selected = false, onClick = onProgress)
+                            SmallCardButton(stringResource(R.string.demo_progress), onClick = onProgress)
                         }
                         if (state?.exercise?.isOwn == true) {
-                            ZorliftChip(stringResource(R.string.demo_edit), selected = false, onClick = onEdit)
+                            SmallCardButton(stringResource(R.string.demo_edit), onClick = onEdit)
                         }
                     }
                 }
@@ -243,7 +246,7 @@ private fun Demo(figure: Figure) {
         // Large words need the whole width.
         Column(Modifier.padding(top = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             ViewChoices(names, view, Modifier.fillMaxWidth()) { view = it }
-            ZorliftChip(stringResource(R.string.demo_slow), slow, onSlow)
+            ZorliftChip(stringResource(R.string.demo_slow), slow, onSlow, role = Role.Checkbox)
         }
     } else {
         Row(
@@ -252,7 +255,7 @@ private fun Demo(figure: Figure) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             ViewChoices(names, view, Modifier.weight(1f)) { view = it }
-            ZorliftChip(stringResource(R.string.demo_slow), slow, onSlow)
+            ZorliftChip(stringResource(R.string.demo_slow), slow, onSlow, role = Role.Checkbox)
         }
     }
 }
@@ -281,7 +284,7 @@ private fun ViewChoice(
     Surface(
         selected = selected,
         onClick = onClick,
-        modifier = modifier,
+        modifier = modifier.semantics { role = Role.RadioButton },
         shape = CircleShape,
         color = if (selected) colors.ink else colors.surf,
         contentColor = if (selected) colors.bg else colors.ink,

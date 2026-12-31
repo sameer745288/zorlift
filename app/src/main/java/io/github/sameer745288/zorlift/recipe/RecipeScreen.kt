@@ -37,9 +37,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -59,6 +61,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.asButton
 import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Recipe
@@ -214,7 +217,7 @@ private fun Hero(
             onClick = onBack,
             shape = CircleShape,
             color = ZorliftTheme.colors.card,
-            modifier = Modifier.size(48.dp).semantics { contentDescription = back },
+            modifier = Modifier.size(48.dp).semantics { contentDescription = back }.asButton(),
         ) { ButtonIcon(R.drawable.ic_back) }
         action()
     }
@@ -222,7 +225,7 @@ private fun Hero(
 
 @Composable
 private fun EditButton(onClick: () -> Unit) =
-    Surface(onClick = onClick, shape = CircleShape, color = ZorliftTheme.colors.card) {
+    Surface(onClick = onClick, Modifier.asButton(), shape = CircleShape, color = ZorliftTheme.colors.card) {
         Box(
             modifier = Modifier.heightIn(min = 48.dp).padding(horizontal = Spacing.xl),
             contentAlignment = Alignment.Center,
@@ -255,7 +258,11 @@ private fun HeartButton(
         shape = CircleShape,
         color = ZorliftTheme.colors.card,
         contentColor = if (isSaved) ZorliftTheme.colors.hi else ZorliftTheme.colors.ink,
-        modifier = Modifier.size(48.dp).semantics { contentDescription = label },
+        modifier =
+            Modifier.size(48.dp).semantics {
+                contentDescription = label
+                role = Role.Checkbox
+            },
     ) { ButtonIcon(if (isSaved) R.drawable.ic_heart_filled else R.drawable.ic_heart) }
 }
 
@@ -355,6 +362,7 @@ private fun Ingredients(
             NameAndAmount(
                 name = ingredient.food.name,
                 amount = if (isAtHome) stringResource(R.string.recipe_at_home, amount) else amount,
+                modifier = Modifier.semantics(mergeDescendants = true) {},
             )
         }
     }
@@ -414,7 +422,7 @@ internal fun NameAndAmount(
     amount: String,
     modifier: Modifier = Modifier,
 ) {
-    val row = modifier.fillMaxWidth().heightIn(min = 52.dp).semantics(mergeDescendants = true) {}
+    val row = modifier.fillMaxWidth().heightIn(min = 52.dp)
     if (LocalDensity.current.fontScale > 1.3f) {
         Column(row.padding(vertical = Spacing.xs)) {
             Text(name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)

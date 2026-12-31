@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
@@ -187,7 +188,12 @@ private fun Overview(
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             Meal.entries.forEach {
-                ZorliftChip(stringResource(it.label), it in draft.goodFor, { viewModel.changeGoodFor(it) })
+                ZorliftChip(
+                    text = stringResource(it.label),
+                    selected = it in draft.goodFor,
+                    onClick = { viewModel.changeGoodFor(it) },
+                    role = Role.Checkbox,
+                )
             }
         }
         Parts(state.meal, viewModel)

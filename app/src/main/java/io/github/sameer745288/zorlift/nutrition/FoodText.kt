@@ -19,6 +19,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
@@ -88,10 +89,21 @@ internal fun BigKcal(
 internal fun EatenOf(
     milligrams: Int?,
     target: Int?,
-) = Row {
+) {
     if (target == null) {
         Text(gramsText(milligrams), fontWeight = FontWeight.SemiBold)
-    } else {
+        return
+    }
+    // The stroke between the numbers would be read out as one.
+    val spoken =
+        milligrams?.let {
+            stringResource(
+                R.string.spoken_of_grams,
+                wholeNumber(grams(it)),
+                wholeNumber(target),
+            )
+        }
+    Row(if (spoken == null) Modifier else Modifier.clearAndSetSemantics { contentDescription = spoken }) {
         Text(milligrams?.let { wholeNumber(grams(it)) } ?: "–", fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.nutrition_of_grams, wholeNumber(target)), color = ZorliftTheme.colors.mut)
     }

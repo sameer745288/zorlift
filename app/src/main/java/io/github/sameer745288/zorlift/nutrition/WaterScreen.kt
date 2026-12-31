@@ -31,10 +31,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
-import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.food.Drink
@@ -75,17 +75,15 @@ fun WaterScreen(
                 horizontalArrangement = Arrangement.spacedBy(Spacing.xs),
                 verticalArrangement = Arrangement.spacedBy(Spacing.xs),
             ) {
-                ZorliftChip(
+                SmallCardButton(
                     text = stringResource(R.string.water_glass, litres(GLASS)),
-                    selected = false,
                     onClick = { viewModel.add(GLASS) },
                 )
-                ZorliftChip(
+                SmallCardButton(
                     text = stringResource(R.string.water_bottle, litres(BOTTLE)),
-                    selected = false,
                     onClick = { viewModel.add(BOTTLE) },
                 )
-                ZorliftChip(litres(LITRE), selected = false, onClick = { viewModel.add(LITRE) })
+                SmallCardButton(litres(LITRE), onClick = { viewModel.add(LITRE) })
             }
             if (current.drinks.isEmpty()) NothingDrunk() else Drinks(current.drinks, viewModel::remove)
         }

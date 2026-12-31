@@ -42,6 +42,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -62,6 +63,7 @@ import io.github.sameer745288.zorlift.designsystem.TiltedDumbbell
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.asButton
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.training.LiftRecord
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
@@ -435,7 +437,7 @@ private fun Bodyweight(
     onClick = if (weight == null) onAdd else onOpen,
     shape = RoundedCornerShape(Radius.cardLarge),
     color = ZorliftTheme.colors.card,
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth().asButton(),
 ) {
     Row(
         modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.l),
@@ -473,7 +475,7 @@ private fun LatestRecord(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(8.dp))
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 48.dp)
             .padding(horizontal = 4.dp),
     horizontalArrangement = Arrangement.SpaceBetween,

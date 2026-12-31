@@ -52,6 +52,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.asButton
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
 import io.github.sameer745288.zorlift.nutrition.gramsText
@@ -132,7 +133,7 @@ private fun Heading(
             onClick = onClose,
             shape = CircleShape,
             color = ZorliftTheme.colors.card,
-            modifier = Modifier.size(48.dp).semantics { contentDescription = close },
+            modifier = Modifier.size(48.dp).semantics { contentDescription = close }.asButton(),
         ) { ButtonIcon(R.drawable.ic_close) }
     }
     // The words below it say the same.
@@ -252,6 +253,7 @@ private fun Timer(
             shape = CircleShape,
             color = if (isOver) colors.ink else colors.on,
             contentColor = if (isOver) colors.bg else colors.acc,
+            modifier = Modifier.asButton(),
         ) {
             Box(
                 modifier = Modifier.heightIn(min = 54.dp).widthIn(min = 112.dp).padding(horizontal = Spacing.xxl),
@@ -301,7 +303,7 @@ private fun OtherTimer(
         onClick = onClick,
         shape = RoundedCornerShape(Radius.card),
         color = if (isOver) ZorliftTheme.colors.food else ZorliftTheme.colors.card,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().asButton(),
     ) {
         Row(
             modifier = Modifier.heightIn(min = 52.dp).padding(horizontal = Spacing.xl, vertical = Spacing.xs),

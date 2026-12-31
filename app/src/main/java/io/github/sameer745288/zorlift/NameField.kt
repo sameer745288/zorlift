@@ -26,6 +26,7 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
@@ -46,7 +47,7 @@ fun NameField(
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { if (startsTyping) focus.requestFocus() }
-    Text(label, color = ZorliftTheme.colors.mut)
+    Text(label, color = ZorliftTheme.colors.mut, modifier = Modifier.semantics { heading() })
     NameInput(
         label,
         name,

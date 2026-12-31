@@ -34,6 +34,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.asButton
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
 import io.github.sameer745288.zorlift.nutrition.GLASS
 import io.github.sameer745288.zorlift.nutrition.WaterBar
@@ -107,7 +108,7 @@ private fun FoodCard(
     onClick = onClick,
     shape = RoundedCornerShape(Radius.cardLarge),
     color = ZorliftTheme.colors.food,
-    modifier = modifier,
+    modifier = modifier.asButton(),
 ) {
     Column(Modifier.heightIn(min = 172.dp).padding(18.dp)) {
         val eaten = eating.total.nutrition
@@ -149,7 +150,7 @@ private fun WaterCard(
     onClick = onClick,
     shape = RoundedCornerShape(Radius.cardLarge),
     color = ZorliftTheme.colors.water,
-    modifier = modifier,
+    modifier = modifier.asButton(),
 ) {
     Box {
         Column(Modifier.heightIn(min = 172.dp).padding(18.dp)) {

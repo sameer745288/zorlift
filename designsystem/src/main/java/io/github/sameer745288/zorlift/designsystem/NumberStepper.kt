@@ -101,7 +101,7 @@ fun NumberStepper(
                     .weight(1f)
                     .heightIn(min = Sizes.stepperButton)
                     .clip(RoundedCornerShape(Radius.card))
-                    .clickable(enabled = !typing, onClickLabel = labels.type) { typing = true },
+                    .clickable(enabled = !typing, onClickLabel = labels.type, role = Role.Button) { typing = true },
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {

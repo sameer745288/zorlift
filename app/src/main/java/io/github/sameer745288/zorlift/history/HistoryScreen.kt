@@ -36,6 +36,7 @@ import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -166,7 +167,10 @@ private fun WorkoutRow(
     workout: FinishedWorkout,
     onClick: () -> Unit,
 ) = Row(
-    modifier = Modifier.clickable(onClick = onClick).padding(horizontal = Spacing.xl, vertical = 9.dp),
+    modifier =
+        Modifier
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(horizontal = Spacing.xl, vertical = 9.dp),
     horizontalArrangement = Arrangement.spacedBy(Spacing.l),
     verticalAlignment = Alignment.CenterVertically,
 ) {

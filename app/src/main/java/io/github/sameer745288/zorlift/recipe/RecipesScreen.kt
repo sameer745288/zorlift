@@ -40,6 +40,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -55,6 +56,7 @@ import io.github.sameer745288.zorlift.budget.toRupees
 import io.github.sameer745288.zorlift.budget.wholeRupees
 import io.github.sameer745288.zorlift.designsystem.CardButton
 import io.github.sameer745288.zorlift.designsystem.Radius
+import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.SmallStrongButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
@@ -99,7 +101,7 @@ fun RecipesScreen(
                     BackButton(onBack)
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
                         onShopping?.let { BagButton(it) }
-                        ZorliftChip(stringResource(R.string.recipe_new), selected = false, onClick = onNewRecipe)
+                        SmallCardButton(stringResource(R.string.recipe_new), onClick = onNewRecipe)
                     }
                 }
                 PageTitle(stringResource(R.string.recipes_title))
@@ -219,7 +221,7 @@ private fun FitsTonight(
         .fillMaxWidth()
         .clip(RoundedCornerShape(Radius.hero))
         .background(ZorliftTheme.colors.acc)
-        .clickable(onClick = onClick),
+        .clickable(role = Role.Button, onClick = onClick),
 ) {
     val recipe = tonight.recipe
     val colors = ZorliftTheme.colors
@@ -272,7 +274,7 @@ private fun RecipeCard(
         .fillMaxWidth()
         .clip(RoundedCornerShape(Radius.cardLarge))
         .background(ZorliftTheme.colors.card)
-        .clickable(onClick = onClick),
+        .clickable(role = Role.Button, onClick = onClick),
 ) {
     Box(
         modifier = Modifier.fillMaxWidth().height(118.dp).background(recipe.ground),

@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -117,7 +118,7 @@ private fun BestLifts(
                 modifier =
                     Modifier
                         .fillMaxWidth()
-                        .clickable { onExercise(record.exerciseId) }
+                        .clickable(role = Role.Button) { onExercise(record.exerciseId) }
                         .padding(horizontal = Spacing.xl, vertical = Spacing.m),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 itemVerticalAlignment = Alignment.CenterVertically,

@@ -30,6 +30,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
@@ -219,7 +220,7 @@ private fun Left(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(Radius.cardLarge))
-            .clickable(onClickLabel = change, onClick = onTargets)
+            .clickable(onClickLabel = change, role = Role.Button, onClick = onTargets)
             .padding(vertical = 6.dp)
     if (LocalDensity.current.fontScale > 1.3f) {
         Column(modifier, Arrangement.spacedBy(Spacing.xl), Alignment.CenterHorizontally) {
@@ -281,6 +282,7 @@ private fun Eaten(
                 } else {
                     Modifier.clickable(
                         onClickLabel = stringResource(R.string.nutrition_change_targets),
+                        role = Role.Button,
                         onClick = onTargets,
                     )
                 },

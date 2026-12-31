@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import io.github.sameer745288.zorlift.R
@@ -35,7 +36,7 @@ internal fun EatenRow(
     modifier =
         Modifier
             .fillMaxWidth()
-            .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
+            .then(if (onClick == null) Modifier else Modifier.clickable(role = Role.Button, onClick = onClick))
             .padding(vertical = Spacing.m),
     horizontalArrangement = Arrangement.spacedBy(Spacing.m),
     verticalAlignment = Alignment.CenterVertically,

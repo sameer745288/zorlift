@@ -26,6 +26,7 @@ import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.Radius
+import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.SmallStepper
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
@@ -61,9 +62,8 @@ fun TargetsScreen(
         onBack = onBack,
         action = {
             if (exercise.hasDemo) {
-                ZorliftChip(
+                SmallCardButton(
                     text = stringResource(R.string.targets_watch_demo),
-                    selected = false,
                     onClick = { onDemo(exercise.exerciseId) },
                 )
             }

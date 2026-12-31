@@ -280,7 +280,7 @@ private fun Exercises(
             modifier =
                 Modifier
                     .fillMaxWidth()
-                    .clickable { onTargets(exercise.id) }
+                    .clickable(role = Role.Button) { onTargets(exercise.id) }
                     .heightIn(min = 48.dp)
                     .padding(vertical = 4.dp),
             horizontalArrangement = Arrangement.spacedBy(Spacing.m),

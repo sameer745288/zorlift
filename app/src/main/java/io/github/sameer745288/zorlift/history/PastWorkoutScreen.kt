@@ -170,7 +170,7 @@ private fun SetLine(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .clickable(onClick = onClick)
+                .clickable(role = Role.Button, onClick = onClick)
                 .clearAndSetSemantics {
                     contentDescription = spoken
                     role = Role.Button

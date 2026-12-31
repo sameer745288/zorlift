@@ -42,7 +42,9 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.toggleableState
 import androidx.compose.ui.state.ToggleableState
@@ -58,6 +60,7 @@ import io.github.sameer745288.zorlift.designsystem.Figure
 import io.github.sameer745288.zorlift.designsystem.FigureCanvas
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
+import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
@@ -88,7 +91,7 @@ fun LibraryScreen(
                 style = ZorliftType.title,
                 modifier = Modifier.semantics { heading() },
             )
-            ZorliftChip(stringResource(R.string.library_create), selected = false, onClick = onCreate)
+            SmallCardButton(stringResource(R.string.library_create), onClick = onCreate)
         }
     }
 }
@@ -205,6 +208,7 @@ private fun EquipmentTile(
     Surface(
         selected = selected,
         onClick = onClick,
+        modifier = Modifier.semantics { role = Role.RadioButton },
         shape = RoundedCornerShape(Radius.card),
         color = if (selected) colors.acc else colors.card,
         contentColor = if (selected) colors.on else colors.ink,
@@ -263,7 +267,10 @@ private fun LazyListScope.section(
             modifier =
                 Modifier
                     .padding(horizontal = Spacing.screenEdge)
-                    .semantics { if (chosen != null) toggleableState = ToggleableState(exercise.id in chosen) },
+                    .semantics {
+                        role = if (chosen == null) Role.Button else Role.Checkbox
+                        if (chosen != null) toggleableState = ToggleableState(exercise.id in chosen)
+                    },
         ) {
             Column(Modifier.padding(horizontal = Spacing.xl)) {
                 ExerciseRow(exercise, isChosen = chosen?.contains(exercise.id), loadFigure)

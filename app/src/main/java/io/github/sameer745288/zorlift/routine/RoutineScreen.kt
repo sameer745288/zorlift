@@ -40,6 +40,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -54,9 +55,9 @@ import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.ReorderableColumn
+import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
-import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftMenu
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
@@ -141,7 +142,7 @@ private fun Overview(
         onBack = leave,
         action = {
             if (state.saved != null) {
-                ZorliftChip(stringResource(R.string.remove), selected = false, onClick = { asksToRemove = true })
+                SmallCardButton(stringResource(R.string.remove), onClick = { asksToRemove = true })
             }
         },
         button = {
@@ -382,7 +383,7 @@ private fun ExerciseRow(
         Modifier
             .fillMaxWidth()
             .heightIn(min = 66.dp)
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .padding(end = Spacing.xl),
     verticalAlignment = Alignment.CenterVertically,
 ) {
@@ -392,7 +393,7 @@ private fun ExerciseRow(
         modifier =
             Modifier
                 .size(width = 50.dp, height = 66.dp)
-                .clickable { menuOpen = true }
+                .clickable(role = Role.Button) { menuOpen = true }
                 .then(handle)
                 .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,

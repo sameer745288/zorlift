@@ -45,6 +45,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.asButton
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
 import io.github.sameer745288.zorlift.equipment.names
 import io.github.sameer745288.zorlift.exercise.label
@@ -160,7 +161,7 @@ private fun BuildMyOwn(onBuild: () -> Unit) =
         shape = RoundedCornerShape(Radius.cardLarge),
         color = ZorliftTheme.colors.food,
         contentColor = ZorliftTheme.colors.ink,
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().asButton(),
     ) {
         Column(Modifier.padding(Spacing.xl), verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Icon(painterResource(R.drawable.ic_plus), contentDescription = null, modifier = Modifier.size(30.dp))

@@ -47,6 +47,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -253,7 +254,7 @@ private fun ChoiceRow(
     modifier =
         Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 64.dp)
             .padding(horizontal = Spacing.xl, vertical = Spacing.xs),
     horizontalArrangement = Arrangement.spacedBy(Spacing.l),
@@ -300,7 +301,10 @@ private fun Title(
         modifier =
             Modifier
                 .clip(RoundedCornerShape(Radius.card))
-                .clickable(onClickLabel = stringResource(R.string.add_food_other_meal)) { isOpen = true }
+                .clickable(
+                    onClickLabel = stringResource(R.string.add_food_other_meal),
+                    role = Role.DropdownList,
+                ) { isOpen = true }
                 .heightIn(min = 48.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,

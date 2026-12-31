@@ -13,6 +13,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -52,13 +55,14 @@ fun SmallStrongButton(
     modifier: Modifier = Modifier,
 ) = SmallButton(text, onClick, ZorliftTheme.colors.ink, ZorliftTheme.colors.bg, modifier)
 
-/** The second choice in a row of a coloured card. */
+/** The second choice in a row of a coloured card, and at the top of a screen. */
 @Composable
 fun SmallCardButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-) = SmallButton(text, onClick, ZorliftTheme.colors.card, ZorliftTheme.colors.ink, modifier)
+    fill: Color = ZorliftTheme.colors.card,
+) = SmallButton(text, onClick, fill, ZorliftTheme.colors.ink, modifier)
 
 /** The second choice in a row of a white card. */
 @Composable
@@ -75,7 +79,13 @@ private fun SmallButton(
     fill: Color,
     textColor: Color,
     modifier: Modifier,
-) = Surface(onClick = onClick, modifier = modifier, shape = CircleShape, color = fill, contentColor = textColor) {
+) = Surface(
+    onClick = onClick,
+    modifier = modifier.asButton(),
+    shape = CircleShape,
+    color = fill,
+    contentColor = textColor,
+) {
     Box(Modifier.heightIn(min = Sizes.chip).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
         Text(text, style = ZorliftType.body, fontWeight = FontWeight.SemiBold)
     }
@@ -183,6 +193,9 @@ fun PlainButton(
     enabled = enabled,
     modifier = modifier,
 )
+
+/** A clickable [Surface] does not say by itself that it is a button. */
+fun Modifier.asButton(): Modifier = semantics { role = Role.Button }
 
 @Composable
 private fun PillButton(

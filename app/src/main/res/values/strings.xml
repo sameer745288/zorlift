@@ -35,6 +35,11 @@
     <string name="time_type">Type the time</string>
     <string name="reps_left">Reps left in the tank</string>
     <string name="reps_left_three">3+</string>
+    <plurals name="spoken_reps_left">
+        <item quantity="one">%1$d rep left in the tank</item>
+        <item quantity="other">%1$d reps left in the tank</item>
+    </plurals>
+    <string name="spoken_reps_left_three">3 or more reps left in the tank</string>
     <string name="log_set">Log set %1$d</string>
     <string name="log_warmup">Log warm-up</string>
     <string name="log_drop">Log drop set</string>
@@ -128,6 +133,8 @@
     <string name="rest_less">−15 s</string>
     <string name="rest_more">+15 s</string>
     <string name="rest_skip">Skip rest</string>
+    <string name="spoken_rest_less">Rest 15 seconds less</string>
+    <string name="spoken_rest_more">Rest 15 seconds more</string>
     <string name="spoken_rest_started">Rest started, %1$s</string>
     <string name="spoken_rest_ten">Ten seconds left</string>
 
@@ -1199,6 +1206,7 @@
     <string name="nutrition_eaten_of">%1$s of %2$s kcal eaten</string>
     <!-- After what was eaten: "93 / 130 g" -->
     <string name="nutrition_of_grams">" / %1$s g"</string>
+    <string name="spoken_of_grams">%1$s of %2$s g</string>
     <!-- Below what was eaten: "of 130 g" -->
     <string name="nutrition_of">of %1$s g</string>
     <string name="nutrition_change_targets">Change your daily targets</string>

@@ -23,9 +23,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -34,9 +36,9 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.Sizes
+import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
-import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.training.LogType
@@ -64,8 +66,8 @@ fun LogSetScreen(
     WorkoutPage(
         onBack = onBack,
         actions = {
-            if (state.hasDemo) ZorliftChip(stringResource(R.string.demo), selected = false, onClick = onDemo)
-            if (state.canSwap) ZorliftChip(stringResource(R.string.swap), selected = false, onClick = onSwap)
+            if (state.hasDemo) SmallCardButton(stringResource(R.string.demo), onClick = onDemo)
+            if (state.canSwap) SmallCardButton(stringResource(R.string.swap), onClick = onSwap)
         },
         button = {
             if (state.saveFailed) Problem(stringResource(R.string.log_failed))
@@ -256,6 +258,7 @@ private fun SetTypeButton(
         contentColor = ZorliftTheme.colors.ink,
         modifier =
             Modifier.semantics {
+                role = Role.Button
                 liveRegion = LiveRegionMode.Polite
                 onClick(label = change, action = null)
             },

@@ -15,10 +15,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
@@ -41,7 +43,7 @@ fun KitchenScreen(
         val current = state ?: return@Surface
         EditorPage(
             onBack = onBack,
-            action = { ZorliftChip(stringResource(R.string.kitchen_add), selected = false, onClick = onAddFood) },
+            action = { SmallCardButton(stringResource(R.string.kitchen_add), onClick = onAddFood) },
             button = {},
         ) {
             PageTitle(stringResource(R.string.kitchen_title))
@@ -51,9 +53,8 @@ fun KitchenScreen(
                 SectionTitle(stringResource(R.string.shopping_runs_low), stringResource(R.string.kitchen_on_list))
                 Chips {
                     current.runningLow.forEach {
-                        ZorliftChip(
+                        SmallCardButton(
                             text = it.name,
-                            selected = false,
                             onClick = { viewModel.change(it, isAtHome = true) },
                             fill = ZorliftTheme.colors.food,
                         )
@@ -97,6 +98,7 @@ private fun FoodChip(
         text = inKitchen.food.name,
         selected = inKitchen.isAtHome,
         onClick = onClick,
+        role = Role.Checkbox,
         icon = tick.takeIf { inKitchen.isAtHome },
     )
 }

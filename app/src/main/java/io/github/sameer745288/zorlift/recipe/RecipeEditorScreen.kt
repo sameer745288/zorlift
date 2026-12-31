@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -50,6 +51,7 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.asButton
 import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.Ingredient
 import io.github.sameer745288.zorlift.domain.food.Meal
@@ -230,7 +232,7 @@ private fun PotWeight(
     onClick = onClick,
     shape = RoundedCornerShape(Radius.cardLarge),
     color = ZorliftTheme.colors.water,
-    modifier = Modifier.fillMaxWidth(),
+    modifier = Modifier.fillMaxWidth().asButton(),
 ) {
     Row(
         modifier = Modifier.padding(horizontal = Spacing.xl, vertical = Spacing.l),
@@ -293,7 +295,7 @@ private fun OpenRow(
     modifier =
         Modifier
             .fillMaxWidth()
-            .clickable(onClick = onClick)
+            .clickable(role = Role.Button, onClick = onClick)
             .heightIn(min = 52.dp)
             .then(modifier),
     horizontalArrangement = Arrangement.spacedBy(Spacing.m),
@@ -357,7 +359,12 @@ private fun Details(
             verticalArrangement = Arrangement.spacedBy(Spacing.xs),
         ) {
             listOf(Meal.BREAKFAST, Meal.LUNCH, Meal.DINNER, Meal.SNACK).forEach {
-                ZorliftChip(stringResource(it.label), it in draft.goodFor, { viewModel.changeGoodFor(it) })
+                ZorliftChip(
+                    text = stringResource(it.label),
+                    selected = it in draft.goodFor,
+                    onClick = { viewModel.changeGoodFor(it) },
+                    role = Role.Checkbox,
+                )
             }
         }
         TextBox(

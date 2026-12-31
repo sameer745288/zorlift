@@ -35,6 +35,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -268,6 +269,7 @@ private fun Needs(
                 onClick = {
                     viewModel.changeStep { it.copy(uses = if (id in it.uses) it.uses - id else it.uses + id) }
                 },
+                role = Role.Checkbox,
             )
         }
     }

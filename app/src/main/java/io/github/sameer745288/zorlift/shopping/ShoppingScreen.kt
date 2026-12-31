@@ -57,9 +57,9 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
-import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.asButton
 import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.ShoppingItem
@@ -127,7 +127,7 @@ internal fun BagButton(onClick: () -> Unit) {
         onClick = onClick,
         shape = CircleShape,
         color = ZorliftTheme.colors.card,
-        modifier = Modifier.size(48.dp).semantics { contentDescription = label },
+        modifier = Modifier.size(48.dp).semantics { contentDescription = label }.asButton(),
     ) { ButtonIcon(R.drawable.ic_bag) }
 }
 
@@ -142,7 +142,7 @@ private fun ListPage(
     onAddPrices: (List<Food>) -> Unit,
 ) = EditorPage(
     onBack = onBack,
-    action = { ZorliftChip(stringResource(R.string.shopping_change), selected = false, viewModel::changeRecipes) },
+    action = { SmallCardButton(stringResource(R.string.shopping_change), viewModel::changeRecipes) },
     button = {
         val inTheBag = state.inTheBag
         state.undoable?.let {
