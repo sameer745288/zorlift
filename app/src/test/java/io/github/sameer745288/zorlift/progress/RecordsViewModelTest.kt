@@ -79,7 +79,7 @@ class RecordsViewModelTest {
         }
 
     private fun TestScope.state(): StateFlow<RecordsState?> {
-        val viewModel = RecordsViewModel(history, settings, clock)
+        val viewModel = RecordsViewModel(history, settings, clock, dispatcher)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel.state

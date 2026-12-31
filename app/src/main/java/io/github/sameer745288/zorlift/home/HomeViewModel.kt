@@ -39,6 +39,7 @@ import io.github.sameer745288.zorlift.nutrition.localTime
 import io.github.sameer745288.zorlift.nutrition.today
 import io.github.sameer745288.zorlift.workout.StartResult
 import io.github.sameer745288.zorlift.workout.StartWorkout
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
@@ -50,6 +51,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -155,6 +157,7 @@ class HomeViewModel
         private val water: WaterRepository,
         private val startWorkout: StartWorkout,
         private val clock: Clock,
+        work: CoroutineDispatcher,
         saved: SavedStateHandle,
     ) : ViewModel() {
         private val startFailed = MutableStateFlow(false)
@@ -212,7 +215,12 @@ class HomeViewModel
                 .combine(equipment.owned) { home, owned -> home.copy(knowsEquipment = owned != null) }
                 .combine(missing) { home, (budget, meal) -> home.copy(asksForBudget = budget, asksForMeal = meal) }
                 // Every set of every year is read for this, so the rest of the screen does not wait for it.
-                .combine(history.exercises.map { it.latestRecord() }.onStart { emit(null) }) { home, record ->
+                .combine(
+                    history.exercises
+                        .map { it.latestRecord() }
+                        .flowOn(work)
+                        .onStart { emit(null) },
+                ) { home, record ->
                     home.copy(latestRecord = record)
                 }.combine(eating) { home, eating -> home.copy(eating = eating) }
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

@@ -398,6 +398,7 @@ class HomeViewModelTest {
                 water,
                 StartWorkout(workouts),
                 clock,
+                dispatcher,
                 saved,
             )
         backgroundScope.launch { viewModel.state.collect {} }

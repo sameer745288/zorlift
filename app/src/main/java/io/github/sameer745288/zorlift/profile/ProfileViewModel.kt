@@ -17,9 +17,11 @@ import io.github.sameer745288.zorlift.domain.training.HistoryRepository
 import io.github.sameer745288.zorlift.domain.training.records
 import io.github.sameer745288.zorlift.domain.training.weeksInARow
 import io.github.sameer745288.zorlift.nutrition.localTime
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import java.time.Clock
 import java.time.LocalDate
@@ -56,6 +58,7 @@ class ProfileViewModel
         plans: PlanRepository,
         budgets: BudgetRepository,
         clock: Clock,
+        work: CoroutineDispatcher,
     ) : ViewModel() {
         /** Null until everything has been read. */
         val state: StateFlow<ProfileState?> =
@@ -81,5 +84,6 @@ class ProfileViewModel
                 }.combine(settings.aim) { profile, aim -> profile.copy(aim = aim) }
                 .combine(budgets.all) { profile, budgets ->
                     profile.copy(rupeesAMonth = budgets.on(clock.localTime().toLocalDate())?.rupeesAMonth)
-                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+                }.flowOn(work)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }

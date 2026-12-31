@@ -62,6 +62,7 @@ class ProfileViewModelTest {
                     plans,
                     budgets,
                     clock,
+                    dispatcher,
                 )
             backgroundScope.launch { viewModel.state.collect {} }
             runCurrent()

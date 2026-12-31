@@ -9,9 +9,11 @@ import io.github.sameer745288.zorlift.domain.training.LiftRecord
 import io.github.sameer745288.zorlift.domain.training.Milestones
 import io.github.sameer745288.zorlift.domain.training.milestones
 import io.github.sameer745288.zorlift.domain.training.records
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import java.time.Clock
 import java.time.LocalDate
@@ -34,6 +36,7 @@ class RecordsViewModel
         history: HistoryRepository,
         settings: SettingsRepository,
         clock: Clock,
+        work: CoroutineDispatcher,
     ) : ViewModel() {
         /** Null until everything has been read. */
         val state: StateFlow<RecordsState?> =
@@ -46,5 +49,5 @@ class RecordsViewModel
                     milestones = milestones(workouts, exercises, units.weights, today),
                     today = today,
                 )
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+            }.flowOn(work).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }

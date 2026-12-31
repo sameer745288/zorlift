@@ -64,7 +64,7 @@ class InsightsViewModelTest {
     @Test
     fun `shows what the plan trains least and where to add to it`() =
         runTest(dispatcher) {
-            val viewModel = InsightsViewModel(plans, routines, history, clock)
+            val viewModel = InsightsViewModel(plans, routines, history, clock, dispatcher)
             backgroundScope.launch { viewModel.state.collect {} }
             runCurrent()
             assertEquals("Nothing without a plan", InsightsState(week = null, LiftNews.TooEarly), viewModel.state.value)
@@ -96,7 +96,7 @@ class InsightsViewModelTest {
     fun `without a routine for it the plan has to change`() =
         runTest(dispatcher) {
             plans.plan = plan(DayOfWeek.MONDAY to "upper").copy(startDate = today.plusDays(3))
-            val viewModel = InsightsViewModel(plans, routines, history, clock)
+            val viewModel = InsightsViewModel(plans, routines, history, clock, dispatcher)
             backgroundScope.launch { viewModel.state.collect {} }
             runCurrent()
             val week = checkNotNull(viewModel.state.value?.week)
@@ -108,7 +108,7 @@ class InsightsViewModelTest {
     @Test
     fun `new workouts change what is said about the lifts`() =
         runTest(dispatcher) {
-            val viewModel = InsightsViewModel(plans, routines, history, clock)
+            val viewModel = InsightsViewModel(plans, routines, history, clock, dispatcher)
             backgroundScope.launch { viewModel.state.collect {} }
             history.exercises.value = listOf(weekly("Bench press", today, 60, 62, 64, 66, 70))
             runCurrent()

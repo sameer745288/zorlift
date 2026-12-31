@@ -14,9 +14,11 @@ import io.github.sameer745288.zorlift.domain.training.MuscleGroup
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.liftNews
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import java.time.Clock
 import java.time.ZoneId
@@ -56,6 +58,7 @@ class InsightsViewModel
         routines: RoutineRepository,
         history: HistoryRepository,
         clock: Clock,
+        work: CoroutineDispatcher,
     ) : ViewModel() {
         /** Null until everything has been read. */
         val state: StateFlow<InsightsState?> =
@@ -65,7 +68,7 @@ class InsightsViewModel
                     week = (schedule.now(today) ?: schedule.next(today))?.plannedSets(all),
                     lifts = exercises.liftNews(today),
                 )
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+            }.flowOn(work).stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }
 
 private fun Plan.plannedSets(routines: List<Routine>): PlannedSets {
