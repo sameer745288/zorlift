@@ -108,20 +108,33 @@ internal fun MissingPriceRow(
     food: String,
     onClick: () -> Unit,
     text: String? = null,
-) = Row(
-    modifier = Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(vertical = Spacing.xs),
-    horizontalArrangement = Arrangement.spacedBy(Spacing.s),
-    verticalAlignment = Alignment.CenterVertically,
 ) {
-    Column(Modifier.weight(1f)) {
-        Text(food, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
-        text?.let { Text(it, color = ZorliftTheme.colors.mut) }
+    val row = Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(vertical = Spacing.xs)
+    val name: @Composable (Modifier) -> Unit = {
+        Column(it) {
+            Text(food, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
+            text?.let { Text(it, color = ZorliftTheme.colors.mut) }
+        }
     }
-    SmallQuietButton(
-        text = stringResource(R.string.price_add),
-        onClick = onClick,
-        spoken = stringResource(R.string.price_add_for, food),
-    )
+    val button: @Composable () -> Unit = {
+        SmallQuietButton(
+            text = stringResource(R.string.price_add),
+            onClick = onClick,
+            spoken = stringResource(R.string.price_add_for, food),
+        )
+    }
+    // Next to the button, large text breaks in the middle of a word.
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(row, Arrangement.spacedBy(Spacing.xs)) {
+            name(Modifier)
+            button()
+        }
+    } else {
+        Row(row, Arrangement.spacedBy(Spacing.s), Alignment.CenterVertically) {
+            name(Modifier.weight(1f))
+            button()
+        }
+    }
 }
 
 @Composable

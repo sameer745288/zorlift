@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -31,6 +32,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
@@ -109,6 +111,8 @@ private fun DayCircle(
             color = if (routine == null) colors.mut else colors.on,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
+            // "Upper" is a little too wide for the circle of a narrow phone.
+            autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = ZorliftType.label.fontSize),
             modifier = Modifier.padding(horizontal = 1.dp),
         )
     }
