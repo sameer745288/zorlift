@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import io.github.sameer745288.zorlift.DarkStatusBarIcons
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageName
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
@@ -61,8 +62,10 @@ fun WelcomeScreen(
             Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
                 Drawing()
                 Column(Modifier.padding(horizontal = Spacing.screenEdge)) {
+                    val title = stringResource(R.string.welcome_title)
+                    PageName(title)
                     Text(
-                        text = stringResource(R.string.welcome_title),
+                        text = title,
                         style = ZorliftType.bigNumber,
                         modifier = Modifier.padding(top = 36.dp).semantics { heading() },
                     )

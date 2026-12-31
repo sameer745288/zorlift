@@ -47,6 +47,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.PageHeading
+import io.github.sameer745288.zorlift.designsystem.PageName
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
@@ -159,6 +160,7 @@ private fun ColumnScope.Step(
     state: CookState,
     viewModel: CookViewModel,
 ) {
+    PageName(state.recipe.name)
     val isLarge = isTight()
     val timers: @Composable () -> Unit = {
         Column(Modifier.padding(top = Spacing.m), Arrangement.spacedBy(Spacing.s)) {

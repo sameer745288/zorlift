@@ -52,6 +52,7 @@ import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.NameField
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
+import io.github.sameer745288.zorlift.designsystem.PageName
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.ReorderableColumn
@@ -169,6 +170,7 @@ private fun Overview(
     ) {
         // A new routine starts with its name. Coming back from the picker does not open the keyboard again.
         val isUntouched = state.saved == null && !state.isChanged
+        PageName(state.saved?.name ?: stringResource(R.string.workout_new_routine))
         NameField(
             label = stringResource(R.string.routine_name),
             routine.name,

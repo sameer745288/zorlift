@@ -7,7 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -20,7 +20,8 @@ private val LocalPageName = staticCompositionLocalOf<MutableState<String?>?> { n
 /** Holds one page. TalkBack says its name when it opens, and only then goes on to its first button. */
 @Composable
 fun Page(content: @Composable () -> Unit) {
-    val name = remember { mutableStateOf<String?>(null) }
+    // Saved, because the title may be scrolled away when the user comes back from the next page.
+    val name = rememberSaveable { mutableStateOf<String?>(null) }
     CompositionLocalProvider(LocalPageName provides name) {
         Box(Modifier.semantics { name.value?.let { paneTitle = it } }, propagateMinConstraints = true) { content() }
     }

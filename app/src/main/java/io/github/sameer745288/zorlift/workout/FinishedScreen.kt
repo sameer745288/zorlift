@@ -54,6 +54,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.DarkStatusBarIcons
 import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageName
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
@@ -220,10 +221,12 @@ private fun Header(
         ) {
             val color = ZorliftTheme.colors.on
             Text(summary.date.format("EEEEdMMMM"), style = ZorliftType.sub, color = color)
+            val title =
+                name?.let { stringResource(R.string.finished_title_name, it) }
+                    ?: stringResource(R.string.finished_title)
+            PageName(title)
             Text(
-                text =
-                    name?.let { stringResource(R.string.finished_title_name, it) }
-                        ?: stringResource(R.string.finished_title),
+                text = title,
                 style = ZorliftType.bigNumber,
                 color = color,
                 modifier = Modifier.semantics { heading() },

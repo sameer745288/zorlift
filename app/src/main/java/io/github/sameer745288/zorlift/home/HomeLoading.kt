@@ -36,6 +36,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageName
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
@@ -56,6 +57,7 @@ fun HomeLoading(modifier: Modifier = Modifier) {
 
     val colors = ZorliftTheme.colors
     val words = stringResource(R.string.home_loading)
+    PageName(words)
     val strength =
         rememberInfiniteTransition(label = "loading").animateFloat(
             initialValue = 1f,
@@ -68,10 +70,8 @@ fun HomeLoading(modifier: Modifier = Modifier) {
             modifier
                 .safeDrawingPadding()
                 .padding(horizontal = Spacing.screenEdge, vertical = Spacing.xxl)
-                .semantics {
-                    contentDescription = words
-                    liveRegion = LiveRegionMode.Polite
-                }.graphicsLayer { alpha = strength.value },
+                .semantics { contentDescription = words }
+                .graphicsLayer { alpha = strength.value },
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
     ) {
         Column(verticalArrangement = Arrangement.spacedBy(11.dp)) {

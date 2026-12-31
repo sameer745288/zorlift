@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageName
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.ProgressRing
 import io.github.sameer745288.zorlift.designsystem.Radius
@@ -190,17 +191,15 @@ private fun Page(
 }
 
 @Composable
-private fun Title(text: String) =
+private fun Title(text: String) {
+    PageName(text)
     Text(
         text = text,
         style = ZorliftType.heading,
         textAlign = TextAlign.Center,
-        modifier =
-            Modifier.padding(top = 32.dp).semantics {
-                heading()
-                liveRegion = LiveRegionMode.Polite
-            },
+        modifier = Modifier.padding(top = 32.dp).semantics { heading() },
     )
+}
 
 @Composable
 private fun Explanation(text: String) =

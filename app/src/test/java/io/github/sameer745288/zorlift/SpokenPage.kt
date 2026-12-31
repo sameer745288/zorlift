@@ -36,8 +36,19 @@ internal fun ComposeTestRule.assertPageCanBeHeard() {
     assertEquals(
         "Hard to use for somebody who hears the page",
         emptyList<String>(),
-        problems.distinct() + saidTwice + labelsReadTwice(),
+        problems.distinct() + saidTwice + labelsReadTwice() + noPageName(),
     )
+}
+
+/** Without a name, TalkBack says only "Zorlift" when the page opens. A timer has a heading that is read by itself. */
+private fun ComposeTestRule.noPageName(): List<String> {
+    val nodes = onAllNodes(isRoot(), useUnmergedTree = true).fetchSemanticsNodes().flatMap { it.withChildren() }
+    val hasName =
+        nodes.map { it.config }.any {
+            SemanticsProperties.PaneTitle in it ||
+                (SemanticsProperties.Heading in it && SemanticsProperties.LiveRegion in it)
+        }
+    return if (hasName) emptyList() else listOf("The page has no name: ${nodes.map { it.spokenName() }.take(12)}")
 }
 
 /** What a field is for belongs to the field. The same words above it are for the eye, unless they are the heading. */

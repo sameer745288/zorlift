@@ -52,6 +52,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.NameField
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageName
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.SmallStrongButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -176,6 +177,7 @@ private fun Builder(
     onBack = onBack,
     action = { SmallStrongButton(stringResource(R.string.builder_review), onClick = { viewModel.review(true) }) },
 ) {
+    PageName(stringResource(if (state.isNew) R.string.equipment_build_plan else R.string.planner_edit))
     if (state.saveFailed) NotSaved()
     NameField(
         label = stringResource(R.string.builder_name),
