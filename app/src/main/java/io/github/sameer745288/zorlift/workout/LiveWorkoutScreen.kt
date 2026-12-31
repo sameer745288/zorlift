@@ -40,6 +40,7 @@ fun LiveWorkoutScreen(
     restTimer: RestTimerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val asksForLockScreen by restTimer.asks.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -64,6 +65,9 @@ fun LiveWorkoutScreen(
     val scale = if (LocalLargerNumbers.current) LARGER_NUMBERS else 1f
     CompositionLocalProvider(LocalNumberScale provides scale) {
         Surface(modifier.fillMaxSize()) {
+            if (asksForLockScreen) {
+                LockScreenQuestion(isResting = state is LiveWorkoutState.Resting, onAnswer = restTimer::answer)
+            }
             when (val current = state) {
                 LiveWorkoutState.Loading -> {}
 

@@ -135,6 +135,9 @@
     <string name="rest_less">−15 s</string>
     <string name="rest_more">+15 s</string>
     <string name="rest_skip">Skip rest</string>
+    <string name="rest_ask_title">Count down on your lock screen?</string>
+    <string name="rest_ask_text">Then you can lock your phone while you rest, and it tells you when the next set is due. Without this the timer works only while Zorlift is open.</string>
+    <string name="rest_ask_yes">Yes, show it</string>
     <!-- The remaining time follows it. -->
     <string name="rest_lock_title">Rest</string>
     <!-- For example "Bench press is next, set 4 of 4" -->

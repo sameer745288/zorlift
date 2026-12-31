@@ -20,6 +20,8 @@ import io.github.sameer745288.zorlift.reminders.FakeReminderRepository
 import io.github.sameer745288.zorlift.reminders.FakeWorkoutRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -213,6 +215,42 @@ class RestTimerTest {
             runCurrent()
             assertNull(app.nextStartedService)
         }
+
+    @Test
+    fun `the question comes only while Android has to be asked, and once`() =
+        runTest(dispatcher) {
+            assertFalse("Android lets it through already", asks())
+            phone.setNotificationsEnabled(false)
+            assertTrue(asks())
+
+            RestTimerViewModel(timer, reminders, notifications).answer(isYes = false)
+            runCurrent()
+            assertEquals(false, reminders.choices.value.restTimer)
+            assertFalse(asks())
+        }
+
+    @Test
+    fun `a question that could not be saved goes away for now`() =
+        runTest(dispatcher) {
+            phone.setNotificationsEnabled(false)
+            reminders.isFull = true
+            val viewModel = RestTimerViewModel(timer, reminders, notifications)
+            val asks = backgroundScope.async { viewModel.asks.first { it } }
+            runCurrent()
+            assertTrue(asks.isCompleted)
+            backgroundScope.launch { viewModel.asks.collect {} }
+            viewModel.answer(isYes = true)
+            runCurrent()
+            assertFalse(viewModel.asks.value)
+        }
+
+    private fun TestScope.asks(): Boolean {
+        val viewModel = RestTimerViewModel(timer, reminders, notifications)
+        val job = launch { viewModel.asks.collect {} }
+        runCurrent()
+        job.cancel()
+        return viewModel.asks.value
+    }
 
     /** The service as it is after a set was logged. */
     private fun test(check: Running.() -> Unit) =
