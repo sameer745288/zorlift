@@ -150,8 +150,31 @@ class FoodCatalogueTest {
             assertEquals(listOf(RiceForLunch), db.food().entriesSince(RiceForLunch.localDate))
         }
 
-    private fun repository(at: Instant = Now): RoomFoodRepository {
+    @Test
+    fun `a food that left the catalogue is no longer offered`() =
+        runTest {
+            db.insertFood()
+            val withoutRice = Json.encodeToString(FoodCatalogue(catalogue.foods.filter { it.id != "rice" }))
+            val foods = repository(at = later, withoutRice).all.first()
+            assertEquals(catalogue.foods.size - 1, foods.size)
+            assertEquals(listOf(RiceForLunch), db.food().entriesSince(RiceForLunch.localDate))
+
+            assertEquals(
+                "It can come back",
+                "rice",
+                repository(at = later)
+                    .all
+                    .first()
+                    .first()
+                    .id,
+            )
+        }
+
+    private fun repository(
+        at: Instant = Now,
+        text: String = file,
+    ): RoomFoodRepository {
         val clock = Clock.fixed(at, ZoneOffset.UTC)
-        return RoomFoodRepository(db, clock, FoodImporter(db, clock) { file })
+        return RoomFoodRepository(db, clock, FoodImporter(db, clock) { text })
     }
 }

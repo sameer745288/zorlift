@@ -35,7 +35,10 @@ internal class FoodImporter(
         update()
     }
 
-    /** Writes only what is different, so a normal start changes nothing. What was eaten stays as it is. */
+    /**
+     * Writes only what is different, so a normal start changes nothing. What was eaten stays as it is, also when its
+     * food has left the catalogue and is no longer offered.
+     */
     private suspend fun save(foods: List<CatalogueFood>) {
         val dao = database.food()
         val now = clock.instant()
@@ -44,12 +47,13 @@ internal class FoodImporter(
         val variants = dao.variants().associateBy { it.id }
         val portions = dao.portions().groupBy { it.foodVariantId }
         (foods.map { it.sourceEntity() }.toSet() - sources).forEach { dao.save(it) }
+        (old - foods.map { it.id }.toSet())
+            .values
+            .filter { it.archivedAt == null }
+            .forEach { dao.save(it.copy(archivedAt = now, updatedAt = now)) }
         foods.forEachIndexed { position, food ->
             val before = old[food.id]
-            val new =
-                food.toEntity(position, now).let {
-                    it.copy(createdAt = before?.createdAt ?: now, archivedAt = before?.archivedAt)
-                }
+            val new = food.toEntity(position, now).let { it.copy(createdAt = before?.createdAt ?: now) }
             if (before == null || before != new.copy(updatedAt = before.updatedAt)) dao.save(new)
             food.variants.forEach {
                 val variant = it.toEntity(food.id)
