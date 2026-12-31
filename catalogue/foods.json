@@ -304,7 +304,6 @@
       "id": "bread",
       "name": "White bread",
       "otherNames": [
-        "pav",
         "double roti"
       ],
       "detail": null,
@@ -593,7 +592,6 @@
       "otherNames": [
         "flattened rice",
         "aval",
-        "chivda",
         "pohe"
       ],
       "detail": "Dry, before soaking",
@@ -926,8 +924,7 @@
       "name": "Maize flour",
       "otherNames": [
         "makki",
-        "makka",
-        "corn flour"
+        "makka"
       ],
       "detail": "Whole grain",
       "diet": "VEG",
@@ -4984,7 +4981,7 @@
     },
     {
       "id": "buttermilk",
-      "name": "Buttermilk",
+      "name": "Buttermilk, thick",
       "otherNames": [
         "chaas",
         "chhachh",
@@ -6176,6 +6173,7 @@
       "name": "Potato",
       "otherNames": [
         "aloo",
+        "alu",
         "batata"
       ],
       "detail": "Cooked means boiled",
@@ -6581,9 +6579,9 @@
           "fatMg": 200,
           "portions": [
             {
-              "name": "pod",
-              "plural": "pods",
-              "grams": 11
+              "name": "katori",
+              "plural": "katori",
+              "grams": 63
             }
           ]
         },
