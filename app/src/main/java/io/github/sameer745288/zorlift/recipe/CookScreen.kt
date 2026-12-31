@@ -25,6 +25,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.keepScreenOn
@@ -55,6 +56,8 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.asButton
 import io.github.sameer745288.zorlift.designsystem.isTight
+import io.github.sameer745288.zorlift.designsystem.spoken
+import io.github.sameer745288.zorlift.designsystem.spokenAtOnce
 import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
@@ -160,7 +163,7 @@ private fun ColumnScope.Step(
     val timers: @Composable () -> Unit = {
         Column(Modifier.padding(top = Spacing.m), Arrangement.spacedBy(Spacing.s)) {
             state.otherTimers.forEach { OtherTimer(it, onClick = { viewModel.open(it.step) }) }
-            state.timer?.let { Timer(it, viewModel::useTimer) }
+            state.timer?.let { key(it.step) { Timer(it, viewModel::useTimer) } }
         }
     }
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
@@ -237,7 +240,15 @@ private fun Timer(
                         },
                     ),
                 color = text,
-                modifier = Modifier.semantics { liveRegion = LiveRegionMode.Assertive },
+                modifier =
+                    when (timer.phase) {
+                        // The words of the step come first. A timer that waits is found after them.
+                        TimerState.Phase.READY -> Modifier
+
+                        TimerState.Phase.RUNNING, TimerState.Phase.PAUSED -> Modifier.spokenOnChange()
+
+                        TimerState.Phase.OVER -> Modifier.spokenAtOnce()
+                    },
             )
             val spoken = spokenDuration(timer.secondsLeft)
             Text(
@@ -313,12 +324,20 @@ private fun OtherTimer(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(stringResource(R.string.cook_other_step, timer.step + 1), modifier = Modifier.weight(1f))
-            val spoken = spokenDuration(timer.secondsLeft)
+            val step = stringResource(R.string.cook_other_step, timer.step + 1)
+            val over = stringResource(R.string.cook_timer_over)
+            // Read out while the user is at another step, so it says which one is ready.
+            val overThere = stringResource(R.string.cook_name_and_amount, step, over)
+            Text(step, modifier = Modifier.weight(1f).then(if (isOver) Modifier.clearAndSetSemantics {} else Modifier))
             Text(
-                text = if (isOver) stringResource(R.string.cook_timer_over) else clock(timer.secondsLeft),
+                text = if (isOver) over else clock(timer.secondsLeft),
                 style = ZorliftType.section,
-                modifier = if (isOver) Modifier else Modifier.semantics { contentDescription = spoken },
+                modifier =
+                    if (isOver) {
+                        Modifier.spokenAtOnce().spoken(overThere)
+                    } else {
+                        Modifier.spoken(spokenDuration(timer.secondsLeft))
+                    },
             )
         }
     }

@@ -9,7 +9,7 @@ import androidx.compose.ui.semantics.semantics
 
 /**
  * Reads out [words] in place of what is drawn here. It belongs on the text or sign inside a button: TalkBack reads a
- * description of the button itself together with the text in it.
+ * description of the button itself together with the text in it. It clears what comes after it, so it goes last.
  */
 fun Modifier.spoken(words: String?): Modifier =
     if (words == null) this else clearAndSetSemantics { contentDescription = words }
@@ -19,3 +19,6 @@ fun Modifier.spoken(words: String?): Modifier =
  * part of it is different.
  */
 fun Modifier.spokenOnChange(): Modifier = semantics { liveRegion = LiveRegionMode.Polite }
+
+/** Like [spokenOnChange], but it cuts off what is being read. Only for what cannot wait. */
+fun Modifier.spokenAtOnce(): Modifier = semantics { liveRegion = LiveRegionMode.Assertive }
