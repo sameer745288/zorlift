@@ -61,6 +61,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.isTight
+import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.domain.planning.ENOUGH_WEEKLY_SETS
 import io.github.sameer745288.zorlift.domain.planning.WeekCheck
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
@@ -384,11 +385,11 @@ private fun SetsTile(
 ) = Column(
     modifier =
         modifier
+            .spoken(stringResource(group.label) + ", " + pluralStringResource(R.plurals.sets, sets, sets))
             .background(
                 if (isLow) ZorliftTheme.colors.food else ZorliftTheme.colors.card,
                 RoundedCornerShape(22.dp),
-            ).padding(horizontal = 2.dp, vertical = Spacing.m)
-            .semantics(mergeDescendants = true) {},
+            ).padding(horizontal = 2.dp, vertical = Spacing.m),
     horizontalAlignment = Alignment.CenterHorizontally,
     verticalArrangement = Arrangement.spacedBy(2.dp),
 ) {
