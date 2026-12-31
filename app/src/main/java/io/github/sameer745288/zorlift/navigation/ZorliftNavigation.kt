@@ -18,6 +18,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.body.BodyScreen
+import io.github.sameer745288.zorlift.budget.PriceScreen
+import io.github.sameer745288.zorlift.budget.PricesScreen
 import io.github.sameer745288.zorlift.designsystem.ZorliftTab
 import io.github.sameer745288.zorlift.designsystem.ZorliftTabBar
 import io.github.sameer745288.zorlift.domain.food.Meal
@@ -67,6 +69,7 @@ import io.github.sameer745288.zorlift.reminders.AskAboutRemindersScreen
 import io.github.sameer745288.zorlift.reminders.RemindersScreen
 import io.github.sameer745288.zorlift.routine.RoutineEditorState
 import io.github.sameer745288.zorlift.routine.RoutineScreen
+import io.github.sameer745288.zorlift.shopping.FindFoodFor
 import io.github.sameer745288.zorlift.shopping.FindFoodScreen
 import io.github.sameer745288.zorlift.shopping.KitchenScreen
 import io.github.sameer745288.zorlift.shopping.ShoppingScreen
@@ -154,8 +157,16 @@ data object YourKitchen : NavKey
 
 @Serializable
 data class FindFood(
-    /** Otherwise it goes in the kitchen. */
-    val forList: Boolean,
+    val purpose: FindFoodFor,
+) : NavKey
+
+/** What the user paid for food. */
+@Serializable
+data object FoodPrices : NavKey
+
+@Serializable
+data class PriceOf(
+    val foodId: String,
 ) : NavKey
 
 /** One serving of the chosen one goes on the plan. */
@@ -556,21 +567,36 @@ private fun Screens(
                             backStack.removeAll { it is Shopping || it is OpenRecipe }
                             if (backStack.lastOrNull() != Recipes) backStack.add(Recipes)
                         },
-                        onAddFood = { backStack.open(FindFood(forList = true), from = key) },
+                        onAddFood = { backStack.open(FindFood(FindFoodFor.SHOPPING_LIST), from = key) },
                         onKitchen = { backStack.open(YourKitchen, from = key) },
                     )
                 }
                 entry<YourKitchen> { key ->
                     KitchenScreen(
                         onBack = { backStack.remove(key) },
-                        onAddFood = { backStack.open(FindFood(forList = false), from = key) },
+                        onAddFood = { backStack.open(FindFood(FindFoodFor.KITCHEN), from = key) },
                     )
                 }
                 entry<FindFood> { key ->
                     FindFoodScreen(
-                        forList = key.forList,
+                        purpose = key.purpose,
                         onNewFood = { backStack.open(CreateFood(it), from = key) },
+                        onPrice = { backStack.replace(key, PriceOf(it)) },
                         onBack = { backStack.remove(key) },
+                    )
+                }
+                entry<FoodPrices> { key ->
+                    PricesScreen(
+                        onBack = { backStack.remove(key) },
+                        onPrice = { backStack.open(PriceOf(it), from = key) },
+                        onAddFood = { backStack.open(FindFood(FindFoodFor.PRICE), from = key) },
+                    )
+                }
+                entry<PriceOf> { key ->
+                    PriceScreen(
+                        foodId = key.foodId,
+                        onClose = { backStack.remove(key) },
+                        onNext = { backStack.replace(key, PriceOf(it)) },
                     )
                 }
                 entry<PlanRecipe> { key ->
@@ -956,4 +982,12 @@ private fun NavBackStack<NavKey>.open(
     from: NavKey,
 ) {
     if (lastOrNull() == from) add(key)
+}
+
+/** Goes on from the screen on top, without a way back to it. */
+private fun NavBackStack<NavKey>.replace(
+    key: NavKey,
+    next: NavKey,
+) {
+    if (lastOrNull() == key) set(lastIndex, next)
 }

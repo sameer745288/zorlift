@@ -246,7 +246,7 @@ class ShoppingViewModelTest {
         runTest(dispatcher) {
             val viewModel = openList()
             val clock = Clock.fixed(now.atZone(zone).toInstant(), zone)
-            FindFoodViewModel(forList = true, foods, diary, kitchen, clock, SavedStateHandle()).pick(Rajma)
+            FindFoodViewModel(FindFoodFor.SHOPPING_LIST, foods, diary, kitchen, clock, SavedStateHandle()).pick(Rajma)
             runCurrent()
             val rajma =
                 viewModel

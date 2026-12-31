@@ -65,6 +65,14 @@ class PricesTest {
     }
 
     @Test
+    fun `can look ahead at a new price`() {
+        val prices = prices(milk.paid(5_800, 1_000))
+        assertEquals(6_000, prices.with(milk.paid(6_000, 1_000)).priceOf(milk.id)?.paise)
+        assertEquals("Nothing is changed yet", 5_800, prices.priceOf(milk.id)?.paise)
+        assertNull(prices.with(milk.paid(6_000, 1_000).copy(since = LocalDate.MAX)).priceOf(egg.id))
+    }
+
+    @Test
     fun `what was eaten costs what it was made of`() {
         val prices = prices(paneer.paid(8_000, 200), onion.paid(3_000, 1_000), egg.paid(8_400, 12))
         assertEquals(700, prices.costOf(Eaten.OfFood("egg-cooked", grams = 50), emptyList()))

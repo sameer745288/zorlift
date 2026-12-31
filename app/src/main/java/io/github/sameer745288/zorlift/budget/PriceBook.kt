@@ -54,4 +54,12 @@ class PriceBook
             if (changed.isNotEmpty()) diary.save(changed)
             return true
         }
+
+        /** Returns everything that was known about the price of the food, or null when nothing was removed. */
+        suspend fun remove(foodId: String): List<FoodPrice>? {
+            val known = prices.all.first().filter { it.foodId == foodId }
+            return known.takeIf { prices.remove(foodId) }
+        }
+
+        suspend fun putBack(removed: List<FoodPrice>): Boolean = prices.save(removed)
     }

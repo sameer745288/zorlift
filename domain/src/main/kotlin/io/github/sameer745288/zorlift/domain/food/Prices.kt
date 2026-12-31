@@ -42,8 +42,8 @@ fun Food.gramsOf(amount: Int): Int =
  */
 class PriceList(
     private val foods: List<Food>,
-    prices: List<FoodPrice>,
-    date: LocalDate,
+    private val prices: List<FoodPrice>,
+    private val date: LocalDate,
 ) {
     private val groceries = Groceries(foods)
     private val byFood =
@@ -56,6 +56,10 @@ class PriceList(
     val isEmpty: Boolean get() = byFood.isEmpty()
 
     fun priceOf(foodId: String): FoodPrice? = byFood[foodId]
+
+    /** As it will be once this one is saved. */
+    fun with(price: FoodPrice): PriceList =
+        PriceList(foods, prices.filterNot { it.foodId == price.foodId && it.since == price.since } + price, date)
 
     fun costOf(grocery: Grocery): Int? = exactCostOf(grocery)?.roundToInt()
 

@@ -1163,6 +1163,7 @@
     <string name="unit_g">g</string>
     <string name="unit_litres">L</string>
     <string name="grams">%1$s g</string>
+    <string name="unit_ml">ml</string>
     <string name="litres">%1$s L</string>
     <string name="unit_kcal">kcal</string>
     <string name="kcal">%1$s kcal</string>
@@ -1697,4 +1698,76 @@
     <string name="kitchen_tap">Tap it when you have it again.</string>
     <!-- Next to "Vegetables and fruit" -->
     <string name="kitchen_leaves">Leave after %1$d days</string>
+
+    <string name="rupee_sign">₹</string>
+    <!-- For example "₹3,600" -->
+    <string name="rupees">₹%1$s</string>
+    <string name="rupees_under_one">under ₹1</string>
+    <string name="kilos">%1$s kg</string>
+    <string name="millilitres">%1$s ml</string>
+    <plurals name="litres">
+        <item quantity="one">%1$s litre</item>
+        <item quantity="other">%1$s litres</item>
+    </plurals>
+    <!-- After a price, or after a number -->
+    <plurals name="price_pieces">
+        <item quantity="one">piece</item>
+        <item quantity="other">pieces</item>
+    </plurals>
+
+    <!-- The name of the food is above it -->
+    <string name="price_question">What did you pay, and for how much?</string>
+    <string name="price_paid">What you paid, in rupees</string>
+    <string name="price_for_how_much">For how much?</string>
+    <string name="price_other">Other</string>
+    <string name="price_amount">Amount</string>
+    <string name="price_a_kilo">%1$s a kg</string>
+    <string name="price_a_litre">%1$s a litre</string>
+    <string name="price_a_dozen">%1$s a dozen</string>
+    <!-- For example "₹15 a packet" -->
+    <string name="price_a">%1$s a %2$s</string>
+    <!-- For example "₹7 an egg" -->
+    <string name="price_an">%1$s an %2$s</string>
+    <!-- For example "₹80 for 200 g" -->
+    <string name="price_for">%1$s for %2$s</string>
+    <!-- For example "A katori of cooked toor dal" -->
+    <string name="price_a_portion">A %1$s of %2$s</string>
+    <!-- For example "A medium onion" -->
+    <string name="price_a_sized">A %1$s %2$s</string>
+    <!-- For example "A katori of cooked toor dal is about ₹6." -->
+    <string name="price_example">%1$s is about %2$s.</string>
+    <string name="price_example_small">%1$s is less than ₹1.</string>
+    <!-- For example "1 egg" -->
+    <string name="price_loose">Bought loose? Choose %1$s.</string>
+    <string name="price_from_today">From your last bill. It counts from today on.</string>
+    <!-- For example "It counts since 12 November." -->
+    <string name="price_counts_since">It counts since %1$s.</string>
+    <!-- For example "Before: ₹140 a kg, since 12 November." -->
+    <string name="price_before">Before: %1$s, since %2$s. What you ate before today keeps that price.</string>
+    <string name="price_before_today">Before: %1$s, since %2$s. The new price takes its place.</string>
+    <string name="price_today">today</string>
+    <string name="price_needs_paid">Type what you paid first</string>
+    <string name="price_needs_amount">Choose for how much</string>
+    <string name="price_save">Save price</string>
+    <!-- For example "Save, then rajma" -->
+    <string name="price_save_and_next">Save, then %1$s</string>
+    <string name="price_remove">Remove</string>
+    <string name="price_removed">Price removed</string>
+    <string name="price_add">Add price</string>
+    <!-- Read aloud -->
+    <string name="price_add_for">Add price, %1$s</string>
+    <string name="price_since">Since %1$s</string>
+
+    <string name="prices_title">Prices near you</string>
+    <string name="prices_known">%1$d of the %2$d foods your meals use.</string>
+    <string name="prices_none_yet">No price yet</string>
+    <plurals name="prices_meals_left_out">
+        <item quantity="one">%1$d meal is left out</item>
+        <item quantity="other">%1$d meals are left out</item>
+    </plurals>
+    <!-- For example "Rajma rice, curd and 2 more" -->
+    <string name="prices_and_more">%1$s and %2$d more</string>
+    <string name="prices_yours">Your prices</string>
+    <string name="prices_tap">Tap to edit</string>
+    <string name="prices_private">Nothing leaves your phone.</string>
 </resources>

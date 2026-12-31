@@ -1,6 +1,9 @@
 package io.github.sameer745288.zorlift.budget
 
+import io.github.sameer745288.zorlift.domain.food.BudgetRepository
+import io.github.sameer745288.zorlift.domain.food.DatedBudget
 import io.github.sameer745288.zorlift.domain.food.Food
+import io.github.sameer745288.zorlift.domain.food.FoodBudget
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodPrice
 import io.github.sameer745288.zorlift.domain.food.FoodRepository
@@ -34,6 +37,20 @@ class FakePriceRepository(
         val isThere = all.value.any { it.foodId == foodId }
         if (canSave) all.value = all.value.filterNot { it.foodId == foodId }
         return canSave && isThere
+    }
+}
+
+class FakeBudgetRepository(
+    private val today: LocalDate,
+    budget: FoodBudget? = null,
+) : BudgetRepository {
+    var canSave = true
+
+    override val all = MutableStateFlow(listOfNotNull(budget?.let { DatedBudget(today, it) }))
+
+    override suspend fun change(budget: FoodBudget): Boolean {
+        if (canSave) all.value = all.value.filterNot { it.since == today } + DatedBudget(today, budget)
+        return canSave
     }
 }
 
