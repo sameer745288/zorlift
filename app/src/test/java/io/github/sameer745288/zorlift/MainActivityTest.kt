@@ -440,14 +440,7 @@ class MainActivityTest {
         waitFor("Nothing logged today")
         tap("Set daily targets")
         waitFor("Add your weight first")
-        type("Weight", "71.4")
-        type("Height", "175")
-        type("Age", "25")
-        scrollAndTap("Rather not say")
-        scrollAndTap("Mostly sitting")
-        tap("Work out my targets")
-        waitFor("2,250")
-        tap("Use these targets")
+        setTargets()
         waitFor("0 of 2,250 kcal eaten")
 
         tap("Home")
@@ -632,6 +625,68 @@ class MainActivityTest {
         waitFor("0 of 28 meals planned")
         scrollAndTap("Back")
         deleteEverything()
+    }
+
+    @Test
+    fun `plans a week for a budget with the prices of the user`() {
+        tap("Planner")
+        scrollAndTap("Meals this week")
+        tap("empty meals for me", substring = true)
+        waitFor("What should a day have?")
+        tap("Set daily targets")
+        setTargets()
+
+        scrollAndTap("Dinner")
+        scrollAndTap("New meal")
+        type("Name", "Paneer bowl")
+        listOf("Breakfast", "Lunch", "Snack").forEach { scrollAndTap(it) }
+        scrollAndTap("Add food or recipe")
+        type("Search foods", "paneer")
+        tap("Paneer")
+        scrollAndTap("100")
+        compose.onNode(hasSetTextAction()).performTextReplacement("200")
+        tap("Add to the meal")
+        tap("Save meal")
+        waitFor("1 of 28 meals planned")
+
+        tap("empty meals for me", substring = true)
+        waitFor("What you planned yourself stays.", substring = true)
+        tap("Food budget")
+        type("What can you spend on food in a month?", "12000")
+        waitFor("₹400 a day", substring = true)
+        tap("Add prices")
+        type("What you paid, in rupees", "400")
+        scrollAndTap("1 kg")
+        tap("Save price")
+        waitFor("Plan my meals")
+        tap("Plan my meals")
+        waitFor("A day for ₹320")
+        tap("Use for this week")
+        waitFor("planned of ₹2,800", substring = true)
+        waitFor("Vegetarian and within ₹400 a day.", substring = true)
+        tap("Undo")
+        waitFor("₹80 planned of ₹2,800")
+        tap("empty meals for me", substring = true)
+        waitFor("Vegetarian and within ₹400 a day.", substring = true)
+
+        tap("Make my shopping list")
+        tap("Make my shopping list")
+        waitFor("left to buy")
+        waitFor("0 of 1 in the bag")
+        tap("Back")
+        scrollAndTap("Back")
+        deleteEverything()
+    }
+
+    private fun setTargets() {
+        type("Weight", "71.4")
+        type("Height", "175")
+        type("Age", "25")
+        scrollAndTap("Rather not say")
+        scrollAndTap("Mostly sitting")
+        tap("Work out my targets")
+        waitFor("2,250")
+        tap("Use these targets")
     }
 
     @Test
