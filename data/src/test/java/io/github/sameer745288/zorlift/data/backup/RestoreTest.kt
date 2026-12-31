@@ -6,6 +6,8 @@ import androidx.room3.useWriterConnection
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.data.database.BenchPress
+import io.github.sameer745288.zorlift.data.database.BuyCookedRice
+import io.github.sameer745288.zorlift.data.database.BuyCurdRice
 import io.github.sameer745288.zorlift.data.database.CookedRice
 import io.github.sameer745288.zorlift.data.database.CurdRice
 import io.github.sameer745288.zorlift.data.database.CurdRiceItem
@@ -18,11 +20,15 @@ import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.PlannedCurdRice
 import io.github.sameer745288.zorlift.data.database.PlannedLunch
 import io.github.sameer745288.zorlift.data.database.PushPlan
+import io.github.sameer745288.zorlift.data.database.RiceAtHome
 import io.github.sameer745288.zorlift.data.database.RiceInCurdRice
+import io.github.sameer745288.zorlift.data.database.RiceInTheBag
 import io.github.sameer745288.zorlift.data.database.RiceItem
 import io.github.sameer745288.zorlift.data.database.RiceTwice
+import io.github.sameer745288.zorlift.data.database.ShoppingList
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.database.insertFood
+import io.github.sameer745288.zorlift.data.database.insertKitchen
 import io.github.sameer745288.zorlift.data.database.insertMeals
 import io.github.sameer745288.zorlift.data.database.insertPlan
 import io.github.sameer745288.zorlift.data.database.insertRecipe
@@ -266,6 +272,60 @@ class RestoreTest {
         }
 
     @Test
+    fun `a backup from version 10 has no kitchen yet`() =
+        runTest {
+            db.insertFood()
+            db.insertRecipe()
+            val now = backup()
+            val foods = now.tables.getValue("food").map { JsonObject(it - "made_from_id") }
+            val tables = now.tables - KitchenTables + ("food" to foods)
+            val old = now.copy(manifest = now.manifest.copy(databaseVersion = 10), tables = tables)
+            db.insertKitchen()
+
+            assertEquals(RestoreResult.Done, restorer.restore(old))
+            assertEquals(now.tables, backup().tables)
+        }
+
+    @Test
+    fun `the kitchen and the shopping list come back`() =
+        runTest {
+            db.insertFood()
+            db.insertRecipe()
+            db.insertKitchen()
+            val saved = backup()
+            db.deleteEverything()
+            assertTrue(backup().tables.none { (_, rows) -> rows.isNotEmpty() })
+
+            assertEquals(RestoreResult.Done, restorer.restore(saved))
+            assertEquals(listOf(RiceAtHome), db.kitchen().items())
+            assertEquals(ShoppingList, db.kitchen().list())
+            assertEquals(listOf(BuyCurdRice), db.kitchen().listRecipes())
+            assertEquals(listOf(BuyCookedRice), db.kitchen().listFoods())
+            assertEquals(listOf(RiceInTheBag), db.kitchen().listItems())
+        }
+
+    @Test
+    fun `a shopping list that can not be is refused`() =
+        runTest {
+            db.insertFood()
+            db.insertRecipe()
+            db.insertKitchen()
+            val before = backup()
+            val headless = before.copy(tables = before.tables + ("shopping_list" to emptyList()))
+            assertEquals(RestoreResult.Damaged, restorer.restore(headless))
+            listOf(
+                "shopping_recipe" to "half_servings",
+                "shopping_food" to "planned_grams",
+                "shopping_item" to "ticked_grams",
+            ).forEach { (table, column) ->
+                val rows = before.tables.getValue(table).map { JsonObject(it + (column to JsonPrimitive(-1))) }
+                val damaged = before.copy(tables = before.tables + (table to rows))
+                assertEquals("$table with less than nothing", RestoreResult.Damaged, restorer.restore(damaged))
+            }
+            assertEquals(before.tables, backup().tables)
+        }
+
+    @Test
     fun `a part of a meal without an amount is refused`() =
         runTest {
             db.insertFood()
@@ -428,5 +488,9 @@ class RestoreTest {
             clock = Clock.fixed(Now, ZoneOffset.UTC),
         ).write(out, JsonObject(emptyMap()))
         return BackupReader(ZorliftDatabase.VERSION).read(ByteArrayInputStream(out.toByteArray())) as BackupResult.Good
+    }
+
+    private companion object {
+        val KitchenTables = setOf("kitchen_item", "shopping_list", "shopping_recipe", "shopping_food", "shopping_item")
     }
 }

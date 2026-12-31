@@ -68,6 +68,7 @@ class RoomFoodRepository internal constructor(
                 detail = null,
                 diet = food.diet,
                 shopSection = null,
+                madeFromId = null,
                 sourceId = null,
                 position = 0,
                 isBuiltIn = false,
@@ -116,4 +117,6 @@ private fun FoodEntity.toFood(
             )
         },
     isOwn = !isBuiltIn,
+    shopSection = shopSection,
+    madeFromId = madeFromId,
 )

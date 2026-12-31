@@ -14,6 +14,7 @@ import io.github.sameer745288.zorlift.data.catalogue.CataloguePlanRepository
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.food.RoomFoodDiaryRepository
 import io.github.sameer745288.zorlift.data.food.RoomFoodRepository
+import io.github.sameer745288.zorlift.data.food.RoomKitchenRepository
 import io.github.sameer745288.zorlift.data.food.RoomMealPlanRepository
 import io.github.sameer745288.zorlift.data.food.RoomMealRepository
 import io.github.sameer745288.zorlift.data.food.RoomRecipeRepository
@@ -35,6 +36,7 @@ import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.food.CookingRepository
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodRepository
+import io.github.sameer745288.zorlift.domain.food.KitchenRepository
 import io.github.sameer745288.zorlift.domain.food.MealPlanRepository
 import io.github.sameer745288.zorlift.domain.food.MealRepository
 import io.github.sameer745288.zorlift.domain.food.RecipeRepository
@@ -176,6 +178,10 @@ object DataModule {
         meals: RoomMealRepository,
         recipes: RoomRecipeRepository,
     ): MealPlanRepository = RoomMealPlanRepository(database, clock, meals, recipes)
+
+    @Provides
+    @Singleton
+    fun kitchen(database: ZorliftDatabase): KitchenRepository = RoomKitchenRepository(database)
 
     @Provides
     @Singleton

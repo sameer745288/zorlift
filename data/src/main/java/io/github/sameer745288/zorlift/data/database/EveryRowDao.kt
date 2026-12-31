@@ -91,6 +91,21 @@ internal interface EveryRowDao {
     @Query("SELECT * FROM planned_meal")
     suspend fun plannedMeals(): List<PlannedMealEntity>
 
+    @Query("SELECT * FROM kitchen_item")
+    suspend fun kitchenItems(): List<KitchenItemEntity>
+
+    @Query("SELECT * FROM shopping_list")
+    suspend fun shoppingLists(): List<ShoppingListEntity>
+
+    @Query("SELECT * FROM shopping_recipe")
+    suspend fun shoppingRecipes(): List<ShoppingRecipeEntity>
+
+    @Query("SELECT * FROM shopping_food")
+    suspend fun shoppingFoods(): List<ShoppingFoodEntity>
+
+    @Query("SELECT * FROM shopping_item")
+    suspend fun shoppingItems(): List<ShoppingItemEntity>
+
     /** Counted the same way as in a backup. */
     @Query(
         """

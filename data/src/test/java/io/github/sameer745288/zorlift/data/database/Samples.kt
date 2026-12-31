@@ -2,6 +2,7 @@ package io.github.sameer745288.zorlift.data.database
 
 import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.FoodForm
+import io.github.sameer745288.zorlift.domain.food.KitchenStatus
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.ShopSection
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
@@ -154,6 +155,7 @@ internal val Rice =
         detail = "White",
         diet = Diet.VEG,
         shopSection = ShopSection.DRY_GOODS,
+        madeFromId = null,
         sourceId = Usda.id,
         position = 0,
         isBuiltIn = true,
@@ -332,4 +334,23 @@ internal suspend fun ZorliftDatabase.insertMeals() {
     meals().insert(PlannedLunch)
     meals().insert(PlannedCurdRice)
     food().save(RiceForLunch.copy(plannedMealId = PlannedLunch.id))
+}
+
+internal val RiceAtHome = KitchenItemEntity(Rice.id, KitchenStatus.RUNNING_LOW, LocalDate.parse("2026-12-26"))
+
+internal val ShoppingList = ShoppingListEntity(madeAt = Now, localDate = LocalDate.parse("2026-12-26"))
+
+internal val BuyCurdRice = ShoppingRecipeEntity(CurdRice.id, halfServings = 4, plannedHalfServings = 2)
+
+internal val BuyCookedRice = ShoppingFoodEntity(CookedRice.id, plannedGrams = 100, isWanted = true)
+
+internal val RiceInTheBag = ShoppingItemEntity(Rice.id, isAdded = false, tickedGrams = 400)
+
+/** Needs [CookedRice] and [CurdRice]. */
+internal suspend fun ZorliftDatabase.insertKitchen() {
+    kitchen().insertItems(listOf(RiceAtHome))
+    kitchen().insertList(ShoppingList)
+    kitchen().insertListRecipes(listOf(BuyCurdRice))
+    kitchen().insertListFoods(listOf(BuyCookedRice))
+    kitchen().insertListItems(listOf(RiceInTheBag))
 }

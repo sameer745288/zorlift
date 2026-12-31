@@ -7,6 +7,7 @@ import io.github.sameer745288.zorlift.data.database.MorningWater
 import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.database.insertFood
+import io.github.sameer745288.zorlift.data.database.insertKitchen
 import io.github.sameer745288.zorlift.data.database.insertMeals
 import io.github.sameer745288.zorlift.data.database.insertPlan
 import io.github.sameer745288.zorlift.data.database.insertRecipe
@@ -46,6 +47,7 @@ class BackupTest {
             db.insertRecipe()
             db.food().save(MorningWater)
             db.insertMeals()
+            db.insertKitchen()
 
             val backup = read(backup()) as BackupResult.Good
 
@@ -62,6 +64,7 @@ class BackupTest {
                     "food_portion" to 1,
                     "food_source" to 1,
                     "food_variant" to 1,
+                    "kitchen_item" to 1,
                     "meal" to 1,
                     "meal_item" to 2,
                     "nutrition_target" to 1,
@@ -77,6 +80,10 @@ class BackupTest {
                     "routine_exercise" to 1,
                     "session_exercise" to 1,
                     "set_entry" to 1,
+                    "shopping_food" to 1,
+                    "shopping_item" to 1,
+                    "shopping_list" to 1,
+                    "shopping_recipe" to 1,
                     "water_entry" to 1,
                     "workout_session" to 1,
                 ),

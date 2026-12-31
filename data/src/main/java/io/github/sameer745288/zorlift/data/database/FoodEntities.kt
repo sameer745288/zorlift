@@ -38,6 +38,8 @@ data class FoodEntity(
     val diet: Diet,
     /** Null when the user did not say. */
     @ColumnInfo("shop_section") val shopSection: ShopSection?,
+    /** What to buy for it. Null when it is bought as it is. The list of the app brings both in any order. */
+    @ColumnInfo("made_from_id") val madeFromId: String?,
     /** Null for a food of the user. */
     @ColumnInfo("source_id") val sourceId: String?,
     val position: Int,

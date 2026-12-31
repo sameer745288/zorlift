@@ -42,6 +42,7 @@ internal data class CatalogueFood(
         detail = detail,
         diet = diet,
         shopSection = shopSection,
+        madeFromId = null,
         sourceId = sourceEntity().id,
         position = position,
         isBuiltIn = true,
