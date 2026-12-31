@@ -27,5 +27,6 @@ class MostEatenTest {
         assertEquals(listOf(dal, rice, egg), eaten.map(::entry).mostEaten())
     }
 
-    private fun entry(eaten: Eaten) = FoodEntry("", LocalDate.EPOCH, Instant.EPOCH, Meal.LUNCH, "", eaten, Nutrition())
+    private fun entry(eaten: Eaten) =
+        FoodEntry("", LocalDate.ofEpochDay(0), Instant.EPOCH, Meal.LUNCH, "", eaten, Nutrition())
 }

@@ -62,7 +62,7 @@ class FoodDiaryTest {
     private fun entry(nutrition: Nutrition) =
         FoodEntry(
             "id",
-            LocalDate.EPOCH,
+            LocalDate.ofEpochDay(0),
             Instant.EPOCH,
             Meal.LUNCH,
             "Food",

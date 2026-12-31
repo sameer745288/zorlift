@@ -107,7 +107,7 @@ class MealSearch(
     /** The best full day, or null when nothing fits. */
     fun bestDay(
         wishes: DayWishes,
-        day: DayToFill = DayToFill(LocalDate.EPOCH),
+        day: DayToFill = DayToFill(ANY_DAY),
     ): DayOfMeals? = best(day, wishes.limit) { chosen, _ -> score(wishes, day, chosen) }
 
     /** Leaves a meal empty when that is the only way to stay within the limit. */
@@ -122,8 +122,7 @@ class MealSearch(
     }
 
     /** Whatever it has in it, the full day that costs the least. */
-    fun cheapestDay(): DayOfMeals? =
-        best(DayToFill(LocalDate.EPOCH), limit = Int.MAX_VALUE) { _, paise -> paise.toDouble() }
+    fun cheapestDay(): DayOfMeals? = best(DayToFill(ANY_DAY), limit = Int.MAX_VALUE) { _, paise -> paise.toDouble() }
 
     /**
      * The meal that can be swapped for the cheapest one, when the day still has enough protein and about the same
@@ -333,6 +332,9 @@ private fun MealDay.toFill(
 
 private val MealDay.eatenDishes: List<Dish>
     get() = slots.filterIsInstance<MealSlot.Eaten>().mapNotNull { it.planned?.dish }
+
+/** For a day that is not in the plan yet. */
+private val ANY_DAY = LocalDate.ofEpochDay(0)
 
 /** 95% of the protein counts as reached, in milligrams for each gram of it. */
 private const val ENOUGH_PER_GRAM = 950
