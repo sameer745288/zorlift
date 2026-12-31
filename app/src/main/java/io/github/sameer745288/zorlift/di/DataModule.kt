@@ -56,6 +56,8 @@ import io.github.sameer745288.zorlift.domain.training.HistoryRepository
 import io.github.sameer745288.zorlift.domain.training.NextStepRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import java.time.Clock
 import javax.inject.Singleton
 
@@ -67,6 +69,10 @@ data class AppVersion(
 @Module
 @InstallIn(SingletonComponent::class)
 object DataModule {
+    /** For what takes longer than a frame. */
+    @Provides
+    fun work(): CoroutineDispatcher = Dispatchers.Default
+
     @Provides
     fun clock(): Clock = Clock.systemUTC()
 

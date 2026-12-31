@@ -1758,6 +1758,80 @@
     <string name="price_add_for">Add price, %1$s</string>
     <string name="price_since">Since %1$s</string>
 
+    <!-- For example "A day for ₹115" -->
+    <string name="day_title">A day for %1$s</string>
+    <string name="day_under_limit">%1$s under your daily limit</string>
+    <string name="day_at_limit">Right at your daily limit</string>
+    <!-- For example "Save ₹28 at dinner" -->
+    <string name="day_save_at">Save %1$s at %2$s</string>
+    <!-- For example "Save ₹12 on your snack" -->
+    <string name="day_save_on">Save %1$s on your %2$s</string>
+    <!-- For example "Have “Dal tadka, 3 roti” instead. You lose about 11 g of protein." -->
+    <string name="day_have_instead">Have “%1$s” instead. %2$s</string>
+    <string name="day_less_protein">You lose about %1$s g of protein.</string>
+    <string name="day_more_protein">You gain about %1$s g of protein.</string>
+    <string name="day_same_protein">It has about as much protein.</string>
+    <!-- For example "Swap dinner" -->
+    <string name="day_swap">Swap %1$s</string>
+    <string name="day_swapped">%1$s swapped</string>
+    <plurals name="day_meals_left_out">
+        <item quantity="one">%1$d meal was left out</item>
+        <item quantity="other">%1$d meals were left out</item>
+    </plurals>
+    <!-- For example "Rajma has no price yet" -->
+    <string name="price_missing_one">%1$s has no price yet</string>
+    <!-- For example "Rajma and lemon juice have no price yet" -->
+    <string name="price_missing_two">%1$s and %2$s have no price yet</string>
+    <plurals name="price_missing_many">
+        <item quantity="one">%1$d food has no price yet</item>
+        <item quantity="other">%1$d foods have no price yet</item>
+    </plurals>
+    <string name="day_worked_out">Worked out on your phone from the prices you entered. Soya is capped at 50 g a day.</string>
+    <!-- For example "₹90 won’t reach 120 g" -->
+    <string name="day_wont_reach">%1$s won’t reach %2$s g</string>
+    <string name="day_best_gets">The best day Zorlift found gets you about %1$s g of protein.</string>
+    <string name="day_money_wont_reach">More money won’t reach %1$s g</string>
+    <string name="day_best_vegetarian">The best vegetarian day Zorlift found has %1$s g of protein and costs %2$s.</string>
+    <string name="day_best_with_eggs">The best day without meat Zorlift found has %1$s g of protein and costs %2$s.</string>
+    <string name="day_best">The best day Zorlift found has %1$s g of protein and costs %2$s.</string>
+    <string name="day_grams_short">%1$s g short</string>
+    <!-- For example "₹25 short" -->
+    <string name="day_short">%1$s short</string>
+    <string name="day_ways">Ways to close the gap</string>
+    <string name="day_what_you_can_do">What you can do</string>
+    <string name="day_spend">Spend about %1$s a day</string>
+    <string name="day_reaches_vegetarian">Reaches %1$s g and stays vegetarian</string>
+    <string name="day_reaches">Reaches %1$s g of protein</string>
+    <!-- For example "That is ₹2,700 a month, for a day with 112 g of protein" -->
+    <string name="day_spend_a_month">That is %1$s a month, for a day with %2$s g of protein</string>
+    <string name="day_add_eggs">Add eggs</string>
+    <string name="day_add_chicken">Eat chicken and eggs too</string>
+    <!-- For example "Reaches 131 g for about ₹117 a day" -->
+    <string name="day_reaches_for">Reaches %1$s g for about %2$s a day</string>
+    <string name="day_with_for">A day with %1$s g of protein for about %2$s</string>
+    <string name="day_aim_lower">Aim for %1$s g for now</string>
+    <string name="day_aim_lower_text">Still a solid amount for steady progress</string>
+    <string name="day_own_meal">Make a meal of your own</string>
+    <string name="day_own_meal_text">With more paneer, curd or dal. Zorlift plans with it too</string>
+    <string name="day_cheaper_meal">Add a cheaper meal of your own</string>
+    <string name="day_cheaper_meal_text">Zorlift plans with your meals too</string>
+    <string name="day_never_misses">Zorlift tells you when the numbers don’t work. It will never show a plan that quietly misses your target.</string>
+    <string name="day_never_leaves_out">Zorlift tells you when the numbers don’t work. It never shows a plan that quietly leaves out a meal.</string>
+    <string name="day_show">Show me that day</string>
+    <string name="day_edit_prices">Edit prices or food at home</string>
+    <string name="day_none_for">No full day for %1$s</string>
+    <string name="day_cheapest_vegetarian">The cheapest vegetarian day Zorlift knows costs %1$s.</string>
+    <string name="day_cheapest_with_eggs">The cheapest day without meat Zorlift knows costs %1$s.</string>
+    <string name="day_cheapest">The cheapest day Zorlift knows costs %1$s.</string>
+    <string name="day_none">No full day yet</string>
+    <string name="day_none_text">Zorlift needs a meal with a price for every time of the day.</string>
+    <string name="day_no_targets">What should a day have?</string>
+    <string name="day_no_targets_text">Set your calories or your protein first, so that Zorlift knows what to aim for.</string>
+    <string name="day_budget_now">Your budget is now %1$s a day</string>
+    <string name="day_now_eggs">Zorlift now plans with eggs</string>
+    <string name="day_now_chicken">Zorlift now plans with chicken and eggs</string>
+    <string name="day_aim_now">You now aim for %1$s g of protein</string>
+
     <string name="prices_title">Prices near you</string>
     <string name="prices_known">%1$d of the %2$d foods your meals use.</string>
     <string name="prices_none_yet">No price yet</string>

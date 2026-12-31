@@ -49,7 +49,7 @@ class PriceViewModelTest {
     private val meals = FakeMealRepository(TwoRoti, RiceTwice, rajma)
     private val prices = FakePriceRepository()
     private val book = priceBook(FakeFoodDiaryRepository(), clock, prices, foods)
-    private val source = BudgetSource(foods, meals, book, FakeBudgetRepository(today), clock)
+    private val source = budgetSource(foods, meals, book, clock)
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -179,7 +179,7 @@ class PriceViewModelTest {
         }
 
     private fun TestScope.open(food: Food): PriceViewModel {
-        val viewModel = PriceViewModel(food.id, source, book, SavedStateHandle())
+        val viewModel = PriceViewModel(food.id, source, book, SavedStateHandle(), dispatcher)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

@@ -15,12 +15,14 @@ import io.github.sameer745288.zorlift.domain.food.FoodVariant
 import io.github.sameer745288.zorlift.domain.food.SaleUnit
 import io.github.sameer745288.zorlift.domain.food.gramsOf
 import io.github.sameer745288.zorlift.domain.food.saleUnit
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.Serializable
@@ -76,6 +78,7 @@ class PriceViewModel
         source: BudgetSource,
         private val book: PriceBook,
         private val savedState: SavedStateHandle,
+        work: CoroutineDispatcher,
     ) : ViewModel() {
         private val draft = savedState.getStateFlow<PriceDraft?>(DRAFT, null)
         private val removed = MutableStateFlow<List<FoodPrice>?>(null)
@@ -109,7 +112,8 @@ class PriceViewModel
                     isRemoved = removed != null,
                     saveFailed = saveFailed,
                 )
-            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+            }.flowOn(work)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
         init {
             if (draft.value == null) {
@@ -218,13 +222,14 @@ private fun PriceDraft.toPrice(
     return FoodPrice(food.id, today, paise, food.saleUnit, amount, food.gramsOf(amount))
 }
 
-/** Preferably of what is on the plate. What is sold by the piece says enough as it is. */
+/** Preferably a bowl of what is on the plate. What is sold by the piece says enough as it is. */
 private fun Food.example(now: BudgetNow): PriceExample? {
     if (saleUnit == SaleUnit.PORTION) return null
+    val inPortions = variants.filter { it.portions.isNotEmpty() }
     val variant =
-        variants
-            .sortedByDescending { it.form == FoodForm.COOKED }
-            .firstOrNull { it.portions.isNotEmpty() } ?: return null
+        inPortions.find { it.form == FoodForm.COOKED && it.portions.first().name !in Sizes }
+            ?: inPortions.firstOrNull()
+            ?: return null
     val portion = variant.portions.first()
     return now.prices.costOf(this, variant, portion.grams)?.let { PriceExample(portion, variant, it) }
 }

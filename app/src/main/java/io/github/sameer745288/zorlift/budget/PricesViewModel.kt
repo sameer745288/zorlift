@@ -5,8 +5,10 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodPrice
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import java.time.LocalDate
@@ -39,6 +41,7 @@ class PricesViewModel
     @Inject
     constructor(
         source: BudgetSource,
+        work: CoroutineDispatcher,
     ) : ViewModel() {
         /** Null until everything has been read. */
         val state: StateFlow<PricesState?> =
@@ -58,5 +61,6 @@ class PricesViewModel
                                 .mapNotNull { food -> now.prices.priceOf(food.id)?.let { PricedFood(food, it) } }
                                 .sortedBy { it.food.name },
                     )
-                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+                }.flowOn(work)
+                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }

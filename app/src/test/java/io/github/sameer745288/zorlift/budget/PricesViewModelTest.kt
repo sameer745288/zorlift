@@ -112,7 +112,7 @@ class PricesViewModelTest {
 
     private fun TestScope.open(): PricesState {
         val book = priceBook(diary, clock, prices, foods)
-        val viewModel = PricesViewModel(BudgetSource(foods, meals, book, budgets, clock))
+        val viewModel = PricesViewModel(budgetSource(foods, meals, book, clock, budgets), dispatcher)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return checkNotNull(viewModel.state.value)

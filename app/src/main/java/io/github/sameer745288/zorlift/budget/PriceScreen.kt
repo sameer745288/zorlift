@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
@@ -201,8 +202,11 @@ internal fun TickChip(
     selected = isSelected,
     onClick = onClick,
     modifier = modifier,
-    icon = if (isSelected) ({ Icon(painterResource(R.drawable.ic_check), contentDescription = null) }) else null,
+    icon = if (isSelected) ({ Tick() }) else null,
 )
+
+@Composable
+private fun Tick() = Icon(painterResource(R.drawable.ic_check), contentDescription = null, Modifier.size(16.dp))
 
 /** A large amount of money in a white box. */
 @Composable

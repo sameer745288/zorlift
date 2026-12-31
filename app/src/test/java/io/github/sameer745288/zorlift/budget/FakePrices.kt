@@ -7,12 +7,17 @@ import io.github.sameer745288.zorlift.domain.food.FoodBudget
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodPrice
 import io.github.sameer745288.zorlift.domain.food.FoodRepository
+import io.github.sameer745288.zorlift.domain.food.KitchenRepository
+import io.github.sameer745288.zorlift.domain.food.MealRepository
 import io.github.sameer745288.zorlift.domain.food.PriceRepository
 import io.github.sameer745288.zorlift.domain.food.RecipeRepository
+import io.github.sameer745288.zorlift.domain.food.TargetRepository
 import io.github.sameer745288.zorlift.domain.food.gramsOf
 import io.github.sameer745288.zorlift.domain.food.saleUnit
 import io.github.sameer745288.zorlift.nutrition.FakeFoodRepository
+import io.github.sameer745288.zorlift.nutrition.FakeTargetRepository
 import io.github.sameer745288.zorlift.recipe.FakeRecipeRepository
+import io.github.sameer745288.zorlift.shopping.FakeKitchenRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Clock
 import java.time.LocalDate
@@ -68,3 +73,13 @@ internal fun priceBook(
     foods: FoodRepository = FakeFoodRepository(),
     recipes: RecipeRepository = FakeRecipeRepository(),
 ) = PriceBook(foods, recipes, prices, diary, clock)
+
+internal fun budgetSource(
+    foods: FoodRepository,
+    meals: MealRepository,
+    book: PriceBook,
+    clock: Clock,
+    budgets: BudgetRepository = FakeBudgetRepository(LocalDate.EPOCH),
+    targets: TargetRepository = FakeTargetRepository(LocalDate.EPOCH),
+    kitchen: KitchenRepository = FakeKitchenRepository(),
+) = BudgetSource(foods, meals, book, budgets, targets, kitchen, clock)

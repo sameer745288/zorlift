@@ -10,6 +10,9 @@ data class DayWishes(
     /** The most that it may cost. */
     val rupees: Int?,
 ) {
+    /** Then every day is as good as any other. */
+    val hasNoAim: Boolean get() = kcal == null && proteinGrams == null
+
     fun isReachedWith(proteinMilligrams: Int): Boolean =
         proteinGrams == null || proteinMilligrams >= proteinGrams * ENOUGH_PER_GRAM
 }
@@ -23,6 +26,8 @@ data class DayOfMeals(
     val nutrition: Nutrition get() = meals.values.map { it.nutrition }.sum()
 
     val proteinMilligrams: Int get() = nutrition.proteinMilligrams ?: 0
+
+    fun with(saving: Saving): DayOfMeals = DayOfMeals(meals + (saving.meal to saving.dish), paise?.minus(saving.paise))
 }
 
 /** Another meal in place of one that costs more. */
