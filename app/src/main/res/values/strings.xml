@@ -669,6 +669,26 @@
     <string name="reminders_hide_numbers">Hide numbers on the lock screen</string>
     <string name="reminders_hide_numbers_text">Open Zorlift to see them</string>
     <string name="reminders_about">Android can hold a reminder back to save battery, sometimes by up to an hour. That is why the times say about.</string>
+    <string name="reminders_messages">See what they look like</string>
+    <string name="messages_training">While you train</string>
+    <string name="messages_food">Food and body</string>
+    <string name="messages_examples">These are examples.</string>
+    <string name="messages_before">About %1$d minutes before</string>
+    <string name="messages_resting">During rest, on the lock screen</string>
+    <string name="messages_rest_over">When rest ends</string>
+    <string name="messages_never">Zorlift doesn’t send a message about a missed workout. You will see it in the planner when you open the app.</string>
+    <string name="messages_evening_before">The evening before</string>
+    <!-- For example "Around 9:30 pm, if dinner is missing" -->
+    <string name="messages_no_dinner">Around %1$s, if dinner is missing</string>
+    <!-- For example "Around 4 pm, if you are behind" -->
+    <string name="messages_water">Around %1$s, if you are behind</string>
+    <!-- For example "Zorlift, 1:52" -->
+    <string name="messages_countdown">%1$s, %2$s</string>
+    <string name="example_routine">Push A</string>
+    <string name="example_exercise">Bench press</string>
+    <string name="example_beans">rajma</string>
+    <string name="example_recipe">rajma rice</string>
+    <string name="example_dinner">paneer, 2 roti and dal</string>
     <string name="reminders_blocked">Your phone is blocking these</string>
     <string name="reminders_blocked_text">Notifications for Zorlift are off in Android settings. Your choices below are kept and start working once you allow them.</string>
     <string name="reminders_open_settings">Open phone settings</string>

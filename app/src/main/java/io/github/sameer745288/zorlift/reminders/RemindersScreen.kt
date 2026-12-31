@@ -44,6 +44,7 @@ import io.github.sameer745288.zorlift.ChooseTime
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.SwitchRow
 import io.github.sameer745288.zorlift.designsystem.PageHeading
+import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
@@ -59,6 +60,7 @@ import java.time.LocalTime
 @Composable
 fun RemindersScreen(
     onBack: () -> Unit,
+    onMessages: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RemindersViewModel = hiltViewModel(),
 ) {
@@ -122,10 +124,15 @@ fun RemindersScreen(
                 onWorkoutTime = viewModel::changeWorkoutTime,
                 onHideNumbers = viewModel::hideNumbers,
             )
+            QuietButton(
+                text = stringResource(R.string.reminders_messages),
+                onClick = onMessages,
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.xl),
+            )
             Text(
                 text = stringResource(R.string.reminders_about),
                 color = ZorliftTheme.colors.mut,
-                modifier = Modifier.padding(top = Spacing.xl),
+                modifier = Modifier.padding(top = Spacing.l),
             )
         }
     }

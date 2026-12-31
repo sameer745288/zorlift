@@ -71,7 +71,9 @@ import io.github.sameer745288.zorlift.recipe.RecipeEditorScreen
 import io.github.sameer745288.zorlift.recipe.RecipeScreen
 import io.github.sameer745288.zorlift.recipe.RecipesScreen
 import io.github.sameer745288.zorlift.reminders.AskAboutRemindersScreen
+import io.github.sameer745288.zorlift.reminders.FoodMessagesScreen
 import io.github.sameer745288.zorlift.reminders.RemindersScreen
+import io.github.sameer745288.zorlift.reminders.TrainingMessagesScreen
 import io.github.sameer745288.zorlift.routine.RoutineEditorState
 import io.github.sameer745288.zorlift.routine.RoutineScreen
 import io.github.sameer745288.zorlift.shopping.FindFoodFor
@@ -320,6 +322,13 @@ data class Settings(
 
 @Serializable
 data object ChooseReminders : NavKey
+
+/** What the reminders look like. */
+@Serializable
+data object TrainingMessages : NavKey
+
+@Serializable
+data object FoodMessages : NavKey
 
 @Serializable
 data object AskAboutReminders : NavKey
@@ -792,7 +801,19 @@ private fun Screens(
                     )
                 }
                 entry<ChooseReminders> { key ->
-                    RemindersScreen(onBack = { backStack.remove(key) })
+                    RemindersScreen(
+                        onBack = { backStack.remove(key) },
+                        onMessages = { backStack.open(TrainingMessages, from = key) },
+                    )
+                }
+                entry<TrainingMessages> { key ->
+                    TrainingMessagesScreen(
+                        onBack = { backStack.remove(key) },
+                        onOthers = { backStack.open(FoodMessages, from = key) },
+                    )
+                }
+                entry<FoodMessages> { key ->
+                    FoodMessagesScreen(onBack = { backStack.remove(key) })
                 }
                 entry<Plans> { key ->
                     PlansScreen(
