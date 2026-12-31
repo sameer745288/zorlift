@@ -1,7 +1,7 @@
 package io.github.sameer745288.zorlift.designsystem
 
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Snackbar
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
@@ -46,7 +46,8 @@ fun UndoBar(
     SnackbarHost(host, modifier) { data ->
         Snackbar(
             snackbarData = data,
-            shape = CircleShape,
+            // Round at the ends, and still wide enough for a long text on three lines.
+            shape = RoundedCornerShape(Radius.card),
             containerColor = colors.ink,
             contentColor = colors.bg,
             // Lime cannot be read on the pale bar of the dark theme.
