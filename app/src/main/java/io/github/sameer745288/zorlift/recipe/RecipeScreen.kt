@@ -38,6 +38,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
@@ -62,6 +63,7 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.asButton
+import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Recipe
@@ -399,11 +401,10 @@ private fun People(
         enabled = people > Recipe.Servings.first,
     )
     Column(
-        modifier =
-            Modifier.widthIn(min = 92.dp).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+        modifier = Modifier.widthIn(min = 92.dp).semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(people.toString(), style = ZorliftType.heading)
+        Text(people.toString(), style = ZorliftType.heading, modifier = Modifier.spokenOnChange())
         Text(pluralStringResource(R.plurals.recipe_servings, people))
     }
     RoundStep(

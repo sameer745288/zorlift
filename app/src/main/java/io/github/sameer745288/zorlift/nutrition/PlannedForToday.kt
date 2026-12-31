@@ -56,11 +56,11 @@ private fun PlannedRow(
         }
     }
     val button: @Composable (Modifier) -> Unit = {
-        val spoken = stringResource(R.string.planned_ate_spoken, planned.dish.name)
         SmallCardButton(
-            stringResource(R.string.planned_ate),
-            onEat,
-            it.semantics { contentDescription = spoken },
+            text = stringResource(R.string.planned_ate),
+            onClick = onEat,
+            modifier = it,
+            spoken = stringResource(R.string.planned_ate_spoken, planned.dish.name),
         )
     }
     if (LocalDensity.current.fontScale > 1.3f) {

@@ -96,11 +96,13 @@ internal fun NumberRow(
     initial: String,
     unit: String,
     onTyped: (String) -> Unit,
+    /** Where the short form is not a word. */
+    spokenUnit: String = unit,
     decimals: Int = 0,
     isLast: Boolean = false,
 ) = NumberInput(
     initial = initial,
-    label = stringResource(R.string.number_and_unit, name, unit),
+    label = stringResource(R.string.spoken_field_and_unit, name, spokenUnit),
     onTyped = onTyped,
     style = ZorliftType.section,
     decimals = decimals,

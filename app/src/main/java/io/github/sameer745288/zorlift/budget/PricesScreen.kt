@@ -113,12 +113,15 @@ internal fun MissingPriceRow(
     horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     verticalAlignment = Alignment.CenterVertically,
 ) {
-    val label = stringResource(R.string.price_add_for, food)
     Column(Modifier.weight(1f)) {
         Text(food, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
         text?.let { Text(it, color = ZorliftTheme.colors.mut) }
     }
-    SmallQuietButton(stringResource(R.string.price_add), onClick, Modifier.semantics { contentDescription = label })
+    SmallQuietButton(
+        text = stringResource(R.string.price_add),
+        onClick = onClick,
+        spoken = stringResource(R.string.price_add_for, food),
+    )
 }
 
 @Composable

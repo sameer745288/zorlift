@@ -54,6 +54,7 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.asButton
+import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
 import io.github.sameer745288.zorlift.nutrition.gramsText
@@ -163,17 +164,17 @@ private fun ColumnScope.Step(
     }
     Column(Modifier.weight(1f).verticalScroll(rememberScrollState())) {
         val step = state.recipe.steps[state.step]
-        Column(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }) {
+        Column(Modifier.semantics(mergeDescendants = true) {}) {
             Text(
                 text = stringResource(R.string.cook_step_of, state.step + 1, state.recipe.steps.size),
                 style = ZorliftType.sub,
                 color = ZorliftTheme.colors.mut,
-                modifier = Modifier.padding(top = Spacing.xxl),
+                modifier = Modifier.padding(top = Spacing.xxl).spokenOnChange(),
             )
             Text(
                 text = step.text,
                 style = ZorliftType.title.copy(fontWeight = FontWeight.Medium, lineHeight = 1.25.em),
-                modifier = Modifier.padding(top = Spacing.xs),
+                modifier = Modifier.padding(top = Spacing.xs).spokenOnChange(),
             )
         }
         FlowRow(

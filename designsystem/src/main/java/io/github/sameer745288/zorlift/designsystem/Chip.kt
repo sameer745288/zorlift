@@ -29,6 +29,8 @@ fun ZorliftChip(
     enabled: Boolean = true,
     /** [Role.Checkbox] where more than one can be chosen. */
     role: Role = Role.RadioButton,
+    /** Read out in place of [text]. */
+    spoken: String? = null,
     /** Before the text. */
     icon: (@Composable () -> Unit)? = null,
 ) {
@@ -49,7 +51,7 @@ fun ZorliftChip(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             icon?.invoke()
-            Text(text, style = ZorliftType.body, fontWeight = FontWeight.SemiBold)
+            Text(text, Modifier.spoken(spoken), style = ZorliftType.body, fontWeight = FontWeight.SemiBold)
         }
     }
 }

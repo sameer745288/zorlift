@@ -24,6 +24,8 @@ import io.github.sameer745288.zorlift.domain.food.FoodVariant
 import io.github.sameer745288.zorlift.domain.food.Nutrition
 import io.github.sameer745288.zorlift.domain.food.Recipe
 import io.github.sameer745288.zorlift.domain.food.closestTo
+import io.github.sameer745288.zorlift.nutrition.NO_NUMBER
+import io.github.sameer745288.zorlift.nutrition.NumberText
 import io.github.sameer745288.zorlift.nutrition.gramsText
 import io.github.sameer745288.zorlift.nutrition.halvesText
 import io.github.sameer745288.zorlift.nutrition.kcal
@@ -83,7 +85,7 @@ internal fun ServingNumbers(
 ) {
     val parts =
         listOfNotNull(
-            stringResource(R.string.unit_kcal) to (serving.kcalTenths?.let { wholeNumber(kcal(it)) } ?: "–"),
+            stringResource(R.string.unit_kcal) to (serving.kcalTenths?.let { wholeNumber(kcal(it)) } ?: NO_NUMBER),
             stringResource(R.string.protein).lowercase() to gramsText(serving.proteinMilligrams),
             stringResource(R.string.carbs).lowercase() to gramsText(serving.carbsMilligrams),
             stringResource(R.string.fat).lowercase() to gramsText(serving.fatMilligrams),
@@ -98,7 +100,7 @@ internal fun ServingNumbers(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Text(name, color = ZorliftTheme.colors.mut)
-                    Text(number, style = ZorliftType.card)
+                    NumberText(number, ZorliftType.card)
                 }
             }
         }
@@ -106,7 +108,7 @@ internal fun ServingNumbers(
         Row(modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
             parts.forEach { (name, number) ->
                 Column(Modifier.semantics(mergeDescendants = true) {}) {
-                    Text(number, style = ZorliftType.heading)
+                    NumberText(number, ZorliftType.heading)
                     Text(name, color = ZorliftTheme.colors.mut)
                 }
             }

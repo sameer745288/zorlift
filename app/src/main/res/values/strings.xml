@@ -1173,6 +1173,9 @@
     <string name="water">Water</string>
     <string name="unit_g">g</string>
     <string name="unit_litres">L</string>
+    <string name="unit_litres_spoken">litres</string>
+    <!-- A field and its unit: "Protein, g" -->
+    <string name="spoken_field_and_unit">%1$s, %2$s</string>
     <string name="grams">%1$s g</string>
     <string name="unit_ml">ml</string>
     <string name="litres">%1$s L</string>
@@ -1206,6 +1209,8 @@
     <string name="nutrition_eaten_of">%1$s of %2$s kcal eaten</string>
     <!-- After what was eaten: "93 / 130 g" -->
     <string name="nutrition_of_grams">" / %1$s g"</string>
+    <!-- In place of a dash -->
+    <string name="spoken_not_known">not known</string>
     <string name="spoken_of_grams">%1$s of %2$s g</string>
     <!-- Below what was eaten: "of 130 g" -->
     <string name="nutrition_of">of %1$s g</string>

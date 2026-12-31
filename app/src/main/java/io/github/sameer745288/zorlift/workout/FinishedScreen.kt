@@ -61,6 +61,7 @@ import io.github.sameer745288.zorlift.designsystem.TiltedDumbbell
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.domain.training.ExerciseTotal
 import io.github.sameer745288.zorlift.domain.training.NextStep
 import io.github.sameer745288.zorlift.domain.training.StepAnswer
@@ -332,7 +333,7 @@ private fun ExerciseRow(
 ) {
     val spoken = if (last == null) today else stringResource(R.string.finished_spoken_last, today, last)
     val isMore = exercise.last?.let { exercise.today > it } ?: false
-    TableRow(Modifier.padding(vertical = 11.dp).semantics { contentDescription = spoken }) {
+    TableRow(Modifier.padding(vertical = 11.dp).spoken(spoken)) {
         NameCell(exercise.name, FontWeight.SemiBold)
         NumberCell(show(exercise.today), isBold = isMore)
         if (hasLast) NumberCell(exercise.last?.let(show) ?: stringResource(R.string.table_nothing))

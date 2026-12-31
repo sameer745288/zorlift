@@ -35,8 +35,10 @@ import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.asButton
+import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
 import io.github.sameer745288.zorlift.nutrition.GLASS
+import io.github.sameer745288.zorlift.nutrition.NO_NUMBER
 import io.github.sameer745288.zorlift.nutrition.WaterBar
 import io.github.sameer745288.zorlift.nutrition.grams
 import io.github.sameer745288.zorlift.nutrition.kcal
@@ -175,7 +177,8 @@ private fun WaterCard(
 @Composable
 private fun Number(text: String?) =
     BasicText(
-        text = text ?: "–",
+        text = text ?: NO_NUMBER,
+        modifier = Modifier.spoken(stringResource(R.string.spoken_not_known).takeIf { text == null }),
         style = ZorliftType.bigNumber.copy(color = ZorliftTheme.colors.ink),
         maxLines = 1,
         softWrap = false,

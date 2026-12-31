@@ -117,8 +117,8 @@ internal fun RepsLeft(
                 text = if (value == 3) stringResource(R.string.reps_left_three) else value.toString(),
                 selected = value == selected,
                 onClick = { onSelect(value) },
-                modifier = Modifier.semantics { contentDescription = spoken },
                 fill = ZorliftTheme.colors.surf,
+                spoken = spoken,
             )
         }
     }

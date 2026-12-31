@@ -63,6 +63,8 @@ import io.github.sameer745288.zorlift.exercise.ChoiceRing
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
 import io.github.sameer745288.zorlift.nutrition.Line
 import io.github.sameer745288.zorlift.nutrition.Missing
+import io.github.sameer745288.zorlift.nutrition.NO_NUMBER
+import io.github.sameer745288.zorlift.nutrition.NumberText
 import io.github.sameer745288.zorlift.nutrition.PageText
 import io.github.sameer745288.zorlift.nutrition.PageTitle
 import io.github.sameer745288.zorlift.nutrition.RowCard
@@ -318,7 +320,7 @@ private fun DayTotal(
         money.day?.let { cost ->
             {
                 BigNumber(
-                    number = if (cost.isUnknown) "–" else wholeRupees(cost.paise.toRupees()),
+                    number = if (cost.isUnknown) NO_NUMBER else wholeRupees(cost.paise.toRupees()),
                     text =
                         when {
                             limit == null -> stringResource(R.string.meals_cost)
@@ -360,7 +362,7 @@ internal fun BigNumber(
     text: String,
     modifier: Modifier = Modifier,
 ) = Column(modifier.semantics(mergeDescendants = true) {}) {
-    Text(number, style = ZorliftType.heading)
+    NumberText(number, ZorliftType.heading)
     Text(text)
 }
 
@@ -431,7 +433,7 @@ private fun Plus() =
 
 /** For example "2,331", or a dash when it is not known. */
 @Composable
-internal fun kcalNumber(tenths: Int?): String = tenths?.let { wholeNumber(kcal(it)) } ?: "–"
+internal fun kcalNumber(tenths: Int?): String = tenths?.let { wholeNumber(kcal(it)) } ?: NO_NUMBER
 
 /** For example "597 kcal, 25 g protein, ₹33". Without a price it says nothing about one. */
 @Composable

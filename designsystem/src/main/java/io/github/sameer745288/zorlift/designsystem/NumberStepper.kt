@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextRange
@@ -101,7 +102,13 @@ fun NumberStepper(
                     .weight(1f)
                     .heightIn(min = Sizes.stepperButton)
                     .clip(RoundedCornerShape(Radius.card))
-                    .clickable(enabled = !typing, onClickLabel = labels.type, role = Role.Button) { typing = true },
+                    .then(
+                        if (typing) {
+                            Modifier
+                        } else {
+                            Modifier.clickable(onClickLabel = labels.type, role = Role.Button) { typing = true }
+                        },
+                    ),
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -128,7 +135,11 @@ fun NumberStepper(
                             minFontSize = 20.sp,
                             maxFontSize = largest,
                         ),
-                    modifier = Modifier.weight(1f, fill = false).then(besideUnit),
+                    modifier =
+                        Modifier
+                            .weight(1f, fill = false)
+                            .then(besideUnit)
+                            .spokenOnChange(),
                 )
             }
             unit?.let {

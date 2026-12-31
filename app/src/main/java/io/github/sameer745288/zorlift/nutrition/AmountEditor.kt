@@ -159,7 +159,7 @@ internal fun Totals(
     BigKcal(
         tenths = nutrition.kcalTenths,
         unit = kcalAndCost(paise),
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        isSaidOnChange = true,
     )
     Nutrients(nutrition, ZorliftType.heading, Modifier.padding(top = Spacing.m))
     val values =

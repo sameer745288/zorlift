@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -22,6 +23,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -29,6 +31,8 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.spoken
+import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.FoodForm
@@ -55,7 +59,7 @@ internal fun kcalText(tenths: Int?): String =
 
 @Composable
 internal fun gramsText(milligrams: Int?): String =
-    if (milligrams == null) "–" else stringResource(R.string.grams, wholeNumber(grams(milligrams)))
+    if (milligrams == null) NO_NUMBER else stringResource(R.string.grams, wholeNumber(grams(milligrams)))
 
 /** For example "43 g protein". */
 @Composable
@@ -72,15 +76,33 @@ internal fun litres(millilitres: Int?): String = stringResource(R.string.litres,
 
 internal fun litreNumber(millilitres: Int): String = millilitres.toBigDecimal().movePointLeft(3).short()
 
+/** In place of a number that is not known. */
+internal const val NO_NUMBER = "–"
+
+/** A dash says nothing to somebody who hears the page, so [NO_NUMBER] is read out in words. */
+@Composable
+internal fun NumberText(
+    number: String,
+    style: TextStyle,
+    modifier: Modifier = Modifier,
+) = Text(
+    text = number,
+    style = style,
+    modifier = modifier.spoken(stringResource(R.string.spoken_not_known).takeIf { number == NO_NUMBER }),
+)
+
 /** The large number that a page is about. */
 @Composable
 internal fun BigKcal(
     tenths: Int?,
     unit: String,
     modifier: Modifier = Modifier,
+    /** Says the new number while the user changes the amount. */
+    isSaidOnChange: Boolean = false,
 ) = Row(modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp)) {
-    val number = tenths?.let { wholeNumber(kcal(it)) } ?: "–"
-    Text(number, style = ZorliftType.bigNumber, modifier = Modifier.alignByBaseline())
+    val number = tenths?.let { wholeNumber(kcal(it)) } ?: NO_NUMBER
+    val changing = if (isSaidOnChange) Modifier.spokenOnChange() else Modifier
+    NumberText(number, ZorliftType.bigNumber, Modifier.alignByBaseline().then(changing))
     Text(unit, style = ZorliftType.sub, color = ZorliftTheme.colors.mut, modifier = Modifier.alignByBaseline())
 }
 
@@ -91,20 +113,14 @@ internal fun EatenOf(
     target: Int?,
 ) {
     if (target == null) {
-        Text(gramsText(milligrams), fontWeight = FontWeight.SemiBold)
+        NumberText(gramsText(milligrams), LocalTextStyle.current.copy(fontWeight = FontWeight.SemiBold))
         return
     }
+    val eaten = milligrams?.let { wholeNumber(grams(it)) }
     // The stroke between the numbers would be read out as one.
-    val spoken =
-        milligrams?.let {
-            stringResource(
-                R.string.spoken_of_grams,
-                wholeNumber(grams(it)),
-                wholeNumber(target),
-            )
-        }
-    Row(if (spoken == null) Modifier else Modifier.clearAndSetSemantics { contentDescription = spoken }) {
-        Text(milligrams?.let { wholeNumber(grams(it)) } ?: "–", fontWeight = FontWeight.SemiBold)
+    val words = eaten ?: stringResource(R.string.spoken_not_known)
+    Row(Modifier.spoken(stringResource(R.string.spoken_of_grams, words, wholeNumber(target)))) {
+        Text(eaten ?: NO_NUMBER, fontWeight = FontWeight.SemiBold)
         Text(stringResource(R.string.nutrition_of_grams, wholeNumber(target)), color = ZorliftTheme.colors.mut)
     }
 }
@@ -136,7 +152,7 @@ internal fun Nutrients(
         Row(modifier.fillMaxWidth(), Arrangement.spacedBy(Spacing.s)) {
             parts.forEach { (name, milligrams, target) ->
                 Column(Modifier.weight(1f).semantics(mergeDescendants = true) {}) {
-                    Text(gramsText(milligrams), style = style)
+                    NumberText(gramsText(milligrams), style)
                     Text(name.lowercase(), color = ZorliftTheme.colors.mut)
                     target?.let {
                         Text(stringResource(R.string.nutrition_of, wholeNumber(it)), color = ZorliftTheme.colors.mut)
@@ -263,7 +279,11 @@ internal fun DietMark(
                 .size(16.dp)
                 .background(Color.White, shape)
                 .border(2.dp, color, shape)
-                .then(if (isSpoken) Modifier.semantics { contentDescription = words } else Modifier),
+                .semantics {
+                    if (isSpoken) contentDescription = words
+                    // Drawn before the name of a food, but heard after it.
+                    traversalIndex = 1f
+                },
         contentAlignment = Alignment.Center,
     ) { Box(Modifier.size(6.dp).background(color, CircleShape)) }
 }

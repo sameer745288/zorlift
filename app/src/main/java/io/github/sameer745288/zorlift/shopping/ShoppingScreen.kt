@@ -507,12 +507,11 @@ private fun AtHomeRow(
             modifier = it,
         )
     }
-    val spoken = stringResource(R.string.shopping_runs_low_spoken, item.food.name)
     val button: @Composable () -> Unit = {
         SmallQuietButton(
             text = stringResource(R.string.shopping_runs_low),
             onClick = onRunsLow,
-            modifier = Modifier.semantics { contentDescription = spoken },
+            spoken = stringResource(R.string.shopping_runs_low_spoken, item.food.name),
         )
     }
     if (LocalDensity.current.fontScale > 1.3f) {

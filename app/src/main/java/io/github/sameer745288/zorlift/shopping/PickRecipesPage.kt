@@ -18,6 +18,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -32,6 +33,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.FoodForm
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
@@ -106,7 +108,7 @@ private fun Sum(state: ShoppingState.Picking) =
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 6.dp)
-                .semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+                .semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.SpaceBetween,
     ) {
         Text(shoppingServingsText(state.halfServings))
@@ -130,6 +132,7 @@ private fun Sum(state: ShoppingState.Picking) =
                     }
                 },
             fontWeight = FontWeight.SemiBold,
+            modifier = Modifier.spokenOnChange(),
         )
     }
 
@@ -212,7 +215,7 @@ private fun Servings(
         color = if (halves == 0) colors.mut else colors.ink,
         textAlign = TextAlign.Center,
         modifier =
-            Modifier.widthIn(min = 32.dp).padding(horizontal = 2.dp).semantics {
+            Modifier.widthIn(min = 32.dp).padding(horizontal = 2.dp).clearAndSetSemantics {
                 contentDescription = "${picked.recipe.name}, $servings"
                 liveRegion = LiveRegionMode.Polite
             },

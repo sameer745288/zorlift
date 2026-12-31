@@ -18,12 +18,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
+import io.github.sameer745288.zorlift.nutrition.NO_NUMBER
 import kotlinx.coroutines.flow.drop
 
 /**
@@ -34,6 +36,7 @@ import kotlinx.coroutines.flow.drop
 internal fun NumberInput(
     /** Only looked at when the field appears. */
     initial: String,
+    /** All that is read out next to the number. */
     label: String,
     onTyped: (String) -> Unit,
     style: TextStyle,
@@ -70,10 +73,12 @@ internal fun NumberInput(
             ),
         cursorBrush = SolidColor(color),
         decorator = { typed ->
-            content {
-                Box(Modifier.width(IntrinsicSize.Min), contentAlignment = Alignment.CenterStart) {
-                    if (field.text.isEmpty()) Text("–", style = style, color = color.copy(alpha = 0.6f))
-                    typed()
+            Box(Modifier.clearAndSetSemantics {}, propagateMinConstraints = true) {
+                content {
+                    Box(Modifier.width(IntrinsicSize.Min), contentAlignment = Alignment.CenterStart) {
+                        if (field.text.isEmpty()) Text(NO_NUMBER, style = style, color = color.copy(alpha = 0.6f))
+                        typed()
+                    }
                 }
             }
         },

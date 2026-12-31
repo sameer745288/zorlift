@@ -62,7 +62,9 @@ fun SmallCardButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     fill: Color = ZorliftTheme.colors.card,
-) = SmallButton(text, onClick, fill, ZorliftTheme.colors.ink, modifier)
+    /** Read out in place of [text]. */
+    spoken: String? = null,
+) = SmallButton(text, onClick, fill, ZorliftTheme.colors.ink, modifier, spoken)
 
 /** The second choice in a row of a white card. */
 @Composable
@@ -70,7 +72,9 @@ fun SmallQuietButton(
     text: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-) = SmallButton(text, onClick, ZorliftTheme.colors.surf, ZorliftTheme.colors.ink, modifier)
+    /** Read out in place of [text]. */
+    spoken: String? = null,
+) = SmallButton(text, onClick, ZorliftTheme.colors.surf, ZorliftTheme.colors.ink, modifier, spoken)
 
 @Composable
 private fun SmallButton(
@@ -79,6 +83,7 @@ private fun SmallButton(
     fill: Color,
     textColor: Color,
     modifier: Modifier,
+    spoken: String? = null,
 ) = Surface(
     onClick = onClick,
     modifier = modifier.asButton(),
@@ -87,7 +92,7 @@ private fun SmallButton(
     contentColor = textColor,
 ) {
     Box(Modifier.heightIn(min = Sizes.chip).padding(horizontal = 18.dp), contentAlignment = Alignment.Center) {
-        Text(text, style = ZorliftType.body, fontWeight = FontWeight.SemiBold)
+        Text(text, Modifier.spoken(spoken), style = ZorliftType.body, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -150,6 +155,8 @@ fun QuietButton(
     modifier: Modifier = Modifier,
     large: Boolean = false,
     enabled: Boolean = true,
+    /** Read out in place of [text]. */
+    spoken: String? = null,
 ) = PillButton(
     text = text,
     onClick = onClick,
@@ -158,6 +165,7 @@ fun QuietButton(
     minHeight = if (large) Sizes.buttonLarge else Sizes.button,
     enabled = enabled,
     modifier = modifier,
+    spoken = spoken,
 )
 
 /** The second choice on a coloured card. */
@@ -206,6 +214,7 @@ private fun PillButton(
     minHeight: Dp,
     enabled: Boolean,
     modifier: Modifier,
+    spoken: String? = null,
 ) {
     Button(
         onClick = onClick,
@@ -221,6 +230,6 @@ private fun PillButton(
             ),
         contentPadding = PaddingValues(horizontal = Spacing.m, vertical = Spacing.xs),
     ) {
-        Text(text, style = ZorliftType.section, textAlign = TextAlign.Center)
+        Text(text, Modifier.spoken(spoken), style = ZorliftType.section, textAlign = TextAlign.Center)
     }
 }

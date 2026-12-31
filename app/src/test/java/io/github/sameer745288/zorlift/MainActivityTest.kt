@@ -321,7 +321,7 @@ class MainActivityTest {
         waitFor("Pick your days first")
         compose.onNodeWithContentDescription("3 days").performScrollTo().performClick()
         waitFor("Pick your time first")
-        scrollAndTap("45 min")
+        scrollAndTap("45 minutes")
         tap("Build my plan")
         waitFor("Three days, up to 45 minutes each, without equipment.")
         waitFor("It has fewer sets than usual", substring = true)
@@ -508,7 +508,7 @@ class MainActivityTest {
         type("Search foods", "soya chaap")
         tap("Create soya chaap")
         tap("Veg")
-        type("Protein g", "14")
+        type("Protein, g", "14")
         tap("Save food")
         // The page that closes shows the name too, but no amount.
         val soyaChaap = hasText("Soya chaap") and hasText("100 g", substring = true)
@@ -680,8 +680,8 @@ class MainActivityTest {
     }
 
     private fun setTargets() {
-        type("Weight", "71.4")
-        type("Height", "175")
+        type("Weight, kg", "71.4")
+        type("Height, cm", "175")
         type("Age", "25")
         scrollAndTap("Rather not say")
         scrollAndTap("Mostly sitting")

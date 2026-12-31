@@ -26,6 +26,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -42,6 +43,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.LESS_FOR_FAT_PERCENT
 import io.github.sameer745288.zorlift.domain.food.MORE_FOR_MUSCLE_PERCENT
@@ -79,11 +81,10 @@ internal fun TargetResult(
             enabled = (targets.kcal ?: 0) > state.lowestKcal,
         )
         Column(
-            modifier =
-                Modifier.weight(1f).semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {},
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(wholeNumber(targets.kcal ?: 0), style = ZorliftType.bigNumber)
+            Text(wholeNumber(targets.kcal ?: 0), style = ZorliftType.bigNumber, modifier = Modifier.spokenOnChange())
             Text(stringResource(R.string.targets_kcal_a_day), style = ZorliftType.sub)
         }
         RoundStep(
@@ -198,6 +199,7 @@ internal fun OwnTargets(
             name = stringResource(R.string.water),
             initial = targets.waterMillilitres?.let { it.toBigDecimal().movePointLeft(3).short() }.orEmpty(),
             unit = stringResource(R.string.unit_litres),
+            spokenUnit = stringResource(R.string.unit_litres_spoken),
             decimals = 2,
             isLast = true,
             onTyped = { text ->

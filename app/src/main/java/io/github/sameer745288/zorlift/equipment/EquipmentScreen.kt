@@ -160,12 +160,11 @@ private fun Amounts(
         verticalArrangement = Arrangement.spacedBy(Spacing.xs),
     ) {
         amounts.forEach { amount ->
-            val description = pluralStringResource(spoken, amount, amount)
             ZorliftChip(
                 text = text(amount),
                 selected = amount == chosen,
                 onClick = { onAmount(amount) },
-                modifier = Modifier.semantics { contentDescription = description },
+                spoken = pluralStringResource(spoken, amount, amount),
             )
         }
     }

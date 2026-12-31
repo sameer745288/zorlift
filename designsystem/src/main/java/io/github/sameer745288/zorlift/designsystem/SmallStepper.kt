@@ -18,6 +18,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -45,13 +46,14 @@ fun SmallStepper(
 ) {
     val steps: @Composable (Modifier) -> Unit = {
         Row(it, verticalAlignment = Alignment.CenterVertically) {
+            // The value is without its own text, which would be read out as a second change.
             RoundStep("−", decreaseLabel, onDecrease, fill = fill, enabled = canDecrease)
             Text(
                 text = value,
                 style = ZorliftType.heading,
                 textAlign = TextAlign.Center,
                 modifier =
-                    Modifier.weight(1f).semantics {
+                    Modifier.weight(1f).clearAndSetSemantics {
                         contentDescription = "$name, $value"
                         liveRegion = LiveRegionMode.Polite
                     },
@@ -103,8 +105,9 @@ fun RoundStep(
         modifier
             .alpha(if (enabled) 1f else 0.45f)
             .size(size)
-            .asButton()
-            .semantics { contentDescription = label },
+            .asButton(),
 ) {
-    Box(contentAlignment = Alignment.Center) { Text(sign, style = ZorliftType.heading, fontWeight = FontWeight.Medium) }
+    Box(contentAlignment = Alignment.Center) {
+        Text(sign, Modifier.spoken(label), style = ZorliftType.heading, fontWeight = FontWeight.Medium)
+    }
 }

@@ -88,19 +88,19 @@ private fun Next(
         modifier = Modifier.padding(top = Spacing.screenEdge),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),
     ) {
-        val less = stringResource(R.string.spoken_rest_less)
-        val more = stringResource(R.string.spoken_rest_more)
         QuietButton(
             text = stringResource(R.string.rest_less),
             onClick = onLess,
-            modifier = Modifier.weight(1f).semantics { contentDescription = less },
+            modifier = Modifier.weight(1f),
             large = true,
+            spoken = stringResource(R.string.spoken_rest_less),
         )
         QuietButton(
             text = stringResource(R.string.rest_more),
             onClick = onMore,
-            modifier = Modifier.weight(1f).semantics { contentDescription = more },
+            modifier = Modifier.weight(1f),
             large = true,
+            spoken = stringResource(R.string.spoken_rest_more),
         )
         if (!largeText) StrongButton(skip, onSkip, Modifier.weight(2.2f), large = true)
     }

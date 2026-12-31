@@ -23,6 +23,7 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 import io.github.sameer745288.zorlift.domain.training.NextStep
 import io.github.sameer745288.zorlift.domain.training.NextStep.Change
 import io.github.sameer745288.zorlift.domain.training.StepAnswer
@@ -39,10 +40,10 @@ internal fun NextStepCard(
     modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.l),
     color = ZorliftTheme.colors.food,
 ) {
-    Column(Modifier.semantics { liveRegion = LiveRegionMode.Polite }) {
-        Text(step.title(), style = ZorliftType.card, modifier = Modifier.semantics { heading() })
-        Text(step.why(), Modifier.padding(top = 6.dp, bottom = 14.dp))
-        if (saveFailed) Text(stringResource(R.string.past_not_saved), Modifier.padding(bottom = 14.dp))
+    Text(step.title(), style = ZorliftType.card, modifier = Modifier.semantics { heading() }.spokenOnChange())
+    Text(step.why(), Modifier.padding(top = 6.dp, bottom = 14.dp))
+    if (saveFailed) {
+        Text(stringResource(R.string.past_not_saved), Modifier.padding(bottom = 14.dp).spokenOnChange())
     }
     val use = @Composable { modifier: Modifier ->
         StrongButton(step.useText(), onClick = { onAnswer(StepAnswer.USED) }, modifier = modifier)

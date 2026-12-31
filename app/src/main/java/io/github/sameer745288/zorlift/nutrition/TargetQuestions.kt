@@ -198,7 +198,7 @@ private fun Tile(
     isLast: Boolean = false,
 ) = NumberInput(
     initial = initial,
-    label = label,
+    label = listOfNotNull(label, unit, note).joinToString(),
     onTyped = onTyped,
     style = ZorliftType.heading,
     decimals = decimals,

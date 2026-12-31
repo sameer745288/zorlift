@@ -173,7 +173,7 @@ private fun DayColumn(
     ) {
         val tenths = day.total?.nutrition?.kcalTenths
         BasicText(
-            text = tenths?.let { wholeNumber(kcal(it)) } ?: "–",
+            text = tenths?.let { wholeNumber(kcal(it)) } ?: NO_NUMBER,
             style = ZorliftType.label.copy(color = ZorliftTheme.colors.mut),
             maxLines = 1,
             softWrap = false,
@@ -207,7 +207,7 @@ private fun DayRow(
         val tenths = day.total?.nutrition?.kcalTenths
         Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
             Text(day.date.weekday(TextStyle.SHORT))
-            Text(tenths?.let { wholeNumber(kcal(it)) } ?: "–", color = ZorliftTheme.colors.mut)
+            Text(tenths?.let { wholeNumber(kcal(it)) } ?: NO_NUMBER, color = ZorliftTheme.colors.mut)
         }
         if (tenths != null) {
             Box(
@@ -243,7 +243,7 @@ private fun Legend(hasUnknown: Boolean) =
 
 @Composable
 private fun Averages(week: FoodWeek) {
-    val kcal = week.kcalTenths?.let { wholeNumber(kcal(it)) } ?: "–"
+    val kcal = week.kcalTenths?.let { wholeNumber(kcal(it)) } ?: NO_NUMBER
     val kcalText =
         week.targets?.kcal?.let { stringResource(R.string.food_week_kcal_goal, wholeNumber(it)) }
             ?: stringResource(R.string.food_week_kcal)
@@ -267,7 +267,7 @@ private fun Average(
     text: String,
     modifier: Modifier,
 ) = Column(modifier.semantics(mergeDescendants = true) {}) {
-    Text(number, style = ZorliftType.bigNumber)
+    NumberText(number, ZorliftType.bigNumber)
     Text(text, color = ZorliftTheme.colors.mut)
 }
 

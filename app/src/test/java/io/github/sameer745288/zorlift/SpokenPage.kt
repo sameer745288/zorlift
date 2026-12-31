@@ -28,7 +28,12 @@ internal fun ComposeTestRule.assertPageCanBeHeard() {
             .mapNotNull { node ->
                 node.problem()?.let { "${node.spokenName().ifEmpty { "At ${node.boundsInRoot}" }}: $it" }
             }
-    assertEquals("Hard to use for somebody who hears the page", emptyList<String>(), problems.distinct())
+    val saidTwice =
+        onAllNodes(isRoot(), useUnmergedTree = true)
+            .fetchSemanticsNodes(atLeastOneRootRequired = false)
+            .flatMap { it.withChildren() }
+            .mapNotNull { it.saidTwice() }
+    assertEquals("Hard to use for somebody who hears the page", emptyList<String>(), problems.distinct() + saidTwice)
 }
 
 private fun SemanticsNode.problem(): String? {
@@ -45,6 +50,16 @@ private fun SemanticsNode.problem(): String? {
     }
 }
 
+/** TalkBack reads a description, and then the texts that are still inside. */
+private fun SemanticsNode.saidTwice(): String? {
+    val description = config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString()
+    // What is written in an empty field is an example of what to type.
+    val isField = SemanticsActions.SetText in config
+    if (description == null || config.isClearingSemantics || isField) return null
+    val inside = children.flatMap { it.withChildren() }.map { it.spokenName() }.filter(String::isNotEmpty)
+    return if (inside.isEmpty()) null else "$description: also reads $inside"
+}
+
 private fun SemanticsNode.isTooSmall(): Boolean {
     // What is half scrolled away is not small.
     val isWhole = boundsInRoot.width >= size.toSize().width - 1 && boundsInRoot.height >= size.toSize().height - 1
@@ -58,4 +73,6 @@ private fun SemanticsNode.spokenName(): String =
         config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text },
     ).filter(String::isNotBlank).joinToString()
 
-private fun SemanticsNode.withChildren(): List<SemanticsNode> = listOf(this) + children.flatMap { it.withChildren() }
+/** Without what is silenced. */
+private fun SemanticsNode.withChildren(): List<SemanticsNode> =
+    listOf(this) + if (config.isClearingSemantics) emptyList() else children.flatMap { it.withChildren() }
