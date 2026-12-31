@@ -3,12 +3,16 @@ package io.github.sameer745288.zorlift.shopping
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodRepository
 import io.github.sameer745288.zorlift.domain.food.KitchenRepository
 import io.github.sameer745288.zorlift.domain.food.putAway
+import io.github.sameer745288.zorlift.domain.food.putOnList
 import io.github.sameer745288.zorlift.nutrition.AddFoodFilter
 import io.github.sameer745288.zorlift.nutrition.FoodLibrary
 import io.github.sameer745288.zorlift.nutrition.FoodSearch
@@ -27,13 +31,13 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
-import javax.inject.Inject
 
-/** Puts one food in the kitchen. */
-@HiltViewModel
+/** Puts one food in the kitchen, or on the shopping list. */
+@HiltViewModel(assistedFactory = FindFoodViewModel.Factory::class)
 class FindFoodViewModel
-    @Inject
+    @AssistedInject
     constructor(
+        @Assisted private val forList: Boolean,
         foods: FoodRepository,
         diary: FoodDiaryRepository,
         private val kitchen: KitchenRepository,
@@ -74,11 +78,19 @@ class FindFoodViewModel
             isSaving = true
             viewModelScope.launch {
                 val today = clock.localTime().toLocalDate()
-                val isSaved = kitchen.change { it.putAway(setOf(food.id), today) }
+                val isSaved =
+                    kitchen.change {
+                        if (forList) it.putOnList(food.id) else it.putAway(setOf(food.id), today)
+                    }
                 isSaving = false
                 mutableSaveFailed.value = !isSaved
                 mutableIsDone.value = isSaved
             }
+        }
+
+        @AssistedFactory
+        interface Factory {
+            fun create(forList: Boolean): FindFoodViewModel
         }
 
         private companion object {

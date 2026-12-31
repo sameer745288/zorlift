@@ -97,7 +97,7 @@ class KitchenViewModelTest {
     @Test
     fun `a food that no recipe needs can be added`() =
         runTest(dispatcher) {
-            val finder = FindFoodViewModel(foods, diary, kitchen, clock(now), SavedStateHandle())
+            val finder = FindFoodViewModel(forList = false, foods, diary, kitchen, clock(now), SavedStateHandle())
             backgroundScope.launch { finder.search.collect {} }
             finder.search("raj")
             runCurrent()

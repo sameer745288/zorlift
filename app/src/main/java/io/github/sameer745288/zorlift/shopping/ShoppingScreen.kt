@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -68,6 +69,7 @@ import io.github.sameer745288.zorlift.routine.EditorPage
 fun ShoppingScreen(
     onBack: () -> Unit,
     onRecipes: () -> Unit,
+    onAddFood: () -> Unit,
     onKitchen: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ShoppingViewModel = hiltViewModel(),
@@ -87,7 +89,7 @@ fun ShoppingScreen(
             }
 
             is ShoppingState.Listing -> {
-                ListPage(current, viewModel, onBack, onRecipes, onKitchen)
+                ListPage(current, viewModel, onBack, onRecipes, onAddFood, onKitchen)
             }
         }
     }
@@ -111,6 +113,7 @@ private fun ListPage(
     viewModel: ShoppingViewModel,
     onBack: () -> Unit,
     onRecipes: () -> Unit,
+    onAddFood: () -> Unit,
     onKitchen: () -> Unit,
 ) = EditorPage(
     onBack = onBack,
@@ -162,7 +165,7 @@ private fun ListPage(
                 RowCard {
                     items.forEachIndexed { index, item ->
                         if (index > 0) Line()
-                        ItemRow(item) { viewModel.tick(item, it) }
+                        ItemRow(item, onTick = { viewModel.tick(item, it) }, onTakeOff = { viewModel.takeOff(item) })
                     }
                 }
             }
@@ -177,17 +180,35 @@ private fun ListPage(
             }
         }
     }
-    QuietButton(
-        text = stringResource(R.string.kitchen_title),
-        onClick = onKitchen,
-        modifier = Modifier.fillMaxWidth().padding(top = Spacing.l, bottom = Spacing.xs),
-    )
+    Buttons(onAddFood, onKitchen)
     if (state.items.toBuy.isNotEmpty()) {
         Text(
             text = stringResource(R.string.shopping_amounts),
             color = ZorliftTheme.colors.mut,
             modifier = Modifier.padding(horizontal = 4.dp, vertical = Spacing.s),
         )
+    }
+}
+
+/** Side by side, or below each other when large text needs the width. */
+@Composable
+private fun Buttons(
+    onAddFood: () -> Unit,
+    onKitchen: () -> Unit,
+) {
+    val add = stringResource(R.string.shopping_add_food)
+    val kitchen = stringResource(R.string.kitchen_title)
+    val space = Modifier.padding(top = Spacing.l, bottom = Spacing.xs)
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(space, Arrangement.spacedBy(Spacing.s)) {
+            QuietButton(add, onAddFood, Modifier.fillMaxWidth())
+            QuietButton(kitchen, onKitchen, Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(space, Arrangement.spacedBy(Spacing.s)) {
+            QuietButton(add, onAddFood, Modifier.weight(1f))
+            QuietButton(kitchen, onKitchen, Modifier.weight(1f))
+        }
     }
 }
 
@@ -313,6 +334,7 @@ private fun NothingToBuy(state: ShoppingState.Listing) =
 private fun ItemRow(
     item: ShoppingItem,
     onTick: (Boolean) -> Unit,
+    onTakeOff: () -> Unit,
 ) {
     val note = itemNote(item)
     val amount = item.grams?.let { itemAmount(it, item) }
@@ -331,6 +353,16 @@ private fun ItemRow(
         }
         if (!isStacked && amount != null) {
             Text(amount, color = ZorliftTheme.colors.mut, textAlign = TextAlign.End)
+        }
+        // A meal does not need it, so the user can change their mind.
+        if (item.isAdded && amount == null) {
+            IconButton(onTakeOff) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_close),
+                    contentDescription = stringResource(R.string.shopping_take_off, item.food.name),
+                    tint = ZorliftTheme.colors.mut,
+                )
+            }
         }
     }
 }

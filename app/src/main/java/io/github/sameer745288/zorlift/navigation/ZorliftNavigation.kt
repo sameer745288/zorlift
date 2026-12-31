@@ -148,9 +148,11 @@ data object Shopping : NavKey
 @Serializable
 data object YourKitchen : NavKey
 
-/** For the kitchen. */
 @Serializable
-data object FindFood : NavKey
+data class FindFood(
+    /** Otherwise it goes in the kitchen. */
+    val forList: Boolean,
+) : NavKey
 
 /** One serving of the chosen one goes on the plan. */
 @Serializable
@@ -548,17 +550,19 @@ private fun Screens(
                             backStack.remove(key)
                             if (backStack.lastOrNull() != Recipes) backStack.add(Recipes)
                         },
+                        onAddFood = { backStack.open(FindFood(forList = true), from = key) },
                         onKitchen = { backStack.open(YourKitchen, from = key) },
                     )
                 }
                 entry<YourKitchen> { key ->
                     KitchenScreen(
                         onBack = { backStack.remove(key) },
-                        onAddFood = { backStack.open(FindFood, from = key) },
+                        onAddFood = { backStack.open(FindFood(forList = false), from = key) },
                     )
                 }
                 entry<FindFood> { key ->
                     FindFoodScreen(
+                        forList = key.forList,
                         onNewFood = { backStack.open(CreateFood(it), from = key) },
                         onBack = { backStack.remove(key) },
                     )

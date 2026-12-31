@@ -19,6 +19,7 @@ import io.github.sameer745288.zorlift.domain.food.needs
 import io.github.sameer745288.zorlift.domain.food.putAway
 import io.github.sameer745288.zorlift.domain.food.restore
 import io.github.sameer745288.zorlift.domain.food.runLow
+import io.github.sameer745288.zorlift.domain.food.takeOffList
 import io.github.sameer745288.zorlift.domain.food.tick
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -186,6 +187,8 @@ class ShoppingViewModel
                 changeFailed.value = !kitchen.change { it.tick(item.food.id, item.grams, isTicked) }
             }
         }
+
+        fun takeOff(item: ShoppingItem) = change { kitchen.change { it.takeOffList(item.food.id) } }
 
         fun runsLow(item: ShoppingItem) =
             change {

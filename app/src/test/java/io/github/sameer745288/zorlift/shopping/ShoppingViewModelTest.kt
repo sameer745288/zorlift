@@ -5,6 +5,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.putAway
 import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
+import io.github.sameer745288.zorlift.meals.Rajma
 import io.github.sameer745288.zorlift.meals.RiceTwice
 import io.github.sameer745288.zorlift.meals.TwoRoti
 import io.github.sameer745288.zorlift.meals.plannedMeal
@@ -45,6 +46,7 @@ class ShoppingViewModelTest {
     private val today = now.toLocalDate()
     private val kitchen = FakeKitchenRepository()
     private val diary = FakeFoodDiaryRepository()
+    private val foods = FakeFoodRepository(Rice, Roti, Rajma)
     private val plan =
         FakeMealPlanRepository(
             diary,
@@ -239,6 +241,31 @@ class ShoppingViewModelTest {
         }
 
     @Test
+    fun `a food can be added by hand and taken off again`() =
+        runTest(dispatcher) {
+            val viewModel = openList()
+            val clock = Clock.fixed(now.atZone(zone).toInstant(), zone)
+            FindFoodViewModel(forList = true, foods, diary, kitchen, clock, SavedStateHandle()).pick(Rajma)
+            runCurrent()
+            val rajma =
+                viewModel
+                    .listing()
+                    .items.toBuy
+                    .single { it.food == Rajma }
+            assertTrue(rajma.isAdded)
+            assertNull("No meal needs it", rajma.grams)
+            viewModel.takeOff(rajma)
+            runCurrent()
+            assertEquals(
+                listOf("Rice", "Roti"),
+                viewModel
+                    .listing()
+                    .items.toBuy
+                    .map { it.food.name },
+            )
+        }
+
+    @Test
     fun `another plan changes the list only when the user wants it`() =
         runTest(dispatcher) {
             val viewModel = openList()
@@ -356,7 +383,7 @@ class ShoppingViewModelTest {
         val source =
             ShoppingSource(
                 kitchen = kitchen,
-                foods = FakeFoodRepository(Rice, Roti),
+                foods = foods,
                 recipes = FakeRecipeRepository(PlainRice, EggRoll),
                 plan = plan,
                 diary = diary,

@@ -664,6 +664,14 @@ class MainActivityTest {
         scrollAndTap("Curd is running low")
         waitFor("0 of 5 in the bag")
 
+        scrollAndTap("Add a food")
+        type("Search foods", "peanut butter")
+        scrollAndTap("Peanut butter")
+        waitFor("Added by you")
+        waitFor("0 of 6 in the bag")
+        scrollAndTap("Take Peanut butter off the list")
+        waitFor("0 of 5 in the bag")
+
         scrollAndTap("Your kitchen")
         waitFor("On your list")
         scrollAndTap("Rajma")

@@ -15,10 +15,13 @@ import io.github.sameer745288.zorlift.nutrition.FoodPicker
 
 @Composable
 fun FindFoodScreen(
+    /** Otherwise it goes in the kitchen. */
+    forList: Boolean,
     onNewFood: (name: String) -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: FindFoodViewModel = hiltViewModel(),
+    viewModel: FindFoodViewModel =
+        hiltViewModel<FindFoodViewModel, FindFoodViewModel.Factory>(creationCallback = { it.create(forList) }),
 ) {
     val search by viewModel.search.collectAsStateWithLifecycle()
     val saveFailed by viewModel.saveFailed.collectAsStateWithLifecycle()
