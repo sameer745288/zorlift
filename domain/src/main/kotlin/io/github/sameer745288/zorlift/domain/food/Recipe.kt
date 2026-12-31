@@ -44,20 +44,7 @@ data class Recipe(
 ) {
     /** What is in one serving. A value is unknown as soon as one ingredient has it unknown. */
     val serving: Nutrition
-        get() {
-            val parts = ingredients.map { it.variant.nutrition.of(it.grams) }
-
-            fun share(value: (Nutrition) -> Int?): Int? {
-                if (parts.isEmpty()) return null
-                return parts.map { value(it) ?: return null }.sum().dividedBy(servings)
-            }
-            return Nutrition(
-                kcalTenths = share { it.kcalTenths },
-                proteinMilligrams = share { it.proteinMilligrams },
-                carbsMilligrams = share { it.carbsMilligrams },
-                fatMilligrams = share { it.fatMilligrams },
-            )
-        }
+        get() = ingredients.map { it.variant.nutrition.of(it.grams) }.sum().parts(1, of = servings)
 
     /** What one serving weighs on the plate. */
     val servingGrams: Int? get() = cookedGrams?.dividedBy(servings)
@@ -78,7 +65,7 @@ data class Recipe(
 /** What a recipe with these in it is at least. With one egg it is not vegetarian any more. Null without any. */
 val List<Ingredient>.diet: Diet? get() = maxOfOrNull { it.food.diet }
 
-private fun Int.dividedBy(count: Int): Int = (2 * this + count) / (2 * count)
+internal fun Int.dividedBy(count: Int): Int = (2 * this + count) / (2 * count)
 
 /** An amount without a scale, such as 1½ katori. */
 data class PortionCount(

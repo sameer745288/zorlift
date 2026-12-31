@@ -1,0 +1,75 @@
+package io.github.sameer745288.zorlift.domain.food
+
+import java.time.LocalDate
+
+data class PlannedMeal(
+    val id: String,
+    val date: LocalDate,
+    val meal: Meal,
+    val dish: Dish,
+)
+
+/** What a day looks like on the plan. */
+data class MealDay(
+    val date: LocalDate,
+    /** One for each [Meal], in order. */
+    val slots: List<MealSlot>,
+    /** Everything that was eaten, and what is still planned. */
+    val total: FoodTotal,
+) {
+    val isFull: Boolean get() = slots.none { it is MealSlot.Empty }
+}
+
+sealed interface MealSlot {
+    val meal: Meal
+
+    data class Empty(
+        override val meal: Meal,
+    ) : MealSlot
+
+    data class Planned(
+        val planned: PlannedMeal,
+    ) : MealSlot {
+        override val meal: Meal get() = planned.meal
+    }
+
+    /** What was eaten counts, and no longer what was planned. */
+    data class Eaten(
+        override val meal: Meal,
+        /** Null when it was not planned. */
+        val planned: PlannedMeal?,
+        val entries: List<FoodEntry>,
+    ) : MealSlot
+}
+
+/** The days from [today] on. Both lists may hold other days too. */
+fun mealWeek(
+    today: LocalDate,
+    planned: List<PlannedMeal>,
+    entries: List<FoodEntry>,
+): List<MealDay> = List(DAYS_AHEAD) { mealDay(today.plusDays(it.toLong()), planned, entries) }
+
+fun mealDay(
+    date: LocalDate,
+    planned: List<PlannedMeal>,
+    entries: List<FoodEntry>,
+): MealDay {
+    val eaten = entries.filter { it.date == date }
+    val slots =
+        Meal.entries.map { meal ->
+            val plan = planned.find { it.date == date && it.meal == meal }
+            val eatenThen = eaten.filter { it.meal == meal }
+            when {
+                plan != null && !plan.isEaten(eaten) -> MealSlot.Planned(plan)
+                eatenThen.isNotEmpty() -> MealSlot.Eaten(meal, plan, eatenThen)
+                else -> MealSlot.Empty(meal)
+            }
+        }
+    val stillPlanned = slots.filterIsInstance<MealSlot.Planned>().map { it.planned.dish.nutrition }
+    return MealDay(date, slots, (eaten.map { it.nutrition } + stillPlanned).total())
+}
+
+/** Once a part of it is logged. Without any part left it is only planned again. */
+fun PlannedMeal.isEaten(entries: List<FoodEntry>): Boolean = entries.any { it.plannedMealId == id }
+
+const val DAYS_AHEAD = 7

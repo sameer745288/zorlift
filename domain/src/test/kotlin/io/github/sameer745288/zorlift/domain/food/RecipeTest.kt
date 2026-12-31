@@ -96,39 +96,4 @@ class RecipeTest {
         assertNull(all.fitsTonight(kcalLeft = 30, DietFilter.EVERYTHING))
         assertNull(all.fitsTonight(kcalLeft = -200, DietFilter.EVERYTHING))
     }
-
-    private fun food(
-        name: String,
-        nutrition: Nutrition,
-        vararg portions: FoodPortion,
-    ) = Food(
-        id = name,
-        name = name,
-        otherNames = emptyList(),
-        detail = null,
-        diet = Diet.VEG,
-        variants = listOf(FoodVariant(name, FoodForm.AS_SOLD, nutrition, portions.toList())),
-        isOwn = false,
-    )
-
-    private fun recipe(
-        name: String,
-        vararg ingredients: Pair<Food, Int>,
-        minutes: Int = 25,
-        cookedGrams: Int? = null,
-    ) = Recipe(
-        id = name,
-        name = name,
-        diet = Diet.VEG,
-        servings = 2,
-        minutes = minutes,
-        goodFor = listOf(Meal.DINNER),
-        toTaste = null,
-        cookedGrams = cookedGrams,
-        ingredients = ingredients.map { (food, grams) -> Ingredient(food.id, food, food.variants.single(), grams) },
-        steps = emptyList(),
-        isSaved = false,
-        isOwn = false,
-        copiedFromId = null,
-    )
 }

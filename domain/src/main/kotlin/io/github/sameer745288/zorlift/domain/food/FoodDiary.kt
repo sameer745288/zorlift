@@ -49,6 +49,8 @@ data class FoodEntry(
     val eaten: Eaten,
     /** Of all of it together. */
     val nutrition: Nutrition,
+    /** Null when it was not eaten as planned. */
+    val plannedMealId: String? = null,
 )
 
 /** A sum that knows how many foods it had to leave out. */
@@ -61,13 +63,16 @@ data class FoodTotal(
     val withoutFat: Int,
 )
 
-fun Collection<FoodEntry>.total(): FoodTotal {
+fun Collection<FoodEntry>.total(): FoodTotal = map { it.nutrition }.total()
+
+@JvmName("totalOfNutrition")
+fun Collection<Nutrition>.total(): FoodTotal {
     fun sum(value: (Nutrition) -> Int?): Int? {
-        val known = mapNotNull { value(it.nutrition) }
+        val known = mapNotNull { value(it) }
         return if (known.isEmpty() && isNotEmpty()) null else known.sum()
     }
 
-    fun without(value: (Nutrition) -> Int?) = count { value(it.nutrition) == null }
+    fun without(value: (Nutrition) -> Int?) = count { value(it) == null }
     return FoodTotal(
         nutrition =
             Nutrition(

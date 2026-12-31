@@ -52,6 +52,17 @@ data class Nutrition(
     }
 }
 
+/** What is in all of it together. A value is unknown as soon as one of them has it unknown, or when there are none. */
+fun List<Nutrition>.sum(): Nutrition {
+    fun sum(value: (Nutrition) -> Int?): Int? = if (isEmpty()) null else sumOf { value(it) ?: return null }
+    return Nutrition(
+        kcalTenths = sum { it.kcalTenths },
+        proteinMilligrams = sum { it.proteinMilligrams },
+        carbsMilligrams = sum { it.carbsMilligrams },
+        fatMilligrams = sum { it.fatMilligrams },
+    )
+}
+
 /** A usual amount, such as a katori. */
 data class FoodPortion(
     val name: String,
