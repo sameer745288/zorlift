@@ -105,6 +105,8 @@ fun NumberStepper(
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterHorizontally),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            // Alone it stands in the middle, however small it is.
+            val besideUnit = if (unit == null) Modifier else Modifier.alignByBaseline()
             if (typing) {
                 NumberField(
                     initial = value,
@@ -112,7 +114,7 @@ fun NumberStepper(
                     keyboardType = keyboardType,
                     onTyped = onTyped,
                     onDone = { typing = false },
-                    modifier = Modifier.alignByBaseline(),
+                    modifier = besideUnit,
                 )
             } else {
                 BasicText(
@@ -126,7 +128,7 @@ fun NumberStepper(
                             minFontSize = 20.sp,
                             maxFontSize = largest,
                         ),
-                    modifier = Modifier.weight(1f, fill = false).alignByBaseline(),
+                    modifier = Modifier.weight(1f, fill = false).then(besideUnit),
                 )
             }
             unit?.let {
