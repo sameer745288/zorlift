@@ -14,6 +14,22 @@ enum class FoodForm { RAW, COOKED, AS_SOLD }
 /** Where it is in a shop. */
 enum class ShopSection { VEGETABLES_AND_FRUIT, DAIRY_EGGS_AND_MEAT, DRY_GOODS }
 
+/** How a shop sells a food. Stored by name. */
+enum class SaleUnit {
+    WEIGHT,
+    LITRE,
+
+    /** One usual portion of it, such as an egg or a samosa. */
+    PORTION,
+}
+
+/** For a food that is not sold by its weight. */
+data class SoldBy(
+    val unit: SaleUnit,
+    /** What one of them weighs. */
+    val grams: Int,
+)
+
 /** Null is unknown, and never the same as 0. */
 data class Nutrition(
     /** In tenths of a kcal. It comes from the source and is not worked out from the other three. */
@@ -95,6 +111,8 @@ data class Food(
     val shopSection: ShopSection? = null,
     /** What to buy for it, such as wheat flour for roti. Null when it is bought as it is. */
     val madeFromId: String? = null,
+    /** Null when it is sold by its weight. */
+    val soldBy: SoldBy? = null,
 )
 
 /** What the user types from a packet. */

@@ -161,8 +161,8 @@ fun Kitchen.shoppingItems(
     recipes: List<Recipe>,
     today: LocalDate,
 ): ShoppingItems {
-    val byId = foods.associateBy { it.id }
-    val needed = list?.needed(foods, recipes).orEmpty().groupBy { it.buy.first.id }
+    val groceries = Groceries(foods)
+    val needed = list?.needed(foods, recipes).orEmpty().groupBy { it.buy.food.id }
     val listed = list?.items.orEmpty().associateBy { it.foodId }
     val items =
         foods.mapNotNull { food ->
@@ -172,10 +172,10 @@ fun Kitchen.shoppingItems(
             val isAdded = row?.isAdded == true
             if (needs.isEmpty() && !isAdded && !isLow) return@mapNotNull null
             if (!isAdded && wasBoughtForList(food) && !hasAtHome(food, today)) return@mapNotNull null
-            val grams = needs.takeIf { it.isNotEmpty() }?.sumOf { it.grams }?.toWholeGrams()
+            val grams = needs.takeIf { it.isNotEmpty() }?.sumOf { it.buy.grams }?.toWholeGrams()
             ShoppingItem(
                 food = food,
-                variant = needs.firstOrNull()?.buy?.second ?: food.toBuy(food.variants.first(), byId).second,
+                variant = needs.firstOrNull()?.buy?.variant ?: groceries.of(food, food.variants.first(), 1.0).variant,
                 grams = grams,
                 isTicked = row?.tickedGrams?.let { it >= (grams ?: 0) } == true,
                 isAdded = isAdded,
@@ -202,16 +202,15 @@ fun foodsToBuy(
     recipes: List<Recipe>,
     planned: List<PlannedMeal>,
 ): Set<String> {
-    val byId = foods.associateBy { it.id }
-    val inRecipes = recipes.flatMap { it.ingredients }.map { it.food.toBuy(it.variant, byId) }
-    val nextToThem =
-        planned.flatMap { it.dish.parts }.filterIsInstance<MealPart.OfFood>().map { it.food.toBuy(it.variant, byId) }
-    return (inRecipes + nextToThem).map { (food, _) -> food.id }.toSet()
+    val groceries = Groceries(foods)
+    val nextToThem = planned.flatMap { it.dish.parts }.filterIsInstance<MealPart.OfFood>()
+    return (recipes.flatMap { it.ingredients }.map(groceries::of) + nextToThem.flatMap(groceries::of))
+        .map { it.food.id }
+        .toSet()
 }
 
 private class Needed(
-    val buy: Pair<Food, FoodVariant>,
-    val grams: Double,
+    val buy: Grocery,
     /** Null when it is bought as it is. */
     val made: MadeFood?,
 )
@@ -220,7 +219,7 @@ private fun ShoppingChoice.needed(
     foods: List<Food>,
     recipes: List<Recipe>,
 ): List<Needed> {
-    val byId = foods.associateBy { it.id }
+    val groceries = Groceries(foods)
     val variants = foods.flatMap { food -> food.variants.map { it.id to (food to it) } }.toMap()
     val byRecipe = recipes.associateBy { it.id }
 
@@ -229,10 +228,9 @@ private fun ShoppingChoice.needed(
         variant: FoodVariant,
         grams: Double,
     ): Needed {
-        val buy = food.toBuy(variant, byId)
-        if (buy.second.id == variant.id) return Needed(buy, grams, made = null)
-        val gramsToBuy = grams * variant.kcalTenths / buy.second.kcalTenths
-        return Needed(buy, gramsToBuy, MadeFood(food, variant, grams.toWholeGrams()))
+        val buy = groceries.of(food, variant, grams)
+        val isAsItIs = buy.variant.id == variant.id
+        return Needed(buy, if (isAsItIs) null else MadeFood(food, variant, grams.toWholeGrams()))
     }
     val inRecipes =
         this.recipes.filter { it.halfServings > 0 }.flatMap { chosen ->
@@ -249,22 +247,6 @@ private fun ShoppingChoice.needed(
         }
     return inRecipes + nextToThem
 }
-
-/**
- * Nobody buys cooked rice or roti. What they are made from has the same energy, because cooking only adds water. Without
- * known energy it is bought as it is.
- */
-private fun Food.toBuy(
-    variant: FoodVariant,
-    foods: Map<String, Food>,
-): Pair<Food, FoodVariant> {
-    val source = foods[madeFromId] ?: this
-    if (source == this && variant.form != FoodForm.COOKED) return this to variant
-    val raw = source.variants.firstOrNull { it.form != FoodForm.COOKED && it.kcalTenths > 0 }
-    return if (raw == null || variant.kcalTenths == 0) this to variant else source to raw
-}
-
-private val FoodVariant.kcalTenths: Int get() = nutrition.kcalTenths ?: 0
 
 private fun Double.toWholeGrams(): Int = roundToInt().coerceAtLeast(1)
 
