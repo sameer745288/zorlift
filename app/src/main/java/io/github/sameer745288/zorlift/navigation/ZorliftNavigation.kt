@@ -218,7 +218,8 @@ data class ChooseMeal(
 /** Nothing starts a new meal. */
 @Serializable
 data class EditMeal(
-    val place: PlanPlace,
+    /** Null when it is not made for a place on the plan. */
+    val place: PlanPlace?,
     val mealId: String? = null,
 ) : NavKey
 
@@ -722,7 +723,10 @@ private fun Screens(
                         mealId = key.mealId,
                         place = key.place,
                         onClose = { backStack.remove(key) },
-                        onSaved = { if (key.mealId == null) backStack.closeChooseMeal() else backStack.remove(key) },
+                        onSaved = {
+                            val isForPlan = key.mealId == null && key.place != null
+                            if (isForPlan) backStack.closeChooseMeal() else backStack.remove(key)
+                        },
                         onRemoved = { backStack.closeChooseMeal() },
                         onNewFood = { backStack.open(CreateFood(it), from = key) },
                     )

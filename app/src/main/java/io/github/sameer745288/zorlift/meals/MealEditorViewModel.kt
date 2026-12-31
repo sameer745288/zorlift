@@ -114,8 +114,8 @@ class MealEditorViewModel
     constructor(
         /** Null makes a new one, and a meal of the app an own version of it. */
         @Assisted mealId: String?,
-        /** Where the user came from. A meal that was not in the list is planned there. */
-        @Assisted private val place: PlanPlace,
+        /** Where the user came from. A meal that was not in the list is planned there. Null only puts it in the list. */
+        @Assisted private val place: PlanPlace?,
         foods: FoodRepository,
         recipes: RecipeRepository,
         diary: FoodDiaryRepository,
@@ -189,7 +189,7 @@ class MealEditorViewModel
                     }
                     val start =
                         when {
-                            meal == null -> MealDraft(newId(), goodFor = listOf(place.meal))
+                            meal == null -> MealDraft(newId(), goodFor = listOfNotNull(place?.meal))
                             meal.isOwn -> meal.toDraft()
                             else -> meal.toCopy(::newId)
                         }
@@ -299,7 +299,7 @@ class MealEditorViewModel
                 meal.parts.size == draft.parts.size &&
                     meals.save(meal) &&
                     // The days that have it follow by themselves.
-                    (now.isInList || plan.plan(place.date, place.meal, meal))
+                    (now.isInList || place == null || plan.plan(place.date, place.meal, meal))
             }
         }
 
@@ -339,7 +339,7 @@ class MealEditorViewModel
         interface Factory {
             fun create(
                 mealId: String?,
-                place: PlanPlace,
+                place: PlanPlace?,
             ): MealEditorViewModel
         }
 

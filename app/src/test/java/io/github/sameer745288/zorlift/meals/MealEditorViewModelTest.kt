@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.MealPart
+import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.nutrition.AddFoodFilter
 import io.github.sameer745288.zorlift.nutrition.Choice
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
@@ -112,6 +113,33 @@ class MealEditorViewModelTest {
             val planned = plan.planned.value.single()
             assertEquals(lunchTomorrow, PlanPlace(planned.date, planned.meal))
             assertEquals(saved, planned.dish)
+        }
+
+    @Test
+    fun `a meal without a place only goes into the list`() =
+        runTest(dispatcher) {
+            val viewModel = open(mealId = null, place = null)
+            assertEquals("The user has to say it", emptyList<Meal>(), viewModel.now.meal.goodFor)
+            viewModel.rename("Paneer bowl")
+            viewModel.changeGoodFor(Meal.DINNER)
+            viewModel.openPicker()
+            viewModel.search("roti")
+            runCurrent()
+            viewModel.pick(
+                viewModel.now.search.content.foods
+                    .single(),
+            )
+            viewModel.done()
+            viewModel.save()
+            runCurrent()
+            assertEquals(MealEditorEnd.Saved, viewModel.end.value)
+            assertEquals(
+                "Paneer bowl",
+                meals.all.value
+                    .single { it.isOwn }
+                    .name,
+            )
+            assertEquals(emptyList<PlannedMeal>(), plan.planned.value)
         }
 
     @Test
@@ -250,10 +278,11 @@ class MealEditorViewModelTest {
     private fun TestScope.open(
         mealId: String?,
         handle: SavedStateHandle = SavedStateHandle(),
+        place: PlanPlace? = lunchTomorrow,
     ): MealEditorViewModel {
         val clock = Clock.fixed(now.atZone(zone).toInstant(), zone)
         val viewModel =
-            MealEditorViewModel(mealId, lunchTomorrow, foods, recipes, diary, meals, plan, clock, handle)
+            MealEditorViewModel(mealId, place, foods, recipes, diary, meals, plan, clock, handle)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

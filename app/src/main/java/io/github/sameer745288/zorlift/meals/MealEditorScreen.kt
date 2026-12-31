@@ -62,7 +62,7 @@ import io.github.sameer745288.zorlift.routine.Question
 fun MealEditorScreen(
     /** Null makes a new one, and a meal of the app an own version of it. */
     mealId: String?,
-    place: PlanPlace,
+    place: PlanPlace?,
     onClose: () -> Unit,
     onSaved: () -> Unit,
     onRemoved: () -> Unit,
