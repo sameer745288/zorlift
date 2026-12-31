@@ -6,8 +6,13 @@ import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.budget.BudgetNow
 import io.github.sameer745288.zorlift.budget.BudgetSource
+import io.github.sameer745288.zorlift.budget.FilledWeek
+import io.github.sameer745288.zorlift.budget.WeekFiller
+import io.github.sameer745288.zorlift.domain.food.BudgetRepository
 import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
+import io.github.sameer745288.zorlift.domain.food.DietFilter
+import io.github.sameer745288.zorlift.domain.food.FoodBudget
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.MealDay
@@ -30,6 +35,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.time.Clock
@@ -48,9 +54,15 @@ data class MealWeekState(
     /** For a meal of the selected day or of the one after it. */
     val soak: SoakNight?,
     val money: MealWeekMoney,
+    /** The empty meals that can still be filled. */
+    val gaps: Int,
+    /** What was just filled in. */
+    val filled: FilledWeek?,
+    /** What the user has to say before anything can be filled in. */
+    val fillQuestion: FillQuestion?,
     val remindsToSoak: Boolean,
     val undoable: FoodChange?,
-    val undoFailed: Boolean,
+    val changeFailed: Boolean,
 )
 
 /** What the food of the week costs. Nothing of it is known without prices. */
@@ -64,13 +76,27 @@ data class MealWeekMoney(
     val meals: Map<Meal, Int?> = emptyMap(),
 )
 
+sealed interface FillQuestion {
+    /** There is nothing to aim for. */
+    data object Targets : FillQuestion
+
+    /** The budget needs prices first. */
+    data class Prices(
+        val missing: Int,
+    ) : FillQuestion
+
+    data object Diet : FillQuestion
+}
+
 @HiltViewModel
 class MealWeekViewModel
     @Inject
     constructor(
         plan: MealPlanRepository,
         diary: FoodDiaryRepository,
-        source: BudgetSource,
+        private val source: BudgetSource,
+        private val budgets: BudgetRepository,
+        private val filler: WeekFiller,
         reminders: ReminderRepository,
         notifications: ReminderNotifications,
         private val log: FoodLog,
@@ -78,7 +104,9 @@ class MealWeekViewModel
         clock: Clock,
     ) : ViewModel() {
         private val selected = saved.getStateFlow<Long?>(SELECTED, null)
-        private val undoFailed = MutableStateFlow(false)
+        private val changeFailed = MutableStateFlow(false)
+        private val question = MutableStateFlow<FillQuestion?>(null)
+        private var isFilling = false
 
         /** Whether a reminder still comes on an evening on which something has to soak. */
         private val remindsOn: Flow<(LocalDate) -> Boolean> =
@@ -95,9 +123,9 @@ class MealWeekViewModel
                 plan.now(diary, clock),
                 combine(source.now, remindsOn, ::Pair),
                 selected,
-                log.undoable,
-                undoFailed,
-            ) { (today, planned, entries), (now, remindsOn), selected, undoable, undoFailed ->
+                combine(log.undoable, filler.filled, question, ::Triple),
+                changeFailed,
+            ) { (today, planned, entries), (now, remindsOn), selected, (undoable, filled, question), changeFailed ->
                 val days = mealWeek(today, planned, entries)
                 // Today once the selected day is over.
                 val day = days.find { it.date.toEpochDay() == selected } ?: days.first()
@@ -114,8 +142,11 @@ class MealWeekViewModel
                     soak = soak,
                     remindsToSoak = soak != null && remindsOn(soak.night),
                     money = now.moneyFor(days, day),
+                    gaps = filler.gaps(days),
+                    filled = filled,
+                    fillQuestion = question,
                     undoable = undoable,
-                    undoFailed = undoFailed,
+                    changeFailed = changeFailed,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -124,8 +155,49 @@ class MealWeekViewModel
         }
 
         fun undo() {
-            viewModelScope.launch { undoFailed.value = !log.undo() }
+            viewModelScope.launch { changeFailed.value = !log.undo() }
         }
+
+        /** Fills the empty meals, or asks for what that needs. */
+        fun fill() =
+            whileFilling {
+                val now = source.now.first()
+                val missing = now.toEnter.missingForADay ?: 0
+                question.value =
+                    when {
+                        now.wishesOn(now.today).hasNoAim -> FillQuestion.Targets
+                        now.budgets.isEmpty() -> FillQuestion.Diet
+                        now.budget.rupeesAMonth != null && missing > 0 -> FillQuestion.Prices(missing)
+                        else -> null
+                    }
+                if (question.value == null) changeFailed.value = !filler.fill()
+            }
+
+        /** The first time, without a budget. After that nothing is asked any more. */
+        fun fill(diet: DietFilter) =
+            whileFilling {
+                question.value = null
+                changeFailed.value = !(budgets.change(FoodBudget(diet = diet)) && filler.fill())
+            }
+
+        fun forgetQuestion() {
+            question.value = null
+        }
+
+        fun undoFill() {
+            viewModelScope.launch { changeFailed.value = !filler.undo() }
+        }
+
+        private fun whileFilling(fill: suspend () -> Unit) {
+            if (isFilling) return
+            isFilling = true
+            viewModelScope.launch {
+                fill()
+                isFilling = false
+            }
+        }
+
+        override fun onCleared() = filler.forget()
 
         fun forgetUndo() = log.forget()
 

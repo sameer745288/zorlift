@@ -611,6 +611,10 @@ private fun Screens(
                         onPrices = { backStack.open(FoodPrices, from = key) },
                         onTargets = { backStack.open(SetTargets, from = key) },
                         onNewMeal = { backStack.open(EditMeal(place = null), from = key) },
+                        onWeek = {
+                            backStack.removeAll { it == key || it == Budget || it == MealsThisWeek }
+                            backStack.add(MealsThisWeek)
+                        },
                     )
                 }
                 entry<FoodPrices> { key ->
@@ -734,6 +738,8 @@ private fun Screens(
                         onEaten = { backStack.open(LoggedMeal(it), from = key) },
                         onReminders = { backStack.open(ChooseReminders, from = key) },
                         onShopping = { backStack.open(Shopping(), from = key) },
+                        onTargets = { backStack.open(SetTargets, from = key) },
+                        onBudget = { backStack.open(Budget, from = key) },
                     )
                 }
                 entry<ChooseMeal> { key ->

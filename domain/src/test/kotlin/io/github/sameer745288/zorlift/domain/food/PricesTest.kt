@@ -10,10 +10,14 @@ import java.time.LocalDate
 class PricesTest {
     private val today = LocalDate.of(2026, 12, 31)
     private val onion = food("Onion", Nutrition(400))
-    private val paneer = food("Paneer", Nutrition(3_000))
+    private val paneer = food("Paneer", Nutrition(3_000, proteinMilligrams = 18_900))
     private val atta = food("Atta", Nutrition(3_400))
     private val roti = food("Roti", Nutrition(2_990)).copy(madeFromId = atta.id)
-    private val milk = food("Milk", Nutrition(610)).copy(soldBy = SoldBy(SaleUnit.LITRE, grams = 1_030))
+    private val milk =
+        food(
+            "Milk",
+            Nutrition(610, proteinMilligrams = 3_200),
+        ).copy(soldBy = SoldBy(SaleUnit.LITRE, grams = 1_030))
     private val egg =
         food("Egg", Nutrition(1_430)).run {
             val raw = variants.single().copy(form = FoodForm.RAW, portions = listOf(FoodPortion("egg", "eggs", 50)))
@@ -62,6 +66,15 @@ class PricesTest {
         assertEquals("Two eggs", 1_400, prices.costOf(egg, egg.variants.last(), 100))
         assertEquals("Of two eggs", 1_400, prices.costOf(omelette, omelette.variants.single(), 122))
         assertEquals("The price of roti itself does not count", listOf("Atta"), withoutPrice(roti))
+    }
+
+    @Test
+    fun `knows which protein is the cheapest`() {
+        assertNull(prices().cheapestProtein())
+        val milkPrice = milk.paid(5_800, 1_000)
+        assertEquals(milk, prices(milkPrice, paneer.paid(40_000, 1_000)).cheapestProtein())
+        assertEquals(paneer, prices(milkPrice, paneer.paid(20_000, 1_000)).cheapestProtein())
+        assertNull("Nobody knows the protein of an onion", prices(onion.paid(3_000, 1_000)).cheapestProtein())
     }
 
     @Test

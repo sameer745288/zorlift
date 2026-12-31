@@ -22,6 +22,7 @@ import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
@@ -72,12 +73,17 @@ class DayViewModel
         private val source: BudgetSource,
         private val budgets: BudgetRepository,
         private val targets: TargetRepository,
+        private val filler: WeekFiller,
         work: CoroutineDispatcher,
     ) : ViewModel() {
         private val choice = MutableStateFlow(Choice())
         private val undoable = MutableStateFlow<DayChange?>(null)
         private val changeFailed = MutableStateFlow(false)
+        private val mutableIsUsed = MutableStateFlow(false)
         private var isSaving = false
+
+        /** The week is filled, starting with this day. */
+        val isUsed: StateFlow<Boolean> = mutableIsUsed.asStateFlow()
 
         /** What the user did with the answer on the page. */
         private data class Choice(
@@ -175,6 +181,12 @@ class DayViewModel
                     }
                 }
             }
+
+        fun useForThisWeek() {
+            val day = state.value?.day ?: return
+            if (isUsed.value) return
+            save { filler.fill(first = day).also { mutableIsUsed.value = it } }
+        }
 
         private suspend fun change(
             before: FoodBudget,

@@ -14,6 +14,7 @@ import io.github.sameer745288.zorlift.domain.food.MealPart
 import io.github.sameer745288.zorlift.domain.food.Nutrition
 import io.github.sameer745288.zorlift.domain.food.SetMeal
 import io.github.sameer745288.zorlift.domain.food.Way
+import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
 import io.github.sameer745288.zorlift.meals.FakeMealRepository
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
 import io.github.sameer745288.zorlift.nutrition.FakeFoodRepository
@@ -76,6 +77,9 @@ class DayViewModelTest {
         )
     private val budgets = FakeBudgetRepository(today, FoodBudget(rupeesAMonth = 3_300))
     private val targets = FakeTargetRepository(today, DailyTargets(kcal = 2_100, proteinGrams = 78))
+
+    private val diary = FakeFoodDiaryRepository()
+    private val plan = FakeMealPlanRepository(diary)
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -214,6 +218,26 @@ class DayViewModelTest {
             assertEquals(7_500, viewModel.now().day?.paise)
         }
 
+    @Test
+    fun `the day goes on the plan, with the swap that the user made`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            viewModel.swap()
+            runCurrent()
+            plan.canSave = false
+            viewModel.useForThisWeek()
+            runCurrent()
+            assertTrue(viewModel.now().changeFailed)
+            assertFalse(viewModel.isUsed.value)
+            plan.canSave = true
+            repeat(2) { viewModel.useForThisWeek() }
+            runCurrent()
+            assertTrue(viewModel.isUsed.value)
+            assertEquals("Breakfast is over", 27, plan.planned.value.size)
+            val tomorrow = plan.planned.value.filter { it.date == today.plusDays(1) }
+            assertEquals(listOf("porridge", "rice", "nuts", "dal"), tomorrow.map { it.dish.name })
+        }
+
     private fun food(
         name: String,
         kcal: Int,
@@ -244,9 +268,10 @@ class DayViewModelTest {
     private fun DayViewModel.now(): DayState = checkNotNull(state.value)
 
     private fun TestScope.open(): DayViewModel {
-        val book = priceBook(FakeFoodDiaryRepository(), clock, prices, foods)
+        val book = priceBook(diary, clock, prices, foods)
         val source = budgetSource(foods, meals, book, clock, budgets, targets)
-        val viewModel = DayViewModel(source, budgets, targets, dispatcher)
+        val filler = WeekFiller(source, plan, diary, clock, dispatcher)
+        val viewModel = DayViewModel(source, budgets, targets, filler, dispatcher)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

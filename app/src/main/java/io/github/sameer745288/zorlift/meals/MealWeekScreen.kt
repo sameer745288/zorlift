@@ -46,6 +46,7 @@ import io.github.sameer745288.zorlift.budget.toRupees
 import io.github.sameer745288.zorlift.budget.wholeRupees
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
+import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
@@ -89,6 +90,8 @@ fun MealWeekScreen(
     onEaten: (Meal) -> Unit,
     onReminders: () -> Unit,
     onShopping: () -> Unit,
+    onTargets: () -> Unit,
+    onBudget: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MealWeekViewModel = hiltViewModel(),
 ) {
@@ -96,6 +99,7 @@ fun MealWeekScreen(
     Surface(modifier.fillMaxSize()) {
         val current = state ?: return@Surface
         val day = current.selected
+        val isLargeText = LocalDensity.current.fontScale > 1.3f
         EditorPage(
             onBack = onBack,
             action = { BagButton(onShopping) },
@@ -108,11 +112,26 @@ fun MealWeekScreen(
                         onGone = viewModel::forgetUndo,
                     )
                 }
+                current.filled?.takeIf { !isLargeText }?.let { FilledNote(it, viewModel::undoFill) }
+                val hasGaps = current.gaps > 0 && current.filled == null
+                StrongButton(
+                    text =
+                        if (hasGaps) {
+                            pluralStringResource(R.plurals.fill_meals_for_me, current.gaps, current.gaps)
+                        } else {
+                            stringResource(R.string.shopping_make)
+                        },
+                    onClick = if (hasGaps) viewModel::fill else onShopping,
+                    large = true,
+                    modifier = Modifier.fillMaxWidth(),
+                )
             },
         ) {
             PageTitle(stringResource(R.string.meals_title))
             PageText(plannedText(current))
-            if (current.undoFailed) ChangeFailed(Modifier.padding(top = Spacing.m))
+            if (current.changeFailed) ChangeFailed(Modifier.padding(top = Spacing.m))
+            // It would take half of the screen away from the meals.
+            current.filled?.takeIf { isLargeText }?.let { FilledNote(it, viewModel::undoFill) }
             Days(current, viewModel::select)
             DayTotal(day, current.targets, current.money)
             Missing(day.total, Modifier.padding(top = Spacing.s))
@@ -137,6 +156,22 @@ fun MealWeekScreen(
                     onClick = onReminders,
                 )
             }
+        }
+        current.fillQuestion?.let {
+            FillSheet(
+                question = it,
+                gaps = current.gaps,
+                onFill = viewModel::fill,
+                onTargets = {
+                    viewModel.forgetQuestion()
+                    onTargets()
+                },
+                onBudget = {
+                    viewModel.forgetQuestion()
+                    onBudget()
+                },
+                onDismiss = viewModel::forgetQuestion,
+            )
         }
     }
 }

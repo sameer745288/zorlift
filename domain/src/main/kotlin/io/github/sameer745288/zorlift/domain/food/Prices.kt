@@ -92,6 +92,20 @@ class PriceList(
             }
         }
 
+    /** The food with the most protein for the money, among those with a price. */
+    fun cheapestProtein(): Food? =
+        foods
+            .mapNotNull { food -> food.paiseForProtein()?.let { food to it } }
+            .minByOrNull { (_, paise) -> paise }
+            ?.first
+
+    private fun Food.paiseForProtein(): Double? {
+        val price = byFood[id] ?: return null
+        val asSold = variants.firstOrNull { it.form != FoodForm.COOKED } ?: return null
+        val protein = asSold.nutrition.proteinMilligrams?.takeIf { it > 0 } ?: return null
+        return price.paise.toDouble() / price.grams / protein
+    }
+
     /** What is bought for it and has no price yet. Each food once. */
     fun withoutPrice(dish: Dish): List<Food> =
         groceries

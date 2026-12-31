@@ -1585,6 +1585,42 @@
         <item quantity="one">%1$d thing has no price yet, so it is not in the rupees.</item>
         <item quantity="other">%1$d things have no price yet, so they are not in the rupees.</item>
     </plurals>
+    <plurals name="fill_meals_for_me">
+        <item quantity="one">Fill %1$d empty meal for me</item>
+        <item quantity="other">Fill %1$d empty meals for me</item>
+    </plurals>
+    <plurals name="fill_title">
+        <item quantity="one">Fill %1$d empty meal</item>
+        <item quantity="other">Fill %1$d empty meals</item>
+    </plurals>
+    <string name="fill_text">Zorlift goes by your calories and protein. What you planned yourself stays.</string>
+    <!-- Below "Food budget" -->
+    <string name="fill_budget">Then it goes by your prices too</string>
+    <plurals name="fill_meals">
+        <item quantity="one">Fill %1$d meal</item>
+        <item quantity="other">Fill %1$d meals</item>
+    </plurals>
+    <string name="fill_needs_prices">Your budget needs prices</string>
+    <plurals name="fill_needs_prices_text">
+        <item quantity="one">Zorlift never guesses a price. %1$d more is enough to plan the first full day.</item>
+        <item quantity="other">Zorlift never guesses a price. %1$d more are enough to plan the first full day.</item>
+    </plurals>
+    <!-- For example "Vegetarian and within ₹120 a day." -->
+    <string name="filled_within">%1$s and within %2$s a day.</string>
+    <!-- For example "Vegetarian, by your calories and protein." -->
+    <string name="filled_by_targets">%1$s, by your calories and protein.</string>
+    <string name="filled_with_eggs">With eggs</string>
+    <string name="filled_everything">With everything you eat</string>
+    <string name="filled_soya">Soya shows up often because it is your cheapest protein.</string>
+    <plurals name="filled_left_empty">
+        <item quantity="one">%1$d meal stays empty, because nothing fits.</item>
+        <item quantity="other">%1$d meals stay empty, because nothing fits.</item>
+    </plurals>
+    <plurals name="filled_short">
+        <item quantity="one">%1$d day has less protein than you want.</item>
+        <item quantity="other">%1$d days have less protein than you want.</item>
+    </plurals>
+    <string name="filled_nothing_empty">There was no empty meal to fill.</string>
     <string name="meals_choose">Choose a meal</string>
     <string name="meals_nothing">Nothing planned yet</string>
     <string name="meals_eaten">Eaten</string>
@@ -1881,6 +1917,7 @@
     <string name="day_none_text">Zorlift needs a meal with a price for every time of the day.</string>
     <string name="day_no_targets">What should a day have?</string>
     <string name="day_no_targets_text">Set your calories or your protein first, so that Zorlift knows what to aim for.</string>
+    <string name="day_use">Use for this week</string>
     <string name="day_budget_now">Your budget is now %1$s a day</string>
     <string name="day_now_eggs">Zorlift now plans with eggs</string>
     <string name="day_now_chicken">Zorlift now plans with chicken and eggs</string>

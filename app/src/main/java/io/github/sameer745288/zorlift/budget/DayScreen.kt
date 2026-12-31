@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -64,10 +65,14 @@ fun DayScreen(
     onPrices: () -> Unit,
     onTargets: () -> Unit,
     onNewMeal: () -> Unit,
+    /** The meals are on the plan. */
+    onWeek: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: DayViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val isUsed by viewModel.isUsed.collectAsStateWithLifecycle()
+    LaunchedEffect(isUsed) { if (isUsed) onWeek() }
     val back = { if (!viewModel.goBack()) onBack() }
     BackHandler(onBack = back)
     Surface(modifier.fillMaxSize()) {
@@ -89,7 +94,9 @@ fun DayScreen(
                 }
                 val button = Modifier.fillMaxWidth()
                 when {
-                    day != null -> {}
+                    day != null -> {
+                        StrongButton(stringResource(R.string.day_use), viewModel::useForThisWeek, button, large = true)
+                    }
 
                     answer == null -> {
                         StrongButton(stringResource(R.string.nutrition_set_targets), onTargets, button, large = true)

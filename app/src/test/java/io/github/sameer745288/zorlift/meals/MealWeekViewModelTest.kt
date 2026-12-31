@@ -7,11 +7,13 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.budget.FakeBudgetRepository
 import io.github.sameer745288.zorlift.budget.FakePriceRepository
+import io.github.sameer745288.zorlift.budget.WeekFiller
 import io.github.sameer745288.zorlift.budget.budgetSource
 import io.github.sameer745288.zorlift.budget.price
 import io.github.sameer745288.zorlift.budget.priceBook
 import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
+import io.github.sameer745288.zorlift.domain.food.DietFilter
 import io.github.sameer745288.zorlift.domain.food.FoodBudget
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.MealSlot
@@ -57,9 +59,12 @@ class MealWeekViewModelTest {
     private val now = LocalDateTime.of(2026, 12, 30, 12, 0)
     private val today = now.toLocalDate()
     private val foods = FakeFoodRepository(Rice, Roti)
+    private val allDay = TwoRoti.copy(id = "all-day", goodFor = Meal.entries)
+    private val meals = FakeMealRepository(allDay, RiceTwice)
     private val prices = FakePriceRepository()
     private val budgets = FakeBudgetRepository(today)
     private val targets = FakeTargetRepository(today, DailyTargets(kcal = 2_400))
+    private lateinit var plan: FakeMealPlanRepository
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -183,6 +188,86 @@ class MealWeekViewModelTest {
         }
 
     @Test
+    fun `asks what the user eats the first time, and then fills what is empty`() =
+        runTest(dispatcher) {
+            val dinner = plannedMeal(today, Meal.DINNER, RiceTwice)
+            val viewModel = open(planned = arrayOf(dinner))
+            assertEquals("Breakfast is over", 26, viewModel.state.value?.gaps)
+            viewModel.fill()
+            runCurrent()
+            assertEquals(FillQuestion.Diet, viewModel.state.value?.fillQuestion)
+            assertEquals(listOf(dinner), plan.planned.value)
+
+            viewModel.fill(DietFilter.WITH_EGGS)
+            runCurrent()
+            val state = checkNotNull(viewModel.state.value)
+            assertNull(state.fillQuestion)
+            assertEquals(0, state.gaps)
+            assertEquals(27, plan.planned.value.size)
+            assertTrue("What the user planned stays", dinner in plan.planned.value)
+            val filled = checkNotNull(state.filled)
+            assertEquals(listOf(26, 0), listOf(filled.ids.size, filled.leftEmpty))
+            assertEquals(DietFilter.WITH_EGGS, filled.diet)
+
+            viewModel.undoFill()
+            runCurrent()
+            assertEquals(listOf(dinner), plan.planned.value)
+            assertNull(viewModel.state.value?.filled)
+            viewModel.fill()
+            runCurrent()
+            assertEquals("Not asked again", 27, plan.planned.value.size)
+        }
+
+    @Test
+    fun `needs something to aim for, and the prices of a budget`() =
+        runTest(dispatcher) {
+            targets.all.value = emptyList()
+            val viewModel = open()
+            viewModel.fill()
+            runCurrent()
+            assertEquals(FillQuestion.Targets, viewModel.state.value?.fillQuestion)
+            viewModel.forgetQuestion()
+            targets.change(DailyTargets(proteinGrams = 60))
+            budgets.change(FoodBudget(rupeesAMonth = 1_800))
+            viewModel.fill()
+            runCurrent()
+            assertEquals(FillQuestion.Prices(missing = 1), viewModel.state.value?.fillQuestion)
+            assertEquals(emptyList<PlannedMeal>(), plan.planned.value)
+        }
+
+    @Test
+    fun `stays within the budget and says what it could not do`() =
+        runTest(dispatcher) {
+            targets.change(DailyTargets(kcal = 2_400, proteinGrams = 60))
+            // Two roti cost 8 rupees, and nobody knows what rice costs.
+            prices.save(listOf(Roti.price(100)))
+            budgets.change(FoodBudget(rupeesAMonth = 750))
+            val viewModel = open()
+            viewModel.fill()
+            runCurrent()
+            val state = checkNotNull(viewModel.state.value)
+            val filled = checkNotNull(state.filled)
+            assertEquals("Three meals a day cost 24 of 25 rupees", 21, filled.ids.size)
+            assertEquals(6, filled.leftEmpty)
+            assertEquals(7, filled.daysShortOfProtein)
+            assertEquals(false, filled.isSoyaOften)
+            assertEquals(CostTotal(paise = 21 * 800, withoutPrice = 0), state.money.week)
+            assertEquals(7 * 25, state.money.weekLimit)
+        }
+
+    @Test
+    fun `says so when nothing could be saved`() =
+        runTest(dispatcher) {
+            budgets.change(FoodBudget())
+            val viewModel = open()
+            plan.canSave = false
+            viewModel.fill()
+            runCurrent()
+            assertEquals(true, viewModel.state.value?.changeFailed)
+            assertNull(viewModel.state.value?.filled)
+        }
+
+    @Test
     fun `adds up what the day costs, and what was eaten keeps its price`() =
         runTest(dispatcher) {
             prices.save(listOf(Roti.price(100)))
@@ -217,14 +302,16 @@ class MealWeekViewModelTest {
         reminders: FakeReminderRepository = FakeReminderRepository(),
     ): MealWeekViewModel {
         val clock = Clock.fixed(at.atZone(zone).toInstant(), zone)
-        val plan = FakeMealPlanRepository(diary, *planned)
+        plan = FakeMealPlanRepository(diary, *planned)
         val book = priceBook(diary, clock, prices, foods)
-        val source = budgetSource(foods, FakeMealRepository(), book, clock, budgets, targets)
+        val source = budgetSource(foods, meals, book, clock, budgets, targets)
         val viewModel =
             MealWeekViewModel(
                 plan = plan,
                 diary = diary,
                 source = source,
+                budgets = budgets,
+                filler = WeekFiller(source, plan, diary, clock, dispatcher),
                 reminders = reminders,
                 notifications = notificationsWithoutRoutines(),
                 log = FoodLog(diary, plan, book, clock),

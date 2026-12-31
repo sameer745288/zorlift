@@ -44,6 +44,14 @@ class FoodDiaryTest {
     }
 
     @Test
+    fun `a plan made in the middle of the night begins with breakfast`() {
+        assertEquals(
+            listOf(Meal.BREAKFAST, Meal.BREAKFAST, Meal.LUNCH, Meal.DINNER),
+            listOf("03:59", "04:00", "11:00", "23:59").map { Meal.stillToComeAt(LocalTime.parse(it)) },
+        )
+    }
+
+    @Test
     fun `nothing holds more than its own weight`() {
         assertTrue(Nutrition().fitsIn100Grams)
         assertTrue(Nutrition(9_000, 0, 0, 100_000).fitsIn100Grams)

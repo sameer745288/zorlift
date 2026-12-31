@@ -84,6 +84,8 @@ internal fun WayCard(
     title: String,
     text: String,
     onClick: () -> Unit,
+    /** At the other end, or below the text when large text needs the width. */
+    value: String? = null,
 ) = Surface(
     onClick = onClick,
     shape = RoundedCornerShape(Radius.card),
@@ -96,10 +98,14 @@ internal fun WayCard(
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
+        val isLargeText = LocalDensity.current.fontScale > 1.3f
+        val quiet = ZorliftTheme.colors.mut
         Column(Modifier.weight(1f)) {
             Text(title, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
-            Text(text, color = ZorliftTheme.colors.mut)
+            Text(text, color = quiet)
+            value?.takeIf { isLargeText }?.let { Text(it, color = quiet) }
         }
+        value?.takeIf { !isLargeText }?.let { Text(it, color = quiet) }
         Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)
     }
 }

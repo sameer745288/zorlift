@@ -21,6 +21,9 @@ enum class Meal {
                 in 16..18 -> SNACK
                 else -> DINNER
             }
+
+        /** What a plan for the rest of the day begins with. Nobody plans a dinner for the middle of the night. */
+        fun stillToComeAt(time: LocalTime): Meal = if (time.hour < 4) BREAKFAST else at(time)
     }
 }
 

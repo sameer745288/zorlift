@@ -109,6 +109,6 @@ val Dish.hasSoyaChunks: Boolean
             }
         }
 
-internal val Food.isSoyaChunks: Boolean get() = id == SOYA_CHUNKS
+val Food.isSoyaChunks: Boolean get() = id == SOYA_CHUNKS
 
 private const val SOYA_CHUNKS = "soya-chunks"
