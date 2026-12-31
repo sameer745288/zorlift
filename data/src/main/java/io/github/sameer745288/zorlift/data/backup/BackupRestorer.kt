@@ -105,7 +105,7 @@ private suspend fun PooledConnection.replaceEverythingWith(
     executeSQL("PRAGMA defer_foreign_keys = ON")
     order.reversed().forEach { executeSQL("DELETE FROM `$it`") }
     order.forEach { table ->
-        tables.getValue(table).chunked(ROWS_AT_ONCE).forEach { rows ->
+        tables.getValue(table).asSequence().chunked(ROWS_AT_ONCE).forEach { rows ->
             currentCoroutineContext().ensureActive()
             insertAll(table, rows)
             onSaved(table, rows)

@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-internal typealias BackupTables = Map<String, List<JsonObject>>
+typealias BackupTables = Map<String, Collection<JsonObject>>
 
 /**
  * Turns the tables of an older backup into those of the current database, one version at a time.
@@ -89,7 +89,7 @@ private fun BackupTables.suggestingMoreWeight(): BackupTables {
             .map { it["id"] }
             .toSet()
     val exercises =
-        getValue("routine_exercise").map {
+        getValue("routine_exercise").changed {
             if (it["exercise_id"] in lifts) JsonObject(it + ("progression" to JsonPrimitive("ADD_WEIGHT"))) else it
         }
     return this + ("routine_exercise" to exercises)
@@ -98,4 +98,17 @@ private fun BackupTables.suggestingMoreWeight(): BackupTables {
 private fun BackupTables.withColumns(
     table: String,
     vararg columns: Pair<String, JsonElement>,
-): BackupTables = this + (table to getValue(table).map { JsonObject(it + columns) })
+): BackupTables = this + (table to getValue(table).changed { JsonObject(it + columns) })
+
+private fun Collection<JsonObject>.changed(change: (JsonObject) -> JsonObject): Collection<JsonObject> =
+    ChangedRows(this, change)
+
+/** Changes a row only when it is read, so that never all of them are in memory. */
+private class ChangedRows(
+    private val rows: Collection<JsonObject>,
+    private val change: (JsonObject) -> JsonObject,
+) : AbstractCollection<JsonObject>() {
+    override val size: Int get() = rows.size
+
+    override fun iterator(): Iterator<JsonObject> = rows.asSequence().map(change).iterator()
+}

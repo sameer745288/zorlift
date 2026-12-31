@@ -15,6 +15,7 @@ import io.github.sameer745288.zorlift.data.database.insertRecipe
 import io.github.sameer745288.zorlift.data.database.logFirstSet
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
@@ -125,6 +126,59 @@ class BackupTest {
             val missing = rewrite(backup()) { path, text -> text.takeUnless { path == SETTINGS_PATH } }
             assertEquals(BackupResult.Damaged, read(missing))
         }
+
+    @Test
+    fun `a table with something else than rows is noticed`() =
+        runTest {
+            val empty = "[]".toByteArray().sha256()
+            listOf("[1]", "{}", "[{}", "Just some text").forEach { text ->
+                val changed =
+                    rewrite(backup()) { path, old ->
+                        when (path) {
+                            MANIFEST_PATH -> {
+                                old.replace(
+                                    "\"rows\":0,\"sha256\":\"$empty\"",
+                                    "\"rows\":1,\"sha256\":\"${text.toByteArray().sha256()}\"",
+                                )
+                            }
+
+                            SETTINGS_PATH -> {
+                                old
+                            }
+
+                            else -> {
+                                text
+                            }
+                        }
+                    }
+                assertEquals(text, BackupResult.Damaged, read(changed))
+            }
+        }
+
+    /** Ten years of food do not fit into the memory of a phone as rows. */
+    @Test
+    fun `an old backup is upgraded one row at a time`() {
+        var read = 0
+        val rows =
+            object : AbstractCollection<JsonObject>() {
+                override val size = 3
+
+                override fun iterator() =
+                    iterator {
+                        repeat(size) {
+                            read++
+                            yield(buildJsonObject { put("id", it) })
+                        }
+                    }
+            }
+
+        val entries = mapOf("food" to rows, "food_entry" to rows).upgradedFrom(11).getValue("food_entry")
+        assertEquals(0, read)
+
+        assertEquals(setOf("id", "paise"), entries.first().keys)
+        assertEquals(1, read)
+        assertEquals(3, entries.size)
+    }
 
     @Test
     fun `a missing table is noticed`() =

@@ -195,6 +195,7 @@ private class WorkoutCounter(
     private val finished =
         tables["workout_session"]
             .orEmpty()
+            .asSequence()
             .filter { it["ended_at"] != JsonNull }
             .map { it["id"] }
             .toSet()

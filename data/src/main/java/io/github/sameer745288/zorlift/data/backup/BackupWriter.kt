@@ -9,11 +9,11 @@ import androidx.sqlite.SQLITE_DATA_NULL
 import androidx.sqlite.SQLITE_DATA_TEXT
 import androidx.sqlite.SQLiteStatement
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
-import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import java.io.InputStream
 import java.io.OutputStream
 import java.time.Clock
 import java.util.zip.ZipEntry
@@ -34,10 +34,9 @@ class BackupWriter(
             database.useReaderConnection { connection ->
                 connection.withTransaction(Transactor.SQLiteTransactionType.DEFERRED) {
                     databaseVersion = databaseVersion()
-                    tableNames().associateWith { rows(it) }
+                    tableNames().associateWith { pack(it) }
                 }
             }
-        val contents = tables.map { (table, rows) -> "training/$table.json" to rows.toString().toByteArray() }
         val settingsBytes = settings.toString().toByteArray()
         val manifest =
             BackupManifest(
@@ -46,40 +45,59 @@ class BackupWriter(
                 appVersion = appVersion,
                 createdAt = clock.millis(),
                 files =
-                    contents.zip(tables.values) { (path, bytes), rows ->
-                        BackupFile(path = path, rows = rows.size, sha256 = bytes.sha256())
+                    tables.map { (table, packed) ->
+                        BackupFile(path = table.path, rows = packed.rows, sha256 = packed.file.sha256)
                     },
                 settingsSha256 = settingsBytes.sha256(),
             )
 
         ZipOutputStream(output).use { zip ->
-            zip.add(MANIFEST_PATH, BackupJson.encodeToString(manifest).toByteArray())
-            zip.add(SETTINGS_PATH, settingsBytes)
-            contents.forEach { (path, bytes) -> zip.add(path, bytes) }
+            zip.add(MANIFEST_PATH, BackupJson.encodeToString(manifest).toByteArray().inputStream())
+            zip.add(SETTINGS_PATH, settingsBytes.inputStream())
+            tables.forEach { (table, packed) -> zip.add(table.path, packed.file.open()) }
         }
         return manifest
     }
 
     private fun ZipOutputStream.add(
         path: String,
-        bytes: ByteArray,
+        content: InputStream,
     ) {
         putNextEntry(ZipEntry(path))
-        write(bytes)
+        content.use { it.copyTo(this) }
         closeEntry()
     }
 }
 
-private suspend fun PooledConnection.rows(table: String): JsonArray =
+private val String.path: String get() = "training/$this.json"
+
+private class PackedTable(
+    val file: PackedFile,
+    val rows: Int,
+)
+
+/** Goes from the database into the packed file row by row, because a whole table can be too much for the memory. */
+private suspend fun PooledConnection.pack(table: String): PackedTable =
     usePrepared("SELECT * FROM `$table`") { statement ->
         val columns = statement.getColumnNames()
-        JsonArray(
-            buildList {
+        var rows = 0
+        val file =
+            packFile { out ->
+                out.write("[".toByteArray())
                 while (statement.step()) {
-                    add(JsonObject(columns.withIndex().associate { (index, name) -> name to statement.json(index) }))
+                    val row =
+                        JsonObject(
+                            columns.withIndex().associate { (index, name) ->
+                                name to statement.json(index)
+                            },
+                        )
+                    if (rows > 0) out.write(",".toByteArray())
+                    out.write(row.toString().toByteArray())
+                    rows++
                 }
-            },
-        )
+                out.write("]".toByteArray())
+            }
+        PackedTable(file, rows)
     }
 
 private fun SQLiteStatement.json(column: Int): JsonElement =

@@ -32,5 +32,6 @@ internal const val SETTINGS_PATH = "settings.json"
 /** Newer apps may add fields to the manifest without making the file unreadable. */
 internal val BackupJson = Json { ignoreUnknownKeys = true }
 
-internal fun ByteArray.sha256(): String =
-    MessageDigest.getInstance("SHA-256").digest(this).joinToString("") { "%02x".format(it) }
+internal fun ByteArray.sha256(): String = MessageDigest.getInstance("SHA-256").digest(this).toHex()
+
+internal fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }
