@@ -28,7 +28,7 @@ import io.github.sameer745288.zorlift.meals.mealNumbers
 /** The meals of the plan that are not eaten yet. One tap logs all of a meal. */
 @Composable
 internal fun PlannedForToday(
-    planned: List<PlannedMeal>,
+    planned: List<PlannedDish>,
     onEat: (PlannedMeal) -> Unit,
 ) = ZorliftCard(color = ZorliftTheme.colors.food, modifier = Modifier.fillMaxWidth()) {
     Text(
@@ -36,22 +36,23 @@ internal fun PlannedForToday(
         style = ZorliftType.card,
         modifier = Modifier.padding(bottom = Spacing.xs).semantics { heading() },
     )
-    planned.forEachIndexed { index, meal ->
+    planned.forEachIndexed { index, (meal, paise) ->
         if (index > 0) Line()
-        PlannedRow(meal, onEat = { onEat(meal) })
+        PlannedRow(meal, paise, onEat = { onEat(meal) })
     }
 }
 
 @Composable
 private fun PlannedRow(
     planned: PlannedMeal,
+    paise: Int?,
     onEat: () -> Unit,
 ) {
     val words: @Composable (Modifier) -> Unit = {
         Column(it.semantics(mergeDescendants = true) {}) {
             Text(stringResource(planned.meal.label))
             Text(planned.dish.name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
-            Text(mealNumbers(planned.dish.nutrition))
+            Text(mealNumbers(planned.dish.nutrition, paise))
         }
     }
     val button: @Composable (Modifier) -> Unit = {

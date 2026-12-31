@@ -66,6 +66,8 @@ fun NutritionScreen(
     onTargets: () -> Unit,
     onRecipes: () -> Unit,
     onWeek: () -> Unit,
+    /** The best day for the budget. */
+    onBudgetDay: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: NutritionViewModel = hiltViewModel(),
 ) {
@@ -93,6 +95,7 @@ fun NutritionScreen(
                 if (current.changeFailed) ChangeFailed()
                 if (current.offersTargets) OfferTargets(onTargets)
                 if (current.planned.isNotEmpty()) PlannedForToday(current.planned, viewModel::eat)
+                current.idea?.let { DinnerIdeaCard(it, onBudgetDay) }
                 if (current.meals.isEmpty()) NothingYet() else Meals(current.meals, onMeal)
                 MorePages(onRecipes, onWeek)
             }

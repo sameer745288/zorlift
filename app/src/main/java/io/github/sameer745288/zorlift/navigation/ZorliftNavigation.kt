@@ -552,6 +552,7 @@ private fun Screens(
                         onTargets = { backStack.open(SetTargets, from = key) },
                         onRecipes = { backStack.open(Recipes, from = key) },
                         onWeek = { backStack.open(WeekInFood, from = key) },
+                        onBudgetDay = { backStack.open(BudgetDay, from = key) },
                     )
                 }
                 entry<WaterToday> { key ->

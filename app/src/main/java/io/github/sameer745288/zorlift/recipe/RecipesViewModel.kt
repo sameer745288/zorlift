@@ -17,8 +17,8 @@ import io.github.sameer745288.zorlift.domain.food.fitsTonight
 import io.github.sameer745288.zorlift.domain.food.on
 import io.github.sameer745288.zorlift.domain.food.search
 import io.github.sameer745288.zorlift.domain.food.total
+import io.github.sameer745288.zorlift.nutrition.isEvening
 import io.github.sameer745288.zorlift.nutrition.kcal
-import io.github.sameer745288.zorlift.nutrition.localTime
 import io.github.sameer745288.zorlift.nutrition.today
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -135,7 +135,6 @@ class RecipesViewModel
 
         fun tryAgain() = attempt.update { it + 1 }
 
-        /** Before the evening there is more left than there will be for dinner. */
         private fun tonight(
             recipes: List<Recipe>,
             entries: List<FoodEntry>,
@@ -144,7 +143,7 @@ class RecipesViewModel
             diet: DietFilter,
         ): Tonight? {
             val target = now.targets.on(now.today)?.kcal ?: return null
-            if (clock.localTime().hour < EVENING || entries.any { it.meal == Meal.DINNER }) return null
+            if (!clock.isEvening() || entries.any { it.meal == Meal.DINNER }) return null
             val eaten = entries.total().takeIf { it.withoutKcal == 0 } ?: return null
             val left = target - kcal(eaten.nutrition.kcalTenths ?: 0)
             val paiseLeft = now.paiseLeft(entries)
@@ -157,6 +156,5 @@ class RecipesViewModel
             const val QUERY = "query"
             const val FILTER = "filter"
             const val DIET = "diet"
-            const val EVENING = 16
         }
     }

@@ -1496,6 +1496,15 @@
     <string name="recipe_change">Change this recipe</string>
     <string name="recipe_change_hint">You change your own copy. The one from Zorlift stays as it is.</string>
 
+    <!-- For example "Dinner idea, ₹41" -->
+    <string name="dinner_idea">Dinner idea, %1$s</string>
+    <string name="dinner_idea_left">%1$s left for dinner</string>
+    <!-- For example "Paneer, 2 roti, dal gets you to 125 of 130 g protein." -->
+    <string name="dinner_idea_protein">%1$s gets you to %2$s of %3$s g protein.</string>
+    <!-- For example "Paneer, 2 roti, dal: 585 kcal, 32 g protein." -->
+    <string name="dinner_idea_numbers">%1$s: %2$s.</string>
+    <string name="dinner_idea_day">See the full day</string>
+
     <string name="recipe_new">New recipe</string>
     <string name="recipe_new_text">Zorlift adds up the calories and protein for you.</string>
     <string name="recipe_add_ingredients">Add ingredients</string>

@@ -14,6 +14,11 @@ import java.time.ZoneId
 /** Asks for the zone each time, because the user may travel while the app is running. */
 internal fun Clock.localTime(): LocalDateTime = LocalDateTime.ofInstant(instant(), ZoneId.systemDefault())
 
+/** Late enough to think about dinner. Before that there is more left of the day than there will be for it. */
+internal fun Clock.isEvening(): Boolean = localTime().hour >= EVENING
+
+private const val EVENING = 16
+
 /** Looks at the clock each time that a screen comes back, because it may be another day. */
 internal fun FoodDiaryRepository.today(clock: Clock): Flow<Pair<LocalDate, List<FoodEntry>>> =
     flow {

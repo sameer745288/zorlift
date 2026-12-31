@@ -2,17 +2,24 @@ package io.github.sameer745288.zorlift.nutrition
 
 import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.FakeBudgetRepository
+import io.github.sameer745288.zorlift.budget.FakePriceRepository
+import io.github.sameer745288.zorlift.budget.budgetSource
+import io.github.sameer745288.zorlift.budget.price
 import io.github.sameer745288.zorlift.budget.priceBook
 import io.github.sameer745288.zorlift.domain.food.Age
 import io.github.sameer745288.zorlift.domain.food.BodyAnswers
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.Eaten
+import io.github.sameer745288.zorlift.domain.food.FoodBudget
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Nutrition
 import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
+import io.github.sameer745288.zorlift.meals.FakeMealRepository
 import io.github.sameer745288.zorlift.meals.RiceTwice
+import io.github.sameer745288.zorlift.meals.TwoRoti
 import io.github.sameer745288.zorlift.meals.plannedMeal
 import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import io.github.sameer745288.zorlift.recipe.EggRoll
@@ -35,6 +42,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 import java.time.Clock
+import java.time.Duration
 import java.time.LocalDateTime
 import java.time.ZoneId
 
@@ -57,7 +65,10 @@ class NutritionViewModelTest {
     private val targets = FakeTargetRepository(now.toLocalDate())
     private val settings = FakeSettingsRepository()
     private val plan = FakeMealPlanRepository(diary)
-    private val log = FoodLog(diary, plan, priceBook(diary, clock), clock)
+    private val prices = FakePriceRepository()
+    private val budgets = FakeBudgetRepository(now.toLocalDate())
+    private val book = priceBook(diary, clock, prices, foods, recipes)
+    private val log = FoodLog(diary, plan, book, clock)
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -147,13 +158,76 @@ class NutritionViewModelTest {
         }
 
     @Test
+    fun `the evening has an idea for dinner that fits the money and the calories`() =
+        runTest(dispatcher) {
+            targets.change(DailyTargets(kcal = 1_000, proteinGrams = 40))
+            budgets.change(FoodBudget(rupeesAMonth = 750))
+            diary.save(listOf(lunch.copy(paise = 500)))
+            val viewModel = open()
+            assertNull("There are no prices", viewModel.state.value?.idea)
+            prices.save(listOf(Rice.price(60), Roti.price(100)))
+            runCurrent()
+            // 5.38 g from lunch and 13.385 g from dinner.
+            val idea =
+                DinnerIdea(
+                    meal = RiceTwice,
+                    paise = 1_114,
+                    paiseLeft = 2_000,
+                    proteinMilligrams = 18_765,
+                    proteinGoal = 40,
+                )
+            assertEquals(idea, viewModel.state.value?.idea)
+            assertNull("Too early", open(Clock.offset(clock, Duration.ofHours(-5))).state.value?.idea)
+
+            budgets.change(FoodBudget(rupeesAMonth = 450))
+            runCurrent()
+            assertEquals(
+                "10 rupees are left",
+                TwoRoti,
+                viewModel.state.value
+                    ?.idea
+                    ?.meal,
+            )
+            targets.change(DailyTargets(kcal = 450, proteinGrams = 40))
+            runCurrent()
+            assertNull("Two roti have 240 kcal, and 190 are left", viewModel.state.value?.idea)
+        }
+
+    @Test
+    fun `there is no idea for dinner once it is known, or when lunch had no price`() =
+        runTest(dispatcher) {
+            targets.change(DailyTargets(kcal = 1_000))
+            budgets.change(FoodBudget(rupeesAMonth = 750))
+            prices.save(listOf(Rice.price(60), Roti.price(100)))
+            val viewModel = open()
+            assertNull("Nobody knows what is left", viewModel.state.value?.idea)
+            diary.save(listOf(lunch.copy(paise = 500)))
+            runCurrent()
+            assertEquals(
+                RiceTwice,
+                viewModel.state.value
+                    ?.idea
+                    ?.meal,
+            )
+            plan.planned.value = listOf(plannedMeal(now.toLocalDate(), Meal.DINNER, TwoRoti))
+            runCurrent()
+            assertNull(viewModel.state.value?.idea)
+            assertEquals(
+                listOf(800),
+                viewModel.state.value
+                    ?.planned
+                    ?.map { it.paise },
+            )
+        }
+
+    @Test
     fun `a planned meal is logged part by part, once, and can be taken back`() =
         runTest(dispatcher) {
             val today = now.toLocalDate()
             val planned = plannedMeal(today, Meal.DINNER, RiceTwice)
             plan.planned.value = listOf(planned, plannedMeal(today.plusDays(1), Meal.DINNER, RiceTwice))
             val viewModel = open()
-            assertEquals(listOf(planned), viewModel.state.value?.planned)
+            assertEquals(listOf(planned), viewModel.plannedMeals())
             diary.canSave = false
             viewModel.eat(planned)
             runCurrent()
@@ -162,7 +236,7 @@ class NutritionViewModelTest {
             repeat(2) { viewModel.eat(planned) }
             runCurrent()
             assertEquals(false, viewModel.state.value?.changeFailed)
-            assertEquals(emptyList<PlannedMeal>(), viewModel.state.value?.planned)
+            assertEquals(emptyList<PlannedMeal>(), viewModel.plannedMeals())
             val dinner = diary.entries.value.filter { it.date == today && it.meal == Meal.DINNER }
             assertEquals(listOf("Plain rice", "Rice"), dinner.sortedBy { it.eatenAt }.map { it.name })
             assertEquals(
@@ -172,7 +246,7 @@ class NutritionViewModelTest {
             assertEquals(RiceTwice.name, (viewModel.state.value?.undoable as FoodChange.Added).name)
             viewModel.undo()
             runCurrent()
-            assertEquals("On the plan again", listOf(planned), viewModel.state.value?.planned)
+            assertEquals("On the plan again", listOf(planned), viewModel.plannedMeals())
             assertFalse("Another day", log.eat(planned.copy(date = today.plusDays(1))))
         }
 
@@ -451,11 +525,16 @@ class NutritionViewModelTest {
         scope.runCurrent()
     }
 
-    private fun TestScope.open() =
-        NutritionViewModel(diary, plan, targets, settings, log, clock).also {
+    private fun NutritionViewModel.plannedMeals() = state.value?.planned?.map { it.planned }
+
+    private fun TestScope.open(clock: Clock = this@NutritionViewModelTest.clock): NutritionViewModel {
+        val meals = FakeMealRepository(TwoRoti, RiceTwice)
+        val source = budgetSource(foods, meals, book, clock, budgets, targets)
+        return NutritionViewModel(diary, plan, source, settings, log, clock, dispatcher).also {
             backgroundScope.launch { it.state.collect {} }
             runCurrent()
         }
+    }
 
     private fun TestScope.openMeal(meal: Meal) =
         LoggedMealViewModel(meal, diary, foods, recipes, log, clock).also {
