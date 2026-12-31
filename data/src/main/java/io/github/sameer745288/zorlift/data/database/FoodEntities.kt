@@ -87,8 +87,9 @@ data class FoodPortionEntity(
     foreignKeys = [
         ForeignKey(FoodVariantEntity::class, parentColumns = ["id"], childColumns = ["food_variant_id"]),
         ForeignKey(RecipeEntity::class, parentColumns = ["id"], childColumns = ["recipe_id"]),
+        ForeignKey(PlannedMealEntity::class, parentColumns = ["id"], childColumns = ["planned_meal_id"]),
     ],
-    indices = [Index("local_date"), Index("food_variant_id"), Index("recipe_id")],
+    indices = [Index("local_date"), Index("food_variant_id"), Index("recipe_id"), Index("planned_meal_id")],
 )
 data class FoodEntryEntity(
     @PrimaryKey val id: String,
@@ -105,6 +106,8 @@ data class FoodEntryEntity(
     @ColumnInfo("half_servings") val halfServings: Int?,
     /** Of all of it together, copied when it was logged. */
     @Embedded val nutrition: NutritionColumns,
+    /** Null when it was not eaten as planned. */
+    @ColumnInfo("planned_meal_id") val plannedMealId: String?,
     @ColumnInfo("created_at") val createdAt: Instant,
     @ColumnInfo("updated_at") val updatedAt: Instant,
 )

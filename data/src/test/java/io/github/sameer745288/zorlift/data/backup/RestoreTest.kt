@@ -8,16 +8,22 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.data.database.BenchPress
 import io.github.sameer745288.zorlift.data.database.CookedRice
 import io.github.sameer745288.zorlift.data.database.CurdRice
+import io.github.sameer745288.zorlift.data.database.CurdRiceItem
 import io.github.sameer745288.zorlift.data.database.FirstSet
 import io.github.sameer745288.zorlift.data.database.MashTheRice
 import io.github.sameer745288.zorlift.data.database.MondayPush
 import io.github.sameer745288.zorlift.data.database.MorningWater
 import io.github.sameer745288.zorlift.data.database.MovedPush
 import io.github.sameer745288.zorlift.data.database.Now
+import io.github.sameer745288.zorlift.data.database.PlannedCurdRice
+import io.github.sameer745288.zorlift.data.database.PlannedLunch
 import io.github.sameer745288.zorlift.data.database.PushPlan
 import io.github.sameer745288.zorlift.data.database.RiceInCurdRice
+import io.github.sameer745288.zorlift.data.database.RiceItem
+import io.github.sameer745288.zorlift.data.database.RiceTwice
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.database.insertFood
+import io.github.sameer745288.zorlift.data.database.insertMeals
 import io.github.sameer745288.zorlift.data.database.insertPlan
 import io.github.sameer745288.zorlift.data.database.insertRecipe
 import io.github.sameer745288.zorlift.data.database.logFirstSet
@@ -30,6 +36,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -224,6 +231,58 @@ class RestoreTest {
                 RestoreResult.Damaged,
                 restorer.restore(saved.copy(tables = saved.tables + ("water_entry" to broken))),
             )
+        }
+
+    @Test
+    fun `a backup from version 9 has no planned meals yet`() =
+        runTest {
+            db.insertFood()
+            db.insertRecipe()
+            val now = backup()
+            val entries = now.tables.getValue("food_entry").map { JsonObject(it - "planned_meal_id") }
+            val tables = now.tables - setOf("meal", "meal_item", "planned_meal") + ("food_entry" to entries)
+            val old = now.copy(manifest = now.manifest.copy(databaseVersion = 9), tables = tables)
+            db.insertMeals()
+
+            assertEquals(RestoreResult.Done, restorer.restore(old))
+            assertEquals(now.tables, backup().tables)
+        }
+
+    @Test
+    fun `planned meals come back, and the eaten one stays eaten`() =
+        runTest {
+            db.insertFood()
+            db.insertRecipe()
+            db.insertMeals()
+            val saved = backup()
+            db.deleteEverything()
+
+            assertEquals(RestoreResult.Done, restorer.restore(saved))
+            assertEquals(listOf(RiceTwice), db.everyRow().meals())
+            assertEquals(listOf(RiceItem, CurdRiceItem), db.everyRow().mealItems())
+            assertEquals(listOf(PlannedLunch, PlannedCurdRice), db.everyRow().plannedMeals())
+            assertTrue(db.meals().isEaten(PlannedLunch.id))
+            assertFalse(db.meals().isEaten(PlannedCurdRice.id))
+        }
+
+    @Test
+    fun `a part of a meal without an amount is refused`() =
+        runTest {
+            db.insertFood()
+            db.insertRecipe()
+            db.insertMeals()
+            val before = backup()
+            listOf(
+                "meal_item" to "grams",
+                "meal_item" to "food_variant_id",
+                "meal_item" to "half_servings",
+                "planned_meal" to "meal_id",
+            ).forEach { (table, column) ->
+                val rows = before.tables.getValue(table).map { JsonObject(it + (column to JsonNull)) }
+                val damaged = before.copy(tables = before.tables + (table to rows))
+                assertEquals("$table without $column", RestoreResult.Damaged, restorer.restore(damaged))
+            }
+            assertEquals(before.tables, backup().tables)
         }
 
     @Test

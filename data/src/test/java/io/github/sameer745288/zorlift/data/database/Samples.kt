@@ -185,6 +185,7 @@ internal val RiceForLunch =
         recipeId = null,
         halfServings = null,
         nutrition = NutritionColumns(2_600, 5_380, 56_340, fatMilligrams = null),
+        plannedMealId = null,
         createdAt = Now,
         updatedAt = Now,
     )
@@ -267,4 +268,68 @@ internal suspend fun ZorliftDatabase.insertRecipe() {
     recipes().insertIngredients(listOf(RiceInCurdRice))
     recipes().insertSteps(listOf(MashTheRice))
     food().save(CurdRiceForDinner)
+}
+
+internal val RiceTwice =
+    MealEntity(
+        id = "rice-twice",
+        name = "Rice and curd rice",
+        goodFor = listOf(Meal.LUNCH, Meal.DINNER),
+        position = 0,
+        isBuiltIn = false,
+        copiedFromId = null,
+        archivedAt = null,
+        createdAt = Now,
+        updatedAt = Now,
+    )
+
+internal val RiceItem =
+    MealItemEntity(
+        id = "rice-twice/1",
+        mealId = RiceTwice.id,
+        position = 0,
+        foodVariantId = CookedRice.id,
+        grams = 100,
+        recipeId = null,
+        halfServings = null,
+    )
+
+internal val CurdRiceItem =
+    MealItemEntity(
+        id = "rice-twice/2",
+        mealId = RiceTwice.id,
+        position = 1,
+        foodVariantId = null,
+        grams = null,
+        recipeId = CurdRice.id,
+        halfServings = 1,
+    )
+
+internal val PlannedLunch =
+    PlannedMealEntity(
+        id = "planned-lunch",
+        localDate = LocalDate.parse("2026-12-26"),
+        slot = Meal.LUNCH,
+        mealId = RiceTwice.id,
+        recipeId = null,
+        createdAt = Now,
+        updatedAt = Now,
+    )
+
+internal val PlannedCurdRice =
+    PlannedLunch.copy(
+        id = "planned-dinner",
+        localDate = LocalDate.parse("2026-12-27"),
+        slot = Meal.DINNER,
+        mealId = null,
+        recipeId = CurdRice.id,
+    )
+
+/** Needs [CookedRice] and [CurdRice]. The lunch is eaten. */
+internal suspend fun ZorliftDatabase.insertMeals() {
+    meals().save(RiceTwice)
+    meals().insertItems(listOf(RiceItem, CurdRiceItem))
+    meals().insert(PlannedLunch)
+    meals().insert(PlannedCurdRice)
+    food().save(RiceForLunch.copy(plannedMealId = PlannedLunch.id))
 }

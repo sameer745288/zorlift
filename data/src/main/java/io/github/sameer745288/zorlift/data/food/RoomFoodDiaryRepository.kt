@@ -44,6 +44,7 @@ class RoomFoodDiaryRepository(
                             recipeId = recipe?.recipeId,
                             halfServings = recipe?.halfServings,
                             nutrition = entry.nutrition.toColumns(),
+                            plannedMealId = entry.plannedMealId,
                             createdAt = dao.createdAt(entry.id) ?: now,
                             updatedAt = now,
                         ),
@@ -77,4 +78,5 @@ private fun FoodEntryEntity.toEntry() =
                 Eaten.OfRecipe(recipeId, checkNotNull(halfServings))
             },
         nutrition = nutrition.toNutrition(),
+        plannedMealId = plannedMealId,
     )

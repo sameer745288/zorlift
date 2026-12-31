@@ -321,7 +321,29 @@ class MigrationTest {
             }
         }
 
-    /** As in versions 6 to 8. */
+    @Test
+    fun `9 to 10 keeps what was eaten, and meals can be planned`() =
+        runTest {
+            val now = Now.toEpochMilli()
+            helper.createDatabase(9).apply {
+                insertRiceForLunch(now)
+                close()
+            }
+
+            helper.runMigrationsAndValidate(version = 10, migrations = emptyList()).close()
+
+            val db = ZorliftDatabase.open(context)
+            try {
+                assertEquals("Not as planned", listOf(RiceForLunch), db.everyRow().foodEntries())
+                db.insertRecipe()
+                db.insertMeals()
+                assertEquals(listOf(PlannedLunch, PlannedCurdRice), db.everyRow().plannedMeals())
+            } finally {
+                db.close()
+            }
+        }
+
+    /** As in versions 6 to 9. */
     private fun SQLiteConnection.insertRiceForLunch(now: Long) {
         execSQL(
             "INSERT INTO food_source (id, name, licence) VALUES ('usda', 'USDA FoodData Central', 'CC0 1.0')",

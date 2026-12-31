@@ -125,11 +125,14 @@ private val ReadTable: Map<String, suspend (EveryRowDao) -> Unit> =
         "food_portion" to { it.foodPortions() },
         "food_source" to { it.foodSources() },
         "food_variant" to { it.foodVariants() },
+        "meal" to { it.meals() },
+        "meal_item" to { it.mealItems() },
         "nutrition_target" to { it.nutritionTargets() },
         "owned_equipment" to { it.ownedEquipment() },
         "plan" to { it.plans() },
         "plan_change" to { it.planChanges() },
         "plan_day" to { it.planDays() },
+        "planned_meal" to { it.plannedMeals() },
         "recipe" to { it.recipes() },
         "recipe_ingredient" to { it.recipeIngredients() },
         "recipe_step" to { it.recipeSteps() },
@@ -155,7 +158,7 @@ private suspend fun EveryRowDao.makesSense(): Boolean {
         plans().all { it.weeks == null || it.weeks > 0 } &&
             planChanges().all { (it.action == PlanAction.MOVED) == (it.newDate != null) }
     return sets && targets && plans && measurements().all { it.value >= 0 } && foodMakesSense() &&
-        recipesMakeSense()
+        recipesMakeSense() && mealsMakeSense()
 }
 
 private suspend fun EveryRowDao.foodMakesSense(): Boolean {
@@ -169,7 +172,14 @@ private suspend fun EveryRowDao.foodMakesSense(): Boolean {
 }
 
 /** Either the grams of a food or the servings of a recipe. */
-private fun FoodEntryEntity.saysHowMuch(): Boolean =
+private fun FoodEntryEntity.saysHowMuch(): Boolean = saysHowMuch(foodVariantId, grams, recipeId, halfServings)
+
+private fun saysHowMuch(
+    foodVariantId: String?,
+    grams: Int?,
+    recipeId: String?,
+    halfServings: Int?,
+): Boolean =
     if (recipeId == null) {
         halfServings == null && grams != null && grams > 0
     } else {
@@ -179,3 +189,10 @@ private fun FoodEntryEntity.saysHowMuch(): Boolean =
 private suspend fun EveryRowDao.recipesMakeSense(): Boolean =
     recipes().all { it.servings > 0 && it.minutes > 0 && (it.cookedGrams == null || it.cookedGrams > 0) } &&
         recipeIngredients().all { it.grams > 0 } && recipeSteps().all { it.minutes == null || it.minutes > 0 }
+
+/** A part of a meal always is something that Zorlift knows. */
+private suspend fun EveryRowDao.mealsMakeSense(): Boolean =
+    mealItems().all {
+        (it.foodVariantId != null || it.recipeId != null) &&
+            saysHowMuch(it.foodVariantId, it.grams, it.recipeId, it.halfServings)
+    } && plannedMeals().all { (it.mealId == null) != (it.recipeId == null) }
