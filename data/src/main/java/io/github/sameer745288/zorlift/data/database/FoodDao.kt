@@ -46,6 +46,9 @@ interface FoodDao {
     @Query("SELECT created_at FROM food_entry WHERE id = :id")
     suspend fun createdAt(id: String): Instant?
 
+    @Query("SELECT EXISTS (SELECT 1 FROM planned_meal WHERE id = :id)")
+    suspend fun isPlanned(id: String): Boolean
+
     @Upsert
     suspend fun save(entry: FoodEntryEntity)
 

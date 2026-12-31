@@ -1,0 +1,182 @@
+{
+  "meals": [
+    {
+      "id": "besan-chilla-and-curd",
+      "name": "Besan chilla and curd",
+      "goodFor": ["BREAKFAST"],
+      "parts": [
+        { "recipe": "besan-chilla-and-curd", "halfServings": 2 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "peanut-banana-oats",
+      "name": "Peanut banana oats",
+      "goodFor": ["BREAKFAST"],
+      "parts": [
+        { "recipe": "peanut-banana-oats", "halfServings": 2 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "egg-bhurji-3-roti",
+      "name": "Egg bhurji, 3 roti",
+      "goodFor": ["BREAKFAST"],
+      "parts": [
+        { "recipe": "egg-bhurji", "halfServings": 2 },
+        { "food": "roti-as-sold", "grams": 120 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "soya-chunk-curry-4-roti",
+      "name": "Soya chunk curry, 4 roti",
+      "goodFor": ["LUNCH"],
+      "parts": [
+        { "recipe": "soya-chunk-curry", "halfServings": 2 },
+        { "food": "roti-as-sold", "grams": 160 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "rajma-rice-and-curd",
+      "name": "Rajma rice, curd",
+      "goodFor": ["LUNCH"],
+      "parts": [
+        { "recipe": "rajma-rice", "halfServings": 2 },
+        { "food": "curd-as-sold", "grams": 155 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "dal-tadka-rice-and-curd",
+      "name": "Dal tadka, rice, curd",
+      "goodFor": ["LUNCH"],
+      "parts": [
+        { "recipe": "dal-tadka", "halfServings": 2 },
+        { "food": "rice-cooked", "grams": 200 },
+        { "food": "curd-as-sold", "grams": 155 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "curd-rice",
+      "name": "Curd rice",
+      "goodFor": ["LUNCH"],
+      "parts": [
+        { "recipe": "curd-rice", "halfServings": 2 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "milk-banana-and-peanuts",
+      "name": "Milk, banana, peanuts",
+      "goodFor": ["SNACK"],
+      "parts": [
+        { "food": "cow-milk-as-sold", "grams": 206 },
+        { "food": "banana-as-sold", "grams": 118 },
+        { "food": "peanuts-roasted-as-sold", "grams": 37 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "moong-sprout-chaat",
+      "name": "Moong sprout chaat",
+      "goodFor": ["SNACK"],
+      "parts": [
+        { "recipe": "moong-sprout-chaat", "halfServings": 2 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "2-boiled-eggs",
+      "name": "2 boiled eggs",
+      "goodFor": ["SNACK"],
+      "parts": [
+        { "food": "egg-cooked", "grams": 100 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "paneer-2-roti-and-dal",
+      "name": "Paneer, 2 roti, dal",
+      "goodFor": ["DINNER"],
+      "parts": [
+        { "food": "paneer-as-sold", "grams": 80 },
+        { "food": "roti-as-sold", "grams": 80 },
+        { "food": "dal-as-sold", "grams": 152 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "paneer-bhurji-2-roti",
+      "name": "Paneer bhurji, 2 roti",
+      "goodFor": ["DINNER"],
+      "parts": [
+        { "recipe": "paneer-bhurji", "halfServings": 2 },
+        { "food": "roti-as-sold", "grams": 80 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "dal-tadka-3-roti",
+      "name": "Dal tadka, 3 roti",
+      "goodFor": ["DINNER"],
+      "parts": [
+        { "recipe": "dal-tadka", "halfServings": 2 },
+        { "food": "roti-as-sold", "grams": 120 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "soya-chunk-curry-3-roti",
+      "name": "Soya chunk curry, 3 roti",
+      "goodFor": ["DINNER"],
+      "parts": [
+        { "recipe": "soya-chunk-curry", "halfServings": 2 },
+        { "food": "roti-as-sold", "grams": 120 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    },
+    {
+      "id": "chicken-curry-3-roti",
+      "name": "Chicken curry, 3 roti",
+      "goodFor": ["DINNER"],
+      "parts": [
+        { "recipe": "chicken-curry", "halfServings": 2 },
+        { "food": "roti-as-sold", "grams": 120 }
+      ],
+      "source": "Written for Zorlift with the help of AI",
+      "licence": "GPL-3.0",
+      "reviewStatus": "draft"
+    }
+  ]
+}

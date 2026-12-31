@@ -14,6 +14,8 @@ import io.github.sameer745288.zorlift.data.catalogue.CataloguePlanRepository
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.data.food.RoomFoodDiaryRepository
 import io.github.sameer745288.zorlift.data.food.RoomFoodRepository
+import io.github.sameer745288.zorlift.data.food.RoomMealPlanRepository
+import io.github.sameer745288.zorlift.data.food.RoomMealRepository
 import io.github.sameer745288.zorlift.data.food.RoomRecipeRepository
 import io.github.sameer745288.zorlift.data.food.RoomTargetRepository
 import io.github.sameer745288.zorlift.data.food.RoomWaterRepository
@@ -33,6 +35,8 @@ import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.food.CookingRepository
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodRepository
+import io.github.sameer745288.zorlift.domain.food.MealPlanRepository
+import io.github.sameer745288.zorlift.domain.food.MealRepository
 import io.github.sameer745288.zorlift.domain.food.RecipeRepository
 import io.github.sameer745288.zorlift.domain.food.TargetRepository
 import io.github.sameer745288.zorlift.domain.food.WaterRepository
@@ -76,11 +80,13 @@ object DataModule {
         exercises: RoomExerciseRepository,
         foods: RoomFoodRepository,
         recipes: RoomRecipeRepository,
+        meals: RoomMealRepository,
     ): BackupRepository =
         FileBackupRepository(context, database, BackupWriter(database, version.name, clock)) {
             exercises.updateAgain()
             foods.updateAgain()
             recipes.updateAgain()
+            meals.updateAgain()
         }
 
     @Provides
@@ -148,6 +154,28 @@ object DataModule {
 
     @Provides
     fun recipes(room: RoomRecipeRepository): RecipeRepository = room
+
+    @Provides
+    @Singleton
+    fun roomMeals(
+        @ApplicationContext context: Context,
+        database: ZorliftDatabase,
+        clock: Clock,
+        foods: RoomFoodRepository,
+        recipes: RoomRecipeRepository,
+    ): RoomMealRepository = RoomMealRepository(context, database, clock, foods, recipes)
+
+    @Provides
+    fun meals(room: RoomMealRepository): MealRepository = room
+
+    @Provides
+    @Singleton
+    fun mealPlan(
+        database: ZorliftDatabase,
+        clock: Clock,
+        meals: RoomMealRepository,
+        recipes: RoomRecipeRepository,
+    ): MealPlanRepository = RoomMealPlanRepository(database, clock, meals, recipes)
 
     @Provides
     @Singleton

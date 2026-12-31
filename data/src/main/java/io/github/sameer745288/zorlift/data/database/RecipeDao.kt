@@ -33,6 +33,10 @@ interface RecipeDao {
     @Query("SELECT * FROM recipe WHERE archived_at IS NULL ORDER BY is_built_in, position, name")
     suspend fun library(): List<RecipeEntity>
 
+    /** Also the archived ones. */
+    @Query("SELECT * FROM recipe")
+    suspend fun all(): List<RecipeEntity>
+
     @Query("SELECT * FROM recipe_ingredient ORDER BY recipe_id, position")
     suspend fun ingredients(): List<RecipeIngredientEntity>
 

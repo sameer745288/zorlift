@@ -28,6 +28,44 @@ interface RecipeRepository {
     suspend fun remove(id: String): Boolean
 }
 
+interface MealRepository {
+    /** The own meals come first, and then the ones of the app in its order. */
+    val all: Flow<List<SetMeal>>
+
+    /** Adds an own meal, or replaces it. All of it or nothing. Returns false when nothing was saved. */
+    suspend fun save(meal: SetMeal): Boolean
+
+    /**
+     * Takes an own meal off the list, and off the plan from [today] on. What was eaten stays.
+     * Returns false when nothing was changed.
+     */
+    suspend fun remove(
+        id: String,
+        today: LocalDate,
+    ): Boolean
+}
+
+interface MealPlanRepository {
+    /** In the order of the days. */
+    fun since(date: LocalDate): Flow<List<PlannedMeal>>
+
+    /** Replaces what was planned, unless that is eaten. Returns false when nothing was saved. */
+    suspend fun plan(
+        date: LocalDate,
+        meal: Meal,
+        dish: Dish,
+    ): Boolean
+
+    /** Returns false when nothing was taken off, for example because it is eaten. */
+    suspend fun clear(id: String): Boolean
+
+    /** Logs the parts of a planned meal. Returns false when nothing was saved, for example because it is eaten already. */
+    suspend fun eat(
+        id: String,
+        entries: List<FoodEntry>,
+    ): Boolean
+}
+
 interface CookingRepository {
     /** Null when nothing is on the stove. */
     val current: Flow<Cooking?>

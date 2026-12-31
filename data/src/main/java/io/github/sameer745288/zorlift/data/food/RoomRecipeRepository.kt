@@ -43,7 +43,12 @@ class RoomRecipeRepository internal constructor(
 
     private val dao = database.recipes()
 
-    override val all: Flow<List<Recipe>> =
+    override val all: Flow<List<Recipe>> = recipes { dao.library() }
+
+    /** Also the removed ones, because a meal can still hold them. */
+    internal val withRemoved: Flow<List<Recipe>> = recipes { dao.all() }
+
+    private fun recipes(read: suspend () -> List<RecipeEntity>): Flow<List<Recipe>> =
         flow {
             // The first read brings the foods up to date, and the recipes point to them.
             foods.all.first()
@@ -51,7 +56,7 @@ class RoomRecipeRepository internal constructor(
             val rows =
                 database.invalidationTracker
                     .createFlow("recipe", "recipe_ingredient", "recipe_step")
-                    .map { database.withReadTransaction { Rows(dao.library(), dao.ingredients(), dao.steps()) } }
+                    .map { database.withReadTransaction { Rows(read(), dao.ingredients(), dao.steps()) } }
             emitAll(combine(rows, foods.all) { rows, foods -> rows.toRecipes(foods) }.distinctUntilChanged())
         }
 
