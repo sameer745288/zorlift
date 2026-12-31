@@ -129,6 +129,7 @@
     <string name="rest_last_time_aim">Last time you got %1$s. Aim for %2$s.</string>
     <string name="rest_last_time_aim_timed">Last time you did %1$s. Aim for %2$s.</string>
     <string name="rest_last_time">Last time you got %1$s.</string>
+    <string name="rest_last_time_timed">Last time you did %1$s.</string>
     <string name="rest_aim">Aim for %1$s.</string>
     <string name="rest_less">−15 s</string>
     <string name="rest_more">+15 s</string>

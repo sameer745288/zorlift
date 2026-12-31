@@ -65,7 +65,19 @@ sealed interface LiveWorkoutState {
         val last: LoggedSet?,
         val aimReps: Int?,
         val aimSeconds: Int?,
-    ) : LiveWorkoutState
+    ) : LiveWorkoutState {
+        /** More than the goal, with no less weight. Then the goal would be a step back. */
+        val isPastAim: Boolean
+            get() {
+                if (last == null || (nextWeightGrams ?: 0) > (last.weightGrams ?: 0)) return false
+                return isMore(last.reps, aimReps) || isMore(last.seconds, aimSeconds)
+            }
+
+        private fun isMore(
+            done: Int?,
+            aim: Int?,
+        ) = done != null && aim != null && done > aim
+    }
 
     data class AllDone(
         val exerciseName: String,

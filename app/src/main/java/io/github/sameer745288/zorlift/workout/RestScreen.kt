@@ -120,7 +120,7 @@ private fun advice(
     time: @Composable (seconds: Int) -> String,
 ): String? {
     val last = state.last?.run { seconds?.let { time(it) } ?: reps?.toString() }
-    val aim = state.aimSeconds?.let { time(it) } ?: state.aimReps?.toString()
+    val aim = if (state.isPastAim) null else state.aimSeconds?.let { time(it) } ?: state.aimReps?.toString()
     val isTimed = state.aimSeconds != null
     return when {
         last != null && aim != null -> {
@@ -128,7 +128,7 @@ private fun advice(
         }
 
         last != null -> {
-            stringResource(R.string.rest_last_time, last)
+            stringResource(if (isTimed) R.string.rest_last_time_timed else R.string.rest_last_time, last)
         }
 
         aim != null -> {
