@@ -8,7 +8,7 @@ An offline fitness app for Android. It logs your training, plans your week, keep
 
 - **Workout:** routines, supersets, sets by weight, reps or time, a rest timer, swapping an exercise for today or for good, records, history, and a suggestion when a weight has become easy
 - **Planner:** weekly plans with a builder, a month view, moving a missed workout, and reminders
-- **Nutrition:** daily targets, a diary with 283 foods and your own, water, recipes with step by step cooking and timers
+- **Nutrition:** daily targets, a diary with 281 foods and your own, water, recipes with step by step cooking and timers
 - **Kitchen:** planned meals, what you have at home, a shopping list, and a monthly budget in rupees with your own prices
 - **Progress:** weight and measurements, sets per muscle, and a look back at the week
 - **Your data:** backup to a file and back, and export to CSV. A backup is not encrypted

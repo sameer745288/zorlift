@@ -3223,39 +3223,6 @@
       "reviewStatus": "draft"
     },
     {
-      "id": "pakora",
-      "name": "Pakora",
-      "otherNames": [
-        "bhajiya",
-        "bhajji",
-        "pakoda"
-      ],
-      "detail": null,
-      "diet": "VEG",
-      "shopSection": "DRY_GOODS",
-      "variants": [
-        {
-          "form": "AS_SOLD",
-          "usdaId": 2710066,
-          "usdaName": "Pakora",
-          "kcalTenths": 1250,
-          "proteinMg": 4920,
-          "carbsMg": 16240,
-          "fatMg": 4770,
-          "portions": [
-            {
-              "name": "pakora",
-              "plural": "pakoras",
-              "grams": 12
-            }
-          ]
-        }
-      ],
-      "source": "USDA FoodData Central",
-      "licence": "CC0 1.0",
-      "reviewStatus": "draft"
-    },
-    {
       "id": "french-fries",
       "name": "French fries",
       "otherNames": [
@@ -3313,39 +3280,6 @@
               "name": "slice",
               "plural": "slices",
               "grams": 86
-            }
-          ]
-        }
-      ],
-      "source": "USDA FoodData Central",
-      "licence": "CC0 1.0",
-      "reviewStatus": "draft"
-    },
-    {
-      "id": "veg-burger",
-      "name": "Veg burger",
-      "otherNames": [],
-      "detail": null,
-      "diet": "VEG",
-      "shopSection": "DRY_GOODS",
-      "soldBy": {
-        "unit": "PORTION",
-        "grams": 160
-      },
-      "variants": [
-        {
-          "form": "AS_SOLD",
-          "usdaId": 2707481,
-          "usdaName": "Veggie burger, on bun",
-          "kcalTenths": 2240,
-          "proteinMg": 12960,
-          "carbsMg": 30820,
-          "fatMg": 5200,
-          "portions": [
-            {
-              "name": "burger",
-              "plural": "burgers",
-              "grams": 160
             }
           ]
         }
