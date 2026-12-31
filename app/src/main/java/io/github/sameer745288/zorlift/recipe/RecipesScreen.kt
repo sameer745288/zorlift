@@ -50,6 +50,9 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.rupeesText
+import io.github.sameer745288.zorlift.budget.toRupees
+import io.github.sameer745288.zorlift.budget.wholeRupees
 import io.github.sameer745288.zorlift.designsystem.CardButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.SmallStrongButton
@@ -161,7 +164,10 @@ private fun LazyGridScope.content(
                 ?.takeIf {
                     offersTonight
                 }?.let { wide("tonight") { FitsTonight(it, onClick = { onRecipe(it.recipe.id) }) } }
-            items(content.recipes, key = { it.id }) { RecipeCard(it, onClick = { onRecipe(it.id) }) }
+            items(
+                content.recipes,
+                key = { it.id },
+            ) { RecipeCard(it, content.paise[it.id], onClick = { onRecipe(it.id) }) }
             if (content.recipes.isEmpty()) wide("none") { NoRecipe(state, onShowAll) }
         }
     }
@@ -230,13 +236,7 @@ private fun FitsTonight(
         Text(stringResource(R.string.recipes_tonight), color = colors.on)
         Text(recipe.name, style = ZorliftType.heading, color = colors.on)
         Text(
-            text =
-                stringResource(
-                    R.string.recipes_tonight_text,
-                    kcalText(recipe.serving.kcalTenths),
-                    gramsText(recipe.serving.proteinMilligrams),
-                    wholeNumber(tonight.kcalLeft),
-                ),
+            text = tonightText(tonight),
             color = colors.on,
             modifier = Modifier.padding(top = Spacing.xs),
         )
@@ -244,8 +244,28 @@ private fun FitsTonight(
 }
 
 @Composable
+private fun tonightText(tonight: Tonight): String {
+    val kcal = kcalText(tonight.recipe.serving.kcalTenths)
+    val protein = gramsText(tonight.recipe.serving.proteinMilligrams)
+    val kcalLeft = wholeNumber(tonight.kcalLeft)
+    if (tonight.paise == null || tonight.paiseLeft == null) {
+        return stringResource(R.string.recipes_tonight_text, kcal, protein, kcalLeft)
+    }
+    val rupeesLeft = wholeRupees(tonight.paiseLeft.toRupees())
+    return stringResource(
+        R.string.recipes_tonight_money,
+        kcal,
+        protein,
+        rupeesText(tonight.paise),
+        kcalLeft,
+        rupeesLeft,
+    )
+}
+
+@Composable
 private fun RecipeCard(
     recipe: Recipe,
+    paise: Int?,
     onClick: () -> Unit,
 ) = Column(
     Modifier
@@ -277,7 +297,11 @@ private fun RecipeCard(
         )
         val minutes = stringResource(R.string.recipe_minutes, recipe.minutes)
         Text(
-            text = if (recipe.isOwn) stringResource(R.string.recipes_minutes_and_yours, minutes) else minutes,
+            text =
+                listOfNotNull(
+                    paise?.let { rupeesText(it) },
+                    if (recipe.isOwn) stringResource(R.string.recipes_minutes_and_yours, minutes) else minutes,
+                ).joinToString(),
             color = ZorliftTheme.colors.mut,
         )
     }
@@ -309,7 +333,11 @@ private fun NoRecipe(
         Text(
             text =
                 stringResource(
-                    if (state.filter == RecipeFilter.SAVED) R.string.recipes_none_saved else R.string.recipes_none_text,
+                    when (state.filter) {
+                        RecipeFilter.SAVED -> R.string.recipes_none_saved
+                        RecipeFilter.CHEAP -> R.string.recipes_none_cheap
+                        else -> R.string.recipes_none_text
+                    },
                 ),
             color = ZorliftTheme.colors.mut,
             textAlign = TextAlign.Center,
@@ -325,6 +353,7 @@ private val RecipeFilter.label: Int
         when (this) {
             RecipeFilter.ALL -> R.string.recipes_all
             RecipeFilter.HIGH_PROTEIN -> R.string.recipes_high_protein
+            RecipeFilter.CHEAP -> R.string.recipes_cheap
             RecipeFilter.QUICK -> R.string.recipes_quick
             RecipeFilter.SAVED -> R.string.recipes_saved
             RecipeFilter.OWN -> R.string.recipes_own

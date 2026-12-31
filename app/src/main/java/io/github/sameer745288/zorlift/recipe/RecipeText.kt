@@ -15,6 +15,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.rupeesText
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
@@ -55,6 +56,8 @@ internal fun ingredientText(
 @Composable
 internal fun OneServing(
     recipe: Recipe,
+    /** Null when it is not known. */
+    paise: Int?,
     modifier: Modifier = Modifier,
 ) = Column(modifier) {
     val weight = recipe.servingGrams
@@ -68,21 +71,23 @@ internal fun OneServing(
         style = ZorliftType.section,
         modifier = Modifier.padding(bottom = Spacing.xs).semantics { heading() },
     )
-    ServingNumbers(recipe.serving)
+    ServingNumbers(recipe.serving, paise = paise)
 }
 
-/** The four numbers of one serving, next to each other as long as the text is small enough. */
+/** The numbers of one serving, next to each other as long as the text is small enough. */
 @Composable
 internal fun ServingNumbers(
     serving: Nutrition,
     modifier: Modifier = Modifier,
+    paise: Int? = null,
 ) {
     val parts =
-        listOf(
+        listOfNotNull(
             stringResource(R.string.unit_kcal) to (serving.kcalTenths?.let { wholeNumber(kcal(it)) } ?: "–"),
             stringResource(R.string.protein).lowercase() to gramsText(serving.proteinMilligrams),
             stringResource(R.string.carbs).lowercase() to gramsText(serving.carbsMilligrams),
             stringResource(R.string.fat).lowercase() to gramsText(serving.fatMilligrams),
+            paise?.let { stringResource(R.string.recipe_a_serving) to rupeesText(it) },
         )
     if (LocalDensity.current.fontScale > 1.3f) {
         Column(modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {

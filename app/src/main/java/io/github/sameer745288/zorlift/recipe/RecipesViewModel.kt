@@ -4,7 +4,8 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.sameer745288.zorlift.domain.food.DailyTargets
+import io.github.sameer745288.zorlift.budget.BudgetNow
+import io.github.sameer745288.zorlift.budget.BudgetSource
 import io.github.sameer745288.zorlift.domain.food.DietFilter
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
@@ -12,7 +13,6 @@ import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Recipe
 import io.github.sameer745288.zorlift.domain.food.RecipeFilter
 import io.github.sameer745288.zorlift.domain.food.RecipeRepository
-import io.github.sameer745288.zorlift.domain.food.TargetRepository
 import io.github.sameer745288.zorlift.domain.food.fitsTonight
 import io.github.sameer745288.zorlift.domain.food.on
 import io.github.sameer745288.zorlift.domain.food.search
@@ -50,12 +50,18 @@ sealed interface RecipesContent {
         val tonight: Tonight?,
         val filters: List<RecipeFilter>,
         val recipes: List<Recipe>,
+        /** What a serving costs, by the ID of the recipe. Without those that nobody knows. */
+        val paise: Map<String, Int>,
     ) : RecipesContent
 }
 
 data class Tonight(
     val recipe: Recipe,
     val kcalLeft: Int,
+    /** What a serving costs. Null when it is not known. */
+    val paise: Int?,
+    /** Null without a budget, and when something was eaten that has no price. */
+    val paiseLeft: Int?,
 )
 
 @HiltViewModel
@@ -64,7 +70,7 @@ class RecipesViewModel
     constructor(
         recipes: RecipeRepository,
         diary: FoodDiaryRepository,
-        targets: TargetRepository,
+        source: BudgetSource,
         private val clock: Clock,
         private val saved: SavedStateHandle,
     ) : ViewModel() {
@@ -78,19 +84,32 @@ class RecipesViewModel
             attempt.flatMapLatest { recipes.all.map { Result.success(it) }.catch { emit(Result.failure(it)) } }
 
         private val day =
-            combine(diary.today(clock), targets.all) { (today, entries), targets -> entries to targets.on(today) }
+            combine(diary.today(clock), source.now) { (_, entries), now -> entries to now }
 
         val state: StateFlow<RecipesState> =
-            combine(library, day, query, filter, diet) { library, (entries, targets), query, filter, diet ->
+            combine(library, day, query, filter, diet) { library, (entries, now), query, filter, diet ->
                 val content =
                     library.fold(
                         onSuccess = { all ->
+                            val paise =
+                                all.mapNotNull { now.prices.costOf(it)?.let { cost -> it.id to cost } }.toMap()
                             RecipesContent.Ready(
                                 tonight =
-                                    tonight(all, entries, targets, diet)
+                                    tonight(all, entries, now, paise, diet)
                                         .takeIf { query.isBlank() && filter == RecipeFilter.ALL },
-                                filters = RecipeFilter.entries.filter { it != RecipeFilter.OWN || all.any(it::fits) },
-                                recipes = all.filter { filter.fits(it) && it.diet in diet.diets }.search(query),
+                                filters =
+                                    RecipeFilter.entries.filter {
+                                        when (it) {
+                                            RecipeFilter.OWN -> all.any { recipe -> recipe.isOwn }
+                                            RecipeFilter.CHEAP -> !now.prices.isEmpty
+                                            else -> true
+                                        }
+                                    },
+                                recipes =
+                                    all
+                                        .filter { filter.fits(it, paise[it.id]) && it.diet in diet.diets }
+                                        .search(query),
+                                paise = paise,
                             )
                         },
                         onFailure = { RecipesContent.Failed },
@@ -120,14 +139,18 @@ class RecipesViewModel
         private fun tonight(
             recipes: List<Recipe>,
             entries: List<FoodEntry>,
-            targets: DailyTargets?,
+            now: BudgetNow,
+            paise: Map<String, Int>,
             diet: DietFilter,
         ): Tonight? {
-            val target = targets?.kcal ?: return null
+            val target = now.targets.on(now.today)?.kcal ?: return null
             if (clock.localTime().hour < EVENING || entries.any { it.meal == Meal.DINNER }) return null
             val eaten = entries.total().takeIf { it.withoutKcal == 0 } ?: return null
             val left = target - kcal(eaten.nutrition.kcalTenths ?: 0)
-            return recipes.fitsTonight(left, diet)?.let { Tonight(it, left) }
+            val paiseLeft = now.paiseLeft(entries)
+            return recipes
+                .fitsTonight(left, diet, paiseLeft) { paise[it.id] }
+                ?.let { Tonight(it, left, paise[it.id], paiseLeft) }
         }
 
         private companion object {

@@ -1,6 +1,7 @@
 package io.github.sameer745288.zorlift.domain.food
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -68,11 +69,17 @@ class RecipeTest {
             mapOf(
                 RecipeFilter.ALL to all,
                 RecipeFilter.HIGH_PROTEIN to listOf(own),
+                RecipeFilter.CHEAP to listOf(own),
                 RecipeFilter.QUICK to listOf(quick),
                 RecipeFilter.SAVED to listOf(quick),
                 RecipeFilter.OWN to listOf(own),
             )
-        assertEquals(expected, RecipeFilter.entries.associateWith { all.filter(it::fits) })
+        val paise = mapOf(quick to 2_000, own to 1_999)
+        assertEquals(
+            expected,
+            RecipeFilter.entries.associateWith { filter -> all.filter { filter.fits(it, paise[it]) } },
+        )
+        assertFalse("Not known is not cheap", RecipeFilter.CHEAP.fits(own, paise = null))
     }
 
     @Test
@@ -95,5 +102,21 @@ class RecipeTest {
         assertEquals(eggs, all.fitsTonight(kcalLeft = 588, DietFilter.WITH_EGGS))
         assertNull(all.fitsTonight(kcalLeft = 30, DietFilter.EVERYTHING))
         assertNull(all.fitsTonight(kcalLeft = -200, DietFilter.EVERYTHING))
+    }
+
+    @Test
+    fun `tonight also stays within the budget`() {
+        val onions = recipe("Onions", onion to 200)
+        val salad = recipe("Kachumber", onion to 100)
+        val all = listOf(curry, onions, salad)
+
+        fun fits(paiseLeft: Int?) =
+            all.fitsTonight(kcalLeft = 588, DietFilter.EVERYTHING, paiseLeft) {
+                mapOf(curry to 1_200, onions to 600)[it]
+            }
+        assertEquals("Without a budget", curry, fits(null))
+        assertEquals(curry, fits(1_200))
+        assertEquals(onions, fits(1_199))
+        assertNull("Nobody knows what the salad costs", fits(599))
     }
 }

@@ -209,7 +209,7 @@ private fun Ingredients(
     )
     if (recipe.ingredients.isEmpty()) return
     PotWeight(recipe.cookedGrams, viewModel::openWeight)
-    OneServing(recipe, Modifier.padding(top = Spacing.xxl, bottom = Spacing.l))
+    OneServing(recipe, state.paise, Modifier.padding(top = Spacing.xxl, bottom = Spacing.l))
 }
 
 /** For example "150 g raw". Only says raw when the food also exists cooked. */

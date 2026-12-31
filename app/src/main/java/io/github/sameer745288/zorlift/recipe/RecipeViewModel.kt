@@ -7,7 +7,9 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.budget.PriceBook
 import io.github.sameer745288.zorlift.domain.food.CookingRepository
+import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.KitchenRepository
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.MealPlanRepository
@@ -15,6 +17,7 @@ import io.github.sameer745288.zorlift.domain.food.Recipe
 import io.github.sameer745288.zorlift.domain.food.RecipeRepository
 import io.github.sameer745288.zorlift.domain.food.SingleRecipe
 import io.github.sameer745288.zorlift.domain.food.hasAtHome
+import io.github.sameer745288.zorlift.domain.food.totalCost
 import io.github.sameer745288.zorlift.meals.PlanPlace
 import io.github.sameer745288.zorlift.nutrition.FoodLog
 import io.github.sameer745288.zorlift.nutrition.localTime
@@ -39,6 +42,10 @@ data class RecipeState(
     val isCooking: Boolean = false,
     /** The IDs of its foods that do not have to be bought. */
     val atHome: Set<String> = emptySet(),
+    /** What one serving costs. Null when it is not known. */
+    val paise: Int? = null,
+    /** What is not at home, for all of the people. Null before the user has entered a price. */
+    val toBuy: CostTotal? = null,
 )
 
 @HiltViewModel(assistedFactory = RecipeViewModel.Factory::class)
@@ -54,6 +61,7 @@ class RecipeViewModel
         private val plan: MealPlanRepository,
         stove: CookingRepository,
         kitchen: KitchenRepository,
+        book: PriceBook,
         private val log: FoodLog,
         private val clock: Clock,
         private val saved: SavedStateHandle,
@@ -74,25 +82,29 @@ class RecipeViewModel
                 people,
                 changeFailed,
                 stove.current,
-                kitchen.kitchen,
-            ) { all, people, changeFailed, cooking, kitchen ->
+                combine(kitchen.kitchen, book.now, ::Pair),
+            ) { all, chosenPeople, changeFailed, cooking, (kitchen, prices) ->
                 val recipe = all.find { it.id == id }
+                val people = chosenPeople.takeIf { it > 0 } ?: recipe?.servings ?: 1
+                val today = clock.localTime().toLocalDate()
+                val (atHome, toBuy) =
+                    recipe?.ingredients.orEmpty().partition { kitchen.hasAtHome(it.food, today) }
                 RecipeState(
                     recipe = recipe,
-                    people = people.takeIf { it > 0 } ?: recipe?.servings ?: 1,
+                    people = people,
                     meal = forMeal ?: recipe.usualMeal(clock),
                     changeFailed = changeFailed,
                     isCooking =
                         recipe != null && cooking?.recipeId == id &&
                             cooking.goesOn(recipe.steps.size, clock.instant()),
-                    atHome =
-                        recipe
-                            ?.ingredients
-                            .orEmpty()
-                            .map { it.food }
-                            .filter { kitchen.hasAtHome(it, clock.localTime().toLocalDate()) }
-                            .map { it.id }
-                            .toSet(),
+                    atHome = atHome.map { it.food.id }.toSet(),
+                    paise = recipe?.let { prices.costOf(it) },
+                    toBuy =
+                        recipe?.takeIf { !prices.isEmpty }?.let {
+                            toBuy
+                                .map { prices.costOf(it.food, it.variant, recipe.gramsFor(it, people)) }
+                                .totalCost()
+                        },
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 

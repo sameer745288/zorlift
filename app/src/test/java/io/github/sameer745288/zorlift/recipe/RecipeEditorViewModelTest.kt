@@ -2,10 +2,14 @@ package io.github.sameer745288.zorlift.recipe
 
 import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.FakePriceRepository
+import io.github.sameer745288.zorlift.budget.price
+import io.github.sameer745288.zorlift.budget.priceBook
 import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Recipe
+import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
 import io.github.sameer745288.zorlift.nutrition.FakeFoodRepository
 import io.github.sameer745288.zorlift.nutrition.Rice
 import io.github.sameer745288.zorlift.nutrition.Roti
@@ -26,6 +30,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import java.time.Clock
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RecipeEditorViewModelTest {
@@ -43,6 +48,7 @@ class RecipeEditorViewModelTest {
     private val foods = FakeFoodRepository(Rice, Roti, egg)
     private val own = PlainRice.copy(id = "own", name = "My rice", isOwn = true, cookedGrams = 840)
     private val recipes = FakeRecipeRepository(own, PlainRice)
+    private val prices = FakePriceRepository()
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -280,11 +286,27 @@ class RecipeEditorViewModelTest {
         runCurrent()
     }
 
+    @Test
+    fun `says what a serving costs once everything in it has a price`() =
+        runTest(dispatcher) {
+            val editor = open(own.id)
+            assertNull(editor.now.paise)
+            prices.save(listOf(Rice.price(60)))
+            runCurrent()
+            assertEquals("150 g of rice", 900, editor.now.paise)
+            editor.change { it.copy(servings = 3) }
+            runCurrent()
+            assertEquals(600, editor.now.paise)
+            add(editor, Roti)
+            assertNull(editor.now.paise)
+        }
+
     private fun TestScope.open(
         id: String?,
         handle: SavedStateHandle = SavedStateHandle(),
     ): RecipeEditorViewModel {
-        val editor = RecipeEditorViewModel(id, foods, recipes, handle)
+        val book = priceBook(FakeFoodDiaryRepository(), Clock.systemDefaultZone(), prices, foods, recipes)
+        val editor = RecipeEditorViewModel(id, foods, recipes, book, handle)
         backgroundScope.launch { editor.state.collect {} }
         runCurrent()
         return editor

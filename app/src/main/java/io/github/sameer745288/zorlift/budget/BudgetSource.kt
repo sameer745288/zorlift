@@ -7,6 +7,7 @@ import io.github.sameer745288.zorlift.domain.food.DayWishes
 import io.github.sameer745288.zorlift.domain.food.DietFilter
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodBudget
+import io.github.sameer745288.zorlift.domain.food.FoodEntry
 import io.github.sameer745288.zorlift.domain.food.FoodPrice
 import io.github.sameer745288.zorlift.domain.food.FoodRepository
 import io.github.sameer745288.zorlift.domain.food.Kitchen
@@ -21,6 +22,7 @@ import io.github.sameer745288.zorlift.domain.food.diet
 import io.github.sameer745288.zorlift.domain.food.hasAtHome
 import io.github.sameer745288.zorlift.domain.food.on
 import io.github.sameer745288.zorlift.domain.food.pricesToEnter
+import io.github.sameer745288.zorlift.domain.food.totalCost
 import io.github.sameer745288.zorlift.nutrition.localTime
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
@@ -45,6 +47,16 @@ data class BudgetNow(
     val budget: FoodBudget get() = budgetOn(today)
 
     fun budgetOn(date: LocalDate): FoodBudget = budgets.on(date) ?: FoodBudget()
+
+    /** Of today's budget. Null without one, and when something in [eaten] has no price. */
+    fun paiseLeft(eaten: List<FoodEntry>): Int? {
+        val limit = budget.rupeesADay?.takeIf { !prices.isEmpty } ?: return null
+        return eaten
+            .map { it.paise }
+            .totalCost()
+            .takeIf { it.withoutPrice == 0 }
+            ?.let { limit * PAISE - it.paise }
+    }
 
     val foodsAtHome: Set<String> get() = foods.filter { kitchen.hasAtHome(it, today) }.map { it.id }.toSet()
 

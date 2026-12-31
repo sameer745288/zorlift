@@ -9,6 +9,7 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.PriceBook
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodForm
 import io.github.sameer745288.zorlift.domain.food.FoodRepository
@@ -78,6 +79,8 @@ data class RecipeEditorState(
     val edit: RecipeEdit,
     /** What the draft adds up to. */
     val recipe: Recipe,
+    /** What one serving costs. Null when it is not known. */
+    val paise: Int?,
     val query: String,
     /** The foods that fit the query. */
     val foods: List<Food>,
@@ -116,6 +119,7 @@ class RecipeEditorViewModel
         @Assisted recipeId: String?,
         private val foods: FoodRepository,
         private val recipes: RecipeRepository,
+        book: PriceBook,
         private val saved: SavedStateHandle,
     ) : ViewModel() {
         private val edit = saved.getStateFlow<RecipeEdit?>(EDIT, null)
@@ -128,11 +132,19 @@ class RecipeEditorViewModel
 
         /** Null until everything has been read. */
         val state: StateFlow<RecipeEditorState?> =
-            combine(edit, foods.all.catch { emit(emptyList()) }, query, saveFailed) { edit, foods, query, saveFailed ->
+            combine(
+                edit,
+                foods.all.catch { emit(emptyList()) },
+                book.now,
+                query,
+                saveFailed,
+            ) { edit, foods, prices, query, saveFailed ->
                 if (edit == null) return@combine null
+                val recipe = edit.draft.toRecipe(foods)
                 RecipeEditorState(
                     edit = edit,
-                    recipe = edit.draft.toRecipe(foods),
+                    recipe = recipe,
+                    paise = prices.costOf(recipe),
                     query = query,
                     foods = if (edit.page == RecipeEdit.Page.Picker) foods.search(query) else emptyList(),
                     food =

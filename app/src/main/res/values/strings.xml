@@ -1437,6 +1437,8 @@
     <string name="recipes_search_example">Dish or ingredient</string>
     <string name="recipes_all">All</string>
     <string name="recipes_high_protein">High protein</string>
+    <!-- What one serving costs -->
+    <string name="recipes_cheap">Under ₹20</string>
     <string name="recipes_quick">15 minutes</string>
     <string name="recipes_saved">Saved</string>
     <string name="recipes_own">Yours</string>
@@ -1446,6 +1448,8 @@
     <string name="recipes_tonight">Fits tonight</string>
     <!-- For example "312 kcal and 15 g protein a serving. You have 588 kcal left today." -->
     <string name="recipes_tonight_text">%1$s and %2$s protein a serving. You have %3$s kcal left today.</string>
+    <!-- For example "268 kcal, 27 g protein and ₹12 a serving. That fits the 588 kcal and ₹46 you have left." -->
+    <string name="recipes_tonight_money">%1$s, %2$s protein and %3$s a serving. That fits the %4$s kcal and %5$s you have left.</string>
     <string name="recipe_minutes">%1$d min</string>
     <string name="recipes_no_match">No recipe with “%1$s”</string>
     <string name="recipes_none_of_both">No recipe matches both filters</string>
@@ -1454,12 +1458,17 @@
     <!-- On the card of an own recipe, for example "25 min, yours" -->
     <string name="recipes_minutes_and_yours">%1$s, yours</string>
     <string name="recipes_none_saved">Tap the heart on a recipe to find it here.</string>
+    <string name="recipes_none_cheap">A recipe can only be here when everything in it has a price.</string>
     <string name="recipes_show_all">Show all recipes</string>
 
     <string name="recipe_save">Save recipe</string>
     <!-- For example "Vegetarian, 50 min, soak overnight" -->
     <string name="recipe_soaks">soak overnight</string>
     <string name="recipe_one_serving">One serving</string>
+    <!-- Below what it costs -->
+    <string name="recipe_a_serving">a serving</string>
+    <!-- For example "About ₹22 to buy". What is at home does not count. -->
+    <string name="recipe_to_buy">About %1$s to buy</string>
     <string name="recipe_one_serving_weighs">One serving, %1$s g</string>
     <string name="recipe_soak_title">Start tonight for tomorrow</string>
     <string name="recipe_soak_text">%1$s has to soak overnight, so this can’t be tonight’s dinner.</string>

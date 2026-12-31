@@ -51,12 +51,15 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.DarkStatusBarIcons
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.toRupees
+import io.github.sameer745288.zorlift.budget.wholeRupees
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.RoundStep
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Recipe
 import io.github.sameer745288.zorlift.meals.PlanPlace
@@ -110,8 +113,8 @@ fun RecipeScreen(
                             .padding(horizontal = Spacing.screenEdge)
                             .padding(top = Spacing.screenEdge, bottom = Spacing.xxl),
                     ) {
-                        About(recipe)
-                        Ingredients(recipe, current.people, current.atHome, viewModel::cookFor)
+                        About(recipe, current.paise)
+                        Ingredients(recipe, current, viewModel::cookFor)
                         // What is planned gets on the list by itself.
                         if (planFor == null) {
                             QuietButton(
@@ -281,7 +284,10 @@ private fun StatusBarGround(
 }
 
 @Composable
-private fun ColumnScope.About(recipe: Recipe) {
+private fun ColumnScope.About(
+    recipe: Recipe,
+    paise: Int?,
+) {
     PageTitle(recipe.name)
     Row(
         modifier = Modifier.padding(top = Spacing.xs),
@@ -297,7 +303,7 @@ private fun ColumnScope.About(recipe: Recipe) {
             )
         Text(words.joinToString(), color = ZorliftTheme.colors.mut)
     }
-    OneServing(recipe, Modifier.padding(top = Spacing.xxl))
+    OneServing(recipe, paise, Modifier.padding(top = Spacing.xxl))
     if (recipe.soaksOvernight) {
         val soaked = recipe.ingredients.filter { it.soaksOvernight }.joinToString { it.food.name }
         Notice(
@@ -311,29 +317,33 @@ private fun ColumnScope.About(recipe: Recipe) {
 @Composable
 private fun Ingredients(
     recipe: Recipe,
-    people: Int,
-    atHome: Set<String>,
+    state: RecipeState,
     onPeople: (Int) -> Unit,
 ) {
-    val title: @Composable () -> Unit = {
-        Text(
-            text = stringResource(R.string.recipe_ingredients),
-            style = ZorliftType.card,
-            modifier = Modifier.semantics { heading() },
-        )
+    val people = state.people
+    val toBuy = toBuyText(state.toBuy)
+    val title: @Composable (Modifier) -> Unit = {
+        Column(it) {
+            Text(
+                text = stringResource(R.string.recipe_ingredients),
+                style = ZorliftType.card,
+                modifier = Modifier.semantics { heading() },
+            )
+            toBuy?.let { text -> Text(text, color = ZorliftTheme.colors.mut) }
+        }
     }
     if (LocalDensity.current.fontScale > 1.3f) {
         Column(Modifier.padding(top = Spacing.xxl), Arrangement.spacedBy(Spacing.xs)) {
-            title()
+            title(Modifier)
             People(people, onPeople)
         }
     } else {
         Row(
             modifier = Modifier.fillMaxWidth().padding(top = Spacing.xxl),
-            horizontalArrangement = Arrangement.SpaceBetween,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            title()
+            title(Modifier.weight(1f))
             People(people, onPeople)
         }
     }
@@ -341,7 +351,7 @@ private fun Ingredients(
         recipe.ingredients.forEachIndexed { index, ingredient ->
             if (index > 0) Line()
             val amount = ingredientText(recipe.gramsFor(ingredient, people), ingredient.variant)
-            val isAtHome = ingredient.food.id in atHome
+            val isAtHome = ingredient.food.id in state.atHome
             NameAndAmount(
                 name = ingredient.food.name,
                 amount = if (isAtHome) stringResource(R.string.recipe_at_home, amount) else amount,
@@ -355,6 +365,16 @@ private fun Ingredients(
             modifier = Modifier.padding(horizontal = 4.dp, vertical = Spacing.m),
         )
     }
+}
+
+/** For example "About ₹22 to buy". Null when nobody knows. */
+@Composable
+private fun toBuyText(cost: CostTotal?): String? {
+    if (cost == null || cost.isUnknown) return null
+    if (cost.paise == 0) return stringResource(R.string.shopping_all_at_home)
+    val rupees = stringResource(R.string.recipe_to_buy, wholeRupees(cost.paise.toRupees()))
+    if (cost.withoutPrice == 0) return rupees
+    return "$rupees, ${stringResource(R.string.shopping_without_price, cost.withoutPrice)}"
 }
 
 @Composable

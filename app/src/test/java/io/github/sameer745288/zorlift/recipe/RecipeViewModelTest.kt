@@ -1,8 +1,11 @@
 package io.github.sameer745288.zorlift.recipe
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.sameer745288.zorlift.budget.FakePriceRepository
+import io.github.sameer745288.zorlift.budget.price
 import io.github.sameer745288.zorlift.budget.priceBook
 import io.github.sameer745288.zorlift.domain.food.Cooking
+import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.SingleRecipe
@@ -10,6 +13,7 @@ import io.github.sameer745288.zorlift.domain.food.putAway
 import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
 import io.github.sameer745288.zorlift.meals.PlanPlace
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
+import io.github.sameer745288.zorlift.nutrition.FakeFoodRepository
 import io.github.sameer745288.zorlift.nutrition.FoodLog
 import io.github.sameer745288.zorlift.nutrition.Rice
 import io.github.sameer745288.zorlift.nutrition.Roti
@@ -44,6 +48,7 @@ class RecipeViewModelTest {
     private val plan = FakeMealPlanRepository(diary)
     private val stove = FakeCookingRepository()
     private val kitchen = FakeKitchenRepository()
+    private val prices = FakePriceRepository()
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -77,6 +82,29 @@ class RecipeViewModelTest {
             kitchen.change { it.putAway(setOf(Rice.id, Roti.id), today) }
             runCurrent()
             assertEquals("Only its own", setOf(Rice.id), viewModel.state.value?.atHome)
+        }
+
+    @Test
+    fun `says what a serving costs, and what is still to buy for everybody`() =
+        runTest(dispatcher) {
+            val roti = EggRoll.ingredients.single()
+            recipes.all.value = listOf(PlainRice.copy(ingredients = PlainRice.ingredients + roti))
+            val viewModel = open()
+            assertNull(viewModel.state.value?.toBuy)
+            prices.save(listOf(Rice.price(60)))
+            runCurrent()
+            assertNull("Nobody knows what the roti cost", viewModel.state.value?.paise)
+            assertEquals(CostTotal(paise = 1_800, withoutPrice = 1), viewModel.state.value?.toBuy)
+
+            prices.save(listOf(Roti.price(100)))
+            viewModel.cookFor(4)
+            runCurrent()
+            assertEquals("150 g of rice and 80 g of roti", 1_700, viewModel.state.value?.paise)
+            assertEquals(CostTotal(paise = 6_800, withoutPrice = 0), viewModel.state.value?.toBuy)
+            kitchen.change { it.putAway(setOf(Rice.id), today) }
+            runCurrent()
+            assertEquals(CostTotal(paise = 3_200, withoutPrice = 0), viewModel.state.value?.toBuy)
+            assertEquals("Cooking still uses it", 1_700, viewModel.state.value?.paise)
         }
 
     @Test
@@ -165,6 +193,7 @@ class RecipeViewModelTest {
         planFor: PlanPlace? = null,
     ): RecipeViewModel {
         val clock = Clock.fixed(today.atTime(hour, 0).atZone(zone).toInstant(), zone)
+        val book = priceBook(diary, clock, prices, FakeFoodRepository(Rice, Roti), recipes)
         val viewModel =
             RecipeViewModel(
                 id,
@@ -174,7 +203,8 @@ class RecipeViewModelTest {
                 plan,
                 stove,
                 kitchen,
-                FoodLog(diary, plan, priceBook(diary, clock), clock),
+                book,
+                FoodLog(diary, plan, book, clock),
                 clock,
                 handle,
             )
