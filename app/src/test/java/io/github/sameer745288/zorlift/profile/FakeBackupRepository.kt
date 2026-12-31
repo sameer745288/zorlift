@@ -40,9 +40,10 @@ class FakeBackupRepository : BackupRepository {
         mayReplace: () -> Boolean,
     ): RestoreResult {
         restores++
-        onProgress(RestoreProgress(percent = 50, done = BackupCounts(workouts = 1)))
+        onProgress(RestoreProgress(percent = 50, done = BackupCounts()))
         trying.await()
         if (!mayReplace()) return RestoreResult.Cancelled
+        onProgress(RestoreProgress(percent = 75, done = BackupCounts(workouts = 1)))
         replacing.await()
         if (result == RestoreResult.Done) onPhone = backup.counts
         return result

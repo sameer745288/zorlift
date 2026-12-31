@@ -62,7 +62,9 @@ class RestoreViewModelTest {
             val viewModel = open()
             backups.trying.complete(Unit)
             runCurrent()
-            assertFalse((viewModel.state.value as RestoreState.Restoring).canCancel)
+            val restoring = viewModel.state.value as RestoreState.Restoring
+            assertEquals(75, restoring.progress.percent)
+            assertFalse(restoring.canCancel)
             assertFalse(viewModel.cancel())
 
             backups.replacing.complete(Unit)

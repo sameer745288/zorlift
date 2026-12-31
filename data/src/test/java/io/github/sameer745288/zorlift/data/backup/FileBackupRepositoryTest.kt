@@ -114,6 +114,15 @@ class FileBackupRepositoryTest {
             assertEquals(counts, repository.counts())
             assertEquals(RestoreProgress(percent = 100, done = counts), progress.last())
             assertEquals(progress.sortedBy { it.percent }, progress)
+            val tried = progress.takeWhile { it.percent <= 50 }
+            assertEquals(
+                "Nothing is written while it is tried out",
+                50 to BackupCounts(),
+                tried.last().run {
+                    percent to
+                        done
+                },
+            )
             assertEquals("Not before its set", 0, progress[progress.lastIndex - 1].done.workouts)
             assertEquals(1, exerciseUpdates)
         }

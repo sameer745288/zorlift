@@ -109,7 +109,10 @@ class RestoreViewModel
                     },
                     mayReplace = {
                         val mayReplace = step.compareAndSet(Step.CAN_CANCEL, Step.REPLACING)
-                        if (mayReplace) mutableState.value = restoring.copy(canCancel = false)
+                        if (mayReplace) {
+                            restoring = restoring.copy(canCancel = false)
+                            mutableState.value = restoring
+                        }
                         mayReplace
                     },
                 )

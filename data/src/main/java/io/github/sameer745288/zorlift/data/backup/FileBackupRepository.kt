@@ -110,17 +110,22 @@ class FileBackupRepository internal constructor(
             val file = (backup.content as CheckedContent).file
             val total = file.tables.values.sumOf { it.size }
             var tried = 0
+            var saved = 0
             val workouts = WorkoutCounter(file.tables)
             var done = BackupCounts()
             val result =
                 restorer.restore(
                     backup = file,
-                    onTried = { table, rows ->
-                        tried += rows.size
-                        done += mapOf(table to rows).counts().copy(workouts = workouts.complete(table, rows))
-                        onProgress(RestoreProgress(percent = tried * 100 / total, done = done))
+                    onTried = {
+                        tried += it
+                        onProgress(RestoreProgress(percent = tried * 50 / total, done = done))
                     },
                     mayReplace = mayReplace,
+                    onSaved = { table, rows ->
+                        saved += rows.size
+                        done += mapOf(table to rows).counts().copy(workouts = workouts.complete(table, rows))
+                        onProgress(RestoreProgress(percent = 50 + saved * 50 / total, done = done))
+                    },
                 )
             if (result == RestoreResult.Done) withContext(NonCancellable) { finishRestoring(file) }
             result

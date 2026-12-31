@@ -39,6 +39,7 @@ sealed interface OpenedBackup {
 
 data class RestoreProgress(
     val percent: Int,
+    /** Written, not only tried out. */
     val done: BackupCounts,
 )
 
@@ -62,8 +63,8 @@ interface BackupRepository {
     suspend fun open(source: String): OpenedBackup
 
     /**
-     * Tries [backup] out first, which is when [onProgress] is called and when it can be cancelled.
-     * Then it asks [mayReplace] once and replaces everything in one step.
+     * Tries [backup] out first, which is when it can be cancelled.
+     * Then it asks [mayReplace] once and replaces everything in one step. Each of the two is half of the way.
      */
     suspend fun restore(
         backup: OpenedBackup.Ready,

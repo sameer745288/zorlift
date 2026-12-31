@@ -28,20 +28,21 @@ class BackupRestorer(
 ) {
     /**
      * Replaces everything in the database with [backup], or changes nothing at all.
-     * The backup is tried out in a separate database first, and [onTried] gets the rows that fit so far.
-     * It can be cancelled until [mayReplace] has been asked.
+     * The backup is tried out in a separate database first, and [onTried] is told how many more rows fit.
+     * It can be cancelled until [mayReplace] has been asked. After that, [onSaved] gets the rows that are written.
      */
     suspend fun restore(
         backup: BackupResult.Good,
-        onTried: (table: String, rows: List<JsonObject>) -> Unit = { _, _ -> },
+        onTried: (rows: Int) -> Unit = {},
         mayReplace: () -> Boolean = { true },
+        onSaved: (table: String, rows: List<JsonObject>) -> Unit = { _, _ -> },
     ): RestoreResult {
         val tables = backup.tables.upgradedFrom(backup.manifest.databaseVersion)
         if (!canBeUsed(tables, onTried)) return RestoreResult.Damaged
         if (!mayReplace()) return RestoreResult.Cancelled
         return withContext(NonCancellable) {
             try {
-                database.replaceEverythingWith(tables)
+                database.replaceEverythingWith(tables, onSaved)
                 database.invalidationTracker.refreshAsync()
                 RestoreResult.Done
             } catch (_: SQLException) {
@@ -52,13 +53,13 @@ class BackupRestorer(
 
     private suspend fun canBeUsed(
         tables: BackupTables,
-        onTried: (table: String, rows: List<JsonObject>) -> Unit,
+        onTried: (rows: Int) -> Unit,
     ): Boolean {
         val trial = ZorliftDatabase.inMemory(context)
         return try {
             val names = trial.useReaderConnection { it.tableNames() }
             if (tables.keys != names.toSet()) return false
-            trial.replaceEverythingWith(tables, onTried)
+            trial.replaceEverythingWith(tables) { _, rows -> onTried(rows.size) }
             names.forEach { ReadTable.getValue(it)(trial.everyRow()) }
             trial.everyRow().makesSense()
         } catch (_: SQLException) {
@@ -89,7 +90,7 @@ internal suspend fun ZorliftDatabase.deleteEverything() {
 /** One transaction, so that a crash or a full disk in the middle leaves the old data in place. */
 private suspend fun ZorliftDatabase.replaceEverythingWith(
     tables: BackupTables,
-    onSaved: (table: String, rows: List<JsonObject>) -> Unit = { _, _ -> },
+    onSaved: (table: String, rows: List<JsonObject>) -> Unit,
 ) = useWriterConnection { connection ->
     connection.withTransaction(
         Transactor.SQLiteTransactionType.IMMEDIATE,
