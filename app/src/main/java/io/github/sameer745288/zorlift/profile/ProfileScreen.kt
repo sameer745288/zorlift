@@ -64,6 +64,7 @@ fun ProfileScreen(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Surface(modifier.fillMaxSize()) {
+        val current = state ?: return@Surface
         Column(
             modifier =
                 Modifier
@@ -72,10 +73,8 @@ fun ProfileScreen(
                     .padding(horizontal = Spacing.screenEdge, vertical = Spacing.xxl),
             verticalArrangement = Arrangement.spacedBy(Spacing.xl),
         ) {
-            state?.let {
-                Header(it.name, trainingText(it.aim.goal, it.trainingDays), onName)
-                Tiles(it)
-            }
+            Header(current.name, trainingText(current.aim.goal, current.trainingDays), onName)
+            Tiles(current)
             Links {
                 LinkRow(
                     icon = R.drawable.ic_insights,
@@ -102,14 +101,14 @@ fun ProfileScreen(
                 LinkRow(
                     icon = R.drawable.ic_goal,
                     title = stringResource(R.string.profile_goal),
-                    text = state?.let { aimText(it.aim) }.orEmpty(),
+                    text = aimText(current.aim),
                     onClick = onGoal,
                 )
                 HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
                 LinkRow(
                     icon = R.drawable.ic_equipment_dumbbells,
                     title = stringResource(R.string.profile_equipment),
-                    text = state?.let { equipmentText(it.equipment) }.orEmpty(),
+                    text = equipmentText(current.equipment),
                     onClick = onEquipment,
                 )
                 HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
@@ -117,12 +116,8 @@ fun ProfileScreen(
                     icon = R.drawable.ic_rupee,
                     title = stringResource(R.string.budget_title),
                     text =
-                        state
-                            ?.let {
-                                it.rupeesAMonth?.let { rupees ->
-                                    stringResource(R.string.budget_a_month, wholeRupees(rupees))
-                                } ?: stringResource(R.string.budget_not_set)
-                            }.orEmpty(),
+                        current.rupeesAMonth?.let { stringResource(R.string.budget_a_month, wholeRupees(it)) }
+                            ?: stringResource(R.string.budget_not_set),
                     onClick = onBudget,
                 )
                 HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
@@ -136,7 +131,7 @@ fun ProfileScreen(
                 LinkRow(
                     icon = R.drawable.ic_settings,
                     title = stringResource(R.string.profile_settings),
-                    text = state?.let { lastBackupText(it.lastBackup, it.today) }.orEmpty(),
+                    text = lastBackupText(current.lastBackup, current.today),
                     onClick = onSettings,
                 )
             }
