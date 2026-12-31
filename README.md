@@ -2,7 +2,7 @@
 
 An offline fitness app for Android. It logs your training, plans your week, keeps a food diary with Indian dishes, and works out what to buy for it. There is no account and no server, and the app does not ask for the internet permission, so your data stays on your phone.
 
-**State:** 0.8.0, in development. There is no public build yet. The exercises, plans, foods, recipes and meals are drafts that still have to be checked, and a normal release build refuses them until they are.
+**State:** 1.0.0-rc.1, a release candidate. Everything planned for 1.0 is built, and there is no public build yet. The exercises, plans, foods, recipes and meals are drafts that still have to be checked, and a normal release build refuses them until they are.
 
 ## What it does
 

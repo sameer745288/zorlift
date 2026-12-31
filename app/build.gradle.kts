@@ -36,8 +36,8 @@ android {
             libs.versions.targetSdk
                 .get()
                 .toInt()
-        versionCode = 3
-        versionName = "0.8.0"
+        versionCode = 4
+        versionName = "1.0.0-rc.1"
     }
 
     compileOptions {
