@@ -86,7 +86,8 @@ sealed interface Choice {
     ) : Choice
 }
 
-private class Library(
+/** What a meal can be made of. */
+internal class FoodLibrary(
     val foods: List<Food>,
     val recipes: List<Recipe>,
 )
@@ -126,7 +127,7 @@ class AddFoodViewModel
         @OptIn(ExperimentalCoroutinesApi::class)
         private val library =
             attempt.flatMapLatest {
-                combine(foods.all, recipes.all) { foods, recipes -> Result.success(Library(foods, recipes)) }
+                combine(foods.all, recipes.all) { foods, recipes -> Result.success(FoodLibrary(foods, recipes)) }
                     .catch { emit(Result.failure(it)) }
             }
 
@@ -135,11 +136,12 @@ class AddFoodViewModel
                 library.fold(
                     onSuccess = {
                         if (query.isBlank()) {
-                            it.browse(
-                                filter,
-                                entries,
-                                today.minusDays(1),
-                                meal,
+                            val yesterday = entries.filter { it.date == today.minusDays(1) && it.meal == meal }
+                            it.browse(filter, entries).copy(
+                                yesterday =
+                                    yesterday
+                                        .takeIf { it.isNotEmpty() && filter == AddFoodFilter.RECENT }
+                                        ?.let { YesterdaysMeal(it, it.total()) },
                             )
                         } else {
                             it.search(query, entries)
@@ -215,11 +217,10 @@ internal const val USUAL_DAYS = 60L
 
 private const val MOST_USUAL = 8
 
-private fun Library.browse(
+/** What to show before the user types. */
+internal fun FoodLibrary.browse(
     filter: AddFoodFilter,
     entries: List<FoodEntry>,
-    yesterday: LocalDate,
-    meal: Meal,
 ): AddFoodContent.Ready {
     val own = foods.filter { it.isOwn }
     val shown =
@@ -229,10 +230,8 @@ private fun Library.browse(
             AddFoodFilter.OWN -> own
         }
     val shownRecipes = if (filter == AddFoodFilter.OWN) emptyList() else recipes
-    val copied = entries.filter { it.date == yesterday && it.meal == meal }
     return AddFoodContent.Ready(
-        yesterday =
-            copied.takeIf { it.isNotEmpty() && filter == AddFoodFilter.RECENT }?.let { YesterdaysMeal(it, it.total()) },
+        yesterday = null,
         filters =
             AddFoodFilter.entries.filter {
                 when (it) {
@@ -247,7 +246,7 @@ private fun Library.browse(
     )
 }
 
-private fun Library.search(
+internal fun FoodLibrary.search(
     text: String,
     entries: List<FoodEntry>,
 ) = AddFoodContent.Ready(

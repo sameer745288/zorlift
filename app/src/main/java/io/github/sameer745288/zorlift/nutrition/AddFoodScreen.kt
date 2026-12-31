@@ -173,28 +173,41 @@ private fun LazyListScope.content(
         }
 
         is AddFoodContent.Ready -> {
-            if (content.filters.size > 1) {
-                item(key = "filter") { Filter(content.filters, state.filter, viewModel::choose) }
-            }
-            content.yesterday?.let {
-                item(key = "yesterday") { Yesterday(it, state, viewModel::copyYesterday) }
-            }
-            val isSearching = state.query.isNotBlank()
-            if (content.usual.isNotEmpty()) {
-                choices(R.string.add_food_often, "often", content.usual, onChoose)
-            }
-            if (content.foods.isNotEmpty()) {
-                choices(R.string.add_food_all.takeIf { !isSearching }, "all", content.foods, onChoose)
-            }
-            if (content.recipes.isNotEmpty()) {
-                val title = if (isSearching) R.string.recipes_title else R.string.add_food_all_recipes
-                choices(title, "recipes", content.recipes, onChoose)
+            foodLists(content, state.filter, state.query.isNotBlank(), viewModel::choose, onChoose) {
+                content.yesterday?.let {
+                    item(key = "yesterday") { Yesterday(it, state, viewModel::copyYesterday) }
+                }
             }
         }
     }
 }
 
-private val AddFoodContent.Ready.findsNothing get() = foods.isEmpty() && recipes.isEmpty()
+/** The foods and recipes to choose from, with their filters. */
+internal fun LazyListScope.foodLists(
+    content: AddFoodContent.Ready,
+    filter: AddFoodFilter,
+    isSearching: Boolean,
+    onFilter: (AddFoodFilter) -> Unit,
+    onChoose: (Choice) -> Unit,
+    belowFilter: LazyListScope.() -> Unit = {},
+) {
+    if (content.filters.size > 1) {
+        item(key = "filter") { Filter(content.filters, filter, onFilter) }
+    }
+    belowFilter()
+    if (content.usual.isNotEmpty()) {
+        choices(R.string.add_food_often, "often", content.usual, onChoose)
+    }
+    if (content.foods.isNotEmpty()) {
+        choices(R.string.add_food_all.takeIf { !isSearching }, "all", content.foods, onChoose)
+    }
+    if (content.recipes.isNotEmpty()) {
+        val title = if (isSearching) R.string.recipes_title else R.string.add_food_all_recipes
+        choices(title, "recipes", content.recipes, onChoose)
+    }
+}
+
+internal val AddFoodContent.Ready.findsNothing get() = foods.isEmpty() && recipes.isEmpty()
 
 internal fun LazyListScope.choices(
     title: Int?,
