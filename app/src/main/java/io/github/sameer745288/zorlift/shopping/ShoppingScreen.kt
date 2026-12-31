@@ -50,6 +50,7 @@ import io.github.sameer745288.zorlift.budget.rupeesText
 import io.github.sameer745288.zorlift.budget.toRupees
 import io.github.sameer745288.zorlift.budget.wholeRupees
 import io.github.sameer745288.zorlift.budget.withoutPriceText
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.SmallQuietButton
@@ -389,11 +390,10 @@ private fun NothingToBuy(state: ShoppingState.Listing) =
             )
         }
         val isEmpty = state.recipes == 0 && !state.hasFoods
-        Text(
+        PageHeading(
             text = stringResource(if (isEmpty) R.string.shopping_empty else R.string.shopping_done),
-            style = ZorliftType.title,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = Spacing.xxl).semantics { heading() },
+            modifier = Modifier.padding(top = Spacing.xxl),
         )
         Text(
             text =

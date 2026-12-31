@@ -24,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.NumberInput
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
@@ -31,8 +32,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 
 @Composable
-internal fun ColumnScope.PageTitle(text: String) =
-    Text(text, style = ZorliftType.title, modifier = Modifier.semantics { heading() })
+internal fun ColumnScope.PageTitle(text: String) = PageHeading(text)
 
 @Composable
 internal fun ColumnScope.PageText(text: String) =

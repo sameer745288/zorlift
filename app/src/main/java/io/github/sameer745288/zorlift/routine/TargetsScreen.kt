@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.SmallStepper
@@ -77,7 +78,7 @@ fun TargetsScreen(
             )
         },
     ) {
-        Text(exercise.name, style = ZorliftType.title, modifier = Modifier.semantics { heading() })
+        PageHeading(exercise.name)
         Text(
             text =
                 if (routine.name.isBlank()) {

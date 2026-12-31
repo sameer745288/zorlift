@@ -39,6 +39,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.SmallMainButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -104,11 +105,7 @@ private fun Body(
             BackButton(onBack)
             SmallMainButton(stringResource(R.string.body_add), viewModel::add)
         }
-        Text(
-            text = stringResource(R.string.body_title),
-            style = ZorliftType.title,
-            modifier = Modifier.semantics { heading() },
-        )
+        PageHeading(stringResource(R.string.body_title))
         if (state.saveFailed) NotSaved(Modifier.padding(top = Spacing.l))
         WeightCard(state.weight, state.today)
         Measurements(state.measurements, state.today)

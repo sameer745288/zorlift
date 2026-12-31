@@ -39,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -116,11 +117,9 @@ private fun Question(
             modifier = Modifier.size(84.dp),
         )
     }
-    Text(
+    PageHeading(
         text = stringResource(R.string.ask_reminders_title),
-        style = ZorliftType.title,
         textAlign = TextAlign.Center,
-        modifier = Modifier.semantics { heading() },
     )
     Text(
         text = stringResource(R.string.ask_reminders_text),

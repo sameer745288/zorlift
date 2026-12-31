@@ -46,6 +46,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -111,7 +112,7 @@ private fun Workout(
             .padding(start = Spacing.screenEdge, end = Spacing.screenEdge, bottom = 96.dp),
     ) {
         BackButton(onBack)
-        Text(workout.summary.routineName, style = ZorliftType.title, modifier = Modifier.semantics { heading() })
+        PageHeading(workout.summary.routineName)
         Text(
             text = summary(workout.summary, state.today),
             color = ZorliftTheme.colors.mut,
@@ -229,7 +230,7 @@ private fun CorrectSet(
             PlainButton(stringResource(R.string.past_delete), viewModel::delete, Modifier.fillMaxWidth())
         },
     ) {
-        Text(state.exercise.name, style = ZorliftType.title, modifier = Modifier.semantics { heading() })
+        PageHeading(state.exercise.name)
         Text(
             text =
                 stringResource(

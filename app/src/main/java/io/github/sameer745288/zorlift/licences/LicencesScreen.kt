@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.LinkRow
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
@@ -103,7 +104,7 @@ private fun Page(
             .padding(start = Spacing.screenEdge, end = Spacing.screenEdge, bottom = Spacing.xxl),
     ) {
         BackButton(onBack)
-        Text(title, style = ZorliftType.title, modifier = Modifier.semantics { heading() })
+        PageHeading(title)
         Text(
             text = text,
             style = ZorliftType.sub,

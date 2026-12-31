@@ -60,6 +60,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.CardButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
@@ -309,10 +310,9 @@ private fun Title(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
+        PageHeading(
             text = stringResource(R.string.add_food_title, stringResource(meal.label).lowercase()),
-            style = ZorliftType.title,
-            modifier = Modifier.weight(1f, fill = false).semantics { heading() },
+            modifier = Modifier.weight(1f, fill = false),
         )
         Icon(
             painter = painterResource(R.drawable.ic_forward),

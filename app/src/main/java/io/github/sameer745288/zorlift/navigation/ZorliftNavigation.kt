@@ -7,10 +7,12 @@ import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.material3.Surface
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
 import androidx.navigation3.runtime.NavBackStack
+import androidx.navigation3.runtime.NavEntryDecorator
 import androidx.navigation3.runtime.NavKey
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberNavBackStack
@@ -22,6 +24,7 @@ import io.github.sameer745288.zorlift.budget.BudgetScreen
 import io.github.sameer745288.zorlift.budget.DayScreen
 import io.github.sameer745288.zorlift.budget.PriceScreen
 import io.github.sameer745288.zorlift.budget.PricesScreen
+import io.github.sameer745288.zorlift.designsystem.Page
 import io.github.sameer745288.zorlift.designsystem.ZorliftTab
 import io.github.sameer745288.zorlift.designsystem.ZorliftTabBar
 import io.github.sameer745288.zorlift.domain.food.Meal
@@ -473,6 +476,7 @@ private fun Screens(
             listOf(
                 rememberSaveableStateHolderNavEntryDecorator(),
                 rememberViewModelStoreNavEntryDecorator(),
+                remember { NavEntryDecorator<NavKey> { entry -> Page { entry.Content() } } },
             ),
         entryProvider =
             entryProvider {

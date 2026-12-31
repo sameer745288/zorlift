@@ -17,6 +17,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.LinkRow
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
@@ -44,10 +45,9 @@ internal fun WhatsNextScreen(
 ) {
     val colors = ZorliftTheme.colors
     Column(Modifier.padding(horizontal = Spacing.screenEdge)) {
-        Text(
+        PageHeading(
             text = stringResource(R.string.whats_next),
-            style = ZorliftType.title,
-            modifier = Modifier.padding(vertical = 6.dp).semantics { heading() },
+            modifier = Modifier.padding(vertical = 6.dp),
         )
         Text(
             text =

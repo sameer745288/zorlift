@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -107,11 +108,10 @@ private fun Question(
                 modifier = Modifier.size(74.dp),
             )
         }
-        Text(
+        PageHeading(
             text = stringResource(R.string.recover_title),
-            style = ZorliftType.title,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 32.dp).semantics { heading() },
+            modifier = Modifier.padding(top = 32.dp),
         )
         Text(
             text = explanation(state, wasClosed),

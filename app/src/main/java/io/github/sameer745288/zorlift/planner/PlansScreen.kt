@@ -39,6 +39,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.OnLimeButton
 import io.github.sameer745288.zorlift.designsystem.OnLimeQuietButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -65,11 +66,7 @@ fun PlansScreen(
     val state by viewModel.state.collectAsStateWithLifecycle()
     Surface(modifier.fillMaxSize()) {
         PlanPage(onBack) {
-            Text(
-                text = stringResource(R.string.plans_title),
-                style = ZorliftType.title,
-                modifier = Modifier.semantics { heading() },
-            )
+            PageHeading(stringResource(R.string.plans_title))
             val current = state ?: return@PlanPage
             Column(
                 modifier = Modifier.padding(top = Spacing.l),

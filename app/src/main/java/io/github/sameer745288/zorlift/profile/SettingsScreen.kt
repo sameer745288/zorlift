@@ -53,6 +53,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.SwitchRow
 import io.github.sameer745288.zorlift.body.NotSaved
 import io.github.sameer745288.zorlift.designsystem.CardButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.QuestionSheet
 import io.github.sameer745288.zorlift.designsystem.QuietButton
@@ -133,11 +134,7 @@ fun SettingsScreen(
                 .padding(start = Spacing.screenEdge, end = Spacing.screenEdge, bottom = Spacing.xxl),
         ) {
             BackButton(onBack)
-            Text(
-                text = stringResource(R.string.settings_title),
-                style = ZorliftType.title,
-                modifier = Modifier.semantics { heading() },
-            )
+            PageHeading(stringResource(R.string.settings_title))
             val lookAndFeel = current.lookAndFeel
             LookChips(lookAndFeel.look, onSelect = { viewModel.change(lookAndFeel.copy(look = it)) })
             TrainingCard(lookAndFeel, onUnits, viewModel::change)

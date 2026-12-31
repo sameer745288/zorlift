@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.ChooseDay
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -61,11 +62,7 @@ internal fun PlanReview(
 ) = PlanPage(onBack = { viewModel.review(false) }) {
     val check = state.check
     val noName = stringResource(R.string.builder_name_empty)
-    Text(
-        text = state.name.trim().ifEmpty { noName },
-        style = ZorliftType.title,
-        modifier = Modifier.semantics { heading() },
-    )
+    PageHeading(state.name.trim().ifEmpty { noName })
     if (check.trainingDays > 0) {
         Text(
             text =

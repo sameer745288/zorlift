@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -151,7 +152,7 @@ private fun Title(
     title: String,
     text: String,
 ) {
-    Text(title, style = ZorliftType.title, modifier = Modifier.semantics { heading() })
+    PageHeading(title)
     Text(text, style = ZorliftType.sub, color = ZorliftTheme.colors.mut, modifier = Modifier.padding(top = 6.dp))
 }
 

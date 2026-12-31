@@ -33,6 +33,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
@@ -67,11 +68,7 @@ fun RecordsScreen(
         ) {
             item(key = "heading") {
                 BackButton(onBack)
-                Text(
-                    text = stringResource(R.string.records_title),
-                    style = ZorliftType.title,
-                    modifier = Modifier.semantics { heading() },
-                )
+                PageHeading(stringResource(R.string.records_title))
             }
             state?.let { state ->
                 item(key = "records") {

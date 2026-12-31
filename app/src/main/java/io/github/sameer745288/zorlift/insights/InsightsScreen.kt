@@ -37,6 +37,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
@@ -76,11 +77,7 @@ fun InsightsScreen(
                 .padding(bottom = Spacing.xxl),
         ) {
             BackButton(onBack)
-            Text(
-                text = stringResource(R.string.insights_title),
-                style = ZorliftType.title,
-                modifier = Modifier.semantics { heading() },
-            )
+            PageHeading(stringResource(R.string.insights_title))
             Text(
                 text = stringResource(R.string.insights_text),
                 style = ZorliftType.sub,

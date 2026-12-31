@@ -45,6 +45,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
@@ -333,11 +334,10 @@ private fun ColumnScope.Finished(
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         DishPicture(state.recipe, 200.dp, Modifier.padding(top = Spacing.xxl))
-        Text(
+        PageHeading(
             text = stringResource(R.string.cook_enjoy),
-            style = ZorliftType.title,
             textAlign = TextAlign.Center,
-            modifier = Modifier.padding(top = 26.dp).semantics { heading() },
+            modifier = Modifier.padding(top = 26.dp),
         )
         val serving = state.recipe.serving
         if (serving.kcalTenths != null && serving.proteinMilligrams != null) {

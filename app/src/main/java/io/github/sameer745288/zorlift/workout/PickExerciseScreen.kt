@@ -17,6 +17,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
@@ -47,13 +48,11 @@ fun PickExerciseScreen(
             ) {
                 Column(Modifier.padding(horizontal = Spacing.screenEdge)) {
                     BackButton(onBack)
-                    Text(
+                    PageHeading(
                         text =
                             stringResource(
                                 if (startsWorkout) R.string.pick_first else R.string.routine_add_exercise,
                             ),
-                        style = ZorliftType.title,
-                        modifier = Modifier.semantics { heading() },
                     )
                     if (startsWorkout) {
                         Text(

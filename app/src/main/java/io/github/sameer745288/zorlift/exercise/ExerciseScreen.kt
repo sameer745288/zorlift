@@ -53,6 +53,7 @@ import io.github.sameer745288.zorlift.designsystem.Figure
 import io.github.sameer745288.zorlift.designsystem.FigureCanvas
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.MovingFigure
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.QuestionSheet
 import io.github.sameer745288.zorlift.designsystem.Radius
@@ -177,7 +178,7 @@ private fun RoutineChoices(
 private fun ExerciseContent(state: ExerciseState) {
     val exercise = state.exercise
     val colors = ZorliftTheme.colors
-    Text(exercise.name, style = ZorliftType.title, modifier = Modifier.semantics { heading() })
+    PageHeading(exercise.name)
     Row(
         modifier = Modifier.padding(top = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(Spacing.xs),

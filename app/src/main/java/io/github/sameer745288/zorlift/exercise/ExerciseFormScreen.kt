@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.NameBox
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.QuestionSheet
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -91,11 +92,7 @@ fun ExerciseFormScreen(
                 }
             },
         ) {
-            Text(
-                text = stringResource(if (isNew) R.string.new_exercise_title else R.string.edit_exercise_title),
-                style = ZorliftType.title,
-                modifier = Modifier.semantics { heading() },
-            )
+            PageHeading(stringResource(if (isNew) R.string.new_exercise_title else R.string.edit_exercise_title))
             if (isNew) {
                 Text(
                     text = stringResource(R.string.new_exercise_text),

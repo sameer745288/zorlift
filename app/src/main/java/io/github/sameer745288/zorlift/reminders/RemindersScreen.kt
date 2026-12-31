@@ -43,6 +43,7 @@ import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.ChooseTime
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.SwitchRow
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
@@ -84,11 +85,7 @@ fun RemindersScreen(
                 .padding(bottom = Spacing.xxl),
         ) {
             BackButton(onBack)
-            Text(
-                text = stringResource(R.string.reminders_title),
-                style = ZorliftType.title,
-                modifier = Modifier.semantics { heading() },
-            )
+            PageHeading(stringResource(R.string.reminders_title))
             Text(
                 text = stringResource(R.string.reminders_text),
                 style = ZorliftType.sub,

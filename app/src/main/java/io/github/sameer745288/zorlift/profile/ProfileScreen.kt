@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.LinkRow
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.budget.wholeRupees
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -160,11 +161,7 @@ private fun Header(
 ) {
     if (name == null) {
         Column {
-            Text(
-                text = stringResource(R.string.profile_title),
-                style = ZorliftType.title,
-                modifier = Modifier.semantics { heading() },
-            )
+            PageHeading(stringResource(R.string.profile_title))
             Training(training)
             Spacer(Modifier.height(Spacing.l))
             SmallCardButton(stringResource(R.string.home_add_name), onClick = onName)
@@ -193,7 +190,7 @@ private fun Header(
             )
         }
         Column(Modifier.weight(1f)) {
-            Text(name, style = ZorliftType.title, modifier = Modifier.semantics { heading() })
+            PageHeading(name)
             Training(training)
         }
     }

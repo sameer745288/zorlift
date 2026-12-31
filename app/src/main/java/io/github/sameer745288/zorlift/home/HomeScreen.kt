@@ -56,6 +56,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.body.WeightLine
 import io.github.sameer745288.zorlift.body.explanation
 import io.github.sameer745288.zorlift.designsystem.OnLimeButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -156,7 +157,7 @@ fun HomeScreen(
 @Composable
 private fun Greeting(state: HomeState) =
     Column {
-        Text(
+        PageHeading(
             text =
                 when {
                     state.isFirstDay && state.name == null -> stringResource(R.string.home_welcome)
@@ -164,8 +165,6 @@ private fun Greeting(state: HomeState) =
                     state.name == null -> stringResource(R.string.home_hello)
                     else -> stringResource(R.string.home_hello_name, state.name)
                 },
-            style = ZorliftType.title,
-            modifier = Modifier.semantics { heading() },
         )
         Text(
             text =

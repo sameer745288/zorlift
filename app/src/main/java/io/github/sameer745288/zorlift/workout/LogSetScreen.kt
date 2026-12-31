@@ -34,6 +34,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.Sizes
 import io.github.sameer745288.zorlift.designsystem.SmallCardButton
@@ -242,8 +243,7 @@ internal fun Problem(text: String) =
     ) { Text(text) }
 
 @Composable
-private fun ExerciseTitle(name: String) =
-    Text(name, style = ZorliftType.title, modifier = Modifier.padding(vertical = 6.dp).semantics { heading() })
+private fun ExerciseTitle(name: String) = PageHeading(name, modifier = Modifier.padding(vertical = 6.dp))
 
 @Composable
 private fun SetTypeButton(

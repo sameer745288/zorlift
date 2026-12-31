@@ -55,6 +55,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.CardButton
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.OnLimeButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Sizes
@@ -152,7 +153,7 @@ fun PlannerScreen(
 }
 
 @Composable
-private fun Title(text: String) = Text(text, style = ZorliftType.title, modifier = Modifier.semantics { heading() })
+private fun Title(text: String) = PageHeading(text)
 
 @Composable
 private fun Header(

@@ -34,6 +34,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
@@ -95,7 +96,7 @@ fun ProgressScreen(
 @Composable
 private fun Overview(state: ProgressState) =
     Column(Modifier.padding(bottom = Spacing.xl)) {
-        Text(state.history.name, style = ZorliftType.title, modifier = Modifier.semantics { heading() })
+        PageHeading(state.history.name)
         val measure = state.measure
         val latest = state.best.lastOrNull()
         if (measure == null || latest == null) {

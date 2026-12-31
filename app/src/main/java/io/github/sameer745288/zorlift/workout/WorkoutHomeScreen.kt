@@ -59,6 +59,7 @@ import io.github.sameer745288.zorlift.MoveMenuItems
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.OnLimeButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.SmallCardButton
@@ -114,11 +115,7 @@ fun WorkoutHomeScreen(
                 verticalArrangement = Arrangement.spacedBy(Spacing.s),
                 itemVerticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = stringResource(R.string.workout_title),
-                    style = ZorliftType.title,
-                    modifier = Modifier.semantics { heading() },
-                )
+                PageHeading(stringResource(R.string.workout_title))
                 SmallCardButton(stringResource(R.string.workout_new_routine), onClick = onNewRoutine)
             }
             state?.let {

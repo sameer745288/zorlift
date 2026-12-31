@@ -27,6 +27,7 @@ import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.NumberStepper
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StepperLabels
@@ -68,11 +69,7 @@ internal fun AddEntry(
             }
         },
     ) {
-        Text(
-            text = stringResource(R.string.body_add),
-            style = ZorliftType.title,
-            modifier = Modifier.semantics { heading() },
-        )
+        PageHeading(stringResource(R.string.body_add))
         Kinds(state.draft.kind, viewModel::changeKind)
         Column(
             modifier = Modifier.fillMaxWidth().padding(vertical = 48.dp),

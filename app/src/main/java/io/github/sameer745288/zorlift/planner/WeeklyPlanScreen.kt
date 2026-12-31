@@ -38,6 +38,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.QuestionSheet
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
@@ -89,7 +90,7 @@ fun WeeklyPlanScreen(
                 )
             },
         ) {
-            Text(planName, style = ZorliftType.title, modifier = Modifier.semantics { heading() })
+            PageHeading(planName)
             Text(
                 text = stringResource(R.string.plan_text),
                 style = ZorliftType.sub,

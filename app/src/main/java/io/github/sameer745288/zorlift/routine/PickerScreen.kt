@@ -24,6 +24,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
@@ -59,15 +60,13 @@ fun PickerScreen(
         ) {
             Column(Modifier.padding(horizontal = Spacing.screenEdge)) {
                 BackButton(onBack)
-                Text(
+                PageHeading(
                     text =
                         if (routine.name.isBlank()) {
                             stringResource(R.string.picker_title_no_name)
                         } else {
                             stringResource(R.string.picker_title, routine.name.trim())
                         },
-                    style = ZorliftType.title,
-                    modifier = Modifier.semantics { heading() },
                 )
                 if (routine.sets > 0) {
                     Text(

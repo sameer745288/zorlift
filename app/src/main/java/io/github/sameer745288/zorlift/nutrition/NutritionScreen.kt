@@ -44,6 +44,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.CardButton
+import io.github.sameer745288.zorlift.designsystem.PageHeading
 import io.github.sameer745288.zorlift.designsystem.ProgressRing
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
@@ -154,11 +155,7 @@ private fun Heading(
     horizontalArrangement = Arrangement.SpaceBetween,
     itemVerticalAlignment = Alignment.CenterVertically,
 ) {
-    Text(
-        text = stringResource(R.string.nutrition_today),
-        style = ZorliftType.title,
-        modifier = Modifier.semantics { heading() },
-    )
+    PageHeading(stringResource(R.string.nutrition_today))
     val add = stringResource(R.string.nutrition_add)
     if (hasTargets) SmallMainButton(add, onAddFood) else SmallStrongButton(add, onAddFood)
 }
