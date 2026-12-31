@@ -604,7 +604,7 @@ open class MainActivityTest {
         waitFor("Eaten")
         waitFor("Paneer, 2 roti, dal added to dinner")
         tap("Undo")
-        compose.waitUntilDoesNotExist(hasText("Eaten"), WAIT_MS)
+        compose.waitUntilDoesNotExist(hasContentDescription("Eaten"), WAIT_MS)
         scrollAndTap("Dinner")
         tap("Leave dinner empty")
         waitFor("0 of 28 meals planned")
