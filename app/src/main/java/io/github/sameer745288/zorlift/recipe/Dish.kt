@@ -16,7 +16,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.Dp
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
+import io.github.sameer745288.zorlift.domain.food.Dish
 import io.github.sameer745288.zorlift.domain.food.Recipe
+import io.github.sameer745288.zorlift.domain.food.SetMeal
+import io.github.sameer745288.zorlift.domain.food.SingleRecipe
 import io.github.sameer745288.zorlift.designsystem.R as DesignR
 
 /** A plate seen from above. The name of the recipe is always next to it. */
@@ -25,8 +28,23 @@ internal fun DishPicture(
     recipe: Recipe,
     size: Dp,
     modifier: Modifier = Modifier,
+) = Plate(recipe.drawing, size, modifier)
+
+/** The same for something on the meal plan. */
+@Composable
+internal fun DishPicture(
+    /** Null when it was not planned. */
+    dish: Dish?,
+    size: Dp,
+    modifier: Modifier = Modifier,
+) = Plate(dish?.drawing, size, modifier)
+
+@Composable
+private fun Plate(
+    @DrawableRes drawing: Int?,
+    size: Dp,
+    modifier: Modifier,
 ) {
-    val drawing = recipe.drawing
     if (drawing != null) {
         Image(painterResource(drawing), contentDescription = null, modifier = modifier.size(size))
     } else {
@@ -76,4 +94,31 @@ private val Recipe.drawing: Int?
             "rajma-rice" -> R.drawable.dish_rajma_rice
             "soya-chunk-curry" -> R.drawable.dish_soya_chunk_curry
             else -> null
+        }
+
+@get:DrawableRes
+private val Dish.drawing: Int?
+    get() =
+        when (this) {
+            is SingleRecipe -> {
+                recipe.drawing
+            }
+
+            is SetMeal -> {
+                when (copiedFromId ?: id) {
+                    "besan-chilla-and-curd" -> R.drawable.dish_besan_chilla_and_curd
+                    "peanut-banana-oats" -> R.drawable.dish_peanut_banana_oats
+                    "egg-bhurji-3-roti", "2-boiled-eggs" -> R.drawable.dish_egg_bhurji
+                    "soya-chunk-curry-4-roti", "soya-chunk-curry-3-roti" -> R.drawable.dish_soya_chunk_curry
+                    "rajma-rice-and-curd" -> R.drawable.dish_rajma_rice
+                    "dal-tadka-rice-and-curd", "dal-tadka-3-roti" -> R.drawable.dish_dal_tadka
+                    "curd-rice" -> R.drawable.dish_curd_rice
+                    "milk-banana-and-peanuts" -> R.drawable.dish_milk_banana_peanuts
+                    "moong-sprout-chaat" -> R.drawable.dish_moong_sprout_chaat
+                    "paneer-2-roti-and-dal" -> R.drawable.dish_paneer_roti_dal
+                    "paneer-bhurji-2-roti" -> R.drawable.dish_paneer_bhurji
+                    "chicken-curry-3-roti" -> R.drawable.dish_chicken_curry
+                    else -> null
+                }
+            }
         }

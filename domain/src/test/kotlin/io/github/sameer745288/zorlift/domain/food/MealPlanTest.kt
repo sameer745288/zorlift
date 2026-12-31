@@ -106,6 +106,16 @@ class MealPlanTest {
         assertNull(chaap.nutrition.proteinMilligrams)
     }
 
+    @Test
+    fun `beans soak on the evening before, all of one kind together`() {
+        val plans = listOf(plan(lunch, daysAhead = 2), plan(SingleRecipe(rajmaRice), daysAhead = 2, Meal.DINNER))
+        assertNull(plans.soakOn(today))
+        assertNull(plans.soakOn(today.plusDays(2)))
+        val night = checkNotNull(plans.soakOn(today.plusDays(1)))
+        assertEquals(plans, night.meals)
+        assertEquals(listOf(Soak(rajma, grams = 120)), night.soaks)
+    }
+
     private fun Recipe.part(halfServings: Int) = MealPart.OfRecipe(id, this, halfServings)
 
     private fun Food.part(grams: Int) = MealPart.OfFood(id, this, variants.single(), grams)

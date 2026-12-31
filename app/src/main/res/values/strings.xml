@@ -1540,4 +1540,35 @@
     <string name="cook_one_serving">One serving is %1$s with %2$s of protein.</string>
     <string name="cook_add">Add 1 serving to %1$s</string>
     <string name="cook_back_to_recipe">Back to the recipe</string>
+
+    <string name="planner_meals">Meals</string>
+    <string name="meals_title">Meals this week</string>
+    <string name="meals_planned">%1$d of %2$d meals planned</string>
+    <!-- Read aloud, for example "Sunday, 2 of 4 meals planned" -->
+    <string name="meals_day_spoken">%1$s, %2$d of %3$d meals planned</string>
+    <!-- Below the number, for example "of 2,400 kcal" -->
+    <string name="meals_of_kcal">of %1$s kcal</string>
+    <string name="meals_of_protein">of %1$s g protein</string>
+    <string name="meals_choose">Choose a meal</string>
+    <string name="meals_nothing">Nothing planned yet</string>
+    <string name="meals_eaten">Eaten</string>
+    <!-- For example "Dinner, Thursday" -->
+    <string name="meal_and_day">%1$s, %2$s</string>
+    <string name="meal_today">today</string>
+    <string name="meal_choose_another">Choose another meal</string>
+    <!-- For example "Leave dinner empty" -->
+    <string name="meal_leave_empty">Leave %1$s empty</string>
+    <string name="choose_meal_left">%1$s kcal left for the day</string>
+    <string name="choose_meal_over">%1$s kcal over for the day</string>
+    <string name="choose_meal_own">Yours</string>
+    <string name="choose_meal_zorlift">From Zorlift</string>
+    <string name="choose_meal_soya">Soya is already planned that day</string>
+    <string name="choose_meal_soaked">Needed soaking last night</string>
+    <string name="choose_meal_soak">Soak the night before</string>
+    <!-- For example "Soak the rajma tonight for Thursday’s lunch." -->
+    <string name="soak_tonight_for">Soak the %1$s tonight for %2$s’s %3$s.</string>
+    <!-- For example "Soak the rajma on Friday night for Saturday’s lunch." -->
+    <string name="soak_on_for">Soak the %1$s on %2$s night for %3$s’s %4$s.</string>
+    <string name="soak_tonight">Soak the %1$s tonight.</string>
+    <string name="soak_on">Soak the %1$s on %2$s night.</string>
 </resources>

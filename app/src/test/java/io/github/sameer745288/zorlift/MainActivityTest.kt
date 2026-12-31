@@ -565,6 +565,35 @@ class MainActivityTest {
     }
 
     @Test
+    fun `plans what to eat and changes it again`() {
+        tap("Planner")
+        scrollAndTap("Meals this week")
+        waitFor("0 of 28 meals planned")
+        val tomorrow = LocalDate.now().plusDays(1)
+        tap(tomorrow.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()), substring = true)
+        scrollAndTap("Lunch")
+        waitFor("Soak the night before")
+        scrollAndTap("Rajma rice, curd")
+        waitFor("1 of 28 meals planned")
+        waitFor("670 kcal, 25 g protein")
+        waitFor("Soak the rajma tonight.")
+
+        scrollAndTap("Lunch")
+        waitFor("Recipe, 1 serving")
+        scrollAndTap("Rajma rice")
+        waitFor("Ingredients")
+        tap("Back")
+        tap("Choose another meal")
+        scrollAndTap("Curd rice")
+        waitFor("525 kcal, 16 g protein")
+        scrollAndTap("Lunch")
+        tap("Leave lunch empty")
+        waitFor("0 of 28 meals planned")
+        scrollAndTap("Back")
+        deleteEverything()
+    }
+
+    @Test
     fun `an own version of a recipe is made, changed and removed`() {
         tap("Nutrition")
         scrollAndTap("Recipes")

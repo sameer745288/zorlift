@@ -21,17 +21,22 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.food.Nutrition
 
-/** A meal or a food with its calories and protein. It opens when tapped. */
+/** A meal or a food with its calories and protein. */
 @Composable
 internal fun EatenRow(
     name: String,
     text: String,
     nutrition: Nutrition,
-    onClick: () -> Unit,
+    /** Null when there is nothing to open. */
+    onClick: (() -> Unit)?,
     /** In front of the name. */
     mark: (@Composable () -> Unit)? = null,
 ) = Row(
-    modifier = Modifier.fillMaxWidth().clickable(onClick = onClick).padding(vertical = Spacing.m),
+    modifier =
+        Modifier
+            .fillMaxWidth()
+            .then(if (onClick == null) Modifier else Modifier.clickable(onClick = onClick))
+            .padding(vertical = Spacing.m),
     horizontalArrangement = Arrangement.spacedBy(Spacing.m),
     verticalAlignment = Alignment.CenterVertically,
 ) {
@@ -48,5 +53,7 @@ internal fun EatenRow(
         if (isStacked) numbers(TextAlign.Start)
     }
     if (!isStacked) Column(horizontalAlignment = Alignment.End) { numbers(TextAlign.End) }
-    Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)
+    if (onClick != null) {
+        Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)
+    }
 }

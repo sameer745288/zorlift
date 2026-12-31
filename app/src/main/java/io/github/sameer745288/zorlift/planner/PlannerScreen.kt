@@ -53,6 +53,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.CardButton
+import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.OnLimeButton
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Radius
@@ -74,6 +75,7 @@ fun PlannerScreen(
     onMakePlan: () -> Unit,
     onEditPlan: (planId: String) -> Unit,
     onAllPlans: () -> Unit,
+    onMeals: () -> Unit,
     onAskAboutReminders: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlannerViewModel = hiltViewModel(),
@@ -104,7 +106,7 @@ fun PlannerScreen(
 
                 PlannerState.NoPlan -> {
                     Title(stringResource(R.string.planner_title))
-                    NoPlan(onMakePlan, onReadyPlans = onAllPlans)
+                    NoPlan(onMakePlan, onReadyPlans = onAllPlans, onMeals)
                 }
 
                 is PlannerState.Week -> {
@@ -131,7 +133,7 @@ fun PlannerScreen(
                             color = ZorliftTheme.colors.mut,
                         )
                     }
-                    PlanButtons(onEdit = { onEditPlan(current.planId) }, onAll = onAllPlans)
+                    PlanButtons(onMeals, onEdit = { onEditPlan(current.planId) }, onAll = onAllPlans)
                 }
 
                 is PlannerState.Month -> {
@@ -211,6 +213,7 @@ private fun ViewChoice(
 private fun NoPlan(
     onMake: () -> Unit,
     onReadyPlans: () -> Unit,
+    onMeals: () -> Unit,
 ) {
     Surface(
         shape = RoundedCornerShape(32.dp),
@@ -229,6 +232,7 @@ private fun NoPlan(
         }
     }
     QuietButton(stringResource(R.string.plans_start_ready), onReadyPlans, Modifier.fillMaxWidth())
+    QuietButton(stringResource(R.string.meals_title), onMeals, Modifier.fillMaxWidth())
     Text(stringResource(R.string.planner_none_home), color = ZorliftTheme.colors.mut)
 }
 
@@ -258,18 +262,22 @@ private fun Week(
 /** Side by side, or below each other when large text needs the width. */
 @Composable
 private fun PlanButtons(
+    onMeals: () -> Unit,
     onEdit: () -> Unit,
     onAll: () -> Unit,
 ) {
+    val meals = stringResource(R.string.planner_meals)
     val edit = stringResource(R.string.planner_edit)
     val all = stringResource(R.string.plans_all)
     if (LocalDensity.current.fontScale > 1.3f) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            MainButton(meals, onMeals, Modifier.fillMaxWidth())
             QuietButton(edit, onEdit, Modifier.fillMaxWidth())
             QuietButton(all, onAll, Modifier.fillMaxWidth())
         }
     } else {
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+            MainButton(meals, onMeals, Modifier.weight(1f))
             QuietButton(edit, onEdit, Modifier.weight(1f))
             QuietButton(all, onAll, Modifier.weight(1f))
         }

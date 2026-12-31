@@ -72,4 +72,25 @@ fun mealDay(
 /** Once a part of it is logged. Without any part left it is only planned again. */
 fun PlannedMeal.isEaten(entries: List<FoodEntry>): Boolean = entries.any { it.plannedMealId == id }
 
+/** Beans that go into the water in the evening, for the meals of the day after. */
+data class SoakNight(
+    val night: LocalDate,
+    val meals: List<PlannedMeal>,
+) {
+    /** Each kind once. */
+    val soaks: List<Soak>
+        get() =
+            meals
+                .flatMap { it.dish.soaks }
+                .groupBy { it.food.id }
+                .values
+                .map { same -> Soak(same.first().food, same.sumOf { it.grams }) }
+}
+
+/** What has to soak on the evening of [night]. Null when there is nothing. */
+fun List<PlannedMeal>.soakOn(night: LocalDate): SoakNight? =
+    filter { it.date == night.plusDays(1) && it.dish.soaks.isNotEmpty() }
+        .takeIf { it.isNotEmpty() }
+        ?.let { SoakNight(night, it) }
+
 const val DAYS_AHEAD = 7

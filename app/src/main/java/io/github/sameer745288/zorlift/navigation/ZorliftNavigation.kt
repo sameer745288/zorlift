@@ -33,6 +33,10 @@ import io.github.sameer745288.zorlift.insights.InsightsScreen
 import io.github.sameer745288.zorlift.licences.LicenceScreen
 import io.github.sameer745288.zorlift.licences.LicencesScreen
 import io.github.sameer745288.zorlift.licences.Work
+import io.github.sameer745288.zorlift.meals.ChooseMealScreen
+import io.github.sameer745288.zorlift.meals.MealWeekScreen
+import io.github.sameer745288.zorlift.meals.PlanPlace
+import io.github.sameer745288.zorlift.meals.PlannedMealScreen
 import io.github.sameer745288.zorlift.nutrition.AddFoodScreen
 import io.github.sameer745288.zorlift.nutrition.FoodAmountScreen
 import io.github.sameer745288.zorlift.nutrition.FoodWeekScreen
@@ -159,6 +163,19 @@ data class Cook(
 @Serializable
 data class LoggedMeal(
     val meal: Meal,
+) : NavKey
+
+@Serializable
+data object MealsThisWeek : NavKey
+
+@Serializable
+data class ChooseMeal(
+    val place: PlanPlace,
+) : NavKey
+
+@Serializable
+data class OpenPlannedMeal(
+    val place: PlanPlace,
 ) : NavKey
 
 /** Something in a meal of today. */
@@ -567,7 +584,31 @@ private fun Screens(
                         onMakePlan = { backStack.open(WeeklyPlan(), from = key) },
                         onEditPlan = { backStack.open(BuildPlan(it), from = key) },
                         onAllPlans = { backStack.open(Plans, from = key) },
+                        onMeals = { backStack.open(MealsThisWeek, from = key) },
                         onAskAboutReminders = { backStack.open(AskAboutReminders, from = key) },
+                    )
+                }
+                entry<MealsThisWeek> { key ->
+                    MealWeekScreen(
+                        onBack = { backStack.remove(key) },
+                        onChoose = { backStack.open(ChooseMeal(it), from = key) },
+                        onPlanned = { backStack.open(OpenPlannedMeal(it), from = key) },
+                        onEaten = { backStack.open(LoggedMeal(it), from = key) },
+                    )
+                }
+                entry<ChooseMeal> { key ->
+                    ChooseMealScreen(
+                        place = key.place,
+                        onBack = { backStack.remove(key) },
+                        onDone = { backStack.removeAll { it is ChooseMeal || it is OpenPlannedMeal } },
+                    )
+                }
+                entry<OpenPlannedMeal> { key ->
+                    PlannedMealScreen(
+                        place = key.place,
+                        onBack = { backStack.remove(key) },
+                        onRecipe = { backStack.open(OpenRecipe(it), from = key) },
+                        onChooseAnother = { backStack.open(ChooseMeal(key.place), from = key) },
                     )
                 }
                 entry<AskAboutReminders> { key ->
