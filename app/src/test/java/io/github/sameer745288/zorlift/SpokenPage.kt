@@ -33,7 +33,26 @@ internal fun ComposeTestRule.assertPageCanBeHeard() {
             .fetchSemanticsNodes(atLeastOneRootRequired = false)
             .flatMap { it.withChildren() }
             .mapNotNull { it.saidTwice() }
-    assertEquals("Hard to use for somebody who hears the page", emptyList<String>(), problems.distinct() + saidTwice)
+    assertEquals(
+        "Hard to use for somebody who hears the page",
+        emptyList<String>(),
+        problems.distinct() + saidTwice + labelsReadTwice(),
+    )
+}
+
+/** What a field is for belongs to the field. The same words above it are for the eye, unless they are the heading. */
+private fun ComposeTestRule.labelsReadTwice(): List<String> {
+    val (fields, others) =
+        onAllNodes(isRoot())
+            .fetchSemanticsNodes(atLeastOneRootRequired = false)
+            .flatMap { it.withChildren() }
+            .partition { SemanticsActions.SetText in it.config }
+    val labels = fields.mapNotNull { it.config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString() }
+    return others
+        .filter { SemanticsProperties.Heading !in it.config }
+        .map { it.spokenName() }
+        .filter { it in labels }
+        .map { "$it: also reads the label of its field" }
 }
 
 private fun SemanticsNode.problem(): String? {

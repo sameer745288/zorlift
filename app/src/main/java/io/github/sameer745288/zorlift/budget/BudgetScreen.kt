@@ -22,6 +22,7 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
@@ -111,7 +112,8 @@ private fun FirstAmount(
     modifier = Modifier.fillMaxWidth().padding(top = Spacing.xl),
 ) {
     val question = stringResource(R.string.budget_question)
-    Text(question)
+    // The field says it too.
+    Text(question, modifier = Modifier.clearAndSetSemantics {})
     RupeeInput(
         initial =
             state.budget.rupeesAMonth

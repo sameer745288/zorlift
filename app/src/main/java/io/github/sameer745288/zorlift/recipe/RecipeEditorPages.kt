@@ -36,6 +36,7 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -351,7 +352,8 @@ internal fun TextBox(
     val field = rememberTextFieldState(text)
     val latest by rememberUpdatedState(onText)
     LaunchedEffect(field) { snapshotFlow { field.text.toString() }.collect { latest(it) } }
-    Text(label, color = ZorliftTheme.colors.mut)
+    // The field says it too.
+    Text(label, color = ZorliftTheme.colors.mut, modifier = Modifier.clearAndSetSemantics {})
     BasicTextField(
         state = field,
         inputTransformation = InputTransformation.maxLength(mostLetters),

@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
@@ -66,7 +67,8 @@ fun NameBox(
     name: String,
     onName: (String) -> Unit,
 ) {
-    Text(label, color = ZorliftTheme.colors.mut)
+    // The field says it too.
+    Text(label, color = ZorliftTheme.colors.mut, modifier = Modifier.clearAndSetSemantics {})
     Surface(shape = CircleShape, color = ZorliftTheme.colors.card, modifier = Modifier.padding(top = 6.dp)) {
         NameInput(label, name, onName, ZorliftType.section, Modifier.padding(horizontal = 20.dp, vertical = 4.dp))
     }
