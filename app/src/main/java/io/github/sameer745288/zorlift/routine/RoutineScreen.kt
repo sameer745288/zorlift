@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -293,6 +294,7 @@ private fun ExerciseCards(
 ) { blocks, index, handle ->
     val block = blocks[index]
     val group = block.first().supersetGroup
+    val place = stringResource(R.string.routine_place, index + 1, blocks.size)
     val onOpen = { exercise: RoutineExercise -> viewModel.open(Page.ForTargets(exercise.id)) }
     val up = R.string.move_up to { viewModel.move(index, index - 1) }
     val down = R.string.move_down to { viewModel.move(index, index + 1) }
@@ -300,6 +302,7 @@ private fun ExerciseCards(
     if (group != null && block.size > 1) {
         Superset(
             exercises = block,
+            place = place,
             handle = handle,
             onOpen = onOpen,
             menu = { exercise ->
@@ -328,6 +331,7 @@ private fun ExerciseCards(
                 ExerciseRow(
                     exercise = exercise,
                     restSeconds = exercise.targets.restSeconds,
+                    place = place,
                     handle = handle,
                     onClick = { onOpen(exercise) },
                     menu = moves + (R.string.remove to { viewModel.removeExercise(exercise.id) }),
@@ -349,6 +353,7 @@ private fun cardPart(
 @Composable
 private fun Superset(
     exercises: List<RoutineExercise>,
+    place: String,
     handle: Modifier,
     onOpen: (RoutineExercise) -> Unit,
     menu: (RoutineExercise) -> List<Pair<Int, () -> Unit>>,
@@ -371,6 +376,7 @@ private fun Superset(
             ExerciseRow(
                 exercise = exercise,
                 restSeconds = exercise.targets.restSeconds.takeIf { exercise == exercises.last() },
+                place = place,
                 handle = handle,
                 onClick = { onOpen(exercise) },
                 menu = menu(exercise),
@@ -383,6 +389,8 @@ private fun Superset(
 private fun ExerciseRow(
     exercise: RoutineExercise,
     restSeconds: Int?,
+    /** Read with the handle, and again when the exercise has moved. */
+    place: String,
     handle: Modifier,
     onClick: () -> Unit,
     menu: List<Pair<Int, () -> Unit>>,
@@ -403,7 +411,10 @@ private fun ExerciseRow(
                 .size(width = 50.dp, height = 66.dp)
                 .clickable(role = Role.Button) { menuOpen = true }
                 .then(handle)
-                .semantics { contentDescription = label },
+                .semantics {
+                    contentDescription = label
+                    stateDescription = place
+                },
         contentAlignment = Alignment.Center,
     ) {
         Icon(painterResource(R.drawable.ic_handle), contentDescription = null, tint = ZorliftTheme.colors.mut)
