@@ -26,6 +26,7 @@ internal data class CataloguePlan(
     val source: String,
     val licence: String,
     val reviewStatus: String,
+    val checkedBy: String? = null,
 ) {
     fun toReadyPlan(library: Map<String, Exercise>): ReadyPlan {
         val exercises = workouts.flatMap { it.exercises }.mapNotNull { library[it.id] }

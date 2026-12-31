@@ -33,6 +33,7 @@ internal data class CatalogueFood(
     val source: String,
     val licence: String,
     val reviewStatus: String,
+    val checkedBy: String? = null,
 ) {
     fun sourceEntity() = FoodSourceEntity(id = source.lowercase().replace(' ', '-'), name = source, licence = licence)
 

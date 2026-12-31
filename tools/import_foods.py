@@ -168,7 +168,8 @@ def food(usda, row):
         "variants": variants,
         "source": SOURCE,
         "licence": LICENCE,
-        "reviewStatus": row["review_status"],
+        "reviewStatus": "checked" if row["checked_by"] else "draft",
+        **({"checkedBy": row["checked_by"]} if row["checked_by"] else {}),
     }
 
 

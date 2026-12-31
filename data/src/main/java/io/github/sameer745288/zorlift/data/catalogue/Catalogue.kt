@@ -43,6 +43,7 @@ internal data class CatalogueExercise(
     val source: String,
     val licence: String,
     val reviewStatus: String,
+    val checkedBy: String? = null,
 ) {
     fun toEntity(
         position: Int,

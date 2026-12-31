@@ -156,7 +156,10 @@ abstract class CheckCatalogueTask : DefaultTask() {
             catalogue
                 .flatMap { (JsonSlurper().parse(it) as Map<*, *>).entries }
                 .associate { (kind, items) ->
-                    kind to (items as List<*>).map { it as Map<*, *> }.filter { it["reviewStatus"] != "checked" }
+                    kind to
+                        (items as List<*>)
+                            .map { it as Map<*, *> }
+                            .filter { it["reviewStatus"] != "checked" || it["checkedBy"] == null }
                 }.filterValues { it.isNotEmpty() }
         if (drafts.isEmpty()) return
         val counts = drafts.entries.joinToString { (kind, items) -> "${items.size} $kind" }

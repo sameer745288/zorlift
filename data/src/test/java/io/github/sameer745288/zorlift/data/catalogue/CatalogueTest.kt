@@ -119,7 +119,6 @@ class CatalogueTest {
             assertTrue(it.id, it.muscles.isNotEmpty() && it.steps.isNotEmpty())
             assertTrue(it.id, it.steps.none { step -> step.isBlank() || '\n' in step })
             assertTrue(it.id, listOf(it.name, it.needsText, it.tip, it.source, it.licence).none(String::isBlank))
-            assertTrue(it.id, it.reviewStatus in setOf("draft", "checked"))
         }
         val demos =
             context.assets

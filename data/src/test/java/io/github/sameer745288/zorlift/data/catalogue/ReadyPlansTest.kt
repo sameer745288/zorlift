@@ -86,7 +86,6 @@ class ReadyPlansTest {
         )
         catalogue.plans.zip(plans).forEach { (item, plan) ->
             assertTrue(item.id, listOf(item.name, item.source, item.licence).none(String::isBlank))
-            assertTrue(item.id, item.reviewStatus in setOf("draft", "checked"))
             val days = item.workouts.flatMap { it.days }
             assertEquals("${item.id}, one workout for each day", days.size, days.toSet().size)
             assertEquals(
