@@ -469,6 +469,24 @@ class RestoreTest {
     }
 
     @Test
+    fun `a backup that an older release wrote comes back whole`() =
+        runTest {
+            Releases.forEach { (release, version) ->
+                val file = checkNotNull(javaClass.getResourceAsStream("/backups/$release.zip"))
+                val old = BackupReader(ZorliftDatabase.VERSION).read(file) as BackupResult.Good
+                assertEquals(release, version, old.manifest.databaseVersion)
+                assertTrue(release, old.tables.values.none { it.isEmpty() })
+
+                assertEquals(release, RestoreResult.Done, restorer.restore(old))
+                val now = backup().tables
+                old.tables.forEach { (table, rows) ->
+                    val sameColumns = now.getValue(table).map { JsonObject(it.filterKeys(rows.first()::containsKey)) }
+                    assertEquals("$table in $release", rows.toList(), sameColumns)
+                }
+            }
+        }
+
+    @Test
     fun `every older version can be upgraded`() {
         assertEquals((1 until ZorliftDatabase.VERSION).toSet(), Upgrades.keys)
     }
@@ -535,6 +553,8 @@ class RestoreTest {
     }
 
     private companion object {
+        /** Each wrote its file in resources/backups itself. The number is its database version. */
+        val Releases = mapOf("0.1.0" to 3, "0.2.0" to 5, "0.5.0" to 9, "0.8.0" to 12)
         val KitchenTables = setOf("kitchen_item", "shopping_list", "shopping_recipe", "shopping_food", "shopping_item")
     }
 }
