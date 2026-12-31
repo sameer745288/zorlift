@@ -877,7 +877,10 @@ class MainActivityTest {
     private fun waitFor(
         text: String,
         substring: Boolean = false,
-    ) = compose.waitUntilAtLeastOneExists(hasText(text, substring) or hasContentDescription(text, substring), WAIT_MS)
+    ) {
+        compose.waitUntilAtLeastOneExists(hasText(text, substring) or hasContentDescription(text, substring), WAIT_MS)
+        compose.assertPageCanBeHeard()
+    }
 
     private companion object {
         const val WAIT_MS = 10_000L

@@ -1,0 +1,61 @@
+package io.github.sameer745288.zorlift
+
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.semantics.getOrNull
+import androidx.compose.ui.test.isRoot
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.unit.toSize
+import org.junit.Assert.assertEquals
+
+/** Drawn 48 dp, less what is lost to whole pixels. */
+private const val LEAST_TOUCH_DP = 47.5f
+
+/** Material draws these on a sheet itself, and names them without a role. */
+private val OfMaterial = setOf("Close sheet", "Drag handle")
+
+/**
+ * Everything that can be tapped has a name, says what it is and is large enough, so that the page also works for
+ * somebody who hears it. Looks at what is on the screen now.
+ */
+internal fun ComposeTestRule.assertPageCanBeHeard() {
+    val problems =
+        onAllNodes(isRoot())
+            .fetchSemanticsNodes(atLeastOneRootRequired = false)
+            .flatMap { it.withChildren() }
+            .filter { SemanticsActions.OnClick in it.config || SemanticsActions.SetText in it.config }
+            .mapNotNull { node ->
+                node.problem()?.let { "${node.spokenName().ifEmpty { "At ${node.boundsInRoot}" }}: $it" }
+            }
+    assertEquals("Hard to use for somebody who hears the page", emptyList<String>(), problems.distinct())
+}
+
+private fun SemanticsNode.problem(): String? {
+    val name = spokenName()
+    val isField = SemanticsActions.SetText in config
+    val hasLabel = config.getOrNull(SemanticsActions.OnClick)?.label != null
+    return when {
+        isField -> "a field without a label".takeIf { SemanticsProperties.ContentDescription !in config }
+        name.isEmpty() -> "no name"
+        name.none(Char::isLetter) && !hasLabel -> "only a number or a sign"
+        SemanticsProperties.Role !in config && name !in OfMaterial -> "no role"
+        isTooSmall() -> "too small to tap"
+        else -> null
+    }
+}
+
+private fun SemanticsNode.isTooSmall(): Boolean {
+    // What is half scrolled away is not small.
+    val isWhole = boundsInRoot.width >= size.toSize().width - 1 && boundsInRoot.height >= size.toSize().height - 1
+    val least = LEAST_TOUCH_DP * layoutInfo.density.density
+    return isWhole && (touchBoundsInRoot.width < least || touchBoundsInRoot.height < least)
+}
+
+private fun SemanticsNode.spokenName(): String =
+    listOfNotNull(
+        config.getOrNull(SemanticsProperties.ContentDescription)?.joinToString(),
+        config.getOrNull(SemanticsProperties.Text)?.joinToString { it.text },
+    ).filter(String::isNotBlank).joinToString()
+
+private fun SemanticsNode.withChildren(): List<SemanticsNode> = listOf(this) + children.flatMap { it.withChildren() }
