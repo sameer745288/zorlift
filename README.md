@@ -1,3 +1,5 @@
+![Zorlift. Lift with Zor. Log on Zorlift. Track your workouts and nutrition. A person sits on a bench, lifts a dumbbell and looks at a phone.](.github/banner.png)
+
 # Zorlift
 
 An offline fitness app for Android. It logs your training, plans your week, keeps a food diary with Indian dishes, and works out what to buy for it. There is no account and no server, and the app does not ask for the internet permission, so your data stays on your phone.
