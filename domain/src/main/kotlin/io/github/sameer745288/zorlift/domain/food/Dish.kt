@@ -104,9 +104,11 @@ val Dish.hasSoyaChunks: Boolean
     get() =
         parts.any { part ->
             when (part) {
-                is MealPart.OfFood -> part.food.id == SOYA_CHUNKS
-                is MealPart.OfRecipe -> part.recipe.ingredients.any { it.food.id == SOYA_CHUNKS }
+                is MealPart.OfFood -> part.food.isSoyaChunks
+                is MealPart.OfRecipe -> part.recipe.ingredients.any { it.food.isSoyaChunks }
             }
         }
+
+internal val Food.isSoyaChunks: Boolean get() = id == SOYA_CHUNKS
 
 private const val SOYA_CHUNKS = "soya-chunks"
