@@ -554,7 +554,7 @@ class RestoreTest {
 
     private companion object {
         /** Each wrote its file in resources/backups itself. The number is its database version. */
-        val Releases = mapOf("0.1.0" to 3, "0.2.0" to 5, "0.5.0" to 9, "0.8.0" to 12)
+        val Releases = mapOf("0.1.0" to 3, "0.2.0" to 5, "0.5.0" to 9, "0.8.0" to 12, "1.0.0-rc.1" to 12)
         val KitchenTables = setOf("kitchen_item", "shopping_list", "shopping_recipe", "shopping_food", "shopping_item")
     }
 }
