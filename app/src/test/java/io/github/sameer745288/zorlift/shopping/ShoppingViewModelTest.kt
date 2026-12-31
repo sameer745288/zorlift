@@ -3,6 +3,7 @@ package io.github.sameer745288.zorlift.shopping
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.Recipe
 import io.github.sameer745288.zorlift.domain.food.putAway
 import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
 import io.github.sameer745288.zorlift.meals.Rajma
@@ -160,7 +161,7 @@ class ShoppingViewModelTest {
             viewModel.putInKitchen()
             viewModel.putInKitchen()
             runCurrent()
-            assertEquals(1, viewModel.listing().putAway)
+            assertEquals(ListChange.PutAway(foods = 1), viewModel.listing().undoable)
             assertEquals(
                 listOf("Roti"),
                 viewModel
@@ -178,7 +179,7 @@ class ShoppingViewModelTest {
 
             viewModel.undo()
             runCurrent()
-            assertNull(viewModel.listing().putAway)
+            assertNull(viewModel.listing().undoable)
             assertEquals(
                 listOf(true, false),
                 viewModel
@@ -230,7 +231,7 @@ class ShoppingViewModelTest {
                     .single(),
             )
             runCurrent()
-            assertNull(viewModel.listing().putAway)
+            assertNull(viewModel.listing().undoable)
             assertTrue(
                 viewModel
                     .listing()
@@ -263,6 +264,32 @@ class ShoppingViewModelTest {
                     .items.toBuy
                     .map { it.food.name },
             )
+        }
+
+    @Test
+    fun `a recipe goes on the list, and off it again`() =
+        runTest(dispatcher) {
+            openList()
+            val handle = SavedStateHandle()
+            val viewModel = open(handle, recipe = PlainRice)
+            assertEquals(ListChange.Added("Plain rice"), viewModel.listing().undoable)
+            assertEquals("One is planned", 6, viewModel.listing().halfServings)
+            assertEquals("Not twice", 6, open(handle, recipe = PlainRice).listing().halfServings)
+            viewModel.undo()
+            runCurrent()
+            assertEquals(2, viewModel.listing().halfServings)
+            assertNull(viewModel.listing().undoable)
+        }
+
+    @Test
+    fun `without a list a recipe is picked next to what is planned`() =
+        runTest(dispatcher) {
+            assertEquals(6, open(recipe = PlainRice).picking().halfServings)
+            val viewModel = open(recipe = EggRoll)
+            assertEquals(6, viewModel.picking().halfServings)
+            assertNull(kitchen.kitchen.value.list)
+            openList()
+            assertEquals("The list is over", 4, open(at = now.plusDays(8), recipe = EggRoll).picking().halfServings)
         }
 
     @Test
@@ -378,6 +405,7 @@ class ShoppingViewModelTest {
     private fun TestScope.open(
         handle: SavedStateHandle = SavedStateHandle(),
         at: LocalDateTime = now,
+        recipe: Recipe? = null,
     ): ShoppingViewModel {
         val clock = Clock.fixed(at.atZone(zone).toInstant(), zone)
         val source =
@@ -389,7 +417,7 @@ class ShoppingViewModelTest {
                 diary = diary,
                 clock = clock,
             )
-        val viewModel = ShoppingViewModel(source, kitchen, clock, handle)
+        val viewModel = ShoppingViewModel(recipe?.id, servings = 2, source, kitchen, clock, handle)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

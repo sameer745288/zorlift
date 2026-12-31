@@ -3,6 +3,9 @@ package io.github.sameer745288.zorlift.shopping
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import dagger.assisted.Assisted
+import dagger.assisted.AssistedFactory
+import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.domain.food.ChosenRecipe
 import io.github.sameer745288.zorlift.domain.food.Food
@@ -13,6 +16,7 @@ import io.github.sameer745288.zorlift.domain.food.Recipe
 import io.github.sameer745288.zorlift.domain.food.ShoppingChoice
 import io.github.sameer745288.zorlift.domain.food.ShoppingItem
 import io.github.sameer745288.zorlift.domain.food.ShoppingItems
+import io.github.sameer745288.zorlift.domain.food.addServings
 import io.github.sameer745288.zorlift.domain.food.isOutdated
 import io.github.sameer745288.zorlift.domain.food.madeAgain
 import io.github.sameer745288.zorlift.domain.food.needs
@@ -30,7 +34,6 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.Serializable
 import java.time.Clock
-import javax.inject.Inject
 
 sealed interface ShoppingState {
     val changeFailed: Boolean
@@ -61,12 +64,23 @@ sealed interface ShoppingState {
         /** The user has planned something else since. */
         val isOutdated: Boolean,
         val items: ShoppingItems,
-        /** How many foods were just put in the kitchen. Null when that can not be taken back. */
-        val putAway: Int?,
+        /** Null when there is nothing to take back. */
+        val undoable: ListChange?,
         override val changeFailed: Boolean,
     ) : ShoppingState {
         val inTheBag: Int get() = items.toBuy.count { it.isTicked }
     }
+}
+
+/** What was just done and can still be taken back. */
+sealed interface ListChange {
+    data class PutAway(
+        val foods: Int,
+    ) : ListChange
+
+    data class Added(
+        val recipe: String,
+    ) : ListChange
 }
 
 data class PickedRecipe(
@@ -96,10 +110,14 @@ private enum class ShoppingPage {
     CHANGE,
 }
 
-@HiltViewModel
+@HiltViewModel(assistedFactory = ShoppingViewModel.Factory::class)
 class ShoppingViewModel
-    @Inject
+    @AssistedInject
     constructor(
+        /** The recipe that the user wants to buy for. Null when they did not come from one. */
+        @Assisted recipeId: String?,
+        /** How many of it. */
+        @Assisted servings: Int,
         private val source: ShoppingSource,
         private val kitchen: KitchenRepository,
         private val clock: Clock,
@@ -107,17 +125,17 @@ class ShoppingViewModel
     ) : ViewModel() {
         private val page = saved.getStateFlow<ShoppingPage?>(PAGE, null)
         private val edits = saved.getStateFlow(EDITS, PickEdits())
-        private val putAway = MutableStateFlow<PutAway?>(null)
+        private val undoable = MutableStateFlow<Undoable?>(null)
         private val changeFailed = MutableStateFlow(false)
         private var isSaving = false
 
         /** Null until everything has been read. */
         val state: StateFlow<ShoppingState?> =
-            combine(source.now, page, edits, putAway, changeFailed) { now, page, edits, putAway, changeFailed ->
+            combine(source.now, page, edits, undoable, changeFailed) { now, page, edits, undoable, changeFailed ->
                 val list = now.kitchen.list
                 when {
                     page == null -> null
-                    page == ShoppingPage.LIST && list != null -> now.listing(list, putAway, changeFailed)
+                    page == ShoppingPage.LIST && list != null -> now.listing(list, undoable?.change, changeFailed)
                     else -> now.picking(edits, hasList = page == ShoppingPage.CHANGE, changeFailed)
                 }
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
@@ -128,8 +146,37 @@ class ShoppingViewModel
                     val now = source.now.first()
                     val isDoneWith = now.isListOver && now.itemsOf(now.kitchen).toBuy.isEmpty()
                     val hasList = now.kitchen.list != null && !isDoneWith
-                    saved[PAGE] = if (hasList) ShoppingPage.LIST else ShoppingPage.PICK
+                    val recipe = now.recipes.find { it.id == recipeId }
+                    when {
+                        recipe == null -> {
+                            saved[PAGE] = if (hasList) ShoppingPage.LIST else ShoppingPage.PICK
+                        }
+
+                        // A new week starts with a new list.
+                        now.kitchen.list == null || now.isListOver -> {
+                            val planned = now.choice(PickEdits()).recipes.find { it.recipeId == recipe.id }
+                            pick(recipe, (planned?.halfServings ?: 0) + servings * 2)
+                            saved[PAGE] = ShoppingPage.PICK
+                        }
+
+                        else -> {
+                            add(recipe, servings * 2)
+                            saved[PAGE] = ShoppingPage.LIST
+                        }
+                    }
                 }
+            }
+        }
+
+        private suspend fun add(
+            recipe: Recipe,
+            halfServings: Int,
+        ) {
+            val isSaved = kitchen.change { it.addServings(recipe.id, halfServings) }
+            changeFailed.value = !isSaved
+            if (isSaved) {
+                undoable.value =
+                    Undoable(ListChange.Added(recipe.name)) { it.addServings(recipe.id, -halfServings) }
             }
         }
 
@@ -194,13 +241,7 @@ class ShoppingViewModel
             change {
                 val today = source.now.first().today
                 // Taking that back would also take this back.
-                if (putAway.value
-                        ?.foodIds
-                        .orEmpty()
-                        .contains(item.food.id)
-                ) {
-                    forgetUndo()
-                }
+                if (undoable.value?.change is ListChange.PutAway) forgetUndo()
                 kitchen.change { it.runLow(item.food.id, today) }
             }
 
@@ -220,17 +261,22 @@ class ShoppingViewModel
                     .change {
                         before = it
                         it.putAway(ticked, now.today)
-                    }.also { if (it) putAway.value = PutAway(before, ticked) }
+                    }.also { isSaved ->
+                        if (isSaved) {
+                            undoable.value =
+                                Undoable(ListChange.PutAway(ticked.size)) { it.restore(before, ticked) }
+                        }
+                    }
             }
 
         fun undo() =
             change {
-                val undoable = putAway.value ?: return@change true
-                kitchen.change { it.restore(undoable.before, undoable.foodIds) }.also { if (it) forgetUndo() }
+                val last = undoable.value ?: return@change true
+                kitchen.change(last.takeBack).also { if (it) forgetUndo() }
             }
 
         fun forgetUndo() {
-            putAway.value = null
+            undoable.value = null
         }
 
         private fun change(save: suspend () -> Boolean) {
@@ -292,7 +338,7 @@ class ShoppingViewModel
 
         private fun ShoppingNow.listing(
             list: ShoppingChoice,
-            putAway: PutAway?,
+            undoable: ListChange?,
             changeFailed: Boolean,
         ): ShoppingState.Listing {
             val known = recipes.map { it.id }.toSet()
@@ -303,15 +349,23 @@ class ShoppingViewModel
                 hasFoods = list.foods.any { it.isWanted },
                 isOutdated = list.isOutdated(planned, entries),
                 items = itemsOf(kitchen),
-                putAway = putAway?.foodIds?.size,
+                undoable = undoable,
                 changeFailed = changeFailed,
             )
         }
 
-        private class PutAway(
-            val before: Kitchen,
-            val foodIds: Set<String>,
+        private class Undoable(
+            val change: ListChange,
+            val takeBack: (Kitchen) -> Kitchen,
         )
+
+        @AssistedFactory
+        interface Factory {
+            fun create(
+                recipeId: String?,
+                servings: Int,
+            ): ShoppingViewModel
+        }
 
         companion object {
             private const val PAGE = "page"

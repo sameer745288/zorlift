@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.toggleable
@@ -67,12 +68,18 @@ import io.github.sameer745288.zorlift.routine.EditorPage
 /** What to buy for the meals of the week. Without a list it starts with what to cook. */
 @Composable
 fun ShoppingScreen(
+    /** Goes on the list. Null when the user did not come from one. */
+    recipeId: String?,
+    servings: Int,
     onBack: () -> Unit,
     onRecipes: () -> Unit,
     onAddFood: () -> Unit,
     onKitchen: () -> Unit,
     modifier: Modifier = Modifier,
-    viewModel: ShoppingViewModel = hiltViewModel(),
+    viewModel: ShoppingViewModel =
+        hiltViewModel<ShoppingViewModel, ShoppingViewModel.Factory>(
+            creationCallback = { it.create(recipeId, servings) },
+        ),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     Surface(modifier.fillMaxSize()) {
@@ -120,9 +127,18 @@ private fun ListPage(
     action = { ZorliftChip(stringResource(R.string.shopping_change), selected = false, viewModel::changeRecipes) },
     button = {
         val inTheBag = state.inTheBag
-        state.putAway?.let {
+        state.undoable?.let {
             UndoBar(
-                text = pluralStringResource(R.plurals.shopping_was_put_away, it, it),
+                text =
+                    when (it) {
+                        is ListChange.PutAway -> {
+                            pluralStringResource(R.plurals.shopping_was_put_away, it.foods, it.foods)
+                        }
+
+                        is ListChange.Added -> {
+                            stringResource(R.string.shopping_was_added, it.recipe)
+                        }
+                    },
                 undo = stringResource(R.string.undo),
                 onUndo = viewModel::undo,
                 onGone = viewModel::forgetUndo,
@@ -356,7 +372,8 @@ private fun ItemRow(
         }
         // A meal does not need it, so the user can change their mind.
         if (item.isAdded && amount == null) {
-            IconButton(onTakeOff) {
+            // Puts the cross itself, not its larger touch area, below the amounts.
+            IconButton(onTakeOff, Modifier.offset(x = 12.dp)) {
                 Icon(
                     painter = painterResource(R.drawable.ic_close),
                     contentDescription = stringResource(R.string.shopping_take_off, item.food.name),

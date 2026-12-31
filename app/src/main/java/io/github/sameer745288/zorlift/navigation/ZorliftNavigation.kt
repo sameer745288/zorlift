@@ -142,7 +142,11 @@ data object WeekInFood : NavKey
 data object Recipes : NavKey
 
 @Serializable
-data object Shopping : NavKey
+data class Shopping(
+    /** Goes on the list. */
+    val recipeId: String? = null,
+    val servings: Int = 0,
+) : NavKey
 
 /** What is at home. */
 @Serializable
@@ -540,14 +544,16 @@ private fun Screens(
                         onBack = { backStack.remove(key) },
                         onRecipe = { backStack.open(OpenRecipe(it), from = key) },
                         onNewRecipe = { backStack.open(EditRecipe(), from = key) },
-                        onShopping = { backStack.open(Shopping, from = key) },
+                        onShopping = { backStack.open(Shopping(), from = key) },
                     )
                 }
                 entry<Shopping> { key ->
                     ShoppingScreen(
+                        recipeId = key.recipeId,
+                        servings = key.servings,
                         onBack = { backStack.remove(key) },
                         onRecipes = {
-                            backStack.remove(key)
+                            backStack.removeAll { it is Shopping || it is OpenRecipe }
                             if (backStack.lastOrNull() != Recipes) backStack.add(Recipes)
                         },
                         onAddFood = { backStack.open(FindFood(forList = true), from = key) },
@@ -593,6 +599,7 @@ private fun Screens(
                                 backStack.closeChooseMeal()
                             }
                         },
+                        onShop = { servings -> backStack.open(Shopping(key.id, servings), from = key) },
                     )
                 }
                 entry<EditRecipe> { key ->
@@ -672,7 +679,7 @@ private fun Screens(
                         onPlanned = { backStack.open(OpenPlannedMeal(it), from = key) },
                         onEaten = { backStack.open(LoggedMeal(it), from = key) },
                         onReminders = { backStack.open(ChooseReminders, from = key) },
-                        onShopping = { backStack.open(Shopping, from = key) },
+                        onShopping = { backStack.open(Shopping(), from = key) },
                     )
                 }
                 entry<ChooseMeal> { key ->

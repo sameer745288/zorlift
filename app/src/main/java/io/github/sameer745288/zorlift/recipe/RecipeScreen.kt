@@ -84,6 +84,7 @@ fun RecipeScreen(
     onEdit: () -> Unit,
     /** A serving was added to the meal, or planned. */
     onAdded: () -> Unit,
+    onShop: (servings: Int) -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RecipeViewModel =
         hiltViewModel<RecipeViewModel, RecipeViewModel.Factory>(creationCallback = { it.create(id, meal, planFor) }),
@@ -111,6 +112,14 @@ fun RecipeScreen(
                     ) {
                         About(recipe)
                         Ingredients(recipe, current.people, viewModel::cookFor)
+                        // What is planned gets on the list by itself.
+                        if (planFor == null) {
+                            QuietButton(
+                                text = stringResource(R.string.recipe_shop),
+                                onClick = { onShop(current.people) },
+                                modifier = Modifier.fillMaxWidth().padding(top = Spacing.xs, bottom = Spacing.s),
+                            )
+                        }
                         Steps(recipe)
                         if (!recipe.isOwn) ChangeButton(onEdit)
                     }

@@ -1480,6 +1480,7 @@
     <!-- For example "Turmeric, chilli, salt, to taste." -->
     <string name="recipe_to_taste">%1$s, to taste. Zorlift doesn’t count these.</string>
     <string name="recipe_how_to">How to make it</string>
+    <string name="recipe_shop">Add to shopping list</string>
     <string name="recipe_change">Change this recipe</string>
     <string name="recipe_change_hint">You change your own copy. The one from Zorlift stays as it is.</string>
 
@@ -1669,6 +1670,8 @@
         <item quantity="one">%1$d item put in your kitchen</item>
         <item quantity="other">%1$d items put in your kitchen</item>
     </plurals>
+    <!-- The name of a recipe -->
+    <string name="shopping_was_added">%1$s added to your list</string>
     <string name="shopping_outdated">You changed your meals</string>
     <string name="shopping_outdated_text">This list is from before that.</string>
     <string name="shopping_update">Update the list</string>
