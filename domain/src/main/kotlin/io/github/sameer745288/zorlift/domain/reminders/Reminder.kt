@@ -25,6 +25,8 @@ data class ReminderChoices(
     val workoutTime: LocalTime = LocalTime.of(18, 30),
     /** Weights do not belong on a lock screen that others can see. */
     val hidesNumbers: Boolean = true,
+    /** The rest on the lock screen. Null until the user has decided, and then it shows as soon as the phone lets it. */
+    val restTimer: Boolean? = null,
 )
 
 /** What came before, so that nothing comes twice. */

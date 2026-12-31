@@ -24,6 +24,7 @@ import io.github.sameer745288.zorlift.navigation.ZorliftNavigation
 import io.github.sameer745288.zorlift.reminders.Arrival
 import io.github.sameer745288.zorlift.reminders.ArrivalViewModel
 import io.github.sameer745288.zorlift.reminders.Reminders
+import io.github.sameer745288.zorlift.workout.RestTimer
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -35,10 +36,14 @@ class MainActivity : ComponentActivity() {
     @Inject
     lateinit var reminders: Reminders
 
+    @Inject
+    lateinit var restTimer: RestTimer
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) arrive(intent)
         lifecycleScope.launch { reminders.keepUpToDate() }
+        lifecycleScope.launch { restTimer.keepUpToDate() }
         enableEdgeToEdge()
         setContent {
             val state by viewModel.state.collectAsStateWithLifecycle()

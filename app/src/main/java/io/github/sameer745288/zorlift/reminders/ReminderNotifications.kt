@@ -321,22 +321,24 @@ class ReminderNotifications
 
         private fun litres(millilitres: Int) = context.getString(R.string.litres, litreNumber(millilitres))
 
-        /** Opens the app where the user left it, or where a button leads. */
-        private fun open(arrival: Arrival?): PendingIntent {
-            val intent =
-                Intent(context, MainActivity::class.java)
-                    .setAction(arrival?.name ?: Intent.ACTION_MAIN)
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
-            if (arrival == null) intent.addCategory(Intent.CATEGORY_LAUNCHER)
-            val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            return PendingIntent.getActivity(context, 0, intent, flags)
-        }
+        private fun open(arrival: Arrival?) = context.openApp(arrival)
 
         private companion object {
             /** The kind is the tag, so each kind has one notification. */
             const val ID = 1
         }
     }
+
+/** Opens the app where the user left it, or where a button leads. */
+internal fun Context.openApp(arrival: Arrival?): PendingIntent {
+    val intent =
+        Intent(this, MainActivity::class.java)
+            .setAction(arrival?.name ?: Intent.ACTION_MAIN)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+    if (arrival == null) intent.addCategory(Intent.CATEGORY_LAUNCHER)
+    val flags = PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    return PendingIntent.getActivity(this, 0, intent, flags)
+}
 
 private class Message(
     val title: String,

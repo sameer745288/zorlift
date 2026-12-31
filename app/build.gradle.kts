@@ -180,9 +180,12 @@ androidComponents {
                 description = "Checks the release manifest against the allowed permissions."
                 mergedManifest = variant.artifacts.get(SingleArtifact.MERGED_MANIFEST)
                 allowed.addAll(
+                    "android.permission.FOREGROUND_SERVICE",
+                    "android.permission.FOREGROUND_SERVICE_SPECIAL_USE",
                     "android.permission.POST_NOTIFICATIONS",
                     "android.permission.RECEIVE_BOOT_COMPLETED",
                     "android.permission.VIBRATE",
+                    "android.permission.WAKE_LOCK",
                 )
                 // AndroidX adds this one. It is private to the app and gives access to nothing.
                 allowed.add(variant.applicationId.map { "$it.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION" })

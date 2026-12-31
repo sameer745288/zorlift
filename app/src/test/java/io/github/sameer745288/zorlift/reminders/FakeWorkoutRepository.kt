@@ -6,7 +6,7 @@ import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import java.time.Instant
 
-/** Only starts a workout. */
+/** Only starts a workout, and changes its rest. */
 class FakeWorkoutRepository : WorkoutRepository {
     override val live = MutableStateFlow<LiveWorkout?>(null)
 
@@ -47,7 +47,9 @@ class FakeWorkoutRepository : WorkoutRepository {
         restSeconds: Int?,
     ) = error("Not used here")
 
-    override suspend fun changeRestEnd(end: Instant?) = error("Not used here")
+    override suspend fun changeRestEnd(end: Instant?) {
+        live.value = live.value?.copy(restEndsAt = end)
+    }
 
     override suspend fun swap(
         exerciseId: String,

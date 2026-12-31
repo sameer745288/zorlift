@@ -10,6 +10,7 @@ import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.planning.PlannedStatus
 import io.github.sameer745288.zorlift.domain.planning.nextUp
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
+import io.github.sameer745288.zorlift.domain.training.WorkoutRepository
 import io.github.sameer745288.zorlift.navigation.AddFood
 import io.github.sameer745288.zorlift.navigation.Body
 import io.github.sameer745288.zorlift.navigation.Insights
@@ -30,8 +31,8 @@ import java.time.Clock
 import java.time.ZoneId
 import javax.inject.Inject
 
-/** Where a button of a reminder leads. */
-enum class Arrival { START_WORKOUT, ADD_WEIGHT, BACK_UP, LOOK_BACK, ADD_DINNER, EAT_DINNER }
+/** Where a button of a notification leads. */
+enum class Arrival { START_WORKOUT, OPEN_WORKOUT, ADD_WEIGHT, BACK_UP, LOOK_BACK, ADD_DINNER, EAT_DINNER }
 
 @HiltViewModel
 class ArrivalViewModel
@@ -39,6 +40,7 @@ class ArrivalViewModel
     constructor(
         private val plans: PlanRepository,
         private val history: HistoryRepository,
+        private val workouts: WorkoutRepository,
         private val startWorkout: StartWorkout,
         private val meals: MealPlanRepository,
         private val log: FoodLog,
@@ -53,6 +55,7 @@ class ArrivalViewModel
             viewModelScope.launch {
                 when (arrival) {
                     Arrival.START_WORKOUT -> startToday()
+                    Arrival.OPEN_WORKOUT -> LiveWorkout.takeIf { workouts.live.first() != null }
                     Arrival.ADD_WEIGHT -> Body(startsAdding = true)
                     Arrival.BACK_UP -> Settings()
                     Arrival.LOOK_BACK -> Insights

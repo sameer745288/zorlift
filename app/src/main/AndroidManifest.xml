@@ -6,6 +6,11 @@
     <!-- Android forgets alarms when the phone is turned off. -->
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- For the rest timer on the lock screen. It runs only while the user rests. -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+
     <!-- Never add INTERNET. The backup rules keep training data out of the cloud. -->
     <application
         android:name=".ZorliftApplication"
@@ -36,5 +41,13 @@
                 <action android:name="android.intent.action.TIMEZONE_CHANGED" />
             </intent-filter>
         </receiver>
+        <service
+            android:name=".workout.RestTimerService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Counts down the rest between two sets of a workout on the lock screen, which the user starts by logging a set. Runs for a few minutes and vibrates when the rest is over." />
+        </service>
     </application>
 </manifest>

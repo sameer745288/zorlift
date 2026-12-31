@@ -30,7 +30,7 @@ class DataStoreReminderRepositoryTest {
             assertEquals(ReminderMemory(), reminders.memory.first())
             assertFalse(reminders.hasAsked.first())
 
-            val choices = ReminderChoices(setOf(ReminderKind.WORKOUT), LocalTime.of(7, 0), hidesNumbers = false)
+            val choices = ReminderChoices(setOf(ReminderKind.WORKOUT), LocalTime.of(7, 0), false, restTimer = false)
             assertTrue(reminders.change(choices))
             val day = LocalDate.of(2026, 12, 27)
             val memory =

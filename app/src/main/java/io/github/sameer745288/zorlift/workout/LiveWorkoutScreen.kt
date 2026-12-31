@@ -12,12 +12,18 @@ import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.LocalLargerNumbers
 import io.github.sameer745288.zorlift.designsystem.LocalNumberScale
 import io.github.sameer745288.zorlift.vibrate
 
 private const val LARGER_NUMBERS = 1.35f
+
+/** Milliseconds on and off, in turn. */
+internal val RestOverPattern = longArrayOf(300, 150, 300, 150, 500)
 
 /** The open workout: logging a set, resting, and the end. */
 @Composable
@@ -31,17 +37,23 @@ fun LiveWorkoutScreen(
     onNoWorkout: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: LiveWorkoutViewModel = hiltViewModel(),
+    restTimer: RestTimerViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val haptics = LocalHapticFeedback.current
     val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LifecycleStartEffect(restTimer) {
+        restTimer.look(isOnScreen = true)
+        onStopOrDispose { restTimer.look(isOnScreen = false) }
+    }
 
     LaunchedEffect(viewModel) {
         viewModel.events.collect { event ->
             when (event) {
                 LiveWorkoutEvent.SetLogged -> haptics.performHapticFeedback(HapticFeedbackType.Confirm)
                 LiveWorkoutEvent.GoalReached -> context.vibrate(400)
-                LiveWorkoutEvent.RestOver -> context.vibrate(300, 150, 300, 150, 500)
+                LiveWorkoutEvent.RestOver -> if (lifecycle.isOnScreen) context.vibrate(*RestOverPattern)
                 LiveWorkoutEvent.AddExercise -> onAddExercise()
                 LiveWorkoutEvent.Finished -> onFinish()
                 LiveWorkoutEvent.Left -> onBack()
@@ -109,3 +121,6 @@ fun LiveWorkoutScreen(
         }
     }
 }
+
+/** Otherwise the rest timer on the lock screen says it, and not both. */
+private val Lifecycle.isOnScreen get() = currentState >= Lifecycle.State.STARTED

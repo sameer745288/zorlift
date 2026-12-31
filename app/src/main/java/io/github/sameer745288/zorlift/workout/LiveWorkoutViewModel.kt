@@ -43,6 +43,9 @@ import javax.inject.Inject
 /** Buttons that follow each other sit in the same place, so a second tap within this time is not meant. */
 internal const val DOUBLE_TAP_MS = 600L
 
+/** What one tap adds to a rest or takes away. */
+internal const val REST_STEP_SECONDS = 15L
+
 @HiltViewModel
 class LiveWorkoutViewModel
     @Inject
@@ -253,7 +256,7 @@ class LiveWorkoutViewModel
                 while (true) {
                     val left = end.toEpochMilli() - clock.millis()
                     if (left <= 0) return@flow
-                    emit(((left + 999) / 1_000).toInt())
+                    emit(secondsLeft(left))
                     delay((left - 1) % 1_000 + 1)
                 }
             }
@@ -263,6 +266,9 @@ class LiveWorkoutViewModel
             const val CHOSEN = "chosen"
         }
     }
+
+/** Rounded up, so that the last second is still a second. */
+internal fun secondsLeft(millis: Long) = ((millis + 999) / 1_000).toInt()
 
 /** What could not be written, most likely because the phone is full. */
 private enum class Failure { SET, CHANGE }
@@ -381,7 +387,7 @@ private fun LiveExercise.logging(
     )
 }
 
-private fun LiveExercise.resting(
+internal fun LiveExercise.resting(
     endsAt: Instant,
     secondsLeft: Int,
     totalSeconds: Int,

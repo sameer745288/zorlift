@@ -61,13 +61,15 @@ class ArrivalViewModelTest {
     private val clock = Clock.fixed(today.atTime(18, 0).atZone(zone).toInstant(), zone)
     private val log = FoodLog(diary, meals, priceBook(diary, clock), clock)
     private val viewModel by lazy {
-        ArrivalViewModel(FakePlanRepository(plan), history, StartWorkout(workouts), meals, log, clock)
+        ArrivalViewModel(FakePlanRepository(plan), history, workouts, StartWorkout(workouts), meals, log, clock)
     }
 
     @Test
     fun `a button starts the workout of today once`() =
         runTest(dispatcher) {
+            assertEquals("None is open", null, arrive(Arrival.OPEN_WORKOUT))
             assertEquals(LiveWorkout, arrive(Arrival.START_WORKOUT))
+            assertEquals(LiveWorkout, arrive(Arrival.OPEN_WORKOUT))
             assertEquals("push", workouts.live.value?.routineId)
             assertEquals(Recover(wasClosed = false), arrive(Arrival.START_WORKOUT))
 

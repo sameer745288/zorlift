@@ -31,6 +31,7 @@ class DataStoreReminderRepository internal constructor(
                     on = ReminderKind.entries.filter { saved[ReminderKeys.isOn(it)].toBoolean() }.toSet(),
                     workoutTime = saved.read(ReminderKeys.WorkoutTime, LocalTime::parse) ?: usual.workoutTime,
                     hidesNumbers = saved[ReminderKeys.HidesNumbers]?.toBooleanStrictOrNull() ?: usual.hidesNumbers,
+                    restTimer = saved[ReminderKeys.RestTimer]?.toBooleanStrictOrNull(),
                 )
             }.distinctUntilChanged()
 
@@ -39,6 +40,7 @@ class DataStoreReminderRepository internal constructor(
             ReminderKind.entries.forEach { saved[ReminderKeys.isOn(it)] = (it in choices.on).toString() }
             saved[ReminderKeys.WorkoutTime] = choices.workoutTime.toString()
             saved[ReminderKeys.HidesNumbers] = choices.hidesNumbers.toString()
+            saved.write(ReminderKeys.RestTimer, choices.restTimer)
         }
 
     override val memory: Flow<ReminderMemory> = settings.readable.map(Preferences::memory).distinctUntilChanged()
@@ -64,9 +66,10 @@ class DataStoreReminderRepository internal constructor(
 internal object ReminderKeys {
     val WorkoutTime = stringPreferencesKey("workout_time")
     val HidesNumbers = stringPreferencesKey("reminders_hide_numbers")
+    val RestTimer = stringPreferencesKey("rest_timer")
 
     /** What moves to a new phone. The others say what happened on this one. */
-    val InBackup = ReminderKind.entries.map(::isOn) + WorkoutTime + HidesNumbers
+    val InBackup = ReminderKind.entries.map(::isOn) + WorkoutTime + HidesNumbers + RestTimer
 
     val NotToday = stringPreferencesKey("reminder_not_today")
     val HasAsked = booleanPreferencesKey("reminders_asked")

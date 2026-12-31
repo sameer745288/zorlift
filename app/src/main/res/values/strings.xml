@@ -135,6 +135,20 @@
     <string name="rest_less">−15 s</string>
     <string name="rest_more">+15 s</string>
     <string name="rest_skip">Skip rest</string>
+    <!-- The remaining time follows it. -->
+    <string name="rest_lock_title">Rest</string>
+    <!-- For example "Bench press is next, set 4 of 4" -->
+    <string name="rest_lock_next_of">%1$s is next, set %2$d of %3$d</string>
+    <string name="rest_lock_next">%1$s is next, set %2$d</string>
+    <!-- For example "Bench press is next, set 4 of 4, at 72.5 kg." -->
+    <string name="rest_lock_at">%1$s, at %2$s.</string>
+    <string name="rest_lock_add">Add 15 s</string>
+    <string name="rest_over_title">Time for set %1$d</string>
+    <plurals name="rest_over_last_time">
+        <item quantity="one">Last time you got %1$d rep here.</item>
+        <item quantity="other">Last time you got %1$d reps here.</item>
+    </plurals>
+    <string name="rest_over_open">Open workout</string>
     <string name="spoken_rest_less">Rest 15 seconds less</string>
     <string name="spoken_rest_more">Rest 15 seconds more</string>
     <string name="spoken_rest_started">Rest started, %1$s</string>
@@ -631,6 +645,7 @@
     <string name="reminders_workout_time_question">When do you usually train?</string>
     <string name="reminders_change">Change</string>
     <string name="reminders_no_plan">Comes once you have a weekly plan</string>
+    <string name="reminders_rest">Rest timer</string>
     <string name="reminders_look_back">Weekly look back</string>
     <string name="reminders_look_back_text">Sunday evening</string>
     <string name="reminders_soak">Soaking and prep</string>
@@ -1002,7 +1017,7 @@
     <string name="settings_dark">Dark</string>
     <string name="settings_match_phone">Match phone</string>
     <string name="settings_vibrate">Vibrate when rest ends</string>
-    <string name="settings_vibrate_text">While Zorlift is open</string>
+    <string name="settings_vibrate_text">While Zorlift is open, or with the timer on the lock screen</string>
     <string name="settings_larger_numbers">Larger numbers</string>
     <string name="settings_larger_numbers_text">While you train</string>
     <string name="settings_kilograms">Weight in kilograms</string>
