@@ -65,6 +65,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.asButton
 import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.designsystem.spokenOnChange
+import io.github.sameer745288.zorlift.designsystem.spokenOnChangeOf
 import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Recipe
@@ -405,7 +406,7 @@ private fun People(
         modifier = Modifier.widthIn(min = 92.dp).semantics(mergeDescendants = true) {},
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(people.toString(), style = ZorliftType.heading, modifier = Modifier.spokenOnChange())
+        Text(people.toString(), style = ZorliftType.heading, modifier = Modifier.spokenOnChangeOf(people))
         Text(pluralStringResource(R.plurals.recipe_servings, people))
     }
     RoundStep(

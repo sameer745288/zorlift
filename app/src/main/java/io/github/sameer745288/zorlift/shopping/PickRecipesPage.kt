@@ -34,7 +34,9 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.isTight
+import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.designsystem.spokenOnChange
+import io.github.sameer745288.zorlift.designsystem.spokenOnChangeOf
 import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.FoodForm
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
@@ -216,10 +218,11 @@ private fun Servings(
         color = if (halves == 0) colors.mut else colors.ink,
         textAlign = TextAlign.Center,
         modifier =
-            Modifier.widthIn(min = 32.dp).padding(horizontal = 2.dp).clearAndSetSemantics {
-                contentDescription = "${picked.recipe.name}, $servings"
-                liveRegion = LiveRegionMode.Polite
-            },
+            Modifier
+                .widthIn(min = 32.dp)
+                .padding(horizontal = 2.dp)
+                .spokenOnChangeOf(halves)
+                .spoken("${picked.recipe.name}, $servings"),
     )
     RoundStep(
         sign = "+",

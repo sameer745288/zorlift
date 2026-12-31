@@ -45,6 +45,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.spokenOnChangeOf
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.exercise.icon
 import io.github.sameer745288.zorlift.exercise.label
@@ -193,7 +194,7 @@ private fun HowLong(
                     stringResource(R.string.swap_note_today, inRoutine.exerciseName)
                 },
             color = ZorliftTheme.colors.mut,
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+            modifier = Modifier.spokenOnChangeOf(state.changesRoutine),
         )
     }
     if (state.loggedSets > 0) {

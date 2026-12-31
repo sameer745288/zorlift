@@ -3,7 +3,10 @@ package io.github.sameer745288.zorlift.designsystem
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertTextEquals
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -49,6 +52,17 @@ class NumberStepperTest {
         compose.onNodeWithContentDescription("Less reps").performClick()
         compose.onNodeWithContentDescription("Less reps").performClick()
         assertEquals(7, reps)
+    }
+
+    @Test
+    fun `the number is read out once it changes`() {
+        val speaks = SemanticsMatcher.keyIsDefined(SemanticsProperties.LiveRegion)
+        compose.onNode(speaks, useUnmergedTree = true).assertDoesNotExist()
+        compose.onNodeWithContentDescription("More reps").performClick()
+        compose.mainClock.advanceTimeBy(500)
+        compose.onNode(speaks, useUnmergedTree = true).assertTextEquals("9")
+        compose.onNodeWithContentDescription("Less reps").performClick()
+        compose.onNode(speaks, useUnmergedTree = true).assertTextEquals("8")
     }
 
     @Test

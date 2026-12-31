@@ -55,10 +55,7 @@ fun SmallStepper(
                 style = ZorliftType.heading,
                 textAlign = TextAlign.Center,
                 modifier =
-                    Modifier.weight(1f).clearAndSetSemantics {
-                        contentDescription = "$name, $spokenValue"
-                        liveRegion = LiveRegionMode.Polite
-                    },
+                    Modifier.weight(1f).spokenOnChangeOf(spokenValue).spoken("$name, $spokenValue"),
             )
             RoundStep("+", increaseLabel, onIncrease, fill = fill, enabled = canIncrease)
         }

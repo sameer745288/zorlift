@@ -34,6 +34,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.designsystem.spokenOnChange
+import io.github.sameer745288.zorlift.designsystem.spokenOnChangeOf
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.FoodForm
@@ -102,7 +103,7 @@ internal fun BigKcal(
     isSaidOnChange: Boolean = false,
 ) = Row(modifier.semantics(mergeDescendants = true) {}, Arrangement.spacedBy(6.dp)) {
     val number = tenths?.let { wholeNumber(kcal(it)) } ?: NO_NUMBER
-    val changing = if (isSaidOnChange) Modifier.spokenOnChange() else Modifier
+    val changing = if (isSaidOnChange) Modifier.spokenOnChangeOf(number) else Modifier
     NumberText(number, ZorliftType.bigNumber, Modifier.alignByBaseline().then(changing))
     Text(unit, style = ZorliftType.sub, color = ZorliftTheme.colors.mut, modifier = Modifier.alignByBaseline())
 }

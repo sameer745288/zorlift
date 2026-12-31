@@ -25,6 +25,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.designsystem.spokenOnChange
+import io.github.sameer745288.zorlift.designsystem.spokenOnChangeOf
 import io.github.sameer745288.zorlift.domain.training.NextStep
 import io.github.sameer745288.zorlift.domain.training.NextStep.Change
 import io.github.sameer745288.zorlift.domain.training.StepAnswer
@@ -41,7 +42,7 @@ internal fun NextStepCard(
     modifier = Modifier.fillMaxWidth().padding(bottom = Spacing.l),
     color = ZorliftTheme.colors.food,
 ) {
-    Text(step.title(), style = ZorliftType.card, modifier = Modifier.semantics { heading() }.spokenOnChange())
+    Text(step.title(), style = ZorliftType.card, modifier = Modifier.semantics { heading() }.spokenOnChangeOf(step))
     Text(step.why(), Modifier.padding(top = 6.dp, bottom = 14.dp))
     if (saveFailed) {
         Text(stringResource(R.string.past_not_saved), Modifier.padding(bottom = 14.dp).spokenOnChange())

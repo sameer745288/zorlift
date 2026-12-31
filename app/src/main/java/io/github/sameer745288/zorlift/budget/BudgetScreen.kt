@@ -39,6 +39,7 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.spokenOnChangeOf
 import io.github.sameer745288.zorlift.domain.food.DietFilter
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodBudget
@@ -123,13 +124,14 @@ private fun FirstAmount(
         onTyped = { onTyped(it.toIntOrNull()) },
         modifier = Modifier.padding(vertical = Spacing.s),
     )
+    val aDay =
+        when {
+            state.isTooLittle -> stringResource(R.string.budget_too_little, wholeRupees(FoodBudget.STEP))
+            else -> aDayText(state.budget) ?: stringResource(R.string.budget_a_day_unknown)
+        }
     Text(
-        text =
-            when {
-                state.isTooLittle -> stringResource(R.string.budget_too_little, wholeRupees(FoodBudget.STEP))
-                else -> aDayText(state.budget) ?: stringResource(R.string.budget_a_day_unknown)
-            },
-        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        text = aDay,
+        modifier = Modifier.spokenOnChangeOf(aDay),
     )
 }
 

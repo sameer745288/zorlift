@@ -88,6 +88,7 @@ fun NumberStepper(
     style: TextStyle = ZorliftType.setNumber,
 ) {
     var typing by remember { mutableStateOf(false) }
+    var hasTyped by remember { mutableStateOf(false) }
     val largest = style.fontSize * LocalNumberScale.current
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -108,7 +109,10 @@ fun NumberStepper(
                         if (typing) {
                             Modifier
                         } else {
-                            Modifier.clickable(onClickLabel = labels.type, role = Role.Button) { typing = true }
+                            Modifier.clickable(onClickLabel = labels.type, role = Role.Button) {
+                                typing = true
+                                hasTyped = true
+                            }
                         },
                     ),
             horizontalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterHorizontally),
@@ -141,7 +145,8 @@ fun NumberStepper(
                         Modifier
                             .weight(1f, fill = false)
                             .then(besideUnit)
-                            .spokenOnChange()
+                            // The number is a new text after typing, and is read out as one.
+                            .then(if (hasTyped) Modifier.spokenOnChange() else Modifier.spokenOnChangeOf(value))
                             .spoken(spokenValue),
                 )
             }

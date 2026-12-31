@@ -44,6 +44,7 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.spokenOnChange
+import io.github.sameer745288.zorlift.designsystem.spokenOnChangeOf
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.LESS_FOR_FAT_PERCENT
 import io.github.sameer745288.zorlift.domain.food.MORE_FOR_MUSCLE_PERCENT
@@ -84,7 +85,11 @@ internal fun TargetResult(
             modifier = Modifier.weight(1f).semantics(mergeDescendants = true) {},
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Text(wholeNumber(targets.kcal ?: 0), style = ZorliftType.bigNumber, modifier = Modifier.spokenOnChange())
+            Text(
+                text = wholeNumber(targets.kcal ?: 0),
+                style = ZorliftType.bigNumber,
+                modifier = Modifier.spokenOnChangeOf(targets.kcal),
+            )
             Text(stringResource(R.string.targets_kcal_a_day), style = ZorliftType.sub)
         }
         RoundStep(

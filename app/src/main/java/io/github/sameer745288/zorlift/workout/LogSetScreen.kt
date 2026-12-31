@@ -44,6 +44,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.designsystem.spokenOnChange
+import io.github.sameer745288.zorlift.designsystem.spokenOnChangeOf
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.exercise.withinSentence
@@ -268,9 +269,8 @@ private fun SetTypeButton(
         color = ZorliftTheme.colors.water,
         contentColor = ZorliftTheme.colors.ink,
         modifier =
-            Modifier.semantics {
+            Modifier.spokenOnChangeOf(type).semantics {
                 role = Role.Button
-                liveRegion = LiveRegionMode.Polite
                 onClick(label = change, action = null)
             },
     ) {
