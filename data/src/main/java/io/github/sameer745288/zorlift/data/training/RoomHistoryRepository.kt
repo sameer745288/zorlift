@@ -3,6 +3,8 @@ package io.github.sameer745288.zorlift.data.training
 import android.database.SQLException
 import androidx.room3.withReadTransaction
 import androidx.room3.withWriteTransaction
+import io.github.sameer745288.zorlift.data.database.DoneExerciseRow
+import io.github.sameer745288.zorlift.data.database.ExerciseName
 import io.github.sameer745288.zorlift.data.database.FinishedWorkoutRow
 import io.github.sameer745288.zorlift.data.database.SessionExerciseEntity
 import io.github.sameer745288.zorlift.data.database.SessionExerciseWithName
@@ -24,14 +26,19 @@ import io.github.sameer745288.zorlift.domain.training.RecordedSet
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.domain.training.minutesBetween
 import io.github.sameer745288.zorlift.domain.training.usesWeight
+import kotlinx.coroutines.CoroutineDispatcher
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import java.time.Clock
 
 class RoomHistoryRepository(
     private val database: ZorliftDatabase,
     private val clock: Clock,
+    /** With many years of sets this is too much for the main thread, which draws the screen. */
+    private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ) : HistoryRepository {
     private val dao = database.workouts()
 
@@ -40,6 +47,7 @@ class RoomHistoryRepository(
             .createFlow("workout_session", "session_exercise", "set_entry")
             .map { dao.finished().map(FinishedWorkoutRow::toWorkout) }
             .distinctUntilChanged()
+            .flowOn(dispatcher)
 
     override fun workout(id: String): Flow<PastWorkout?> =
         database.invalidationTracker
@@ -60,8 +68,23 @@ class RoomHistoryRepository(
     ): Flow<List<ExerciseHistory>> =
         database.invalidationTracker
             .createFlow("workout_session", "session_exercise", "set_entry", "exercise")
-            .map { dao.workingSets(exerciseId, withOpen).toHistories() }
+            .map { database.withReadTransaction { readHistories(exerciseId, withOpen) } }
             .distinctUntilChanged()
+            .flowOn(dispatcher)
+
+    /** In three steps, because repeating the name and the date for each set takes several times as long. */
+    private suspend fun readHistories(
+        exerciseId: String?,
+        withOpen: Boolean,
+    ): List<ExerciseHistory> {
+        val sets = dao.workingSets(exerciseId).groupBy({ it.place }, WorkingSetRow::toRecorded)
+        val exercises = dao.exerciseNames().associateBy { it.id }
+        return dao
+            .doneExercises(exerciseId, withOpen)
+            .filter { it.place in sets }
+            .groupBy { it.exerciseId }
+            .map { (id, done) -> exercises.getValue(id).toHistory(done, sets) }
+    }
 
     private suspend fun read(id: String): PastWorkout? {
         val session = dao.session(id) ?: return null
@@ -137,20 +160,20 @@ class RoomHistoryRepository(
     }
 }
 
-private fun List<WorkingSetRow>.toHistories(): List<ExerciseHistory> =
-    groupBy { it.exerciseId }.map { (id, rows) ->
-        val exercise = rows.first()
-        ExerciseHistory(
-            exerciseId = id,
-            name = exercise.name,
-            logType = exercise.logType,
-            loadType = exercise.loadType,
-            workouts =
-                rows.groupBy { it.sessionId }.map { (workoutId, sets) ->
-                    ExerciseWorkout(workoutId, sets.first().localDate, sets.map(WorkingSetRow::toRecorded))
-                },
-        )
-    }
+/** The same exercise can be in a workout twice. */
+private fun ExerciseName.toHistory(
+    done: List<DoneExerciseRow>,
+    sets: Map<Long, List<RecordedSet>>,
+) = ExerciseHistory(
+    exerciseId = id,
+    name = name,
+    logType = logType,
+    loadType = loadType,
+    workouts =
+        done.groupBy { it.sessionId }.map { (workoutId, places) ->
+            ExerciseWorkout(workoutId, places.first().localDate, places.flatMap { sets.getValue(it.place) })
+        },
+)
 
 private fun WorkingSetRow.toRecorded() = RecordedSet(SetType.WORKING, weightGrams, reps, bodyweightGrams, seconds)
 

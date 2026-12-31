@@ -34,13 +34,25 @@ data class FinishedWorkoutRow(
     val sets: Int,
 )
 
-data class WorkingSetRow(
-    @ColumnInfo("exercise_id") val exerciseId: String,
+data class ExerciseName(
+    val id: String,
     val name: String,
     @ColumnInfo("log_type") val logType: LogType,
     @ColumnInfo("load_type") val loadType: LoadType,
+)
+
+/** An exercise in one workout. */
+data class DoneExerciseRow(
+    val place: Long,
+    @ColumnInfo("exercise_id") val exerciseId: String,
     @ColumnInfo("session_id") val sessionId: String,
     @ColumnInfo("local_date") val localDate: LocalDate,
+)
+
+/** Only numbers, because the sets of many years are read at once. */
+data class WorkingSetRow(
+    /** The [DoneExerciseRow] it belongs to. */
+    val place: Long,
     @ColumnInfo("weight_g") val weightGrams: Int?,
     val reps: Int?,
     val seconds: Int?,
@@ -180,25 +192,41 @@ interface WorkoutDao {
         withOpen: Boolean = false,
     ): SessionExerciseEntity?
 
+    @Query("SELECT id, name, log_type, load_type FROM exercise")
+    suspend fun exerciseNames(): List<ExerciseName>
+
     /** The oldest first. For every exercise when [exerciseId] is null. */
     @Query(
         """
-        SELECT session_exercise.exercise_id, exercise.name, exercise.log_type, exercise.load_type,
-            session_exercise.session_id, workout_session.local_date,
-            set_entry.weight_g, set_entry.reps, set_entry.seconds, set_entry.bodyweight_g
-        FROM set_entry
-        JOIN session_exercise ON session_exercise.id = set_entry.session_exercise_id
+        SELECT session_exercise.rowid AS place, session_exercise.exercise_id, session_exercise.session_id,
+            workout_session.local_date
+        FROM session_exercise
         JOIN workout_session ON workout_session.id = session_exercise.session_id
-        JOIN exercise ON exercise.id = session_exercise.exercise_id
-        WHERE set_entry.type = 'WORKING' AND (workout_session.ended_at IS NOT NULL OR :withOpen)
+        WHERE (workout_session.ended_at IS NOT NULL OR :withOpen)
             AND (:exerciseId IS NULL OR session_exercise.exercise_id = :exerciseId)
-        ORDER BY workout_session.local_date, workout_session.started_at, session_exercise.position, set_entry.position
+        ORDER BY workout_session.local_date, workout_session.started_at, session_exercise.position
         """,
     )
-    suspend fun workingSets(
+    suspend fun doneExercises(
         exerciseId: String?,
-        withOpen: Boolean = false,
-    ): List<WorkingSetRow>
+        withOpen: Boolean,
+    ): List<DoneExerciseRow>
+
+    /**
+     * Also those of an open workout. For every exercise when [exerciseId] is null.
+     * The CROSS JOIN makes SQLite go through the exercises first, where the sets are already in order.
+     */
+    @Query(
+        """
+        SELECT session_exercise.rowid AS place, set_entry.weight_g, set_entry.reps, set_entry.seconds,
+            set_entry.bodyweight_g
+        FROM session_exercise
+        CROSS JOIN set_entry ON set_entry.session_exercise_id = session_exercise.id
+        WHERE set_entry.type = 'WORKING' AND (:exerciseId IS NULL OR session_exercise.exercise_id = :exerciseId)
+        ORDER BY session_exercise.rowid, set_entry.position
+        """,
+    )
+    suspend fun workingSets(exerciseId: String?): List<WorkingSetRow>
 
     /** From finished workouts, in the order they were done. */
     @Query(

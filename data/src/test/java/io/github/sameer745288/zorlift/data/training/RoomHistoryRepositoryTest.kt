@@ -8,6 +8,7 @@ import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.PushA
 import io.github.sameer745288.zorlift.data.database.PushABench
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
+import io.github.sameer745288.zorlift.domain.training.ExerciseHistory
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.domain.training.LiftRecord
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
@@ -155,6 +156,49 @@ class RoomHistoryRepositoryTest {
             assertEquals(75_000, record.best.set.weightGrams)
             assertEquals(LocalDate.ofInstant(Now, ZoneOffset.UTC).plusDays(7), record.best.date)
         }
+
+    @Test
+    fun `an exercise that is in a workout twice counts as one, in the order it was done`() =
+        runTest {
+            addPushA()
+            db.exercises().insert(BenchPress.copy(id = "squat", name = "Squat"))
+            db.routines().insert(PushABench.copy(id = "squat", exerciseId = "squat", position = 1))
+            db.routines().insert(PushABench.copy(id = "bench-again", position = 2))
+            workouts.start(PushA.id)
+            val (first, squat, again) = checkNotNull(workouts.live.first()).exercises.map { it.id }
+            now = now.plusSeconds(600)
+            log(again, position = 0, reps = 5)
+            log(first, position = 1, reps = 7)
+            log(first, position = 0, reps = 8)
+            log(squat, position = 0, reps = 6)
+            assertEquals(emptyList<ExerciseHistory>(), history.exercises.first())
+            val open = checkNotNull(history.exercise(BenchPress.id, withOpenWorkout = true).first())
+            workouts.finish()
+
+            val (bench, other) = history.exercises.first()
+            assertEquals(open, bench)
+            assertEquals(
+                listOf(8, 7, 5),
+                bench.workouts
+                    .single()
+                    .sets
+                    .map { it.reps },
+            )
+            assertEquals(
+                "Squat" to listOf(6),
+                other.name to
+                    other.workouts
+                        .single()
+                        .sets
+                        .map { it.reps },
+            )
+        }
+
+    private suspend fun log(
+        exerciseId: String,
+        position: Int,
+        reps: Int,
+    ) = workouts.log(exerciseId, position, LoggedSet(SetType.WORKING, 60_000, reps), restSeconds = null)
 
     private suspend fun trainOnce(vararg sets: SetType) {
         addPushA()
