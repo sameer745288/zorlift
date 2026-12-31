@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.shopping
 
+import io.github.sameer745288.zorlift.budget.PriceBook
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
@@ -9,6 +10,7 @@ import io.github.sameer745288.zorlift.domain.food.KitchenRepository
 import io.github.sameer745288.zorlift.domain.food.MealPart
 import io.github.sameer745288.zorlift.domain.food.MealPlanRepository
 import io.github.sameer745288.zorlift.domain.food.PlannedMeal
+import io.github.sameer745288.zorlift.domain.food.PriceList
 import io.github.sameer745288.zorlift.domain.food.Recipe
 import io.github.sameer745288.zorlift.domain.food.RecipeRepository
 import io.github.sameer745288.zorlift.domain.food.ShoppingItems
@@ -40,6 +42,7 @@ data class ShoppingNow(
     val planned: List<PlannedMeal>,
     /** Of the same days. */
     val entries: List<FoodEntry>,
+    val prices: PriceList,
 ) {
     val stillToEat: List<PlannedMeal> get() = planned.stillToEat(today, entries)
 
@@ -56,6 +59,7 @@ class ShoppingSource
         private val recipes: RecipeRepository,
         private val plan: MealPlanRepository,
         private val diary: FoodDiaryRepository,
+        private val book: PriceBook,
         private val clock: Clock,
     ) {
         /** Looks at the clock each time that a screen comes back, because it may be another day. */
@@ -72,13 +76,13 @@ class ShoppingSource
             today: LocalDate,
         ): Flow<ShoppingNow> =
             combine(
-                kitchen.kitchen,
+                combine(kitchen.kitchen, book.now, ::Pair),
                 foods.all.catch { emit(emptyList()) },
                 recipes.all.catch { emit(emptyList()) },
                 plan.since(firstDay),
                 diary.since(firstDay),
-            ) { kitchen, foods, recipes, planned, entries ->
+            ) { (kitchen, prices), foods, recipes, planned, entries ->
                 val onPlan = planned.flatMap { it.dish.parts }.filterIsInstance<MealPart.OfRecipe>().map { it.recipe }
-                ShoppingNow(today, kitchen, foods, (recipes + onPlan).distinctBy { it.id }, planned, entries)
+                ShoppingNow(today, kitchen, foods, (recipes + onPlan).distinctBy { it.id }, planned, entries, prices)
             }
     }

@@ -25,11 +25,14 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.toRupees
+import io.github.sameer745288.zorlift.budget.wholeRupees
 import io.github.sameer745288.zorlift.designsystem.RoundStep
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.FoodForm
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
 import io.github.sameer745288.zorlift.nutrition.Line
@@ -110,6 +113,10 @@ private fun Sum(state: ShoppingState.Picking) =
         Text(
             text =
                 when {
+                    state.cost != null && state.cost.paise > 0 -> {
+                        costText(state.cost)
+                    }
+
                     state.thingsToBuy > 0 -> {
                         pluralStringResource(R.plurals.shopping_things, state.thingsToBuy, state.thingsToBuy)
                     }
@@ -125,6 +132,14 @@ private fun Sum(state: ShoppingState.Picking) =
             fontWeight = FontWeight.SemiBold,
         )
     }
+
+/** For example "₹135 to buy, 1 without a price". */
+@Composable
+private fun costText(cost: CostTotal): String {
+    val rupees = stringResource(R.string.shopping_to_buy, wholeRupees(cost.paise.toRupees()))
+    if (cost.withoutPrice == 0) return rupees
+    return "$rupees, ${stringResource(R.string.shopping_without_price, cost.withoutPrice)}"
+}
 
 @Composable
 private fun Recipes(

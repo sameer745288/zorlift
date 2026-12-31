@@ -2,9 +2,14 @@ package io.github.sameer745288.zorlift.shopping
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.budget.FakePriceRepository
+import io.github.sameer745288.zorlift.budget.price
+import io.github.sameer745288.zorlift.budget.priceBook
+import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Recipe
 import io.github.sameer745288.zorlift.domain.food.putAway
+import io.github.sameer745288.zorlift.domain.food.putOnList
 import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
 import io.github.sameer745288.zorlift.meals.Rajma
 import io.github.sameer745288.zorlift.meals.RiceTwice
@@ -47,6 +52,7 @@ class ShoppingViewModelTest {
     private val today = now.toLocalDate()
     private val kitchen = FakeKitchenRepository()
     private val diary = FakeFoodDiaryRepository()
+    private val prices = FakePriceRepository()
     private val foods = FakeFoodRepository(Rice, Roti, Rajma)
     private val plan =
         FakeMealPlanRepository(
@@ -90,6 +96,53 @@ class ShoppingViewModelTest {
                 list.items.toBuy.associate { it.food.name to it.grams },
             )
             assertFalse(list.isOutdated)
+        }
+
+    @Test
+    fun `says what is left to pay, and what has no price`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            assertNull("There are no prices", viewModel.picking().cost)
+            prices.save(listOf(Rice.price(60)))
+            runCurrent()
+            assertEquals(CostTotal(paise = 1_116, withoutPrice = 1), viewModel.picking().cost)
+            viewModel.makeList()
+            runCurrent()
+            // One serving with 150 g, and 36 g for 100 g of cooked rice.
+            val cost = checkNotNull(viewModel.listing().cost)
+            assertEquals(CostTotal(paise = 1_116, withoutPrice = 1), cost.left)
+            assertEquals(listOf(Roti), cost.withoutPrice)
+            assertEquals(mapOf(Rice.id to 1_116), cost.ofFoods)
+
+            viewModel.tick(
+                viewModel
+                    .listing()
+                    .items.toBuy
+                    .first { it.food == Rice },
+                isTicked = true,
+            )
+            runCurrent()
+            val left = checkNotNull(viewModel.listing().cost)
+            assertTrue("Nobody knows", left.left.isUnknown)
+            assertEquals("It still says what it was", mapOf(Rice.id to 1_116), left.ofFoods)
+        }
+
+    @Test
+    fun `what was added by hand has no amount to pay for`() =
+        runTest(dispatcher) {
+            plan.planned.value = emptyList()
+            prices.save(listOf(Rice.price(60)))
+            val viewModel = openList()
+            kitchen.change { it.putOnList(Rajma.id) }
+            runCurrent()
+            assertEquals(
+                listOf(Rajma),
+                viewModel
+                    .listing()
+                    .items.toBuy
+                    .map { it.food },
+            )
+            assertEquals(ListCost(CostTotal(0, 0), emptyList(), emptyMap()), viewModel.listing().cost)
         }
 
     @Test
@@ -415,6 +468,7 @@ class ShoppingViewModelTest {
                 recipes = FakeRecipeRepository(PlainRice, EggRoll),
                 plan = plan,
                 diary = diary,
+                book = priceBook(diary, clock, prices, foods),
                 clock = clock,
             )
         val viewModel = ShoppingViewModel(recipe?.id, servings = 2, source, kitchen, clock, handle)

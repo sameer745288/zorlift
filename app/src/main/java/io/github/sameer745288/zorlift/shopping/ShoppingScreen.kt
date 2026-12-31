@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.Icon
@@ -45,6 +46,10 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.rupeesText
+import io.github.sameer745288.zorlift.budget.toRupees
+import io.github.sameer745288.zorlift.budget.wholeRupees
+import io.github.sameer745288.zorlift.budget.withoutPriceText
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.SmallQuietButton
@@ -55,6 +60,8 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.food.CostTotal
+import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.ShoppingItem
 import io.github.sameer745288.zorlift.exercise.ChoiceRing
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
@@ -75,6 +82,8 @@ fun ShoppingScreen(
     onRecipes: () -> Unit,
     onAddFood: () -> Unit,
     onKitchen: () -> Unit,
+    onPrice: (foodId: String) -> Unit,
+    onPrices: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ShoppingViewModel =
         hiltViewModel<ShoppingViewModel, ShoppingViewModel.Factory>(
@@ -96,7 +105,15 @@ fun ShoppingScreen(
             }
 
             is ShoppingState.Listing -> {
-                ListPage(current, viewModel, onBack, onRecipes, onAddFood, onKitchen)
+                ListPage(
+                    state = current,
+                    viewModel = viewModel,
+                    onBack = onBack,
+                    onRecipes = onRecipes,
+                    onAddFood = onAddFood,
+                    onKitchen = onKitchen,
+                    onAddPrices = { foods -> foods.singleOrNull()?.let { onPrice(it.id) } ?: onPrices() },
+                )
             }
         }
     }
@@ -122,6 +139,7 @@ private fun ListPage(
     onRecipes: () -> Unit,
     onAddFood: () -> Unit,
     onKitchen: () -> Unit,
+    onAddPrices: (List<Food>) -> Unit,
 ) = EditorPage(
     onBack = onBack,
     action = { ZorliftChip(stringResource(R.string.shopping_change), selected = false, viewModel::changeRecipes) },
@@ -173,7 +191,8 @@ private fun ListPage(
     if (state.items.toBuy.isEmpty()) {
         NothingToBuy(state)
     } else {
-        LeftToBuy(state.items.toBuy.size, state.inTheBag)
+        LeftToBuy(state.items.toBuy.size, state.inTheBag, state.cost?.left?.takeUnless { it.isUnknown })
+        state.cost?.let { WithoutPrice(it) { onAddPrices(it.withoutPrice) } }
         val bySection = state.items.toBuy.groupBy { it.food.group }
         ShoppingGroup.entries.forEach { group ->
             bySection[group]?.let { items ->
@@ -181,7 +200,12 @@ private fun ListPage(
                 RowCard {
                     items.forEachIndexed { index, item ->
                         if (index > 0) Line()
-                        ItemRow(item, onTick = { viewModel.tick(item, it) }, onTakeOff = { viewModel.takeOff(item) })
+                        ItemRow(
+                            item = item,
+                            price = state.cost?.let { priceOf(item, it) },
+                            onTick = { viewModel.tick(item, it) },
+                            onTakeOff = { viewModel.takeOff(item) },
+                        )
                     }
                 }
             }
@@ -199,7 +223,10 @@ private fun ListPage(
     Buttons(onAddFood, onKitchen)
     if (state.items.toBuy.isNotEmpty()) {
         Text(
-            text = stringResource(R.string.shopping_amounts),
+            text =
+                stringResource(
+                    if (state.cost == null) R.string.shopping_amounts else R.string.shopping_amounts_and_prices,
+                ),
             color = ZorliftTheme.colors.mut,
             modifier = Modifier.padding(horizontal = 4.dp, vertical = Spacing.s),
         )
@@ -259,10 +286,12 @@ private fun Outdated(onUpdate: () -> Unit) =
         SmallCardButton(stringResource(R.string.shopping_update), onUpdate)
     }
 
+/** In rupees once something has a price. */
 @Composable
 private fun LeftToBuy(
     all: Int,
     inTheBag: Int,
+    cost: CostTotal?,
 ) {
     val colors = ZorliftTheme.colors
     ZorliftCard(
@@ -270,7 +299,10 @@ private fun LeftToBuy(
         contentColor = colors.on,
         modifier = Modifier.fillMaxWidth().padding(top = Spacing.l).semantics(mergeDescendants = true) {},
     ) {
-        Text((all - inTheBag).toString(), style = ZorliftType.bigNumber)
+        Text(
+            cost?.let { wholeRupees(it.paise.toRupees()) } ?: (all - inTheBag).toString(),
+            style = ZorliftType.bigNumber,
+        )
         val left = stringResource(R.string.shopping_left)
         val bag = stringResource(R.string.shopping_in_the_bag, inTheBag, all)
         if (LocalDensity.current.fontScale > 1.3f) {
@@ -301,6 +333,45 @@ private fun LeftToBuy(
         }
     }
 }
+
+/** Something without a price is not free. */
+@Composable
+private fun WithoutPrice(
+    cost: ListCost,
+    onAdd: () -> Unit,
+) {
+    val foods = cost.withoutPrice
+    if (foods.isEmpty()) return
+    ZorliftCard(
+        color = ZorliftTheme.colors.water,
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.m),
+    ) {
+        Text(withoutPriceText(foods), style = ZorliftType.section)
+        Text(
+            text =
+                if (cost.left.isUnknown) {
+                    stringResource(R.string.shopping_cost_unknown)
+                } else {
+                    val rupees = wholeRupees(cost.left.paise.toRupees())
+                    pluralStringResource(R.plurals.shopping_not_in_it, foods.size, rupees)
+                },
+            modifier = Modifier.padding(top = 4.dp, bottom = Spacing.m),
+        )
+        SmallCardButton(
+            text = stringResource(if (foods.size == 1) R.string.price_add else R.string.budget_add_prices),
+            onClick = onAdd,
+        )
+    }
+}
+
+private const val NO_PRICE = "–"
+
+/** For example "₹11", or "–" without a price. What was added by hand has no amount, and so nothing to pay for. */
+@Composable
+private fun priceOf(
+    item: ShoppingItem,
+    cost: ListCost,
+): String? = if (item.grams == null) null else cost.ofFoods[item.food.id]?.let { rupeesText(it) } ?: NO_PRICE
 
 @Composable
 private fun NothingToBuy(state: ShoppingState.Listing) =
@@ -349,6 +420,7 @@ private fun NothingToBuy(state: ShoppingState.Listing) =
 @Composable
 private fun ItemRow(
     item: ShoppingItem,
+    price: String?,
     onTick: (Boolean) -> Unit,
     onTakeOff: () -> Unit,
 ) {
@@ -365,10 +437,23 @@ private fun ItemRow(
                 textDecoration = if (item.isTicked) TextDecoration.LineThrough else null,
             )
             note?.let { Text(it, color = ZorliftTheme.colors.mut) }
-            if (isStacked && amount != null) Text(amount, color = ZorliftTheme.colors.mut)
+            if (isStacked && amount != null) {
+                val known = price.takeIf { it != NO_PRICE }
+                Text(listOfNotNull(amount, known).joinToString(), color = ZorliftTheme.colors.mut)
+            }
         }
         if (!isStacked && amount != null) {
             Text(amount, color = ZorliftTheme.colors.mut, textAlign = TextAlign.End)
+            price?.let {
+                val spoken = if (it == NO_PRICE) stringResource(R.string.prices_none_yet) else it
+                Text(
+                    text = it,
+                    color = if (item.isTicked) ZorliftTheme.colors.mut else ZorliftTheme.colors.ink,
+                    fontWeight = FontWeight.SemiBold,
+                    textAlign = TextAlign.End,
+                    modifier = Modifier.widthIn(min = 34.dp).semantics { contentDescription = spoken },
+                )
+            }
         }
         // A meal does not need it, so the user can change their mind.
         if (item.isAdded && amount == null) {

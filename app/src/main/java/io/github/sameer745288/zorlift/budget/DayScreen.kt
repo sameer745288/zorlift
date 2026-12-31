@@ -274,7 +274,7 @@ private fun SavingCard(
 
 /** For example "Rajma and lemon juice have no price yet". */
 @Composable
-private fun withoutPriceText(foods: List<Food>): String {
+internal fun withoutPriceText(foods: List<Food>): String {
     val first = foods.firstOrNull()?.name.orEmpty()
     return when (foods.size) {
         1 -> stringResource(R.string.price_missing_one, first)

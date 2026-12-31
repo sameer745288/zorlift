@@ -8,8 +8,10 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.domain.food.ChosenRecipe
+import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodVariant
+import io.github.sameer745288.zorlift.domain.food.Grocery
 import io.github.sameer745288.zorlift.domain.food.Kitchen
 import io.github.sameer745288.zorlift.domain.food.KitchenRepository
 import io.github.sameer745288.zorlift.domain.food.Recipe
@@ -25,6 +27,7 @@ import io.github.sameer745288.zorlift.domain.food.restore
 import io.github.sameer745288.zorlift.domain.food.runLow
 import io.github.sameer745288.zorlift.domain.food.takeOffList
 import io.github.sameer745288.zorlift.domain.food.tick
+import io.github.sameer745288.zorlift.domain.food.totalCost
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -47,6 +50,8 @@ sealed interface ShoppingState {
         val nextToThem: List<PickedFood>,
         val others: List<PickedRecipe>,
         val thingsToBuy: Int,
+        /** Null before the user has entered a price. */
+        val cost: CostTotal?,
         /** The user came from the list and can go back to it. */
         val hasList: Boolean,
         override val changeFailed: Boolean,
@@ -64,6 +69,8 @@ sealed interface ShoppingState {
         /** The user has planned something else since. */
         val isOutdated: Boolean,
         val items: ShoppingItems,
+        /** Null before the user has entered a price. */
+        val cost: ListCost?,
         /** Null when there is nothing to take back. */
         val undoable: ListChange?,
         override val changeFailed: Boolean,
@@ -71,6 +78,15 @@ sealed interface ShoppingState {
         val inTheBag: Int get() = items.toBuy.count { it.isTicked }
     }
 }
+
+data class ListCost(
+    /** Of what is not in the bag yet. */
+    val left: CostTotal,
+    /** What is left to buy and has an amount, but no price. */
+    val withoutPrice: List<Food>,
+    /** In paise, by the ID of the food. Without those that nobody knows. */
+    val ofFoods: Map<String, Int>,
+)
 
 /** What was just done and can still be taken back. */
 sealed interface ListChange {
@@ -319,6 +335,7 @@ class ShoppingViewModel
                     .toList()
             val picked = recipes.map { PickedRecipe(it, chosen[it.id]?.halfServings ?: 0) }
             val (fromPlan, others) = picked.partition { it.recipe.id in inPlan }
+            val toBuy = itemsOf(kitchen.copy(list = choice)).toBuy
             val variants = foods.flatMap { food -> food.variants.map { it.id to (food to it) } }.toMap()
             return ShoppingState.Picking(
                 plannedMeals = stillToEat.size,
@@ -330,7 +347,8 @@ class ShoppingViewModel
                         }
                     },
                 others = others,
-                thingsToBuy = itemsOf(kitchen.copy(list = choice)).toBuy.size,
+                thingsToBuy = toBuy.size,
+                cost = costOf(toBuy)?.left,
                 hasList = hasList,
                 changeFailed = changeFailed,
             )
@@ -343,14 +361,30 @@ class ShoppingViewModel
         ): ShoppingState.Listing {
             val known = recipes.map { it.id }.toSet()
             val chosen = list.recipes.filter { it.halfServings > 0 && it.recipeId in known }
+            val items = itemsOf(kitchen)
             return ShoppingState.Listing(
                 recipes = chosen.size,
                 halfServings = chosen.sumOf { it.halfServings },
                 hasFoods = list.foods.any { it.isWanted },
                 isOutdated = list.isOutdated(planned, entries),
-                items = itemsOf(kitchen),
+                items = items,
+                cost = costOf(items.toBuy),
                 undoable = undoable,
                 changeFailed = changeFailed,
+            )
+        }
+
+        private fun ShoppingNow.costOf(items: List<ShoppingItem>): ListCost? {
+            if (prices.isEmpty) return null
+            val costs =
+                items.mapNotNull { item ->
+                    item.grams?.let { item to prices.costOf(Grocery(item.food, item.variant, it.toDouble())) }
+                }
+            val left = costs.filterNot { (item, _) -> item.isTicked }
+            return ListCost(
+                left = left.map { (_, paise) -> paise }.totalCost(),
+                withoutPrice = left.filter { (_, paise) -> paise == null }.map { (item, _) -> item.food },
+                ofFoods = costs.mapNotNull { (item, paise) -> paise?.let { item.food.id to it } }.toMap(),
             )
         }
 

@@ -579,6 +579,8 @@ private fun Screens(
                         },
                         onAddFood = { backStack.open(FindFood(FindFoodFor.SHOPPING_LIST), from = key) },
                         onKitchen = { backStack.open(YourKitchen, from = key) },
+                        onPrice = { backStack.open(PriceOf(it), from = key) },
+                        onPrices = { backStack.open(FoodPrices, from = key) },
                     )
                 }
                 entry<YourKitchen> { key ->

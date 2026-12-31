@@ -1689,6 +1689,9 @@
         <item quantity="one">%1$d thing to buy</item>
         <item quantity="other">%1$d things to buy</item>
     </plurals>
+    <!-- For example "₹135 to buy" -->
+    <string name="shopping_to_buy">%1$s to buy</string>
+    <string name="shopping_without_price">%1$d without a price</string>
     <string name="shopping_nothing_picked">Nothing picked yet</string>
     <string name="shopping_all_at_home">Everything is at home</string>
     <string name="shopping_make">Make my shopping list</string>
@@ -1717,6 +1720,13 @@
     <!-- Read aloud -->
     <string name="shopping_runs_low_spoken">%1$s is running low</string>
     <string name="shopping_amounts">These are the amounts your meals need. A full packet can be more.</string>
+    <string name="shopping_amounts_and_prices">These are the amounts your meals need, at the prices you entered. A full packet can cost more.</string>
+    <!-- Below for example "Rajma has no price yet" -->
+    <plurals name="shopping_not_in_it">
+        <item quantity="one">It is not in the %1$s.</item>
+        <item quantity="other">They are not in the %1$s.</item>
+    </plurals>
+    <string name="shopping_cost_unknown">So Zorlift can’t say what your list costs.</string>
     <plurals name="shopping_put_away">
         <item quantity="one">Put %1$d item in my kitchen</item>
         <item quantity="other">Put %1$d items in my kitchen</item>

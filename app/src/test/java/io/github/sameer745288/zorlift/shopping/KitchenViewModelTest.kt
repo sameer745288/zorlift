@@ -2,6 +2,7 @@ package io.github.sameer745288.zorlift.shopping
 
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.budget.priceBook
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.ShopSection
 import io.github.sameer745288.zorlift.domain.food.runLow
@@ -144,6 +145,7 @@ class KitchenViewModelTest {
                 recipes = FakeRecipeRepository(PlainRice),
                 plan = FakeMealPlanRepository(diary, plannedMeal(now.toLocalDate(), Meal.DINNER, TwoRoti)),
                 diary = diary,
+                book = priceBook(diary, clock(at)),
                 clock = clock(at),
             )
         val viewModel = KitchenViewModel(source, kitchen)
