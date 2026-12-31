@@ -2,11 +2,13 @@ package io.github.sameer745288.zorlift.home
 
 import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.body.FakeBodyRepository
+import io.github.sameer745288.zorlift.budget.FakeBudgetRepository
 import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.Drink
 import io.github.sameer745288.zorlift.domain.food.Eaten
+import io.github.sameer745288.zorlift.domain.food.FoodBudget
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Nutrition
@@ -26,6 +28,8 @@ import io.github.sameer745288.zorlift.history.weekly
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
 import io.github.sameer745288.zorlift.nutrition.FakeTargetRepository
 import io.github.sameer745288.zorlift.nutrition.FakeWaterRepository
+import io.github.sameer745288.zorlift.nutrition.Roti
+import io.github.sameer745288.zorlift.nutrition.eaten
 import io.github.sameer745288.zorlift.planner.FakePlanRepository
 import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import io.github.sameer745288.zorlift.workout.StartWorkout
@@ -71,6 +75,7 @@ class HomeViewModelTest {
     private val plans = FakePlanRepository()
     private val diary = FakeFoodDiaryRepository()
     private val targets = FakeTargetRepository(today)
+    private val budgets = FakeBudgetRepository(today)
     private val water = FakeWaterRepository()
     private val events = mutableListOf<HomeEvent>()
 
@@ -232,6 +237,23 @@ class HomeViewModelTest {
         }
 
     @Test
+    fun `asks for a budget and a first meal until they are there`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            assertTrue(viewModel.home().asksForBudget)
+            assertTrue(viewModel.home().asksForMeal)
+            budgets.change(FoodBudget(rupeesAMonth = null))
+            runCurrent()
+            assertTrue("Only the diet is known", viewModel.home().asksForBudget)
+
+            budgets.change(FoodBudget(rupeesAMonth = 3_600))
+            diary.save(listOf(eaten("e", today.minusDays(9).atTime(9, 0), Meal.BREAKFAST, Roti, grams = 80)))
+            runCurrent()
+            assertFalse(viewModel.home().asksForBudget)
+            assertFalse(viewModel.home().asksForMeal)
+        }
+
+    @Test
     fun `shows the latest record`() =
         runTest(dispatcher) {
             assertNull(open().home().latestRecord)
@@ -372,6 +394,7 @@ class HomeViewModelTest {
                 plans,
                 diary,
                 targets,
+                budgets,
                 water,
                 StartWorkout(workouts),
                 clock,

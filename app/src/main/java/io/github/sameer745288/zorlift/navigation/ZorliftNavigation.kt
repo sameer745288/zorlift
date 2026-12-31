@@ -488,6 +488,8 @@ private fun Screens(
                         onName = { backStack.open(YourName, from = key) },
                         onRecords = { backStack.open(Records, from = key) },
                         onEquipment = { backStack.open(ChooseEquipment(), from = key) },
+                        onBudget = { backStack.open(Budget, from = key) },
+                        onAddFood = { backStack.open(AddFood(), from = key) },
                         onFood = { backStack.switchTo(Tab.NUTRITION) },
                         onWater = { backStack.open(WaterToday, from = key) },
                     )

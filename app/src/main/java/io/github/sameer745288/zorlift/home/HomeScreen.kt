@@ -86,6 +86,8 @@ fun HomeScreen(
     onName: () -> Unit,
     onRecords: () -> Unit,
     onEquipment: () -> Unit,
+    onBudget: () -> Unit,
+    onAddFood: () -> Unit,
     onFood: () -> Unit,
     onWater: () -> Unit,
     modifier: Modifier = Modifier,
@@ -133,6 +135,8 @@ fun HomeScreen(
             if (current.isFirstDay) {
                 SetUp(
                     onAddWeight = onAddWeight.takeIf { current.weight == null },
+                    onBudget = onBudget.takeIf { current.asksForBudget },
+                    onAddFood = onAddFood.takeIf { current.asksForMeal },
                     onEquipment = onEquipment.takeIf { !current.knowsEquipment },
                     onName = onName.takeIf { current.name == null },
                 )
@@ -325,12 +329,18 @@ private class Step(
 @Composable
 private fun SetUp(
     onAddWeight: (() -> Unit)?,
+    onBudget: (() -> Unit)?,
+    onAddFood: (() -> Unit)?,
     onEquipment: (() -> Unit)?,
     onName: (() -> Unit)?,
 ) {
     val steps =
         listOfNotNull(
             onAddWeight?.let { Step(R.drawable.ic_ruler, R.string.home_add_weight, R.string.home_add_weight_text, it) },
+            onBudget?.let { Step(R.drawable.ic_rupee, R.string.home_budget, R.string.home_budget_text, it) },
+            onAddFood?.let {
+                Step(DesignR.drawable.ic_tab_nutrition, R.string.home_first_meal, R.string.home_first_meal_text, it)
+            },
             onEquipment?.let {
                 Step(R.drawable.ic_equipment_dumbbells, R.string.home_equipment, R.string.equipment_why, it)
             },

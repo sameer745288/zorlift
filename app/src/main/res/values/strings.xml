@@ -244,6 +244,10 @@
     <string name="home_set_up">Set up in a minute</string>
     <string name="home_add_weight">Add today’s weight</string>
     <string name="home_add_weight_text">Starts your bodyweight trend</string>
+    <string name="home_budget">Set a food budget</string>
+    <string name="home_budget_text">Meal ideas that fit your money</string>
+    <string name="home_first_meal">Log your first meal</string>
+    <string name="home_first_meal_text">Search or add your own</string>
     <string name="home_add_name">Add your name</string>
     <string name="home_add_name_text">For a friendlier hello</string>
     <string name="home_week">Workouts this week: %1$s</string>

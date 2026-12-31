@@ -8,6 +8,7 @@ import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.body.weightTrend
+import io.github.sameer745288.zorlift.domain.food.BudgetRepository
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodTotal
@@ -38,13 +39,17 @@ import io.github.sameer745288.zorlift.nutrition.localTime
 import io.github.sameer745288.zorlift.nutrition.today
 import io.github.sameer745288.zorlift.workout.StartResult
 import io.github.sameer745288.zorlift.workout.StartWorkout
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -72,6 +77,10 @@ data class HomeState(
     val latestRecord: LiftRecord? = null,
     /** Whether the user said what there is to train with. */
     val knowsEquipment: Boolean = false,
+    /** Only on the first day. */
+    val asksForBudget: Boolean = false,
+    /** Only on the first day, and until something was logged once. */
+    val asksForMeal: Boolean = false,
     val startFailed: Boolean = false,
     /** Null until it has been read. */
     val eating: Eating? = null,
@@ -128,6 +137,7 @@ sealed interface HomeEvent {
     ) : HomeEvent
 }
 
+@OptIn(ExperimentalCoroutinesApi::class)
 @HiltViewModel
 class HomeViewModel
     @Inject
@@ -141,6 +151,7 @@ class HomeViewModel
         plans: PlanRepository,
         diary: FoodDiaryRepository,
         targets: TargetRepository,
+        budgets: BudgetRepository,
         private val water: WaterRepository,
         private val startWorkout: StartWorkout,
         private val clock: Clock,
@@ -173,6 +184,21 @@ class HomeViewModel
                 )
             }
 
+        /** Whether a budget and a first meal are missing. Afterwards the diary of all years is not read for it. */
+        private val missing: Flow<Pair<Boolean, Boolean>> =
+            history.workouts
+                .map { it.isEmpty() }
+                .distinctUntilChanged()
+                .flatMapLatest { isFirstDay ->
+                    if (isFirstDay) {
+                        combine(budgets.all, diary.since(LocalDate.ofEpochDay(0))) { budgets, eaten ->
+                            budgets.all { it.budget.rupeesAMonth == null } to eaten.isEmpty()
+                        }
+                    } else {
+                        flowOf(false to false)
+                    }
+                }
+
         /** Null until everything has been read. */
         val state: StateFlow<HomeState?> =
             combine(
@@ -184,6 +210,7 @@ class HomeViewModel
                 ::home,
             ).combine(startFailed) { home, failed -> home.copy(startFailed = failed) }
                 .combine(equipment.owned) { home, owned -> home.copy(knowsEquipment = owned != null) }
+                .combine(missing) { home, (budget, meal) -> home.copy(asksForBudget = budget, asksForMeal = meal) }
                 // Every set of every year is read for this, so the rest of the screen does not wait for it.
                 .combine(history.exercises.map { it.latestRecord() }.onStart { emit(null) }) { home, record ->
                     home.copy(latestRecord = record)
