@@ -11,6 +11,7 @@ import io.github.sameer745288.zorlift.domain.settings.LengthUnit
 import io.github.sameer745288.zorlift.domain.settings.Units
 import io.github.sameer745288.zorlift.domain.settings.WeightUnit
 import io.github.sameer745288.zorlift.domain.training.SetType
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -25,7 +26,13 @@ class SpreadsheetsTest {
     private val body = FakeBodyRepository()
     private val settings = FakeSettingsRepository()
     private val spreadsheets =
-        Spreadsheets(ApplicationProvider.getApplicationContext<Context>(), exports, body, settings)
+        Spreadsheets(
+            ApplicationProvider.getApplicationContext<Context>(),
+            exports,
+            body,
+            settings,
+            work = Dispatchers.Unconfined,
+        )
 
     @Test
     fun `every set is a line, and what is not known stays empty`() =

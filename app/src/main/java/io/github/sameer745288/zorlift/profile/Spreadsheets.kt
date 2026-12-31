@@ -11,7 +11,9 @@ import io.github.sameer745288.zorlift.domain.body.MeasurementKind
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.symbolText
+import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withContext
 import java.math.BigDecimal
 import javax.inject.Inject
 
@@ -25,19 +27,21 @@ class Spreadsheets
         private val exports: ExportRepository,
         private val body: BodyRepository,
         private val settings: SettingsRepository,
+        private val work: CoroutineDispatcher,
     ) {
         /** The number of lines below the heading, or null when it was not saved. */
         suspend fun save(
             sheet: Spreadsheet,
             destination: String,
-        ): Int? {
-            val rows =
-                when (sheet) {
-                    Spreadsheet.WORKOUTS -> workouts()
-                    Spreadsheet.BODY -> body()
-                }
-            return (rows.size - 1).takeIf { exports.save(destination, csv(rows)) }
-        }
+        ): Int? =
+            withContext(work) {
+                val rows =
+                    when (sheet) {
+                        Spreadsheet.WORKOUTS -> workouts()
+                        Spreadsheet.BODY -> body()
+                    }
+                (rows.size - 1).takeIf { exports.save(destination, csv(rows)) }
+            }
 
         private suspend fun workouts(): List<List<Any?>> {
             val unit = settings.units.first().weights

@@ -44,6 +44,7 @@ class SettingsViewModelTest {
             exports,
             FakeBodyRepository(),
             settings,
+            dispatcher,
         )
 
     @Before
