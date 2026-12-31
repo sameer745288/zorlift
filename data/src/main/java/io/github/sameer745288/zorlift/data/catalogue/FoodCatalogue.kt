@@ -25,6 +25,8 @@ internal data class CatalogueFood(
     val detail: String?,
     val diet: Diet,
     val shopSection: ShopSection,
+    /** The food to buy for a dish that is made at home, such as wheat flour for roti. */
+    val madeFrom: String? = null,
     val variants: List<CatalogueVariant>,
     val source: String,
     val licence: String,
@@ -42,7 +44,7 @@ internal data class CatalogueFood(
         detail = detail,
         diet = diet,
         shopSection = shopSection,
-        madeFromId = null,
+        madeFromId = madeFrom,
         sourceId = sourceEntity().id,
         position = position,
         isBuiltIn = true,

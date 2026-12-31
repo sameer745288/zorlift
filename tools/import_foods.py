@@ -148,6 +148,7 @@ def food(usda, row):
         "detail": row["detail"] or None,
         "diet": DIETS[row["diet"]],
         "shopSection": SECTIONS[row["shop_section"]],
+        **({"madeFrom": row["made_from"]} if row["made_from"] else {}),
         "variants": variants,
         "source": SOURCE,
         "licence": LICENCE,
@@ -160,6 +161,9 @@ def main():
     ids = [row["id"] for row in listed]
     if len(ids) != len(set(ids)):
         raise ValueError(f"Listed twice: {sorted({name for name in ids if ids.count(name) > 1})}")
+    bought = {row["id"] for row in listed if not row["made_from"]}
+    if unknown := {row["made_from"] for row in listed if row["made_from"]} - bought:
+        raise ValueError(f"Nobody can buy {sorted(unknown)}")
     usda = Usda(Path(sys.argv[1]), {row[form] for row in listed for form in FORMS if row[form]})
     foods, problems = [], []
     for row in listed:

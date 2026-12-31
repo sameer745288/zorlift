@@ -62,6 +62,33 @@ class FoodCatalogueTest {
     }
 
     @Test
+    fun `what is made at home says what to buy for it`() =
+        runTest {
+            val foods = repository().all.first()
+            val made = foods.filter { it.madeFromId != null }.associate { it.id to it.madeFromId }
+            assertEquals(
+                mapOf(
+                    "roti" to "atta",
+                    "paratha" to "atta",
+                    "puri" to "atta",
+                    "dal" to "toor-dal",
+                    "rajma-curry" to "rajma",
+                    "chole" to "chickpeas",
+                ),
+                made,
+            )
+            val bought = foods.filter { it.id in made.values }
+            assertEquals("Each is in the list", made.values.toSet().size, bought.size)
+            assertTrue(
+                "Its energy says how much",
+                bought.all { food ->
+                    food.madeFromId == null &&
+                        food.variants.any { it.form != FoodForm.COOKED && it.nutrition.kcalTenths != null }
+                },
+            )
+        }
+
+    @Test
     fun `an update without changes writes nothing`() =
         runTest {
             repository(at = Now).all.first()

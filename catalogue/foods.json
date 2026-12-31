@@ -170,6 +170,7 @@
       "detail": "Made with some oil",
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "madeFrom": "atta",
       "variants": [
         {
           "form": "AS_SOLD",
@@ -211,6 +212,7 @@
       "detail": "Plain",
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "madeFrom": "atta",
       "variants": [
         {
           "form": "AS_SOLD",
@@ -242,6 +244,7 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "madeFrom": "atta",
       "variants": [
         {
           "form": "AS_SOLD",
@@ -2243,6 +2246,7 @@
       "detail": "Thick, with some ghee",
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "madeFrom": "toor-dal",
       "variants": [
         {
           "form": "AS_SOLD",
@@ -2316,6 +2320,7 @@
       "detail": "The beans, without the gravy",
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "madeFrom": "rajma",
       "variants": [
         {
           "form": "AS_SOLD",
@@ -2349,6 +2354,7 @@
       "detail": "The chickpeas with oil, without the gravy",
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "madeFrom": "chickpeas",
       "variants": [
         {
           "form": "AS_SOLD",
