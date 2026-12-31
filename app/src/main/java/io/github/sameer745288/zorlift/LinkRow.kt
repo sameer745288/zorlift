@@ -26,6 +26,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.isTight
+import io.github.sameer745288.zorlift.designsystem.spoken
 
 /** A row of a card that leads to another screen, or that only says something without [onClick]. */
 @Composable
@@ -34,6 +35,8 @@ fun LinkRow(
     title: String,
     text: String,
     onClick: (() -> Unit)?,
+    /** Read out in place of [text]. */
+    spoken: String? = null,
 ) = Row(
     modifier =
         Modifier
@@ -54,7 +57,7 @@ fun LinkRow(
     }
     Column(Modifier.weight(1f)) {
         Text(title, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
-        Text(text, color = ZorliftTheme.colors.mut)
+        Text(text, Modifier.spoken(spoken), color = ZorliftTheme.colors.mut)
     }
     if (onClick != null) {
         Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)

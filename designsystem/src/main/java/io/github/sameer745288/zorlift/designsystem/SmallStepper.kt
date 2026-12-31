@@ -39,6 +39,8 @@ fun SmallStepper(
     modifier: Modifier = Modifier,
     /** Quiet words below the name. */
     text: String? = null,
+    /** Read out in place of [value]. */
+    spokenValue: String = value,
     canDecrease: Boolean = true,
     canIncrease: Boolean = true,
     /** Of the two buttons. */
@@ -54,7 +56,7 @@ fun SmallStepper(
                 textAlign = TextAlign.Center,
                 modifier =
                     Modifier.weight(1f).clearAndSetSemantics {
-                        contentDescription = "$name, $value"
+                        contentDescription = "$name, $spokenValue"
                         liveRegion = LiveRegionMode.Polite
                     },
             )

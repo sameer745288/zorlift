@@ -42,6 +42,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.SetType
@@ -87,6 +88,7 @@ fun LogSetScreen(
             if (startsTimer && state.canLog) {
                 PlainButton(
                     text = stringResource(R.string.log_without_timer, clock(draft.seconds)),
+                    spoken = stringResource(R.string.log_without_timer, spokenDuration(draft.seconds)),
                     onClick = onLog,
                     modifier = Modifier.fillMaxWidth(),
                 )
@@ -122,10 +124,14 @@ fun LogSetScreen(
             SetTypeButton(draft.type, onSetType)
         }
         Text(
-            text = place(state),
+            text = place(state) { clock(it) },
             color = ZorliftTheme.colors.mut,
             // Tells which set comes next when a rest is over.
-            modifier = Modifier.padding(horizontal = Spacing.screenEdge).spokenOnChange(),
+            modifier =
+                Modifier
+                    .padding(horizontal = Spacing.screenEdge)
+                    .spokenOnChange()
+                    .spoken(place(state) { spokenDuration(it) }),
         )
         Load(state)
         Numbers(state, onWeight, onReps, onSeconds)
@@ -156,20 +162,23 @@ private fun buttonText(
 
 /** Such as "Set 3 of 4. Last time you got 7 here." */
 @Composable
-private fun place(state: LiveWorkoutState.Logging): String {
+private fun place(
+    state: LiveWorkoutState.Logging,
+    time: @Composable (seconds: Int) -> String,
+): String {
     val seconds = state.last?.seconds
     val reps = state.last?.reps
     return when {
         state.plannedSets == null -> {
             when {
-                seconds != null -> stringResource(R.string.set_last_time_timed, state.setNumber, clock(seconds))
+                seconds != null -> stringResource(R.string.set_last_time_timed, state.setNumber, time(seconds))
                 reps != null -> stringResource(R.string.set_last_time, state.setNumber, reps)
                 else -> stringResource(R.string.set_number, state.setNumber)
             }
         }
 
         seconds != null -> {
-            stringResource(R.string.set_of_last_time_timed, state.setNumber, state.plannedSets, clock(seconds))
+            stringResource(R.string.set_of_last_time_timed, state.setNumber, state.plannedSets, time(seconds))
         }
 
         reps != null -> {

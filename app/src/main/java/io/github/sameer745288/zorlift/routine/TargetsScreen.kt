@@ -46,6 +46,7 @@ import io.github.sameer745288.zorlift.weightNumber
 import io.github.sameer745288.zorlift.weightText
 import io.github.sameer745288.zorlift.workout.TIME_STEP_SECONDS
 import io.github.sameer745288.zorlift.workout.clock
+import io.github.sameer745288.zorlift.workout.spokenDuration
 
 private const val REST_STEP_SECONDS = 15
 
@@ -102,7 +103,7 @@ fun TargetsScreen(
                 }
                 HorizontalDivider(color = ZorliftTheme.colors.line)
                 if (exercise.logType == LogType.TIME) {
-                    Line(stringResource(R.string.targets_time), clock(targets.seconds)) {
+                    TimeLine(stringResource(R.string.targets_time), targets.seconds) {
                         targets = targets.withSeconds(targets.seconds + it * TIME_STEP_SECONDS)
                     }
                 } else {
@@ -116,7 +117,7 @@ fun TargetsScreen(
                 }
                 if (routine.hasRestAfter(exercise)) {
                     HorizontalDivider(color = ZorliftTheme.colors.line)
-                    Line(stringResource(R.string.targets_rest), clock(targets.restSeconds)) {
+                    TimeLine(stringResource(R.string.targets_rest), targets.restSeconds) {
                         targets = targets.withRest(targets.restSeconds + it * REST_STEP_SECONDS)
                     }
                 }
@@ -180,7 +181,7 @@ private fun WhenEasy(
         }
     }
     ZorliftCard(Modifier.fillMaxWidth(), color = ZorliftTheme.colors.water) {
-        Text(exercise.setsAndGoal(), style = ZorliftType.card)
+        SetsAndGoal(exercise, style = ZorliftType.card)
         Text(whenEasyText(targets, weightText(step)), Modifier.padding(top = 4.dp))
     }
 }
@@ -215,17 +216,26 @@ private val Progression.label: Int
             Progression.MANUAL -> R.string.targets_manual
         }
 
+@Composable
+private fun TimeLine(
+    name: String,
+    seconds: Int,
+    onStep: (Int) -> Unit,
+) = Line(name, clock(seconds), spokenDuration(seconds), onStep)
+
 /** [onStep] gets −1 or 1. */
 @Composable
 private fun Line(
     name: String,
     value: String,
+    spokenValue: String = value,
     onStep: (Int) -> Unit,
 ) {
     val spoken = name.lowercase()
     SmallStepper(
         name = name,
         value = value,
+        spokenValue = spokenValue,
         decreaseLabel = stringResource(R.string.targets_less, spoken),
         increaseLabel = stringResource(R.string.targets_more, spoken),
         onDecrease = { onStep(-1) },

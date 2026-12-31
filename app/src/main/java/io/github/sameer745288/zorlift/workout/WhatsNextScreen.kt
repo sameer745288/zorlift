@@ -69,7 +69,13 @@ internal fun WhatsNextScreen(
             Column(Modifier.padding(vertical = Spacing.xs)) {
                 state.done.forEachIndexed { index, exercise ->
                     if (index > 0) HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = colors.line)
-                    LinkRow(icon = null, exercise.name, exercise.result(), onClick = { onExercise(exercise.id) })
+                    LinkRow(
+                        icon = null,
+                        title = exercise.name,
+                        text = exercise.result { it.inWords() },
+                        spoken = exercise.result { it.spoken() },
+                        onClick = { onExercise(exercise.id) },
+                    )
                 }
             }
         }
@@ -83,9 +89,9 @@ internal fun WhatsNextScreen(
 
 /** For example "3 sets, best 60 kg × 8". */
 @Composable
-private fun DoneExercise.result(): String {
+private fun DoneExercise.result(inWords: @Composable (LoggedSet) -> String): String {
     val count = pluralStringResource(R.plurals.sets, sets, sets)
-    return best?.let { stringResource(R.string.whats_next_best, count, it.inWords()) } ?: count
+    return best?.let { stringResource(R.string.whats_next_best, count, inWords(it)) } ?: count
 }
 
 @Composable

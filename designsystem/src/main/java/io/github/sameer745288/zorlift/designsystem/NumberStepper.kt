@@ -82,6 +82,8 @@ fun NumberStepper(
     onIncrease: () -> Unit,
     onTyped: (String) -> Unit,
     modifier: Modifier = Modifier,
+    /** Read out in place of [value]. */
+    spokenValue: String? = null,
     keyboardType: KeyboardType = KeyboardType.Number,
     style: TextStyle = ZorliftType.setNumber,
 ) {
@@ -139,7 +141,8 @@ fun NumberStepper(
                         Modifier
                             .weight(1f, fill = false)
                             .then(besideUnit)
-                            .spokenOnChange(),
+                            .spokenOnChange()
+                            .spoken(spokenValue),
                 )
             }
             unit?.let {

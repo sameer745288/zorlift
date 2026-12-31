@@ -192,6 +192,8 @@ fun PlainButton(
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
+    /** Read out in place of [text]. */
+    spoken: String? = null,
 ) = PillButton(
     text = text,
     onClick = onClick,
@@ -200,6 +202,7 @@ fun PlainButton(
     minHeight = Sizes.button,
     enabled = enabled,
     modifier = modifier,
+    spoken = spoken,
 )
 
 /** A clickable [Surface] does not say by itself that it is a button. */

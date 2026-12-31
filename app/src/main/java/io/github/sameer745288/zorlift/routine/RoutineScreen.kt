@@ -22,6 +22,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -34,6 +35,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
@@ -44,6 +46,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -63,6 +66,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftMenu
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.isTight
+import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
@@ -70,6 +74,7 @@ import io.github.sameer745288.zorlift.domain.training.blocks
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
 import io.github.sameer745288.zorlift.routine.RoutineEditorState.Page
 import io.github.sameer745288.zorlift.workout.clock
+import io.github.sameer745288.zorlift.workout.spokenDuration
 
 /** Makes or changes a routine. The picker and the targets belong to it, because nothing is saved before the end. */
 @Composable
@@ -322,7 +327,7 @@ private fun ExerciseCards(
                 }
                 ExerciseRow(
                     exercise = exercise,
-                    rest = restText(exercise.targets.restSeconds),
+                    restSeconds = exercise.targets.restSeconds,
                     handle = handle,
                     onClick = { onOpen(exercise) },
                     menu = moves + (R.string.remove to { viewModel.removeExercise(exercise.id) }),
@@ -365,7 +370,7 @@ private fun Superset(
         exercises.forEach { exercise ->
             ExerciseRow(
                 exercise = exercise,
-                rest = if (exercise == exercises.last()) restText(exercise.targets.restSeconds) else null,
+                restSeconds = exercise.targets.restSeconds.takeIf { exercise == exercises.last() },
                 handle = handle,
                 onClick = { onOpen(exercise) },
                 menu = menu(exercise),
@@ -377,7 +382,7 @@ private fun Superset(
 @Composable
 private fun ExerciseRow(
     exercise: RoutineExercise,
-    rest: String?,
+    restSeconds: Int?,
     handle: Modifier,
     onClick: () -> Unit,
     menu: List<Pair<Int, () -> Unit>>,
@@ -417,26 +422,42 @@ private fun ExerciseRow(
     val largeText = isTight()
     Column(Modifier.weight(1f).padding(vertical = Spacing.s)) {
         Text(exercise.name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
-        Text(exercise.setsAndGoal(), color = ZorliftTheme.colors.mut)
-        if (largeText && rest != null) Text(rest, color = ZorliftTheme.colors.mut)
+        SetsAndGoal(exercise, ZorliftTheme.colors.mut)
+        if (largeText && restSeconds != null) Rest(restSeconds)
     }
-    if (!largeText && rest != null) Text(rest, color = ZorliftTheme.colors.mut)
+    if (!largeText && restSeconds != null) Rest(restSeconds)
 }
 
 @Composable
-private fun restText(seconds: Int): String =
+private fun Rest(seconds: Int) =
     if (seconds == 0) {
-        stringResource(R.string.routine_no_rest)
+        Text(stringResource(R.string.routine_no_rest), color = ZorliftTheme.colors.mut)
     } else {
-        stringResource(R.string.routine_rest, clock(seconds))
+        Text(
+            text = stringResource(R.string.routine_rest, clock(seconds)),
+            color = ZorliftTheme.colors.mut,
+            modifier = Modifier.spoken(stringResource(R.string.routine_rest, spokenDuration(seconds))),
+        )
     }
+
+@Composable
+internal fun SetsAndGoal(
+    exercise: RoutineExercise,
+    color: Color = Color.Unspecified,
+    style: TextStyle = LocalTextStyle.current,
+) = Text(
+    text = exercise.setsAndGoal { clock(it) },
+    color = color,
+    style = style,
+    modifier = Modifier.spoken(exercise.setsAndGoal { spokenDuration(it) }),
+)
 
 /** For example "4 sets of 6 to 8", "4 sets of 8" or "3 sets of 1:00". */
 @Composable
-internal fun RoutineExercise.setsAndGoal(): String {
+private fun RoutineExercise.setsAndGoal(time: @Composable (seconds: Int) -> String): String {
     val goal =
         when {
-            logType == LogType.TIME -> clock(targets.seconds)
+            logType == LogType.TIME -> time(targets.seconds)
             targets.repsMin == targets.repsMax -> targets.repsMax.toString()
             else -> stringResource(R.string.routine_reps_range, targets.repsMin, targets.repsMax)
         }

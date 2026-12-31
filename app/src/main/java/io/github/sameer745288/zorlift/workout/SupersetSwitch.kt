@@ -32,6 +32,8 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.isTight
+import io.github.sameer745288.zorlift.designsystem.spoken
+import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 
 /** Shows both exercises of a superset and whose turn it is. */
 @Composable
@@ -97,17 +99,28 @@ private fun Choice(
 /** One line above the button, so that nobody waits for a rest that does not come. */
 @Composable
 internal fun WhatFollows(superset: SupersetState) {
+    val rest = superset.restSeconds
     val text =
         when {
             superset.next != null -> stringResource(R.string.superset_next, superset.next)
-            superset.restSeconds != null -> stringResource(R.string.superset_then_rest, clock(superset.restSeconds))
+            rest != null -> stringResource(R.string.superset_then_rest, clock(rest))
             else -> return
+        }
+    val spoken =
+        if (superset.next == null && rest != null) {
+            stringResource(R.string.superset_then_rest, spokenDuration(rest))
+        } else {
+            null
         }
     Text(
         text = text,
         color = ZorliftTheme.colors.mut,
         textAlign = TextAlign.Center,
         modifier =
-            Modifier.fillMaxWidth().padding(bottom = Spacing.xs / 4).semantics { liveRegion = LiveRegionMode.Polite },
+            Modifier
+                .fillMaxWidth()
+                .padding(bottom = Spacing.xs / 4)
+                .spokenOnChange()
+                .spoken(spoken),
     )
 }

@@ -224,7 +224,7 @@ open class MainActivityTest {
         Thread.sleep(DOUBLE_TAP_MS)
         tap("Done with bench press")
         waitFor("What’s next?")
-        waitFor("1 set, best 20 kg × 12")
+        waitFor("1 set, best 20 kilograms, 12 reps")
         Thread.sleep(DOUBLE_TAP_MS)
         tap("Add exercise")
         scrollTo("Push-up")

@@ -39,6 +39,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.history.currentLocale
 import io.github.sameer745288.zorlift.history.format
 import io.github.sameer745288.zorlift.profile.shortDate
@@ -124,7 +125,8 @@ private fun BestLifts(
                     Text(record.name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
                     Text(day(record.best.date, state.today), color = ZorliftTheme.colors.mut)
                 }
-                Text(record.best.set.inWords(), style = ZorliftType.card)
+                val set = record.best.set
+                Text(set.inWords(), Modifier.spoken(set.spoken()), style = ZorliftType.card)
             }
         }
     }

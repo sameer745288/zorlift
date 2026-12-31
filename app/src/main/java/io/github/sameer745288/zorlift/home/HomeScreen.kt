@@ -66,12 +66,14 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.asButton
 import io.github.sameer745288.zorlift.designsystem.isTight
+import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.training.LiftRecord
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
 import io.github.sameer745288.zorlift.numberInWords
 import io.github.sameer745288.zorlift.planner.dayText
 import io.github.sameer745288.zorlift.progress.inWords
+import io.github.sameer745288.zorlift.progress.spoken
 import io.github.sameer745288.zorlift.weightText
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -485,5 +487,6 @@ private fun LatestRecord(
     Text(
         text = stringResource(R.string.home_record, record.name, record.best.set.inWords()),
         fontWeight = FontWeight.SemiBold,
+        modifier = Modifier.spoken(stringResource(R.string.home_record, record.name, record.best.set.spoken())),
     )
 }

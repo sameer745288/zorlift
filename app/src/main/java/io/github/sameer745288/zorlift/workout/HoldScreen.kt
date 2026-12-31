@@ -20,6 +20,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
+import io.github.sameer745288.zorlift.designsystem.spoken
 
 /** The timer of a set that is logged by time. The lime rises here, and falls during a rest. */
 @Composable
@@ -50,8 +51,9 @@ fun HoldScreen(
             .padding(start = Spacing.screenEdge, end = Spacing.screenEdge, top = Spacing.xxl, bottom = Spacing.m),
     ) {
         Text(
-            text = place(state),
+            text = place(state) { clock(it) },
             color = ZorliftTheme.colors.mut,
+            modifier = Modifier.spoken(place(state) { spokenDuration(it) }),
         )
         StrongButton(
             text = stringResource(R.string.hold_stop),
@@ -64,11 +66,14 @@ fun HoldScreen(
 
 /** Such as "Plank, set 2 of 3. Last time you did 0:45." */
 @Composable
-private fun place(state: LiveWorkoutState.Holding): String {
+private fun place(
+    state: LiveWorkoutState.Holding,
+    time: @Composable (seconds: Int) -> String,
+): String {
     val name = state.exerciseName
     val number = state.setNumber
     val planned = state.plannedSets
-    val last = state.lastSeconds?.let(::clock)
+    val last = state.lastSeconds?.let { time(it) }
     return when {
         planned != null && last != null -> stringResource(R.string.hold_set_last_time, name, number, planned, last)
         planned != null -> stringResource(R.string.hold_set, name, number, planned)

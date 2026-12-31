@@ -28,6 +28,7 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.isTight
+import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.weightText
 
 @Composable
@@ -84,7 +85,7 @@ private fun Next(
         style = ZorliftType.heading,
         modifier = Modifier.padding(vertical = 4.dp),
     )
-    advice(state)?.let { Text(it) }
+    advice(state) { clock(it) }?.let { Text(it, Modifier.spoken(advice(state) { spokenDuration(it) })) }
     val skip = stringResource(R.string.rest_skip)
     // Three buttons side by side have no room for large text.
     val largeText = isTight()
@@ -114,9 +115,12 @@ private fun Next(
 }
 
 @Composable
-private fun advice(state: LiveWorkoutState.Resting): String? {
-    val last = state.last?.run { seconds?.let(::clock) ?: reps?.toString() }
-    val aim = state.aimSeconds?.let(::clock) ?: state.aimReps?.toString()
+private fun advice(
+    state: LiveWorkoutState.Resting,
+    time: @Composable (seconds: Int) -> String,
+): String? {
+    val last = state.last?.run { seconds?.let { time(it) } ?: reps?.toString() }
+    val aim = state.aimSeconds?.let { time(it) } ?: state.aimReps?.toString()
     val isTimed = state.aimSeconds != null
     return when {
         last != null && aim != null -> {

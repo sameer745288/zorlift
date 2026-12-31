@@ -80,6 +80,7 @@ internal fun TimeStepper(
     style: TextStyle = ZorliftType.setNumber,
 ) = NumberStepper(
     value = clock(seconds),
+    spokenValue = spokenDuration(seconds),
     unit = null,
     labels =
         StepperLabels(

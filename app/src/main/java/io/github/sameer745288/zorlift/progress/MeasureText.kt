@@ -7,12 +7,14 @@ import androidx.compose.ui.res.stringResource
 import io.github.sameer745288.zorlift.LocalUnits
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.domain.training.LoadType
+import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.Measure
 import io.github.sameer745288.zorlift.domain.training.RecordedSet
 import io.github.sameer745288.zorlift.short
 import io.github.sameer745288.zorlift.symbol
 import io.github.sameer745288.zorlift.weightText
 import io.github.sameer745288.zorlift.workout.clock
+import io.github.sameer745288.zorlift.workout.spoken
 
 /** The large number of an exercise. An estimate gets no decimals, because it is not that exact. */
 @Composable
@@ -76,3 +78,8 @@ internal fun RecordedSet.inWords(): String {
         else -> pluralStringResource(R.plurals.progress_reps_count, count, count)
     }
 }
+
+/** For a screen reader, such as "72.5 kilograms, 8 reps". */
+@Composable
+internal fun RecordedSet.spoken(): String =
+    LoggedSet(type, weightGrams?.takeIf { it > 0 }, reps, seconds = seconds).spoken()
