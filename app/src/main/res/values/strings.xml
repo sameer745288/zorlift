@@ -136,6 +136,7 @@
     <string name="spoken_rest_less">Rest 15 seconds less</string>
     <string name="spoken_rest_more">Rest 15 seconds more</string>
     <string name="spoken_rest_started">Rest started, %1$s</string>
+    <string name="spoken_rest_left">%1$s left</string>
     <string name="spoken_rest_ten">Ten seconds left</string>
 
     <string name="library_title">Exercises</string>

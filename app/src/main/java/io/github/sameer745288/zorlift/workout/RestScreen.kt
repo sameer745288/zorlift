@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
@@ -35,12 +36,14 @@ fun RestScreen(
     onMore: () -> Unit,
     onSkip: () -> Unit,
 ) {
-    // Speaks at the start and ten seconds before the end, not every second.
+    // Speaks at the start, after a change and ten seconds before the end, not every second.
+    val startedWith = rememberSaveable { state.secondsLeft }
+    val left = rememberSaveable(state.endsAt) { state.secondsLeft }
     val spoken =
-        if (state.secondsLeft <= 10) {
-            stringResource(R.string.spoken_rest_ten)
-        } else {
-            stringResource(R.string.spoken_rest_started, clock(state.totalSeconds))
+        when {
+            state.secondsLeft <= 10 -> stringResource(R.string.spoken_rest_ten)
+            left == startedWith -> stringResource(R.string.spoken_rest_started, spokenDuration(left))
+            else -> stringResource(R.string.spoken_rest_left, spokenDuration(left))
         }
     Column(Modifier.fillMaxSize()) {
         TimerPanel(

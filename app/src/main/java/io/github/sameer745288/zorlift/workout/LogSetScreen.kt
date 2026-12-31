@@ -42,6 +42,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.exercise.withinSentence
@@ -123,7 +124,8 @@ fun LogSetScreen(
         Text(
             text = place(state),
             color = ZorliftTheme.colors.mut,
-            modifier = Modifier.padding(horizontal = Spacing.screenEdge),
+            // Tells which set comes next when a rest is over.
+            modifier = Modifier.padding(horizontal = Spacing.screenEdge).spokenOnChange(),
         )
         Load(state)
         Numbers(state, onWeight, onReps, onSeconds)

@@ -39,6 +39,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.spoken
 
 /** The big clock. The lime behind it stands as high as [seconds] is of [totalSeconds]. */
 @Composable
@@ -108,11 +109,17 @@ private fun BigClock(
     Spacer(Modifier.weight(1f))
     BasicText(
         text = clock(seconds),
+        modifier = Modifier.spoken(spokenDuration(seconds)),
         style = ZorliftType.timer.copy(color = text),
         maxLines = 1,
         softWrap = false,
         autoSize = TextAutoSize.StepBased(minFontSize = 40.sp, maxFontSize = ZorliftType.timer.fontSize),
     )
-    Text(stringResource(R.string.rest_of, clock(totalSeconds)), style = ZorliftType.sub, color = quiet)
+    Text(
+        text = stringResource(R.string.rest_of, clock(totalSeconds)),
+        style = ZorliftType.sub,
+        color = quiet,
+        modifier = Modifier.spoken(stringResource(R.string.rest_of, spokenDuration(totalSeconds))),
+    )
     Spacer(Modifier.weight(2f))
 }

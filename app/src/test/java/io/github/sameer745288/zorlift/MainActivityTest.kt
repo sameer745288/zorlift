@@ -112,6 +112,9 @@ class MainActivityTest {
         waitFor("Empty bar")
         tap("Log set 1")
         waitFor("Take a breather")
+        Thread.sleep(DOUBLE_TAP_MS)
+        tap("Rest 15 seconds more")
+        waitFor(" left", substring = true)
 
         app.close()
         open()

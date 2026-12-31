@@ -4,6 +4,7 @@ import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.SetType
 import java.io.Serializable
+import java.time.Instant
 
 sealed interface LiveWorkoutState {
     data object Loading : LiveWorkoutState
@@ -52,6 +53,8 @@ sealed interface LiveWorkoutState {
     ) : LiveWorkoutState
 
     data class Resting(
+        /** Changes when the user makes the rest longer or shorter. */
+        val endsAt: Instant,
         val secondsLeft: Int,
         val totalSeconds: Int,
         val nextExercise: String,
