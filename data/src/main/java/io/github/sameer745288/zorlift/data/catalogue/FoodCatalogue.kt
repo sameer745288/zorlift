@@ -7,6 +7,7 @@ import io.github.sameer745288.zorlift.data.database.FoodVariantEntity
 import io.github.sameer745288.zorlift.data.database.NutritionColumns
 import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.FoodForm
+import io.github.sameer745288.zorlift.domain.food.SaleUnit
 import io.github.sameer745288.zorlift.domain.food.ShopSection
 import kotlinx.serialization.Serializable
 import java.time.Instant
@@ -27,6 +28,7 @@ internal data class CatalogueFood(
     val shopSection: ShopSection,
     /** The food to buy for a dish that is made at home, such as wheat flour for roti. */
     val madeFrom: String? = null,
+    val soldBy: CatalogueSoldBy? = null,
     val variants: List<CatalogueVariant>,
     val source: String,
     val licence: String,
@@ -45,8 +47,8 @@ internal data class CatalogueFood(
         diet = diet,
         shopSection = shopSection,
         madeFromId = madeFrom,
-        soldBy = null,
-        soldGrams = null,
+        soldBy = soldBy?.unit,
+        soldGrams = soldBy?.grams,
         sourceId = sourceEntity().id,
         position = position,
         isBuiltIn = true,
@@ -56,6 +58,14 @@ internal data class CatalogueFood(
         updatedAt = now,
     )
 }
+
+/** For a food that is not sold by its weight. */
+@Serializable
+internal data class CatalogueSoldBy(
+    val unit: SaleUnit,
+    /** What a litre or a piece weighs. */
+    val grams: Int,
+)
 
 /** Values of 100 g. Null is unknown. */
 @Serializable

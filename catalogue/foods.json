@@ -274,6 +274,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 177
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -370,6 +374,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 44
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -433,6 +441,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 38
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -464,6 +476,10 @@
       "detail": "Plain",
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 80
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -503,6 +519,10 @@
       "detail": "With filling",
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 267
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -1327,6 +1347,10 @@
       "detail": "Dry, with the flavour packet",
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 81
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -2184,6 +2208,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DAIRY_EGGS_AND_MEAT",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 1027
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -3163,6 +3191,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 100
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -3263,6 +3295,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 86
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -3292,6 +3328,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 160
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -3323,6 +3363,10 @@
       "detail": null,
       "diet": "NON_VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 145
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -3352,6 +3396,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 165
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -3383,6 +3431,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 116
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -3558,6 +3610,10 @@
       "detail": null,
       "diet": "EGG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 38
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -3589,6 +3645,10 @@
       "detail": null,
       "diet": "EGG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 75
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -3618,6 +3678,10 @@
       "detail": null,
       "diet": "EGG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 57
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -4210,6 +4274,10 @@
       "detail": "From a can",
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 955
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -4418,6 +4486,10 @@
       "detail": "Cooked means boiled",
       "diet": "EGG",
       "shopSection": "DAIRY_EGGS_AND_MEAT",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 50
+      },
       "variants": [
         {
           "form": "RAW",
@@ -4528,6 +4600,7 @@
       "detail": null,
       "diet": "EGG",
       "shopSection": "DAIRY_EGGS_AND_MEAT",
+      "madeFrom": "egg",
       "variants": [
         {
           "form": "AS_SOLD",
@@ -4560,6 +4633,7 @@
       "detail": null,
       "diet": "EGG",
       "shopSection": "DAIRY_EGGS_AND_MEAT",
+      "madeFrom": "egg",
       "variants": [
         {
           "form": "AS_SOLD",
@@ -4592,6 +4666,7 @@
       "detail": "With milk and fat",
       "diet": "EGG",
       "shopSection": "DAIRY_EGGS_AND_MEAT",
+      "madeFrom": "egg",
       "variants": [
         {
           "form": "AS_SOLD",
@@ -4625,6 +4700,10 @@
       "detail": "3.3% fat",
       "diet": "VEG",
       "shopSection": "DAIRY_EGGS_AND_MEAT",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 1031
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -4658,6 +4737,10 @@
       "detail": "2% fat",
       "diet": "VEG",
       "shopSection": "DAIRY_EGGS_AND_MEAT",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 1040
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -4691,6 +4774,10 @@
       "detail": "Under 0.5% fat",
       "diet": "VEG",
       "shopSection": "DAIRY_EGGS_AND_MEAT",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 1036
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -4723,6 +4810,10 @@
       "detail": "About 7% fat",
       "diet": "VEG",
       "shopSection": "DAIRY_EGGS_AND_MEAT",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 1031
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -4969,6 +5060,10 @@
       "detail": "Not thinned with water",
       "diet": "VEG",
       "shopSection": "DAIRY_EGGS_AND_MEAT",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 1036
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -5873,6 +5968,10 @@
       "detail": "From a can, in water",
       "diet": "NON_VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 165
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -7289,6 +7388,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "VEGETABLES_AND_FRUIT",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 102
+      },
       "variants": [
         {
           "form": "RAW",
@@ -7769,6 +7872,10 @@
       "detail": "Without the peel",
       "diet": "VEG",
       "shopSection": "VEGETABLES_AND_FRUIT",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 118
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -8275,6 +8382,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "VEGETABLES_AND_FRUIT",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 69
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -8369,6 +8480,10 @@
       "detail": "The flesh",
       "diet": "VEG",
       "shopSection": "VEGETABLES_AND_FRUIT",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 201
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -8609,6 +8724,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "VEGETABLES_AND_FRUIT",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 48
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -8666,6 +8785,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 947
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -8734,6 +8857,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 921
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -8771,6 +8898,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 921
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -8808,6 +8939,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 913
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -8840,6 +8975,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 921
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -8877,6 +9016,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 921
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -8915,6 +9058,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 921
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -8951,6 +9098,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 921
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -8988,6 +9139,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 913
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9025,6 +9180,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 866
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9236,6 +9395,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 1078
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9267,6 +9430,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 1006
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9518,6 +9685,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 152
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9555,6 +9726,10 @@
       "detail": "Without milk or sugar",
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 237
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9584,6 +9759,10 @@
       "detail": "Without milk or sugar",
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 237
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9616,6 +9795,10 @@
       "detail": "Without sugar",
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 152
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9652,6 +9835,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 248
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9683,6 +9870,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "VEGETABLES_AND_FRUIT",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 203
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9714,6 +9905,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "VEGETABLES_AND_FRUIT",
+      "soldBy": {
+        "unit": "PORTION",
+        "grams": 210
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9743,6 +9938,10 @@
       "detail": "Fresh",
       "diet": "VEG",
       "shopSection": "VEGETABLES_AND_FRUIT",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 1048
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9775,6 +9974,10 @@
       "detail": "Not the sugar-free one",
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 1038
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9804,6 +10007,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 1048
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9833,6 +10040,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 1014
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9862,6 +10073,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 1014
+      },
       "variants": [
         {
           "form": "AS_SOLD",
@@ -9896,6 +10111,10 @@
       "detail": null,
       "diet": "VEG",
       "shopSection": "DRY_GOODS",
+      "soldBy": {
+        "unit": "LITRE",
+        "grams": 947
+      },
       "variants": [
         {
           "form": "AS_SOLD",

@@ -117,6 +117,20 @@ def portions(usda, fdc_id, text):
     return result
 
 
+def sold_by(usda, row, variants):
+    """Reads "piece", which is one usual portion, or "litre = cup". Everything else is sold by its weight."""
+    unit, _, words = (part.strip() for part in row["sold_by"].partition("="))
+    if not unit:
+        return None
+    bought = next(variant for variant in variants if variant["form"] != "COOKED")
+    if unit == "piece":
+        return {"unit": "PORTION", "grams": bought["portions"][0]["grams"]}
+    if unit != "litre":
+        raise ValueError(f"nothing is sold by the {unit}")
+    _, grams = usda.weight(str(bought["usdaId"]), words)
+    return {"unit": "LITRE", "grams": whole(grams * 1000 / MILLILITRES[words])}
+
+
 def food(usda, row):
     if "--review" in sys.argv:
         print(f"{row['name']} ({row['detail']})")
@@ -141,6 +155,7 @@ def food(usda, row):
         )
     if not variants:
         raise ValueError("no values")
+    sold = sold_by(usda, row, variants)
     return {
         "id": row["id"],
         "name": row["name"],
@@ -149,6 +164,7 @@ def food(usda, row):
         "diet": DIETS[row["diet"]],
         "shopSection": SECTIONS[row["shop_section"]],
         **({"madeFrom": row["made_from"]} if row["made_from"] else {}),
+        **({"soldBy": sold} if sold else {}),
         "variants": variants,
         "source": SOURCE,
         "licence": LICENCE,

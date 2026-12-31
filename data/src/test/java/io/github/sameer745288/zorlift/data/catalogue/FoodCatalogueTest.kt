@@ -11,11 +11,14 @@ import io.github.sameer745288.zorlift.data.food.RoomFoodRepository
 import io.github.sameer745288.zorlift.domain.food.FoodForm
 import io.github.sameer745288.zorlift.domain.food.FoodPortion
 import io.github.sameer745288.zorlift.domain.food.Nutrition
+import io.github.sameer745288.zorlift.domain.food.SaleUnit
+import io.github.sameer745288.zorlift.domain.food.SoldBy
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -74,6 +77,9 @@ class FoodCatalogueTest {
                     "dal" to "toor-dal",
                     "rajma-curry" to "rajma",
                     "chole" to "chickpeas",
+                    "fried-egg" to "egg",
+                    "omelette" to "egg",
+                    "scrambled-egg" to "egg",
                 ),
                 made,
             )
@@ -86,6 +92,32 @@ class FoodCatalogueTest {
                         food.variants.any { it.form != FoodForm.COOKED && it.nutrition.kcalTenths != null }
                 },
             )
+        }
+
+    @Test
+    fun `milk is sold by the litre, and eggs by the piece`() =
+        runTest {
+            val foods = repository().all.first()
+            val soldBy = foods.associate { it.id to it.soldBy }
+            assertEquals(SoldBy(SaleUnit.LITRE, grams = 1_031), soldBy["cow-milk"])
+            assertEquals(SoldBy(SaleUnit.LITRE, grams = 921), soldBy["sunflower-oil"])
+            assertEquals(SoldBy(SaleUnit.PORTION, grams = 50), soldBy["egg"])
+            assertNull("By its weight", soldBy["rice"])
+
+            val pieces = foods.filter { it.soldBy?.unit == SaleUnit.PORTION }
+            assertEquals(
+                "One piece is one portion of what is bought",
+                pieces.associate { it.id to it.soldBy?.grams },
+                pieces.associate {
+                    it.id to
+                        it.variants
+                            .first()
+                            .portions
+                            .first()
+                            .grams
+                },
+            )
+            assertTrue(foods.filter { it.madeFromId != null }.all { it.soldBy == null })
         }
 
     @Test
