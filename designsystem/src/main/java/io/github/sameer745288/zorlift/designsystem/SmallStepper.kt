@@ -62,7 +62,8 @@ fun SmallStepper(
         }
     }
     val words: @Composable (Modifier) -> Unit = {
-        Column(it) {
+        // Read as one, or the quiet words would come after the buttons.
+        Column(it.semantics(mergeDescendants = true) {}) {
             Text(name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
             text?.let { Text(it, color = ZorliftTheme.colors.mut) }
         }
