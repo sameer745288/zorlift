@@ -1,6 +1,7 @@
 package io.github.sameer745288.zorlift.designsystem
 
-import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.CircleShape
@@ -23,6 +24,8 @@ fun ZorliftChip(
     modifier: Modifier = Modifier,
     fill: Color = ZorliftTheme.colors.card,
     enabled: Boolean = true,
+    /** Before the text. */
+    icon: (@Composable () -> Unit)? = null,
 ) {
     val colors = ZorliftTheme.colors
     Surface(
@@ -35,10 +38,12 @@ fun ZorliftChip(
         color = if (selected) colors.ink else fill,
         contentColor = if (selected) colors.bg else colors.ink,
     ) {
-        Box(
+        Row(
             modifier = Modifier.heightIn(min = Sizes.chip).padding(horizontal = 18.dp),
-            contentAlignment = Alignment.Center,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.xs, Alignment.CenterHorizontally),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
+            icon?.invoke()
             Text(text, style = ZorliftType.body, fontWeight = FontWeight.SemiBold)
         }
     }

@@ -67,6 +67,8 @@ import io.github.sameer745288.zorlift.reminders.AskAboutRemindersScreen
 import io.github.sameer745288.zorlift.reminders.RemindersScreen
 import io.github.sameer745288.zorlift.routine.RoutineEditorState
 import io.github.sameer745288.zorlift.routine.RoutineScreen
+import io.github.sameer745288.zorlift.shopping.FindFoodScreen
+import io.github.sameer745288.zorlift.shopping.KitchenScreen
 import io.github.sameer745288.zorlift.shopping.ShoppingScreen
 import io.github.sameer745288.zorlift.welcome.WelcomeScreen
 import io.github.sameer745288.zorlift.workout.FinishedScreen
@@ -141,6 +143,14 @@ data object Recipes : NavKey
 
 @Serializable
 data object Shopping : NavKey
+
+/** What is at home. */
+@Serializable
+data object YourKitchen : NavKey
+
+/** For the kitchen. */
+@Serializable
+data object FindFood : NavKey
 
 /** One serving of the chosen one goes on the plan. */
 @Serializable
@@ -538,6 +548,19 @@ private fun Screens(
                             backStack.remove(key)
                             if (backStack.lastOrNull() != Recipes) backStack.add(Recipes)
                         },
+                        onKitchen = { backStack.open(YourKitchen, from = key) },
+                    )
+                }
+                entry<YourKitchen> { key ->
+                    KitchenScreen(
+                        onBack = { backStack.remove(key) },
+                        onAddFood = { backStack.open(FindFood, from = key) },
+                    )
+                }
+                entry<FindFood> { key ->
+                    FindFoodScreen(
+                        onNewFood = { backStack.open(CreateFood(it), from = key) },
+                        onBack = { backStack.remove(key) },
                     )
                 }
                 entry<PlanRecipe> { key ->

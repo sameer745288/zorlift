@@ -43,6 +43,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.SmallCardButton
 import io.github.sameer745288.zorlift.designsystem.SmallQuietButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -67,6 +68,7 @@ import io.github.sameer745288.zorlift.routine.EditorPage
 fun ShoppingScreen(
     onBack: () -> Unit,
     onRecipes: () -> Unit,
+    onKitchen: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ShoppingViewModel = hiltViewModel(),
 ) {
@@ -85,7 +87,7 @@ fun ShoppingScreen(
             }
 
             is ShoppingState.Listing -> {
-                ListPage(current, viewModel, onBack, onRecipes)
+                ListPage(current, viewModel, onBack, onRecipes, onKitchen)
             }
         }
     }
@@ -109,6 +111,7 @@ private fun ListPage(
     viewModel: ShoppingViewModel,
     onBack: () -> Unit,
     onRecipes: () -> Unit,
+    onKitchen: () -> Unit,
 ) = EditorPage(
     onBack = onBack,
     action = { ZorliftChip(stringResource(R.string.shopping_change), selected = false, viewModel::changeRecipes) },
@@ -174,11 +177,16 @@ private fun ListPage(
             }
         }
     }
+    QuietButton(
+        text = stringResource(R.string.kitchen_title),
+        onClick = onKitchen,
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.l, bottom = Spacing.xs),
+    )
     if (state.items.toBuy.isNotEmpty()) {
         Text(
             text = stringResource(R.string.shopping_amounts),
             color = ZorliftTheme.colors.mut,
-            modifier = Modifier.padding(horizontal = 4.dp, vertical = Spacing.m),
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = Spacing.s),
         )
     }
 }

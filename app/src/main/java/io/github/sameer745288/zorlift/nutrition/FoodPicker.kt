@@ -38,6 +38,7 @@ internal fun FoodPicker(
     onPick: (Choice) -> Unit,
     onNewFood: (name: String) -> Unit,
     onBack: () -> Unit,
+    saveFailed: Boolean = false,
 ) = Column(Modifier.safeDrawingPadding().imePadding()) {
     val field = rememberTextFieldState(search.query)
     val focus = remember { FocusRequester() }
@@ -51,6 +52,7 @@ internal fun FoodPicker(
             example = stringResource(R.string.add_food_search_example),
             modifier = Modifier.padding(top = Spacing.l, bottom = Spacing.m).focusRequester(focus),
         )
+        if (saveFailed) SaveFailed()
     }
     val typed = search.query.trim()
     if (search.content.findsNothing && typed.isNotEmpty()) {

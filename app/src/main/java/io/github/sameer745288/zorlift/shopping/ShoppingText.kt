@@ -31,10 +31,12 @@ import io.github.sameer745288.zorlift.wholeNumber
 /** Where it stands in the shop, in the order of the list. */
 internal enum class ShoppingGroup(
     @StringRes val label: Int,
+    /** Whether it leaves the kitchen on its own. */
+    val isFresh: Boolean,
 ) {
-    FRESH(R.string.shopping_fresh),
-    CHILLED(R.string.shopping_chilled),
-    REST(R.string.shopping_rest),
+    FRESH(R.string.shopping_fresh, isFresh = true),
+    CHILLED(R.string.shopping_chilled, isFresh = true),
+    REST(R.string.shopping_rest, isFresh = false),
 }
 
 /** Nobody is asked where to find an own food. */

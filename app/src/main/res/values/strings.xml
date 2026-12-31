@@ -1681,4 +1681,14 @@
     <string name="shopping_empty">Your list is empty</string>
     <string name="shopping_empty_text">Pick a few recipes and Zorlift writes the list for you.</string>
     <string name="shopping_cook">Choose something to cook</string>
+    <string name="shopping_add_food">Add a food</string>
+
+    <string name="kitchen_title">Your kitchen</string>
+    <string name="kitchen_text">What has a tick is at home and stays off your shopping list.</string>
+    <string name="kitchen_add">Add food</string>
+    <!-- Next to "Running low" -->
+    <string name="kitchen_on_list">On your list</string>
+    <string name="kitchen_tap">Tap it when you have it again.</string>
+    <!-- Next to "Vegetables and fruit" -->
+    <string name="kitchen_leaves">Leave after %1$d days</string>
 </resources>
