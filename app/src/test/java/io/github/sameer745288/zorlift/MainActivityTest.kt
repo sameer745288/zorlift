@@ -858,6 +858,7 @@ open class MainActivityTest {
         waitFor("No backup yet")
         scrollAndTap("Settings and backup")
         waitFor("Your data is yours")
+        waitFor("Made by SAM")
         scrollAndTap("Open source licences")
         tap("Rubik")
         waitFor("Copyright 2015 The Rubik Project Authors (https://github.com/googlefonts/rubik)")

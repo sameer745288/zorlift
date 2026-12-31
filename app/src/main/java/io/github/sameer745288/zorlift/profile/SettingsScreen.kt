@@ -178,6 +178,12 @@ fun SettingsScreen(
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.xl),
             )
+            Text(
+                text = stringResource(R.string.settings_made_by),
+                color = ZorliftTheme.colors.mut,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
         current.replace?.let { ReplaceQuestion(it, current, backUp, viewModel) }
         current.delete?.let {

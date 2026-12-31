@@ -1051,6 +1051,7 @@
     <string name="settings_change">Change</string>
     <string name="settings_title">Settings</string>
     <string name="settings_version">Zorlift %1$s</string>
+    <string name="settings_made_by">Made by SAM</string>
     <string name="settings_export_workouts">Export workouts to a spreadsheet</string>
     <string name="settings_export_workouts_text">Every set, as a CSV file</string>
     <string name="settings_export_body">Export measurements to a spreadsheet</string>
