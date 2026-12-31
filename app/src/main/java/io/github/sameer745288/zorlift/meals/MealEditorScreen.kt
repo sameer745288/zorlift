@@ -2,32 +2,21 @@ package io.github.sameer745288.zorlift.meals
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.safeDrawingPadding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -35,7 +24,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.NameBox
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.MainButton
@@ -55,17 +43,14 @@ import io.github.sameer745288.zorlift.domain.food.nutrition
 import io.github.sameer745288.zorlift.domain.food.total
 import io.github.sameer745288.zorlift.nutrition.AmountEditor
 import io.github.sameer745288.zorlift.nutrition.EatenRow
+import io.github.sameer745288.zorlift.nutrition.FoodPicker
 import io.github.sameer745288.zorlift.nutrition.Line
 import io.github.sameer745288.zorlift.nutrition.Missing
-import io.github.sameer745288.zorlift.nutrition.NoMatch
 import io.github.sameer745288.zorlift.nutrition.PageText
 import io.github.sameer745288.zorlift.nutrition.PageTitle
 import io.github.sameer745288.zorlift.nutrition.RowCard
 import io.github.sameer745288.zorlift.nutrition.SaveFailed
-import io.github.sameer745288.zorlift.nutrition.SearchField
 import io.github.sameer745288.zorlift.nutrition.Servings
-import io.github.sameer745288.zorlift.nutrition.findsNothing
-import io.github.sameer745288.zorlift.nutrition.foodLists
 import io.github.sameer745288.zorlift.nutrition.gramsText
 import io.github.sameer745288.zorlift.nutrition.label
 import io.github.sameer745288.zorlift.recipe.ServingNumbers
@@ -120,9 +105,25 @@ fun MealEditorScreen(
         }
         BackHandler(enabled = page != MealEdit.Page.Overview || current.edit.isChanged, onBack = back)
         when (page) {
-            MealEdit.Page.Overview -> Overview(current, viewModel, back)
-            MealEdit.Page.Picker -> PartPicker(current.search, viewModel, back, onNewFood)
-            is MealEdit.Page.Amount -> PartAmount(current, page.part, viewModel, back)
+            MealEdit.Page.Overview -> {
+                Overview(current, viewModel, back)
+            }
+
+            MealEdit.Page.Picker -> {
+                FoodPicker(
+                    title = stringResource(R.string.meal_add_part),
+                    search = current.search,
+                    onSearch = viewModel::search,
+                    onFilter = viewModel::choose,
+                    onPick = viewModel::pick,
+                    onNewFood = onNewFood,
+                    onBack = back,
+                )
+            }
+
+            is MealEdit.Page.Amount -> {
+                PartAmount(current, page.part, viewModel, back)
+            }
         }
         if (asksToLeave) LeaveQuestion(current, viewModel, onLeave = onClose, onDismiss = { asksToLeave = false })
     }
@@ -233,48 +234,6 @@ private fun Parts(
         )
     }
     Missing(total)
-}
-
-@Composable
-private fun PartPicker(
-    search: PartSearch,
-    viewModel: MealEditorViewModel,
-    onBack: () -> Unit,
-    onNewFood: (name: String) -> Unit,
-) = Column(Modifier.safeDrawingPadding().imePadding()) {
-    val field = rememberTextFieldState(search.query)
-    val focus = remember { FocusRequester() }
-    LaunchedEffect(field) { snapshotFlow { field.text.toString() }.collect(viewModel::search) }
-    Column(Modifier.padding(horizontal = Spacing.screenEdge)) {
-        BackButton(onBack)
-        PageTitle(stringResource(R.string.meal_add_part))
-        SearchField(
-            field = field,
-            label = stringResource(R.string.add_food_search),
-            example = stringResource(R.string.add_food_search_example),
-            modifier = Modifier.padding(top = Spacing.l, bottom = Spacing.m).focusRequester(focus),
-        )
-    }
-    val typed = search.query.trim()
-    if (search.content.findsNothing && typed.isNotEmpty()) {
-        NoMatch(
-            typed = typed,
-            onCreate = { onNewFood(typed) },
-            onSearchAgain = {
-                field.clearText()
-                focus.requestFocus()
-            },
-        )
-    } else {
-        LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(horizontal = Spacing.screenEdge)) {
-            foodLists(search.content, search.filter, typed.isNotEmpty(), viewModel::choose, viewModel::pick)
-        }
-        QuietButton(
-            text = stringResource(R.string.new_food_title),
-            onClick = { onNewFood("") },
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.screenEdge, vertical = Spacing.m),
-        )
-    }
 }
 
 @Composable

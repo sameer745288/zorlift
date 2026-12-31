@@ -21,10 +21,10 @@ import io.github.sameer745288.zorlift.domain.food.MealRepository
 import io.github.sameer745288.zorlift.domain.food.RecipeRepository
 import io.github.sameer745288.zorlift.domain.food.SetMeal
 import io.github.sameer745288.zorlift.domain.food.isEaten
-import io.github.sameer745288.zorlift.nutrition.AddFoodContent
 import io.github.sameer745288.zorlift.nutrition.AddFoodFilter
 import io.github.sameer745288.zorlift.nutrition.Choice
 import io.github.sameer745288.zorlift.nutrition.FoodLibrary
+import io.github.sameer745288.zorlift.nutrition.FoodSearch
 import io.github.sameer745288.zorlift.nutrition.MOST_GRAMS
 import io.github.sameer745288.zorlift.nutrition.MOST_HALF_SERVINGS
 import io.github.sameer745288.zorlift.nutrition.USUAL_DAYS
@@ -77,7 +77,7 @@ data class MealEditorState(
     val edit: MealEdit,
     /** What the draft adds up to. */
     val meal: SetMeal,
-    val search: PartSearch,
+    val search: FoodSearch,
     /** The food on the page about an amount. */
     val food: Food?,
     /** What that page adds. Null until it is known whether the food is raw or cooked. */
@@ -97,12 +97,6 @@ data class MealEditorState(
                 else -> null
             }
 }
-
-data class PartSearch(
-    val query: String,
-    val filter: AddFoodFilter,
-    val content: AddFoodContent.Ready,
-)
 
 sealed interface MealEditorEnd {
     data object Saved : MealEditorEnd
@@ -158,7 +152,7 @@ class MealEditorViewModel
         private val partSearch =
             combine(toChoose, entries, query, filter) { library, entries, query, filter ->
                 val content = if (query.isBlank()) library.browse(filter, entries) else library.search(query, entries)
-                PartSearch(query, filter, content)
+                FoodSearch(query, filter, content)
             }
 
         private val plannedDays =
