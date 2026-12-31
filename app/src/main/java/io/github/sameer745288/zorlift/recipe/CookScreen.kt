@@ -69,6 +69,7 @@ import io.github.sameer745288.zorlift.nutrition.servingsText
 import io.github.sameer745288.zorlift.vibrate
 import io.github.sameer745288.zorlift.workout.clock
 import io.github.sameer745288.zorlift.workout.spokenDuration
+import io.github.sameer745288.zorlift.workout.spokenTimeLeft
 
 @Composable
 fun CookScreen(
@@ -252,7 +253,8 @@ private fun Timer(
                         TimerState.Phase.OVER -> Modifier.spokenAtOnce()
                     },
             )
-            val spoken = spokenDuration(timer.secondsLeft)
+            val isRunning = timer.phase == TimerState.Phase.RUNNING
+            val spoken = if (isRunning) spokenTimeLeft(timer.secondsLeft) else spokenDuration(timer.secondsLeft)
             Text(
                 text = clock(timer.secondsLeft),
                 style = ZorliftType.setNumber,
@@ -338,7 +340,7 @@ private fun OtherTimer(
                     if (isOver) {
                         Modifier.spokenAtOnce().spoken(overThere)
                     } else {
-                        Modifier.spoken(spokenDuration(timer.secondsLeft))
+                        Modifier.spoken(spokenTimeLeft(timer.secondsLeft))
                     },
             )
         }

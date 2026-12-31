@@ -48,6 +48,7 @@ internal fun TimerPanel(
     /** Read out whenever it changes. */
     spoken: String,
     seconds: Int,
+    spokenSeconds: String,
     totalSeconds: Int,
     modifier: Modifier = Modifier,
 ) {
@@ -58,7 +59,7 @@ internal fun TimerPanel(
         label = "level",
     )
     Box(modifier) {
-        BigClock(title, spoken, seconds, totalSeconds, text = colors.ink, quiet = colors.mut)
+        BigClock(title, spoken, seconds, spokenSeconds, totalSeconds, text = colors.ink, quiet = colors.mut)
         // The same words again in the colour that is readable on lime, shown only as far as the lime reaches.
         Box(
             Modifier
@@ -67,7 +68,7 @@ internal fun TimerPanel(
                 .background(colors.acc)
                 .clearAndSetSemantics {},
         ) {
-            BigClock(title, spoken, seconds, totalSeconds, text = colors.on, quiet = colors.on)
+            BigClock(title, spoken, seconds, spokenSeconds, totalSeconds, text = colors.on, quiet = colors.on)
         }
     }
 }
@@ -86,6 +87,7 @@ private fun BigClock(
     title: String,
     spoken: String,
     seconds: Int,
+    spokenSeconds: String,
     totalSeconds: Int,
     text: Color,
     quiet: Color,
@@ -109,7 +111,7 @@ private fun BigClock(
     Spacer(Modifier.weight(1f))
     BasicText(
         text = clock(seconds),
-        modifier = Modifier.spoken(spokenDuration(seconds)),
+        modifier = Modifier.spoken(spokenSeconds),
         style = ZorliftType.timer.copy(color = text),
         maxLines = 1,
         softWrap = false,

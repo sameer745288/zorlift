@@ -41,6 +41,7 @@ fun HoldScreen(
                 stringResource(R.string.spoken_hold_started, spokenDuration(state.goalSeconds))
             },
         seconds = state.seconds,
+        spokenSeconds = spokenTimeSoFar(state.seconds),
         totalSeconds = state.goalSeconds,
         modifier = Modifier.weight(1f),
     )

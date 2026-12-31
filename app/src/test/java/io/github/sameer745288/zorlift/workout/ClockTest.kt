@@ -14,6 +14,16 @@ class ClockTest {
     }
 
     @Test
+    fun `a countdown is read out in steps`() {
+        assertEquals(90, steadyTimeLeft(90))
+        assertEquals(90, steadyTimeLeft(81))
+        assertEquals(10, steadyTimeLeft(1))
+        assertEquals(0, steadyTimeLeft(0))
+        assertEquals(300, steadyTimeLeft(300))
+        assertEquals(360, steadyTimeLeft(301))
+    }
+
+    @Test
     fun `anything else is ignored`() {
         listOf("", ":", "abc", "-5", "12345").forEach { assertNull(it, parseClock(it)) }
     }

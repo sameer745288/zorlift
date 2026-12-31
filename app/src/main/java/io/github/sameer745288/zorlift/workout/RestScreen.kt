@@ -52,6 +52,7 @@ fun RestScreen(
             title = stringResource(R.string.rest_title),
             spoken = spoken,
             seconds = state.secondsLeft,
+            spokenSeconds = spokenTimeLeft(state.secondsLeft),
             totalSeconds = state.totalSeconds,
             modifier = Modifier.weight(1f),
         )
