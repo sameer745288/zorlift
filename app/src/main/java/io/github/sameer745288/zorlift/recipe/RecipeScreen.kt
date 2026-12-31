@@ -59,6 +59,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Recipe
+import io.github.sameer745288.zorlift.meals.PlanPlace
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
 import io.github.sameer745288.zorlift.nutrition.DietMark
 import io.github.sameer745288.zorlift.nutrition.Line
@@ -67,21 +68,25 @@ import io.github.sameer745288.zorlift.nutrition.PageTitle
 import io.github.sameer745288.zorlift.nutrition.RowCard
 import io.github.sameer745288.zorlift.nutrition.description
 import io.github.sameer745288.zorlift.nutrition.label
+import io.github.sameer745288.zorlift.planner.dayName
+import java.time.format.TextStyle
 
 @Composable
 fun RecipeScreen(
     id: String,
     /** Null when the user did not come from a meal. */
     meal: Meal?,
+    /** Null when it is not opened to plan it. */
+    planFor: PlanPlace?,
     onBack: () -> Unit,
     onCook: (people: Int) -> Unit,
     /** Changes an own recipe, or makes an own version of one of the app. */
     onEdit: () -> Unit,
-    /** A serving was added to the meal. */
+    /** A serving was added to the meal, or planned. */
     onAdded: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: RecipeViewModel =
-        hiltViewModel<RecipeViewModel, RecipeViewModel.Factory>(creationCallback = { it.create(id, meal) }),
+        hiltViewModel<RecipeViewModel, RecipeViewModel.Factory>(creationCallback = { it.create(id, meal, planFor) }),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val isGone = state?.let { it.recipe == null } == true
@@ -119,11 +124,33 @@ fun RecipeScreen(
                     verticalArrangement = Arrangement.spacedBy(Spacing.s),
                 ) {
                     if (current.changeFailed) ChangeFailed()
-                    Buttons(current, onAdd = viewModel::addServing, onCook = { onCook(current.people) })
+                    if (planFor == null) {
+                        Buttons(current, onAdd = viewModel::addServing, onCook = { onCook(current.people) })
+                    } else {
+                        StrongButton(
+                            text = planText(planFor, viewModel.isPlannedForToday),
+                            onClick = viewModel::planServing,
+                            modifier = Modifier.fillMaxWidth(),
+                        )
+                    }
                 }
             }
             StatusBarGround(recipe, scroll)
         }
+    }
+}
+
+/** For example "Plan for Thursday’s dinner". */
+@Composable
+private fun planText(
+    place: PlanPlace,
+    isToday: Boolean,
+): String {
+    val meal = stringResource(place.meal.label).lowercase()
+    return if (isToday) {
+        stringResource(R.string.recipe_plan_today, meal)
+    } else {
+        stringResource(R.string.recipe_plan, place.date.dayName(TextStyle.FULL), meal)
     }
 }
 

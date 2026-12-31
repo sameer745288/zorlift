@@ -1450,6 +1450,10 @@
     <string name="recipe_one_serving_weighs">One serving, %1$s g</string>
     <string name="recipe_soak_title">Start tonight for tomorrow</string>
     <string name="recipe_soak_text">%1$s has to soak overnight, so this can’t be tonight’s dinner.</string>
+    <!-- For example "Plan for Thursday’s dinner" -->
+    <string name="recipe_plan">Plan for %1$s’s %2$s</string>
+    <!-- For example "Plan for today’s dinner" -->
+    <string name="recipe_plan_today">Plan for today’s %1$s</string>
     <string name="recipe_ingredients">Ingredients</string>
     <string name="servings">Servings</string>
     <string name="recipe_fewer_servings">Fewer servings</string>

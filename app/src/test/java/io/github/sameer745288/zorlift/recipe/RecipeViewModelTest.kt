@@ -4,7 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.domain.food.Cooking
 import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.SingleRecipe
 import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
+import io.github.sameer745288.zorlift.meals.PlanPlace
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
 import io.github.sameer745288.zorlift.nutrition.FoodLog
 import kotlinx.coroutines.Dispatchers
@@ -34,6 +36,7 @@ class RecipeViewModelTest {
     private val today = LocalDate.of(2026, 12, 30)
     private val recipes = FakeRecipeRepository(PlainRice, EggRoll)
     private val diary = FakeFoodDiaryRepository()
+    private val plan = FakeMealPlanRepository(diary)
     private val stove = FakeCookingRepository()
 
     @Before
@@ -120,6 +123,21 @@ class RecipeViewModelTest {
         }
 
     @Test
+    fun `one serving goes on the plan and not into the diary`() =
+        runTest(dispatcher) {
+            val place = PlanPlace(today.plusDays(1), Meal.SNACK)
+            val viewModel = open(planFor = place)
+            repeat(2) { viewModel.planServing() }
+            runCurrent()
+            assertTrue(viewModel.isDone.value)
+            val planned = plan.planned.value.single()
+            assertEquals(place, PlanPlace(planned.date, planned.meal))
+            assertEquals(SingleRecipe(PlainRice), planned.dish)
+            assertTrue(diary.entries.value.isEmpty())
+            assertFalse(viewModel.isPlannedForToday)
+        }
+
+    @Test
     fun `a recipe that is gone has no page`() =
         runTest(dispatcher) { assertNull(checkNotNull(open(id = "gone").state.value).recipe) }
 
@@ -128,15 +146,18 @@ class RecipeViewModelTest {
         meal: Meal? = null,
         hour: Int = 20,
         handle: SavedStateHandle = SavedStateHandle(),
+        planFor: PlanPlace? = null,
     ): RecipeViewModel {
         val clock = Clock.fixed(today.atTime(hour, 0).atZone(zone).toInstant(), zone)
         val viewModel =
             RecipeViewModel(
                 id,
                 meal,
+                planFor,
                 recipes,
+                plan,
                 stove,
-                FoodLog(diary, FakeMealPlanRepository(diary), clock),
+                FoodLog(diary, plan, clock),
                 clock,
                 handle,
             )

@@ -602,6 +602,18 @@ class MainActivityTest {
         waitFor("0 of 28 meals planned")
 
         scrollAndTap("Lunch")
+        scrollAndTap("All recipes")
+        type("Search recipes", "bhurji")
+        tap("Paneer bhurji")
+        tap("’s lunch", substring = true)
+        waitFor("1 of 28 meals planned")
+        scrollAndTap("Lunch")
+        waitFor("Recipe, 1 serving")
+        tap("Choose another meal")
+        scrollAndTap("Leave lunch empty")
+        waitFor("0 of 28 meals planned")
+
+        scrollAndTap("Lunch")
         scrollAndTap("New meal")
         waitFor("Give it a name first")
         type("Name", "Hostel lunch")

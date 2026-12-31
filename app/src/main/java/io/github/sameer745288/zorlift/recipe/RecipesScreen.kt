@@ -75,6 +75,8 @@ fun RecipesScreen(
     onRecipe: (id: String) -> Unit,
     onNewRecipe: () -> Unit,
     modifier: Modifier = Modifier,
+    /** What fits today does not help with the plan of another day. */
+    offersTonight: Boolean = true,
     viewModel: RecipesViewModel = hiltViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -110,6 +112,7 @@ fun RecipesScreen(
                 wide("filters") { Filters(state, viewModel) }
                 content(
                     state = state,
+                    offersTonight = offersTonight,
                     onRecipe = onRecipe,
                     onTryAgain = viewModel::tryAgain,
                     onShowAll = {
@@ -130,6 +133,7 @@ private fun LazyGridScope.wide(
 
 private fun LazyGridScope.content(
     state: RecipesState,
+    offersTonight: Boolean,
     onRecipe: (id: String) -> Unit,
     onTryAgain: () -> Unit,
     onShowAll: () -> Unit,
@@ -147,7 +151,10 @@ private fun LazyGridScope.content(
         }
 
         is RecipesContent.Ready -> {
-            content.tonight?.let { wide("tonight") { FitsTonight(it, onClick = { onRecipe(it.recipe.id) }) } }
+            content.tonight
+                ?.takeIf {
+                    offersTonight
+                }?.let { wide("tonight") { FitsTonight(it, onClick = { onRecipe(it.recipe.id) }) } }
             items(content.recipes, key = { it.id }) { RecipeCard(it, onClick = { onRecipe(it.id) }) }
             if (content.recipes.isEmpty()) wide("none") { NoRecipe(state, onShowAll) }
         }

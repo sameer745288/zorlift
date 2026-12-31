@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -52,6 +53,7 @@ import kotlin.math.abs
 fun ChooseMealScreen(
     place: PlanPlace,
     onBack: () -> Unit,
+    onAllRecipes: () -> Unit,
     onNewMeal: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
@@ -78,14 +80,32 @@ fun ChooseMealScreen(
             }
             Choices(R.string.choose_meal_own, current.own, viewModel::choose)
             Choices(R.string.choose_meal_zorlift, current.fromApp, viewModel::choose)
-            QuietButton(
-                text = stringResource(R.string.meal_new),
-                onClick = onNewMeal,
-                modifier = Modifier.fillMaxWidth().padding(top = Spacing.m),
-            )
+            MoreChoices(onAllRecipes, onNewMeal)
             if (current.planned != null) {
                 PlainButton(leaveEmptyText(place.meal), viewModel::leaveEmpty, Modifier.fillMaxWidth())
             }
+        }
+    }
+}
+
+/** Side by side, or below each other when large text needs the width. */
+@Composable
+private fun MoreChoices(
+    onAllRecipes: () -> Unit,
+    onNewMeal: () -> Unit,
+) {
+    val recipes = stringResource(R.string.add_food_all_recipes)
+    val meal = stringResource(R.string.meal_new)
+    val modifier = Modifier.padding(top = Spacing.m)
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(modifier, Arrangement.spacedBy(Spacing.s)) {
+            QuietButton(recipes, onAllRecipes, Modifier.fillMaxWidth())
+            QuietButton(meal, onNewMeal, Modifier.fillMaxWidth())
+        }
+    } else {
+        Row(modifier, Arrangement.spacedBy(Spacing.s)) {
+            QuietButton(recipes, onAllRecipes, Modifier.weight(1f))
+            QuietButton(meal, onNewMeal, Modifier.weight(1f))
         }
     }
 }

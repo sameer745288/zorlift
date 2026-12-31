@@ -138,11 +138,19 @@ data object WeekInFood : NavKey
 @Serializable
 data object Recipes : NavKey
 
+/** One serving of the chosen one goes on the plan. */
+@Serializable
+data class PlanRecipe(
+    val place: PlanPlace,
+) : NavKey
+
 @Serializable
 data class OpenRecipe(
     val id: String,
     /** Null when the user did not come from a meal. */
     val meal: Meal? = null,
+    /** Null when it is not opened to plan it. */
+    val planFor: PlanPlace? = null,
 ) : NavKey
 
 @Serializable
@@ -151,6 +159,8 @@ data class EditRecipe(
     val recipeId: String? = null,
     /** Null when the user did not come from a meal. */
     val meal: Meal? = null,
+    /** Null when it is not made to plan it. */
+    val planFor: PlanPlace? = null,
 ) : NavKey
 
 @Serializable
@@ -516,14 +526,31 @@ private fun Screens(
                         onNewRecipe = { backStack.open(EditRecipe(), from = key) },
                     )
                 }
+                entry<PlanRecipe> { key ->
+                    RecipesScreen(
+                        onBack = { backStack.remove(key) },
+                        onRecipe = { backStack.open(OpenRecipe(it, planFor = key.place), from = key) },
+                        onNewRecipe = { backStack.open(EditRecipe(planFor = key.place), from = key) },
+                        offersTonight = false,
+                    )
+                }
                 entry<OpenRecipe> { key ->
                     RecipeScreen(
                         id = key.id,
                         meal = key.meal,
+                        planFor = key.planFor,
                         onBack = { backStack.remove(key) },
                         onCook = { people -> backStack.open(Cook(key.id, people, key.meal), from = key) },
-                        onEdit = { backStack.open(EditRecipe(key.id, key.meal), from = key) },
-                        onAdded = { backStack.closeAddFood() },
+                        onEdit = { backStack.open(EditRecipe(key.id, key.meal, key.planFor), from = key) },
+                        onAdded = {
+                            if (key.planFor ==
+                                null
+                            ) {
+                                backStack.closeAddFood()
+                            } else {
+                                backStack.closeChooseMeal()
+                            }
+                        },
                     )
                 }
                 entry<EditRecipe> { key ->
@@ -533,7 +560,7 @@ private fun Screens(
                         onSaved = { id ->
                             // An own version takes the place of the recipe that it started as.
                             backStack.removeAll { it == key || it is OpenRecipe }
-                            backStack.add(OpenRecipe(id, key.meal))
+                            backStack.add(OpenRecipe(id, key.meal, key.planFor))
                         },
                         onRemoved = { backStack.removeAll { it == key || it is OpenRecipe } },
                         onNewFood = { backStack.open(CreateFood(it), from = key) },
@@ -608,6 +635,7 @@ private fun Screens(
                     ChooseMealScreen(
                         place = key.place,
                         onBack = { backStack.remove(key) },
+                        onAllRecipes = { backStack.open(PlanRecipe(key.place), from = key) },
                         onNewMeal = { backStack.open(EditMeal(key.place), from = key) },
                         onDone = { backStack.closeChooseMeal() },
                     )
@@ -866,7 +894,9 @@ private fun NavBackStack<NavKey>.closeAddFood() {
 
 /** Goes back to the week of meals. */
 private fun NavBackStack<NavKey>.closeChooseMeal() {
-    removeAll { it is ChooseMeal || it is OpenPlannedMeal || it is EditMeal }
+    removeAll {
+        it is ChooseMeal || it is OpenPlannedMeal || it is EditMeal || it is PlanRecipe || it is OpenRecipe
+    }
 }
 
 /** Only from the screen on top, so that a double tap opens one screen. */

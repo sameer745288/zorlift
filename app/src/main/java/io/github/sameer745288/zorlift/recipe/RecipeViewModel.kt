@@ -9,8 +9,11 @@ import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.domain.food.CookingRepository
 import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.MealPlanRepository
 import io.github.sameer745288.zorlift.domain.food.Recipe
 import io.github.sameer745288.zorlift.domain.food.RecipeRepository
+import io.github.sameer745288.zorlift.domain.food.SingleRecipe
+import io.github.sameer745288.zorlift.meals.PlanPlace
 import io.github.sameer745288.zorlift.nutrition.FoodLog
 import io.github.sameer745288.zorlift.nutrition.localTime
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -41,7 +44,10 @@ class RecipeViewModel
         @Assisted private val id: String,
         /** Null when the user did not come from a meal. */
         @Assisted private val forMeal: Meal?,
+        /** Null when it is not opened to plan it. */
+        @Assisted private val planFor: PlanPlace?,
         private val recipes: RecipeRepository,
+        private val plan: MealPlanRepository,
         stove: CookingRepository,
         private val log: FoodLog,
         private val clock: Clock,
@@ -53,7 +59,7 @@ class RecipeViewModel
         private val mutableIsDone = MutableStateFlow(false)
         private var isSaving = false
 
-        /** A serving was added. */
+        /** A serving was added, or planned. */
         val isDone: StateFlow<Boolean> = mutableIsDone
 
         /** Null until it has been read. */
@@ -84,13 +90,22 @@ class RecipeViewModel
             viewModelScope.launch { changeFailed.value = !recipes.changeSaved(id, isSaved) }
         }
 
-        fun addServing() {
+        val isPlannedForToday: Boolean get() = planFor?.date == clock.localTime().toLocalDate()
+
+        fun addServing() = finish { recipe, meal -> log.add(recipe, meal) }
+
+        fun planServing() {
+            val place = planFor ?: return
+            finish { recipe, _ -> plan.plan(place.date, place.meal, SingleRecipe(recipe)) }
+        }
+
+        private fun finish(save: suspend (Recipe, Meal) -> Boolean) {
             val now = state.value ?: return
             val recipe = now.recipe ?: return
             if (isSaving || mutableIsDone.value) return
             isSaving = true
             viewModelScope.launch {
-                val isSaved = log.add(recipe, now.meal)
+                val isSaved = save(recipe, now.meal)
                 isSaving = false
                 changeFailed.value = !isSaved
                 mutableIsDone.value = isSaved
@@ -102,6 +117,7 @@ class RecipeViewModel
             fun create(
                 id: String,
                 forMeal: Meal?,
+                planFor: PlanPlace?,
             ): RecipeViewModel
         }
 
