@@ -107,6 +107,17 @@ class MealPlanTest {
     }
 
     @Test
+    fun `what was eaten keeps its price, and the plan has the one of today`() {
+        val foods = listOf(rajma, rice, curd)
+        val paid = foods.map { FoodPrice(it.id, today, paise = 10_000, SaleUnit.WEIGHT, amount = 1_000, grams = 1_000) }
+        val eaten = listOf(ate(kcal = 300).copy(paise = 2_000), ate(kcal = 60))
+        val day = mealDay(today, listOf(plan(lunch, meal = Meal.DINNER)), eaten)
+        assertEquals("60 g rajma, 75 g rice and 155 g curd", 2_900, PriceList(foods, paid, today).costOf(lunch))
+        assertEquals(CostTotal(4_900, withoutPrice = 1), day.cost(PriceList(foods, paid, today)))
+        assertEquals(CostTotal(2_000, withoutPrice = 2), day.cost(PriceList(foods, emptyList(), today)))
+    }
+
+    @Test
     fun `beans soak on the evening before, all of one kind together`() {
         val plans = listOf(plan(lunch, daysAhead = 2), plan(SingleRecipe(rajmaRice), daysAhead = 2, Meal.DINNER))
         assertNull(plans.soakOn(today))

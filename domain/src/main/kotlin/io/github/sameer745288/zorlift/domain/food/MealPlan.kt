@@ -16,8 +16,15 @@ data class MealDay(
     val slots: List<MealSlot>,
     /** Everything that was eaten, and what is still planned. */
     val total: FoodTotal,
+    val eaten: List<FoodEntry> = emptyList(),
 ) {
     val isFull: Boolean get() = slots.none { it is MealSlot.Empty }
+
+    /** What was eaten keeps the price of its day. */
+    fun cost(prices: PriceList): CostTotal =
+        (eaten.map { it.paise } + stillPlanned.map { prices.costOf(it.dish) }).totalCost()
+
+    val stillPlanned: List<PlannedMeal> get() = slots.filterIsInstance<MealSlot.Planned>().map { it.planned }
 }
 
 sealed interface MealSlot {
@@ -66,7 +73,7 @@ fun mealDay(
             }
         }
     val stillPlanned = slots.filterIsInstance<MealSlot.Planned>().map { it.planned.dish.nutrition }
-    return MealDay(date, slots, (eaten.map { it.nutrition } + stillPlanned).total())
+    return MealDay(date, slots, (eaten.map { it.nutrition } + stillPlanned).total(), eaten)
 }
 
 /** Once a part of it is logged. Without any part left it is only planned again. */

@@ -51,6 +51,8 @@ data class FoodEntry(
     val nutrition: Nutrition,
     /** Null when it was not eaten as planned. */
     val plannedMealId: String? = null,
+    /** What it cost on that day. Null when nobody knows. */
+    val paise: Int? = null,
 )
 
 /** A sum that knows how many foods it had to leave out. */
