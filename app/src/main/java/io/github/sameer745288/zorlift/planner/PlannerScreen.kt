@@ -64,6 +64,7 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.history.currentLocale
 import io.github.sameer745288.zorlift.history.format
 import io.github.sameer745288.zorlift.planner.PlannerRow.Kind
@@ -385,8 +386,12 @@ private fun DayRow(
                 else -> Modifier.background(colors.surf, CircleShape)
             }
         Box(Modifier.size(if (isLarge) 56.dp else 44.dp).then(look), contentAlignment = Alignment.Center) {
+            val number = row.date.dayOfMonth.toString()
+            // The ring around it says that only to those who see it.
+            val spoken = if (isToday) "${stringResource(R.string.planner_today)}, $number" else null
             Text(
-                text = row.date.dayOfMonth.toString(),
+                text = number,
+                modifier = Modifier.spoken(spoken),
                 fontWeight = FontWeight.SemiBold,
                 color = if (isDone) colors.on else colors.ink,
             )
