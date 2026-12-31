@@ -99,6 +99,34 @@ fun foodWeek(
     )
 }
 
+/** What was eaten on the days that had a budget. */
+data class FoodSpending(
+    val spent: CostTotal,
+    val limitRupees: Int,
+    val days: Int,
+)
+
+/** Of the same days as the [foodWeek], without those on which nothing was logged. Null when nobody knows. */
+fun foodSpending(
+    today: LocalDate,
+    entries: List<FoodEntry>,
+    budgets: List<DatedBudget>,
+): FoodSpending? {
+    val dates = (DAYS downTo 1L).map { today.minusDays(it) }
+    val limits = dates.mapNotNull { date -> budgets.on(date)?.rupeesADay?.let { date to it } }.toMap()
+    val eaten = entries.filter { it.date in limits }.groupBy { it.date }
+    if (eaten.isEmpty()) return null
+    return FoodSpending(
+        spent =
+            eaten.values
+                .flatten()
+                .map { it.paise }
+                .totalCost(),
+        limitRupees = eaten.keys.sumOf { limits.getValue(it) },
+        days = eaten.size,
+    ).takeUnless { it.spent.isUnknown }
+}
+
 private const val DAYS = 7L
 
 /** Fewer say nothing about a week. */

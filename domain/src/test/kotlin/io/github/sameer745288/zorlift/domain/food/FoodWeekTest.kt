@@ -71,6 +71,30 @@ class FoodWeekTest {
         assertNull("Nobody knows about one of them", week(*enough, unknown).protein)
     }
 
+    @Test
+    fun `spending counts the days with food and a budget`() {
+        val budgets =
+            listOf(
+                DatedBudget(today.minusDays(5), FoodBudget(rupeesAMonth = 3_600)),
+                DatedBudget(today.minusDays(2), FoodBudget(rupeesAMonth = 3_000)),
+            )
+        val before = ate(6).copy(paise = 9_000)
+        val eaten = listOf(before, ate(5).copy(paise = 8_050), ate(2).copy(paise = 4_000), ate(0).copy(paise = 1_000))
+        assertEquals(
+            FoodSpending(CostTotal(paise = 12_050, withoutPrice = 0), limitRupees = 220, days = 2),
+            foodSpending(today, eaten, budgets),
+        )
+        assertEquals(
+            "It says what it had to leave out",
+            FoodSpending(CostTotal(paise = 12_050, withoutPrice = 1), limitRupees = 340, days = 3),
+            foodSpending(today, eaten + ate(4), budgets),
+        )
+        assertNull("Nobody knows", foodSpending(today, listOf(ate(4)), budgets))
+        assertNull("Without a budget", foodSpending(today, eaten, emptyList()))
+        assertNull("Without a limit", foodSpending(today, eaten, listOf(DatedBudget(today.minusDays(9), FoodBudget()))))
+        assertNull("Nothing was logged", foodSpending(today, listOf(before), budgets))
+    }
+
     private fun week(
         vararg entries: FoodEntry,
         targets: List<DatedTargets> = this.targets,

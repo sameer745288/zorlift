@@ -20,6 +20,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -28,6 +29,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -40,12 +42,15 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.BackButton
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.toRupees
+import io.github.sameer745288.zorlift.budget.wholeRupees
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.food.FoodDay
+import io.github.sameer745288.zorlift.domain.food.FoodSpending
 import io.github.sameer745288.zorlift.domain.food.FoodWeek
 import io.github.sameer745288.zorlift.domain.food.ProteinNews
 import io.github.sameer745288.zorlift.wholeNumber
@@ -53,6 +58,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.time.format.TextStyle
 import java.util.Locale
+import kotlin.math.abs
 
 @Composable
 fun FoodWeekScreen(
@@ -107,6 +113,7 @@ fun FoodWeekScreen(
             Averages(week)
             // The page does not show the other two.
             Missing(week.total.copy(withoutCarbs = 0, withoutFat = 0), Modifier.padding(top = Spacing.m))
+            current.spending?.let { Spending(it) }
             week.protein?.let { News(it, current.milkAndDalMilligrams) }
         }
     }
@@ -263,6 +270,41 @@ private fun Average(
     Text(number, style = ZorliftType.bigNumber)
     Text(text, color = ZorliftTheme.colors.mut)
 }
+
+/** For example "₹84 under budget. You spent ₹756 of ₹840". */
+@Composable
+private fun Spending(spending: FoodSpending) =
+    ZorliftCard(color = ZorliftTheme.colors.food, modifier = Modifier.fillMaxWidth().padding(top = 22.dp)) {
+        val spent = spending.spent.paise.toRupees()
+        val limit = spending.limitRupees
+        val missing = spending.spent.withoutPrice
+        val difference = wholeRupees(abs(limit - spent))
+        val title =
+            when {
+                spent > limit -> stringResource(R.string.food_week_over_budget, difference)
+                missing > 0 -> stringResource(R.string.food_week_at_least, wholeRupees(spent))
+                spent == limit -> stringResource(R.string.food_week_on_budget)
+                else -> stringResource(R.string.food_week_under_budget, difference)
+            }
+        val days = spending.days
+        val text =
+            if (missing > 0 && spent <= limit) {
+                pluralStringResource(R.plurals.food_week_budget, days, wholeRupees(limit), days)
+            } else {
+                pluralStringResource(R.plurals.food_week_spent, days, wholeRupees(spent), wholeRupees(limit), days)
+            }
+        val left = pluralStringResource(R.plurals.food_week_without_price, missing, missing)
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = ZorliftType.card)
+                Text(if (missing == 0) text else "$text $left")
+            }
+            Icon(painterResource(R.drawable.ic_rupee), contentDescription = null, Modifier.size(36.dp))
+        }
+    }
 
 @Composable
 private fun News(

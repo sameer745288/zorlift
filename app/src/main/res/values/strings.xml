@@ -1236,6 +1236,26 @@
         <item quantity="one">%1$d logged day reached your goal or came very close.</item>
         <item quantity="other">All %1$d logged days reached your goal or came very close.</item>
     </plurals>
+    <!-- For example "₹84 under budget" -->
+    <string name="food_week_under_budget">%1$s under budget</string>
+    <string name="food_week_over_budget">%1$s over budget</string>
+    <string name="food_week_on_budget">Right on budget</string>
+    <!-- Some of the food had no price -->
+    <string name="food_week_at_least">At least %1$s for food</string>
+    <!-- For example "You spent ₹756 of ₹840 on 7 days." -->
+    <plurals name="food_week_spent">
+        <item quantity="one">You spent %1$s of %2$s on %3$d day.</item>
+        <item quantity="other">You spent %1$s of %2$s on %3$d days.</item>
+    </plurals>
+    <!-- For example "Your budget was ₹840 for 7 days." -->
+    <plurals name="food_week_budget">
+        <item quantity="one">Your budget was %1$s for %2$d day.</item>
+        <item quantity="other">Your budget was %1$s for %2$d days.</item>
+    </plurals>
+    <plurals name="food_week_without_price">
+        <item quantity="one">%1$d thing you ate had no price.</item>
+        <item quantity="other">%1$d things you ate had no price.</item>
+    </plurals>
     <string name="food_week_rest_days">Rest days are where it slips</string>
     <plurals name="food_week_short">
         <item quantity="one">One day was short on protein</item>
