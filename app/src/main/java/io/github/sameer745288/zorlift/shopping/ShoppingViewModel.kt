@@ -1,0 +1,320 @@
+package io.github.sameer745288.zorlift.shopping
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.viewModelScope
+import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.domain.food.ChosenRecipe
+import io.github.sameer745288.zorlift.domain.food.Food
+import io.github.sameer745288.zorlift.domain.food.FoodVariant
+import io.github.sameer745288.zorlift.domain.food.Kitchen
+import io.github.sameer745288.zorlift.domain.food.KitchenRepository
+import io.github.sameer745288.zorlift.domain.food.Recipe
+import io.github.sameer745288.zorlift.domain.food.ShoppingChoice
+import io.github.sameer745288.zorlift.domain.food.ShoppingItem
+import io.github.sameer745288.zorlift.domain.food.ShoppingItems
+import io.github.sameer745288.zorlift.domain.food.isOutdated
+import io.github.sameer745288.zorlift.domain.food.madeAgain
+import io.github.sameer745288.zorlift.domain.food.needs
+import io.github.sameer745288.zorlift.domain.food.putAway
+import io.github.sameer745288.zorlift.domain.food.restore
+import io.github.sameer745288.zorlift.domain.food.runLow
+import io.github.sameer745288.zorlift.domain.food.tick
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+import java.io.Serializable
+import java.time.Clock
+import javax.inject.Inject
+
+sealed interface ShoppingState {
+    val changeFailed: Boolean
+
+    /** What to cook. Nothing is saved before the user makes a list of it. */
+    data class Picking(
+        /** How many planned meals are still to eat. */
+        val plannedMeals: Int,
+        val fromPlan: List<PickedRecipe>,
+        /** What the planned meals have besides recipes. */
+        val nextToThem: List<PickedFood>,
+        val others: List<PickedRecipe>,
+        val thingsToBuy: Int,
+        /** The user came from the list and can go back to it. */
+        val hasList: Boolean,
+        override val changeFailed: Boolean,
+    ) : ShoppingState {
+        val halfServings: Int get() = (fromPlan + others).sumOf { it.halfServings }
+
+        val isNothingPicked: Boolean get() = halfServings == 0 && nextToThem.none { it.isWanted }
+    }
+
+    data class Listing(
+        val recipes: Int,
+        val halfServings: Int,
+        /** Whether it is also for foods that planned meals have besides recipes. */
+        val hasFoods: Boolean,
+        /** The user has planned something else since. */
+        val isOutdated: Boolean,
+        val items: ShoppingItems,
+        /** How many foods were just put in the kitchen. Null when that can not be taken back. */
+        val putAway: Int?,
+        override val changeFailed: Boolean,
+    ) : ShoppingState {
+        val inTheBag: Int get() = items.toBuy.count { it.isTicked }
+    }
+}
+
+data class PickedRecipe(
+    val recipe: Recipe,
+    val halfServings: Int,
+)
+
+data class PickedFood(
+    val food: Food,
+    val variant: FoodVariant,
+    val grams: Int,
+    val isWanted: Boolean,
+)
+
+/** What the user changed on the page about recipes. It survives the app being closed by Android. */
+private data class PickEdits(
+    val halfServings: Map<String, Int> = emptyMap(),
+    val wantedFoods: Map<String, Boolean> = emptyMap(),
+) : Serializable
+
+private enum class ShoppingPage {
+    /** Without a list. */
+    PICK,
+    LIST,
+
+    /** Picks something else for the list. */
+    CHANGE,
+}
+
+@HiltViewModel
+class ShoppingViewModel
+    @Inject
+    constructor(
+        private val source: ShoppingSource,
+        private val kitchen: KitchenRepository,
+        private val clock: Clock,
+        private val saved: SavedStateHandle,
+    ) : ViewModel() {
+        private val page = saved.getStateFlow<ShoppingPage?>(PAGE, null)
+        private val edits = saved.getStateFlow(EDITS, PickEdits())
+        private val putAway = MutableStateFlow<PutAway?>(null)
+        private val changeFailed = MutableStateFlow(false)
+        private var isSaving = false
+
+        /** Null until everything has been read. */
+        val state: StateFlow<ShoppingState?> =
+            combine(source.now, page, edits, putAway, changeFailed) { now, page, edits, putAway, changeFailed ->
+                val list = now.kitchen.list
+                when {
+                    page == null -> null
+                    page == ShoppingPage.LIST && list != null -> now.listing(list, putAway, changeFailed)
+                    else -> now.picking(edits, hasList = page == ShoppingPage.CHANGE, changeFailed)
+                }
+            }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+        init {
+            if (page.value == null) {
+                viewModelScope.launch {
+                    val now = source.now.first()
+                    val isDoneWith = now.isListOver && now.itemsOf(now.kitchen).toBuy.isEmpty()
+                    val hasList = now.kitchen.list != null && !isDoneWith
+                    saved[PAGE] = if (hasList) ShoppingPage.LIST else ShoppingPage.PICK
+                }
+            }
+        }
+
+        fun changeRecipes() {
+            saved[EDITS] = PickEdits()
+            saved[PAGE] = ShoppingPage.CHANGE
+        }
+
+        /** Without changing the list. */
+        fun backToList() {
+            saved[PAGE] = ShoppingPage.LIST
+        }
+
+        /** Whole servings, also when the plan has half of one. */
+        fun more(picked: PickedRecipe) = pick(picked.recipe, (picked.halfServings / 2 + 1) * 2)
+
+        fun fewer(picked: PickedRecipe) = pick(picked.recipe, (picked.halfServings - 1) / 2 * 2)
+
+        private fun pick(
+            recipe: Recipe,
+            halfServings: Int,
+        ) {
+            val now = edits.value
+            val halves = halfServings.coerceIn(0, MOST_SERVINGS * 2)
+            saved[EDITS] = now.copy(halfServings = now.halfServings + (recipe.id to halves))
+        }
+
+        fun want(
+            picked: PickedFood,
+            isWanted: Boolean,
+        ) {
+            val now = edits.value
+            saved[EDITS] = now.copy(wantedFoods = now.wantedFoods + (picked.variant.id to isWanted))
+        }
+
+        fun makeList() =
+            change {
+                saveList(edits.value).also { if (it) saved[PAGE] = ShoppingPage.LIST }
+            }
+
+        /** For the meals that are planned now. */
+        fun updateList() = change { saveList(PickEdits()) }
+
+        private suspend fun saveList(edits: PickEdits): Boolean {
+            val now = source.now.first()
+            return kitchen.change { it.copy(list = now.copy(kitchen = it).choice(edits)) }
+        }
+
+        fun tick(
+            item: ShoppingItem,
+            isTicked: Boolean,
+        ) {
+            // Not one after the other, because the user can be faster than the disk.
+            viewModelScope.launch {
+                changeFailed.value = !kitchen.change { it.tick(item.food.id, item.grams, isTicked) }
+            }
+        }
+
+        fun runsLow(item: ShoppingItem) =
+            change {
+                val today = source.now.first().today
+                // Taking that back would also take this back.
+                if (putAway.value
+                        ?.foodIds
+                        .orEmpty()
+                        .contains(item.food.id)
+                ) {
+                    forgetUndo()
+                }
+                kitchen.change { it.runLow(item.food.id, today) }
+            }
+
+        fun putInKitchen() =
+            change {
+                val now = source.now.first()
+                val ticked =
+                    now
+                        .itemsOf(now.kitchen)
+                        .toBuy
+                        .filter { it.isTicked }
+                        .map { it.food.id }
+                        .toSet()
+                if (ticked.isEmpty()) return@change true
+                var before = now.kitchen
+                kitchen
+                    .change {
+                        before = it
+                        it.putAway(ticked, now.today)
+                    }.also { if (it) putAway.value = PutAway(before, ticked) }
+            }
+
+        fun undo() =
+            change {
+                val undoable = putAway.value ?: return@change true
+                kitchen.change { it.restore(undoable.before, undoable.foodIds) }.also { if (it) forgetUndo() }
+            }
+
+        fun forgetUndo() {
+            putAway.value = null
+        }
+
+        private fun change(save: suspend () -> Boolean) {
+            if (isSaving) return
+            isSaving = true
+            viewModelScope.launch {
+                changeFailed.value = !save()
+                isSaving = false
+            }
+        }
+
+        /** The planned meals, with what the user has changed about them. */
+        private fun ShoppingNow.choice(edits: PickEdits): ShoppingChoice {
+            val start = kitchen.list.madeAgain(stillToEat.needs(), clock.instant(), today, startsOver = isListOver)
+            val chosen = start.recipes.associateBy { it.recipeId }
+            return start.copy(
+                recipes =
+                    recipes.mapNotNull { recipe ->
+                        val old = chosen[recipe.id] ?: ChosenRecipe(recipe.id, halfServings = 0)
+                        old
+                            .copy(halfServings = edits.halfServings[recipe.id] ?: old.halfServings)
+                            .takeIf { it.halfServings > 0 || it.plannedHalves > 0 }
+                    },
+                foods = start.foods.map { it.copy(isWanted = edits.wantedFoods[it.variantId] ?: it.isWanted) },
+            )
+        }
+
+        private fun ShoppingNow.picking(
+            edits: PickEdits,
+            hasList: Boolean,
+            changeFailed: Boolean,
+        ): ShoppingState.Picking {
+            val choice = choice(edits)
+            val chosen = choice.recipes.associateBy { it.recipeId }
+            // In the order in which they will be cooked.
+            val inPlan =
+                stillToEat
+                    .needs()
+                    .recipes.keys
+                    .toList()
+            val picked = recipes.map { PickedRecipe(it, chosen[it.id]?.halfServings ?: 0) }
+            val (fromPlan, others) = picked.partition { it.recipe.id in inPlan }
+            val variants = foods.flatMap { food -> food.variants.map { it.id to (food to it) } }.toMap()
+            return ShoppingState.Picking(
+                plannedMeals = stillToEat.size,
+                fromPlan = fromPlan.sortedBy { inPlan.indexOf(it.recipe.id) },
+                nextToThem =
+                    choice.foods.mapNotNull { next ->
+                        variants[next.variantId]?.let { (food, variant) ->
+                            PickedFood(food, variant, next.plannedGrams, next.isWanted)
+                        }
+                    },
+                others = others,
+                thingsToBuy = itemsOf(kitchen.copy(list = choice)).toBuy.size,
+                hasList = hasList,
+                changeFailed = changeFailed,
+            )
+        }
+
+        private fun ShoppingNow.listing(
+            list: ShoppingChoice,
+            putAway: PutAway?,
+            changeFailed: Boolean,
+        ): ShoppingState.Listing {
+            val known = recipes.map { it.id }.toSet()
+            val chosen = list.recipes.filter { it.halfServings > 0 && it.recipeId in known }
+            return ShoppingState.Listing(
+                recipes = chosen.size,
+                halfServings = chosen.sumOf { it.halfServings },
+                hasFoods = list.foods.any { it.isWanted },
+                isOutdated = list.isOutdated(planned, entries),
+                items = itemsOf(kitchen),
+                putAway = putAway?.foodIds?.size,
+                changeFailed = changeFailed,
+            )
+        }
+
+        private class PutAway(
+            val before: Kitchen,
+            val foodIds: Set<String>,
+        )
+
+        companion object {
+            private const val PAGE = "page"
+            private const val EDITS = "edits"
+
+            /** A week of lunch and dinner for two. */
+            const val MOST_SERVINGS = 28
+        }
+    }

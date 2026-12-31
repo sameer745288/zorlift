@@ -1,0 +1,370 @@
+package io.github.sameer745288.zorlift.shopping
+
+import androidx.lifecycle.SavedStateHandle
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.putAway
+import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
+import io.github.sameer745288.zorlift.meals.RiceTwice
+import io.github.sameer745288.zorlift.meals.TwoRoti
+import io.github.sameer745288.zorlift.meals.plannedMeal
+import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
+import io.github.sameer745288.zorlift.nutrition.FakeFoodRepository
+import io.github.sameer745288.zorlift.nutrition.Rice
+import io.github.sameer745288.zorlift.nutrition.Roti
+import io.github.sameer745288.zorlift.recipe.EggRoll
+import io.github.sameer745288.zorlift.recipe.FakeRecipeRepository
+import io.github.sameer745288.zorlift.recipe.PlainRice
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.resetMain
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.test.setMain
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.time.Clock
+import java.time.LocalDateTime
+import java.time.ZoneId
+
+@OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
+class ShoppingViewModelTest {
+    private val dispatcher = StandardTestDispatcher()
+    private val zone = ZoneId.systemDefault()
+    private val now = LocalDateTime.of(2026, 12, 31, 12, 0)
+    private val today = now.toLocalDate()
+    private val kitchen = FakeKitchenRepository()
+    private val diary = FakeFoodDiaryRepository()
+    private val plan =
+        FakeMealPlanRepository(
+            diary,
+            plannedMeal(today, Meal.DINNER, TwoRoti),
+            plannedMeal(today.plusDays(1), Meal.LUNCH, RiceTwice),
+        )
+
+    @Before
+    fun setUp() = Dispatchers.setMain(dispatcher)
+
+    @After
+    fun tearDown() = Dispatchers.resetMain()
+
+    @Test
+    fun `starts with what the plan needs and makes a list of it`() =
+        runTest(dispatcher) {
+            val handle = SavedStateHandle()
+            val viewModel = open(handle)
+            val start = viewModel.picking()
+            assertEquals(2, start.plannedMeals)
+            assertEquals(listOf(PlainRice to 2), start.fromPlan.map { it.recipe to it.halfServings })
+            assertEquals(listOf(EggRoll to 0), start.others.map { it.recipe to it.halfServings })
+            assertEquals(listOf(Roti to 80, Rice to 100), start.nextToThem.map { it.food to it.grams })
+            assertFalse("There is no list to go back to", start.hasList)
+
+            viewModel.more(start.fromPlan.single())
+            viewModel.more(start.others.single())
+            viewModel.want(start.nextToThem.first(), isWanted = false)
+            runCurrent()
+            assertEquals("Android closed the app", 6, open(handle).picking().halfServings)
+            assertNull("Not saved yet", kitchen.kitchen.value.list)
+
+            viewModel.makeList()
+            runCurrent()
+            val list = viewModel.listing()
+            assertEquals(2 to 6, list.recipes to list.halfServings)
+            // Two servings with 150 g each and 100 g of cooked rice, and the roti of one roll.
+            assertEquals(
+                mapOf("Rice" to 336, "Roti" to 160),
+                list.items.toBuy.associate { it.food.name to it.grams },
+            )
+            assertFalse(list.isOutdated)
+        }
+
+    @Test
+    fun `without a plan nothing is picked`() =
+        runTest(dispatcher) {
+            plan.planned.value = emptyList()
+            val viewModel = open()
+            val start = viewModel.picking()
+            assertTrue(start.isNothingPicked)
+            assertEquals(listOf(PlainRice, EggRoll), start.others.map { it.recipe })
+            viewModel.fewer(start.others.first())
+            runCurrent()
+            assertTrue("Not less than nothing", viewModel.picking().isNothingPicked)
+            viewModel.makeList()
+            runCurrent()
+            assertEquals(0, viewModel.listing().recipes)
+        }
+
+    @Test
+    fun `half a serving becomes a whole one`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            val recipe = viewModel.picking().others.single()
+            viewModel.more(recipe.copy(halfServings = 3))
+            runCurrent()
+            assertEquals(
+                4,
+                viewModel
+                    .picking()
+                    .others
+                    .single()
+                    .halfServings,
+            )
+            viewModel.fewer(recipe.copy(halfServings = 3))
+            runCurrent()
+            assertEquals(
+                2,
+                viewModel
+                    .picking()
+                    .others
+                    .single()
+                    .halfServings,
+            )
+            viewModel.more(recipe.copy(halfServings = 56))
+            runCurrent()
+            assertEquals(
+                "28 servings",
+                56,
+                viewModel
+                    .picking()
+                    .others
+                    .single()
+                    .halfServings,
+            )
+        }
+
+    @Test
+    fun `what is in the bag goes into the kitchen, and comes back`() =
+        runTest(dispatcher) {
+            val viewModel = openList()
+            val (rice, roti) = viewModel.listing().items.toBuy
+            viewModel.tick(rice, isTicked = true)
+            viewModel.tick(roti, isTicked = true)
+            runCurrent()
+            assertEquals("Both count", 2, viewModel.listing().inTheBag)
+            viewModel.tick(roti, isTicked = false)
+            runCurrent()
+
+            viewModel.putInKitchen()
+            viewModel.putInKitchen()
+            runCurrent()
+            assertEquals(1, viewModel.listing().putAway)
+            assertEquals(
+                listOf("Roti"),
+                viewModel
+                    .listing()
+                    .items.toBuy
+                    .map { it.food.name },
+            )
+            assertEquals(
+                listOf("Rice"),
+                viewModel
+                    .listing()
+                    .items.atHome
+                    .map { it.food.name },
+            )
+
+            viewModel.undo()
+            runCurrent()
+            assertNull(viewModel.listing().putAway)
+            assertEquals(
+                listOf(true, false),
+                viewModel
+                    .listing()
+                    .items.toBuy
+                    .map { it.isTicked },
+            )
+        }
+
+    @Test
+    fun `what runs low is on the list again`() =
+        runTest(dispatcher) {
+            kitchen.kitchen.value = kitchen.kitchen.value.putAway(setOf(Rice.id), today)
+            val viewModel = openList()
+            viewModel.runsLow(
+                viewModel
+                    .listing()
+                    .items.atHome
+                    .single(),
+            )
+            runCurrent()
+            assertEquals(
+                listOf("Rice", "Roti"),
+                viewModel
+                    .listing()
+                    .items.toBuy
+                    .map { it.food.name },
+            )
+        }
+
+    @Test
+    fun `undo does not take back that something runs low`() =
+        runTest(dispatcher) {
+            val viewModel = openList()
+            viewModel.tick(
+                viewModel
+                    .listing()
+                    .items.toBuy
+                    .first(),
+                isTicked = true,
+            )
+            runCurrent()
+            viewModel.putInKitchen()
+            runCurrent()
+            viewModel.runsLow(
+                viewModel
+                    .listing()
+                    .items.atHome
+                    .single(),
+            )
+            runCurrent()
+            assertNull(viewModel.listing().putAway)
+            assertTrue(
+                viewModel
+                    .listing()
+                    .items.toBuy
+                    .first()
+                    .isRunningLow,
+            )
+        }
+
+    @Test
+    fun `another plan changes the list only when the user wants it`() =
+        runTest(dispatcher) {
+            val viewModel = openList()
+            val (rice, roti) = viewModel.listing().items.toBuy
+            viewModel.tick(rice, isTicked = true)
+            viewModel.tick(roti, isTicked = true)
+            runCurrent()
+            plan.plan(today.plusDays(2), Meal.LUNCH, TwoRoti)
+            runCurrent()
+            assertTrue(viewModel.listing().isOutdated)
+            assertEquals(
+                "As it was",
+                80,
+                viewModel
+                    .listing()
+                    .items.toBuy
+                    .last()
+                    .grams,
+            )
+
+            viewModel.updateList()
+            runCurrent()
+            assertFalse(viewModel.listing().isOutdated)
+            assertEquals(
+                160,
+                viewModel
+                    .listing()
+                    .items.toBuy
+                    .last()
+                    .grams,
+            )
+            assertEquals(
+                "More roti than in the bag",
+                listOf(true, false),
+                viewModel
+                    .listing()
+                    .items.toBuy
+                    .map { it.isTicked },
+            )
+        }
+
+    @Test
+    fun `picking something else can be left without a change`() =
+        runTest(dispatcher) {
+            val viewModel = openList()
+            val before = kitchen.kitchen.value
+            viewModel.changeRecipes()
+            runCurrent()
+            assertTrue(viewModel.picking().hasList)
+            viewModel.more(viewModel.picking().others.single())
+            runCurrent()
+            viewModel.backToList()
+            runCurrent()
+            assertEquals(1, viewModel.listing().recipes)
+            assertEquals(before, kitchen.kitchen.value)
+            viewModel.changeRecipes()
+            runCurrent()
+            assertEquals(
+                "Starts again",
+                0,
+                viewModel
+                    .picking()
+                    .others
+                    .single()
+                    .halfServings,
+            )
+        }
+
+    @Test
+    fun `an old list stays until everything on it is bought`() =
+        runTest(dispatcher) {
+            openList()
+            assertTrue(open(at = now.plusDays(8)).state.value is ShoppingState.Listing)
+            val viewModel = open()
+            viewModel
+                .listing()
+                .items.toBuy
+                .forEach { viewModel.tick(it, isTicked = true) }
+            runCurrent()
+            viewModel.putInKitchen()
+            runCurrent()
+            assertTrue(open(at = now.plusDays(2)).state.value is ShoppingState.Listing)
+            assertTrue(open(at = now.plusDays(8)).state.value is ShoppingState.Picking)
+        }
+
+    @Test
+    fun `says when nothing was saved`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            kitchen.canSave = false
+            viewModel.makeList()
+            runCurrent()
+            assertTrue(viewModel.picking().changeFailed)
+            kitchen.canSave = true
+            viewModel.makeList()
+            runCurrent()
+            assertFalse(viewModel.listing().changeFailed)
+        }
+
+    private fun ShoppingViewModel.picking() = state.value as ShoppingState.Picking
+
+    private fun ShoppingViewModel.listing() = state.value as ShoppingState.Listing
+
+    private fun TestScope.openList(): ShoppingViewModel =
+        open().also {
+            it.makeList()
+            runCurrent()
+        }
+
+    private fun TestScope.open(
+        handle: SavedStateHandle = SavedStateHandle(),
+        at: LocalDateTime = now,
+    ): ShoppingViewModel {
+        val clock = Clock.fixed(at.atZone(zone).toInstant(), zone)
+        val source =
+            ShoppingSource(
+                kitchen = kitchen,
+                foods = FakeFoodRepository(Rice, Roti),
+                recipes = FakeRecipeRepository(PlainRice, EggRoll),
+                plan = plan,
+                diary = diary,
+                clock = clock,
+            )
+        val viewModel = ShoppingViewModel(source, kitchen, clock, handle)
+        backgroundScope.launch { viewModel.state.collect {} }
+        runCurrent()
+        return viewModel
+    }
+}

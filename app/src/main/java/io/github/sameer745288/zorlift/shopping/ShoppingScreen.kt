@@ -1,0 +1,391 @@
+package io.github.sameer745288.zorlift.shopping
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDecoration
+import androidx.compose.ui.text.withStyle
+import androidx.compose.ui.unit.dp
+import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.SmallCardButton
+import io.github.sameer745288.zorlift.designsystem.SmallQuietButton
+import io.github.sameer745288.zorlift.designsystem.Spacing
+import io.github.sameer745288.zorlift.designsystem.StrongButton
+import io.github.sameer745288.zorlift.designsystem.UndoBar
+import io.github.sameer745288.zorlift.designsystem.ZorliftCard
+import io.github.sameer745288.zorlift.designsystem.ZorliftChip
+import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
+import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.food.ShoppingItem
+import io.github.sameer745288.zorlift.exercise.ChoiceRing
+import io.github.sameer745288.zorlift.nutrition.ChangeFailed
+import io.github.sameer745288.zorlift.nutrition.Line
+import io.github.sameer745288.zorlift.nutrition.PageText
+import io.github.sameer745288.zorlift.nutrition.PageTitle
+import io.github.sameer745288.zorlift.nutrition.RowCard
+import io.github.sameer745288.zorlift.recipe.ButtonIcon
+import io.github.sameer745288.zorlift.routine.EditorPage
+
+/** What to buy for the meals of the week. Without a list it starts with what to cook. */
+@Composable
+fun ShoppingScreen(
+    onBack: () -> Unit,
+    onRecipes: () -> Unit,
+    modifier: Modifier = Modifier,
+    viewModel: ShoppingViewModel = hiltViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    Surface(modifier.fillMaxSize()) {
+        when (val current = state) {
+            null -> {}
+
+            is ShoppingState.Picking -> {
+                BackHandler(enabled = current.hasList, onBack = viewModel::backToList)
+                PickRecipesPage(
+                    state = current,
+                    viewModel = viewModel,
+                    onBack = if (current.hasList) viewModel::backToList else onBack,
+                )
+            }
+
+            is ShoppingState.Listing -> {
+                ListPage(current, viewModel, onBack, onRecipes)
+            }
+        }
+    }
+}
+
+/** The way to it from other pages. */
+@Composable
+internal fun BagButton(onClick: () -> Unit) {
+    val label = stringResource(R.string.shopping_title)
+    Surface(
+        onClick = onClick,
+        shape = CircleShape,
+        color = ZorliftTheme.colors.card,
+        modifier = Modifier.size(48.dp).semantics { contentDescription = label },
+    ) { ButtonIcon(R.drawable.ic_bag) }
+}
+
+@Composable
+private fun ListPage(
+    state: ShoppingState.Listing,
+    viewModel: ShoppingViewModel,
+    onBack: () -> Unit,
+    onRecipes: () -> Unit,
+) = EditorPage(
+    onBack = onBack,
+    action = { ZorliftChip(stringResource(R.string.shopping_change), selected = false, viewModel::changeRecipes) },
+    button = {
+        val inTheBag = state.inTheBag
+        state.putAway?.let {
+            UndoBar(
+                text = pluralStringResource(R.plurals.shopping_was_put_away, it, it),
+                undo = stringResource(R.string.undo),
+                onUndo = viewModel::undo,
+                onGone = viewModel::forgetUndo,
+            )
+        }
+        if (inTheBag > 0) {
+            StrongButton(
+                text =
+                    if (inTheBag == state.items.toBuy.size) {
+                        stringResource(R.string.shopping_put_all_away)
+                    } else {
+                        pluralStringResource(R.plurals.shopping_put_away, inTheBag, inTheBag)
+                    },
+                onClick = viewModel::putInKitchen,
+                large = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        } else if (state.items.toBuy.isEmpty()) {
+            StrongButton(
+                text = stringResource(R.string.shopping_cook),
+                onClick = onRecipes,
+                large = true,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    },
+) {
+    PageTitle(stringResource(R.string.shopping_title))
+    listedFor(state)?.let { PageText(it) }
+    if (state.changeFailed) ChangeFailed(Modifier.padding(top = Spacing.m))
+    if (state.isOutdated) Outdated(viewModel::updateList)
+    if (state.items.toBuy.isEmpty()) {
+        NothingToBuy(state)
+    } else {
+        LeftToBuy(state.items.toBuy.size, state.inTheBag)
+        val bySection = state.items.toBuy.groupBy { it.food.group }
+        ShoppingGroup.entries.forEach { group ->
+            bySection[group]?.let { items ->
+                SectionTitle(stringResource(group.label))
+                RowCard {
+                    items.forEachIndexed { index, item ->
+                        if (index > 0) Line()
+                        ItemRow(item) { viewModel.tick(item, it) }
+                    }
+                }
+            }
+        }
+    }
+    if (state.items.atHome.isNotEmpty()) {
+        SectionTitle(stringResource(R.string.shopping_at_home))
+        RowCard {
+            state.items.atHome.forEachIndexed { index, item ->
+                if (index > 0) Line()
+                AtHomeRow(item) { viewModel.runsLow(item) }
+            }
+        }
+    }
+    if (state.items.toBuy.isNotEmpty()) {
+        Text(
+            text = stringResource(R.string.shopping_amounts),
+            color = ZorliftTheme.colors.mut,
+            modifier = Modifier.padding(horizontal = 4.dp, vertical = Spacing.m),
+        )
+    }
+}
+
+@Composable
+private fun listedFor(state: ShoppingState.Listing): String? =
+    when {
+        state.recipes > 0 -> {
+            stringResource(
+                R.string.shopping_for,
+                pluralStringResource(R.plurals.shopping_recipes, state.recipes, state.recipes),
+                shoppingServingsText(state.halfServings),
+            )
+        }
+
+        state.hasFoods -> {
+            null
+        }
+
+        else -> {
+            stringResource(R.string.shopping_no_recipes)
+        }
+    }
+
+@Composable
+private fun Outdated(onUpdate: () -> Unit) =
+    ZorliftCard(
+        color = ZorliftTheme.colors.water,
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.l).semantics { liveRegion = LiveRegionMode.Polite },
+    ) {
+        Text(stringResource(R.string.shopping_outdated), style = ZorliftType.section)
+        Text(stringResource(R.string.shopping_outdated_text), Modifier.padding(top = 4.dp, bottom = Spacing.m))
+        SmallCardButton(stringResource(R.string.shopping_update), onUpdate)
+    }
+
+@Composable
+private fun LeftToBuy(
+    all: Int,
+    inTheBag: Int,
+) {
+    val colors = ZorliftTheme.colors
+    ZorliftCard(
+        color = colors.acc,
+        contentColor = colors.on,
+        modifier = Modifier.fillMaxWidth().padding(top = Spacing.l).semantics(mergeDescendants = true) {},
+    ) {
+        Text((all - inTheBag).toString(), style = ZorliftType.bigNumber)
+        val left = stringResource(R.string.shopping_left)
+        val bag = stringResource(R.string.shopping_in_the_bag, inTheBag, all)
+        if (LocalDensity.current.fontScale > 1.3f) {
+            Text(left)
+            Text(bag)
+        } else {
+            Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween) {
+                Text(left)
+                Text(bag)
+            }
+        }
+        // Lime is as light in the dark, and so is what lies on it.
+        Box(
+            Modifier
+                .padding(top = Spacing.m)
+                .fillMaxWidth()
+                .height(12.dp)
+                .background(Color.White, CircleShape),
+        ) {
+            if (inTheBag > 0) {
+                Box(
+                    Modifier
+                        .fillMaxWidth((inTheBag.toFloat() / all).coerceAtLeast(0.05f))
+                        .height(12.dp)
+                        .background(colors.on, CircleShape),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun NothingToBuy(state: ShoppingState.Listing) =
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 48.dp, bottom = Spacing.xxl),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        val colors = ZorliftTheme.colors
+        Box(Modifier.size(148.dp).background(colors.acc, CircleShape), contentAlignment = Alignment.Center) {
+            Icon(
+                painter = painterResource(R.drawable.ic_bag),
+                contentDescription = null,
+                tint = colors.on,
+                modifier = Modifier.size(76.dp),
+            )
+        }
+        val isEmpty = state.recipes == 0 && !state.hasFoods
+        Text(
+            text = stringResource(if (isEmpty) R.string.shopping_empty else R.string.shopping_done),
+            style = ZorliftType.title,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = Spacing.xxl).semantics { heading() },
+        )
+        Text(
+            text =
+                when {
+                    isEmpty -> {
+                        stringResource(R.string.shopping_empty_text)
+                    }
+
+                    state.recipes == 0 -> {
+                        stringResource(R.string.shopping_done_foods)
+                    }
+
+                    else -> {
+                        pluralStringResource(R.plurals.shopping_done_recipes, state.recipes, state.recipes)
+                    }
+                },
+            style = ZorliftType.sub,
+            color = colors.mut,
+            textAlign = TextAlign.Center,
+            modifier = Modifier.padding(top = Spacing.s),
+        )
+    }
+
+@Composable
+private fun ItemRow(
+    item: ShoppingItem,
+    onTick: (Boolean) -> Unit,
+) {
+    val note = itemNote(item)
+    val amount = item.grams?.let { itemAmount(it, item) }
+    TickRow(item.isTicked, onTick) {
+        val isStacked = LocalDensity.current.fontScale > 1.3f
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = item.food.name,
+                style = ZorliftType.sub,
+                fontWeight = FontWeight.SemiBold,
+                color = if (item.isTicked) ZorliftTheme.colors.mut else Color.Unspecified,
+                textDecoration = if (item.isTicked) TextDecoration.LineThrough else null,
+            )
+            note?.let { Text(it, color = ZorliftTheme.colors.mut) }
+            if (isStacked && amount != null) Text(amount, color = ZorliftTheme.colors.mut)
+        }
+        if (!isStacked && amount != null) {
+            Text(amount, color = ZorliftTheme.colors.mut, textAlign = TextAlign.End)
+        }
+    }
+}
+
+/** A row that is on or off. */
+@Composable
+internal fun TickRow(
+    isTicked: Boolean,
+    onTick: (Boolean) -> Unit,
+    content: @Composable RowScope.() -> Unit,
+) = Row(
+    modifier =
+        Modifier
+            .fillMaxWidth()
+            .toggleable(isTicked, role = Role.Checkbox, onValueChange = onTick)
+            .heightIn(min = 58.dp)
+            .padding(vertical = Spacing.xs),
+    horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    ChoiceRing(isTicked, size = 28.dp)
+    content()
+}
+
+@Composable
+private fun AtHomeRow(
+    item: ShoppingItem,
+    onRunsLow: () -> Unit,
+) {
+    val quiet = ZorliftTheme.colors.mut
+    val amount = item.grams?.let { itemWeight(it) }
+    val name: @Composable (Modifier) -> Unit = {
+        Text(
+            text =
+                buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.SemiBold)) { append(item.food.name) }
+                    if (amount != null) withStyle(SpanStyle(color = quiet)) { append(", $amount") }
+                },
+            style = ZorliftType.sub,
+            modifier = it,
+        )
+    }
+    val spoken = stringResource(R.string.shopping_runs_low_spoken, item.food.name)
+    val button: @Composable () -> Unit = {
+        SmallQuietButton(
+            text = stringResource(R.string.shopping_runs_low),
+            onClick = onRunsLow,
+            modifier = Modifier.semantics { contentDescription = spoken },
+        )
+    }
+    if (LocalDensity.current.fontScale > 1.3f) {
+        Column(Modifier.fillMaxWidth().padding(vertical = Spacing.s), Arrangement.spacedBy(Spacing.xs)) {
+            name(Modifier)
+            button()
+        }
+    } else {
+        Row(
+            modifier = Modifier.fillMaxWidth().heightIn(min = 62.dp).padding(vertical = Spacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            name(Modifier.weight(1f))
+            button()
+        }
+    }
+}

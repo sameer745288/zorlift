@@ -69,6 +69,7 @@ import io.github.sameer745288.zorlift.nutrition.undoText
 import io.github.sameer745288.zorlift.planner.dayName
 import io.github.sameer745288.zorlift.recipe.DishPicture
 import io.github.sameer745288.zorlift.routine.EditorPage
+import io.github.sameer745288.zorlift.shopping.BagButton
 import io.github.sameer745288.zorlift.wholeNumber
 import java.time.LocalDate
 import java.time.format.TextStyle
@@ -82,6 +83,7 @@ fun MealWeekScreen(
     /** Only today has meals that are eaten. */
     onEaten: (Meal) -> Unit,
     onReminders: () -> Unit,
+    onShopping: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MealWeekViewModel = hiltViewModel(),
 ) {
@@ -91,7 +93,7 @@ fun MealWeekScreen(
         val day = current.selected
         EditorPage(
             onBack = onBack,
-            action = {},
+            action = { BagButton(onShopping) },
             button = {
                 current.undoable?.let {
                     UndoBar(

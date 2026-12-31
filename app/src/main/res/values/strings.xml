@@ -1612,4 +1612,73 @@
     <string name="soak_reminder">Zorlift will remind you.</string>
     <string name="soak_tonight">Soak the %1$s tonight.</string>
     <string name="soak_on">Soak the %1$s on %2$s night.</string>
+
+    <string name="shopping_title">Shopping list</string>
+    <string name="shopping_pick_title">What will you cook?</string>
+    <string name="shopping_pick_text">Choose servings and Zorlift adds up the shopping.</string>
+    <plurals name="shopping_pick_planned">
+        <item quantity="one">Filled in from your planned meal. Change what you like.</item>
+        <item quantity="other">Filled in from your %1$d planned meals. Change what you like.</item>
+    </plurals>
+    <string name="shopping_from_plan">From your plan</string>
+    <!-- The foods that planned meals have besides a recipe, such as roti next to a dal -->
+    <string name="shopping_next_to_them">Next to them</string>
+    <string name="shopping_other_recipes">Other recipes</string>
+    <!-- For example "Rice, cooked" -->
+    <string name="shopping_name_cooked">%1$s, cooked</string>
+    <string name="shopping_fewer">One serving less of %1$s</string>
+    <string name="shopping_more">One serving more of %1$s</string>
+    <plurals name="shopping_things">
+        <item quantity="one">%1$d thing to buy</item>
+        <item quantity="other">%1$d things to buy</item>
+    </plurals>
+    <string name="shopping_nothing_picked">Nothing picked yet</string>
+    <string name="shopping_all_at_home">Everything is at home</string>
+    <string name="shopping_make">Make my shopping list</string>
+    <string name="shopping_change">Change recipes</string>
+    <!-- For example "6 recipes, 7 servings" -->
+    <string name="shopping_for">%1$s, %2$s</string>
+    <plurals name="shopping_recipes">
+        <item quantity="one">%1$d recipe</item>
+        <item quantity="other">%1$d recipes</item>
+    </plurals>
+    <string name="shopping_no_recipes">No recipes picked yet</string>
+    <string name="shopping_left">left to buy</string>
+    <string name="shopping_in_the_bag">%1$d of %2$d in the bag</string>
+    <string name="shopping_fresh">Vegetables and fruit</string>
+    <string name="shopping_chilled">Dairy, eggs and meat</string>
+    <string name="shopping_rest">Dal, grains and the rest</string>
+    <!-- Below wheat flour, for example "For 7 roti" -->
+    <string name="shopping_only_for">For %1$s</string>
+    <!-- When recipes need some of it as well, for example "Also for 1 katori dal" -->
+    <string name="shopping_also_for">Also for %1$s</string>
+    <!-- In the middle of a sentence, for example "cooked rice" -->
+    <string name="shopping_cooked">cooked %1$s</string>
+    <string name="shopping_added">Added by you</string>
+    <string name="shopping_at_home">Already at home</string>
+    <string name="shopping_runs_low">Running low</string>
+    <!-- Read aloud -->
+    <string name="shopping_runs_low_spoken">%1$s is running low</string>
+    <string name="shopping_amounts">These are the amounts your meals need. A full packet can be more.</string>
+    <plurals name="shopping_put_away">
+        <item quantity="one">Put %1$d item in my kitchen</item>
+        <item quantity="other">Put %1$d items in my kitchen</item>
+    </plurals>
+    <string name="shopping_put_all_away">All bought, put it in my kitchen</string>
+    <plurals name="shopping_was_put_away">
+        <item quantity="one">%1$d item put in your kitchen</item>
+        <item quantity="other">%1$d items put in your kitchen</item>
+    </plurals>
+    <string name="shopping_outdated">You changed your meals</string>
+    <string name="shopping_outdated_text">This list is from before that.</string>
+    <string name="shopping_update">Update the list</string>
+    <string name="shopping_done">You have everything</string>
+    <plurals name="shopping_done_recipes">
+        <item quantity="one">All the ingredients for your recipe are at home. Time to cook.</item>
+        <item quantity="other">All the ingredients for your %1$d recipes are at home. Time to cook.</item>
+    </plurals>
+    <string name="shopping_done_foods">Everything for your planned meals is at home.</string>
+    <string name="shopping_empty">Your list is empty</string>
+    <string name="shopping_empty_text">Pick a few recipes and Zorlift writes the list for you.</string>
+    <string name="shopping_cook">Choose something to cook</string>
 </resources>

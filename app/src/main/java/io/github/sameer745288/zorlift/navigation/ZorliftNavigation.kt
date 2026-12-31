@@ -67,6 +67,7 @@ import io.github.sameer745288.zorlift.reminders.AskAboutRemindersScreen
 import io.github.sameer745288.zorlift.reminders.RemindersScreen
 import io.github.sameer745288.zorlift.routine.RoutineEditorState
 import io.github.sameer745288.zorlift.routine.RoutineScreen
+import io.github.sameer745288.zorlift.shopping.ShoppingScreen
 import io.github.sameer745288.zorlift.welcome.WelcomeScreen
 import io.github.sameer745288.zorlift.workout.FinishedScreen
 import io.github.sameer745288.zorlift.workout.LiveWorkoutScreen
@@ -137,6 +138,9 @@ data object WeekInFood : NavKey
 
 @Serializable
 data object Recipes : NavKey
+
+@Serializable
+data object Shopping : NavKey
 
 /** One serving of the chosen one goes on the plan. */
 @Serializable
@@ -524,6 +528,16 @@ private fun Screens(
                         onBack = { backStack.remove(key) },
                         onRecipe = { backStack.open(OpenRecipe(it), from = key) },
                         onNewRecipe = { backStack.open(EditRecipe(), from = key) },
+                        onShopping = { backStack.open(Shopping, from = key) },
+                    )
+                }
+                entry<Shopping> { key ->
+                    ShoppingScreen(
+                        onBack = { backStack.remove(key) },
+                        onRecipes = {
+                            backStack.remove(key)
+                            if (backStack.lastOrNull() != Recipes) backStack.add(Recipes)
+                        },
                     )
                 }
                 entry<PlanRecipe> { key ->
@@ -531,6 +545,7 @@ private fun Screens(
                         onBack = { backStack.remove(key) },
                         onRecipe = { backStack.open(OpenRecipe(it, planFor = key.place), from = key) },
                         onNewRecipe = { backStack.open(EditRecipe(planFor = key.place), from = key) },
+                        onShopping = null,
                         offersTonight = false,
                     )
                 }
@@ -630,6 +645,7 @@ private fun Screens(
                         onPlanned = { backStack.open(OpenPlannedMeal(it), from = key) },
                         onEaten = { backStack.open(LoggedMeal(it), from = key) },
                         onReminders = { backStack.open(ChooseReminders, from = key) },
+                        onShopping = { backStack.open(Shopping, from = key) },
                     )
                 }
                 entry<ChooseMeal> { key ->

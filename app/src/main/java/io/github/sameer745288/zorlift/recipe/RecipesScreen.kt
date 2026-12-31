@@ -67,6 +67,7 @@ import io.github.sameer745288.zorlift.nutrition.SearchField
 import io.github.sameer745288.zorlift.nutrition.gramsText
 import io.github.sameer745288.zorlift.nutrition.kcalText
 import io.github.sameer745288.zorlift.nutrition.proteinText
+import io.github.sameer745288.zorlift.shopping.BagButton
 import io.github.sameer745288.zorlift.wholeNumber
 
 @Composable
@@ -74,6 +75,8 @@ fun RecipesScreen(
     onBack: () -> Unit,
     onRecipe: (id: String) -> Unit,
     onNewRecipe: () -> Unit,
+    /** Null when the user is choosing something for the plan. */
+    onShopping: (() -> Unit)?,
     modifier: Modifier = Modifier,
     /** What fits today does not help with the plan of another day. */
     offersTonight: Boolean = true,
@@ -91,7 +94,10 @@ fun RecipesScreen(
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     BackButton(onBack)
-                    ZorliftChip(stringResource(R.string.recipe_new), selected = false, onClick = onNewRecipe)
+                    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {
+                        onShopping?.let { BagButton(it) }
+                        ZorliftChip(stringResource(R.string.recipe_new), selected = false, onClick = onNewRecipe)
+                    }
                 }
                 PageTitle(stringResource(R.string.recipes_title))
                 SearchField(

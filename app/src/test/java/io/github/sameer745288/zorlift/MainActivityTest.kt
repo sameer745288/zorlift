@@ -635,6 +635,49 @@ class MainActivityTest {
     }
 
     @Test
+    fun `buys what the planned meals need`() {
+        tap("Planner")
+        scrollAndTap("Meals this week")
+        scrollAndTap("Lunch")
+        scrollAndTap("Rajma rice, curd")
+        waitFor("1 of 28 meals planned")
+        scrollAndTap("Shopping list")
+        waitFor("Filled in from your planned meal. Change what you like.")
+        waitFor("1 serving")
+        waitFor("6 things to buy")
+        scrollAndTap("One serving more of Curd rice")
+        waitFor("2 servings")
+        scrollAndTap("One serving less of Curd rice")
+        waitFor("6 things to buy")
+        tap("Make my shopping list")
+
+        waitFor("1 recipe, 1 serving")
+        waitFor("0 of 6 in the bag")
+        scrollAndTap("Rajma")
+        scrollAndTap("Curd")
+        waitFor("2 of 6 in the bag")
+        tap("Put 2 items in my kitchen")
+        waitFor("0 of 4 in the bag")
+        tap("Undo")
+        waitFor("2 of 6 in the bag")
+        tap("Put 2 items in my kitchen")
+        scrollAndTap("Curd is running low")
+        waitFor("0 of 5 in the bag")
+
+        scrollAndTap("Back")
+        scrollAndTap("Dinner")
+        scrollAndTap("Paneer, 2 roti, dal")
+        waitFor("2 of 28 meals planned")
+        scrollAndTap("Shopping list")
+        waitFor("You changed your meals")
+        scrollAndTap("Update the list")
+        waitFor("For 2 roti", substring = true)
+        scrollAndTap("Back")
+        scrollAndTap("Back")
+        deleteEverything()
+    }
+
+    @Test
     fun `an own version of a recipe is made, changed and removed`() {
         tap("Nutrition")
         scrollAndTap("Recipes")
