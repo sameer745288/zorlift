@@ -8,6 +8,8 @@ import io.github.sameer745288.zorlift.domain.food.Drink
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
 import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.MealPlanRepository
+import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.domain.food.TargetRepository
 import io.github.sameer745288.zorlift.domain.food.WaterRepository
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
@@ -51,6 +53,7 @@ class Reminders
         body: BodyRepository,
         backups: BackupRepository,
         diary: FoodDiaryRepository,
+        plannedMeals: MealPlanRepository,
         private val water: WaterRepository,
         targets: TargetRepository,
         private val clock: Clock,
@@ -64,7 +67,9 @@ class Reminders
             flow {
                 // Also later days, for an app that stays open over midnight.
                 val today = now().toLocalDate()
-                emitAll(combine(diary.since(today), water.since(today), targets.all, ::Eating))
+                emitAll(
+                    combine(diary.since(today), water.since(today), targets.all, plannedMeals.since(today), ::Eating),
+                )
             }
 
         private val facts: Flow<ReminderFacts> =
@@ -93,6 +98,7 @@ class Reminders
                             drinks.sumOf { it.millilitres }
                         },
                     targets = eating.targets,
+                    planned = eating.planned,
                 )
             }.distinctUntilChanged()
 
@@ -130,6 +136,9 @@ class Reminders
             answer(ReminderKind.WORKOUT) {
                 it.copy(notToday = now().toLocalDate(), againAt = it.againAt - ReminderKind.WORKOUT)
             }
+
+        /** The beans are in the water. */
+        fun soaked() = notifications.remove(ReminderKind.SOAK)
 
         /** Without opening the app. The reminder stays when the glass was not saved. */
         suspend fun addGlass() {
@@ -172,4 +181,5 @@ private class Eating(
     val entries: List<FoodEntry>,
     val drinks: List<Drink>,
     val targets: List<DatedTargets>,
+    val planned: List<PlannedMeal>,
 )

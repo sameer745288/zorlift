@@ -6,16 +6,10 @@ import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
-import io.github.sameer745288.zorlift.domain.training.Routine
-import io.github.sameer745288.zorlift.domain.training.RoutineRepository
-import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.nutrition.FakeTargetRepository
 import io.github.sameer745288.zorlift.planner.FakePlanRepository
-import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
-import io.github.sameer745288.zorlift.workout.FakeNextStepRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
@@ -43,22 +37,7 @@ class RemindersViewModelTest {
     private val phone = shadowOf(context.getSystemService(NotificationManager::class.java))
     private val repository = FakeReminderRepository()
     private val targets = FakeTargetRepository(LocalDate.of(2026, 12, 1))
-    private val routines =
-        object : RoutineRepository {
-            override val all = flowOf(emptyList<RoutineSummary>())
-
-            override val withExercises = flowOf(emptyList<Routine>())
-
-            override suspend fun byId(id: String) = error("Not used here")
-
-            override suspend fun save(routine: Routine) = error("Not used here")
-
-            override suspend fun remove(id: String) = error("Not used here")
-
-            override suspend fun reorder(ids: List<String>) = error("Not used here")
-        }
-    private val notifications =
-        ReminderNotifications(context, routines, FakeNextStepRepository(), FakeSettingsRepository())
+    private val notifications = notificationsWithoutRoutines()
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)

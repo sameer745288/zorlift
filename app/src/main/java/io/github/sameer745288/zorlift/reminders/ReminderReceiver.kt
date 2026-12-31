@@ -27,6 +27,10 @@ class ReminderReceiver : BroadcastReceiver() {
 
                 NOT_TODAY -> reminders::notToday
 
+                SOAKED -> suspend { reminders.soaked() }
+
+                SOAK_IN_AN_HOUR -> suspend { reminders.askAgain(ReminderKind.SOAK) }
+
                 ADD_GLASS -> reminders::addGlass
 
                 SHOW,
@@ -52,6 +56,8 @@ class ReminderReceiver : BroadcastReceiver() {
         const val SHOW = "show"
         const val IN_AN_HOUR = "in_an_hour"
         const val NOT_TODAY = "not_today"
+        const val SOAKED = "soaked"
+        const val SOAK_IN_AN_HOUR = "soak_in_an_hour"
         const val ADD_GLASS = "add_glass"
 
         fun intent(

@@ -85,6 +85,16 @@ data class SoakNight(
                 .groupBy { it.food.id }
                 .values
                 .map { same -> Soak(same.first().food, same.sumOf { it.grams }) }
+
+    /** What is cooked with them. Each recipe once. */
+    val recipes: List<Recipe>
+        get() =
+            meals
+                .flatMap { it.dish.parts }
+                .filterIsInstance<MealPart.OfRecipe>()
+                .map { it.recipe }
+                .filter { recipe -> recipe.ingredients.any { it.soaksOvernight } }
+                .distinctBy { it.id }
 }
 
 /** What has to soak on the evening of [night]. Null when there is nothing. */

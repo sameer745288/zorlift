@@ -2,6 +2,12 @@ package io.github.sameer745288.zorlift.domain.reminders
 
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.DatedTargets
+import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.Nutrition
+import io.github.sameer745288.zorlift.domain.food.PlannedMeal
+import io.github.sameer745288.zorlift.domain.food.SingleRecipe
+import io.github.sameer745288.zorlift.domain.food.food
+import io.github.sameer745288.zorlift.domain.food.recipe
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlanChange
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
@@ -35,6 +41,7 @@ class NextReminderTest {
             dinners = emptySet(),
             water = emptyMap(),
             targets = emptyList(),
+            planned = emptyList(),
         )
 
     @Test
@@ -224,6 +231,59 @@ class NextReminderTest {
     }
 
     @Test
+    fun `soaking is announced on the evening before`() {
+        val only = facts.only(ReminderKind.SOAK)
+        assertNull("Nothing has to soak", only.next(monday.at(9)))
+
+        val beans = only.copy(planned = listOf(rajmaOn(monday.plusDays(1))))
+        val next = checkNotNull(beans.next(monday.at(9)))
+        assertEquals(monday.at(20) to monday.at(22), next.from to next.until)
+        assertTrue(beans.stillApplies(ReminderKind.SOAK, monday))
+        assertFalse(beans.stillApplies(ReminderKind.SOAK, monday.plusDays(1)))
+        assertNull("They would not be soft by lunch", beans.next(monday.at(22, 1)))
+
+        val shown = ReminderMemory(lastShown = mapOf(ReminderKind.SOAK to monday))
+        assertNull(beans.copy(memory = shown).next(monday.at(20, 10)))
+        val again = beans.copy(memory = shown.copy(againAt = mapOf(ReminderKind.SOAK to monday.at(21, 10))))
+        assertEquals(monday.at(21, 10) to true, again.next(monday.at(20, 10))?.let { it.from to it.isSecond })
+        assertNull("Off the plan since", again.copy(planned = emptyList()).next(monday.at(20, 10)))
+    }
+
+    @Test
+    fun `soaking goes before everything else`() {
+        val beans = facts.copy(planned = listOf(rajmaOn(sunday.plusDays(1))))
+        val first = checkNotNull(beans.next(sunday.at(6)))
+        assertEquals("Not the weigh-in at 8", ReminderKind.WORKOUT, first.kind)
+        val trained = beans.copy(memory = ReminderMemory(lastShown = mapOf(ReminderKind.WORKOUT to sunday)))
+        assertEquals(ReminderKind.SOAK, trained.next(sunday.at(18))?.kind)
+    }
+
+    @Test
+    fun `a reminder to soak is only promised when it comes`() {
+        val on = ReminderChoices(on = setOf(ReminderKind.SOAK))
+        val tuesday = monday.plusDays(1)
+
+        fun comes(
+            night: LocalDate = monday,
+            now: LocalDateTime = monday.at(20, 10),
+            choices: ReminderChoices = on,
+            memory: ReminderMemory = ReminderMemory(),
+        ) = willRemindToSoak(night, now, choices, memory)
+        assertTrue(comes())
+        assertFalse(comes(choices = ReminderChoices()))
+        assertFalse(comes(now = monday.at(22)))
+
+        val shown = ReminderMemory(lastShown = mapOf(ReminderKind.SOAK to monday))
+        assertFalse(comes(memory = shown))
+        assertTrue(comes(night = tuesday, memory = shown))
+        assertTrue(comes(memory = shown.copy(againAt = mapOf(ReminderKind.SOAK to monday.at(21, 10)))))
+
+        val two = ReminderMemory(lastShown = mapOf(ReminderKind.WORKOUT to monday, ReminderKind.BACKUP to monday))
+        assertFalse("Two a day at most", comes(memory = two))
+        assertTrue(comes(night = tuesday, memory = two))
+    }
+
+    @Test
     fun `dinner and water give way to the others`() {
         val targets = listOf(DatedTargets(monday, DailyTargets(waterMillilitres = 2_000)))
         val all = facts.copy(choices = ReminderChoices(on = ReminderKind.entries.toSet()), targets = targets)
@@ -231,6 +291,12 @@ class NextReminderTest {
         val eaten = all.copy(dinners = setOf(monday))
         assertEquals(ReminderKind.WATER, eaten.next(monday.at(9))?.kind)
         assertEquals(ReminderKind.WATER, all.next(monday.plusDays(1).at(9))?.kind)
+    }
+
+    private fun rajmaOn(date: LocalDate): PlannedMeal {
+        val curry = recipe("Rajma curry", food("Rajma", Nutrition()) to 120)
+        val soaked = curry.copy(ingredients = curry.ingredients.map { it.copy(soaksOvernight = true) })
+        return PlannedMeal("rajma", date, Meal.LUNCH, SingleRecipe(soaked))
     }
 
     private fun ReminderFacts.only(

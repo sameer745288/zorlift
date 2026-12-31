@@ -1,16 +1,24 @@
 package io.github.sameer745288.zorlift.meals
 
+import android.app.NotificationManager
+import android.content.Context
 import androidx.lifecycle.SavedStateHandle
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.MealSlot
 import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.domain.food.Soak
+import io.github.sameer745288.zorlift.domain.reminders.ReminderChoices
+import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
 import io.github.sameer745288.zorlift.nutrition.FakeTargetRepository
 import io.github.sameer745288.zorlift.nutrition.FoodLog
 import io.github.sameer745288.zorlift.nutrition.Roti
 import io.github.sameer745288.zorlift.nutrition.eaten
+import io.github.sameer745288.zorlift.reminders.FakeReminderRepository
+import io.github.sameer745288.zorlift.reminders.notificationsWithoutRoutines
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -26,11 +34,14 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import java.time.Clock
 import java.time.LocalDateTime
 import java.time.ZoneId
 
 @OptIn(ExperimentalCoroutinesApi::class)
+@RunWith(AndroidJUnit4::class)
 class MealWeekViewModelTest {
     private val dispatcher = StandardTestDispatcher()
     private val zone = ZoneId.systemDefault()
@@ -140,11 +151,30 @@ class MealWeekViewModelTest {
             assertNull(tooLate.state.value?.soak)
         }
 
+    @Test
+    fun `says that a reminder comes only when it does`() =
+        runTest(dispatcher) {
+            val reminders = FakeReminderRepository()
+            val planned = arrayOf(plannedMeal(today.plusDays(1), Meal.LUNCH, RajmaMeal))
+            val viewModel = open(planned = planned, reminders = reminders)
+            assertEquals(false, viewModel.state.value?.remindsToSoak)
+            reminders.choices.value = ReminderChoices(on = setOf(ReminderKind.SOAK))
+            runCurrent()
+            assertEquals(true, viewModel.state.value?.remindsToSoak)
+            assertEquals("Nothing has to soak", false, open(reminders = reminders).state.value?.remindsToSoak)
+
+            val context = ApplicationProvider.getApplicationContext<Context>()
+            shadowOf(context.getSystemService(NotificationManager::class.java)).setNotificationsEnabled(false)
+            val blocked = open(planned = planned, reminders = reminders)
+            assertEquals(false, blocked.state.value?.remindsToSoak)
+        }
+
     private fun TestScope.open(
         handle: SavedStateHandle = SavedStateHandle(),
         at: LocalDateTime = now,
         planned: Array<PlannedMeal> = emptyArray(),
         diary: FakeFoodDiaryRepository = FakeFoodDiaryRepository(),
+        reminders: FakeReminderRepository = FakeReminderRepository(),
     ): MealWeekViewModel {
         val clock = Clock.fixed(at.atZone(zone).toInstant(), zone)
         val plan = FakeMealPlanRepository(diary, *planned)
@@ -153,6 +183,8 @@ class MealWeekViewModelTest {
                 plan = plan,
                 diary = diary,
                 targets = FakeTargetRepository(today, DailyTargets(kcal = 2_400)),
+                reminders = reminders,
+                notifications = notificationsWithoutRoutines(),
                 log = FoodLog(diary, plan, clock),
                 saved = handle,
                 clock = clock,

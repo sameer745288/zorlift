@@ -150,6 +150,14 @@ private fun Choices(
     }
     Group(stringResource(R.string.reminders_food)) {
         KindRow(
+            kind = ReminderKind.SOAK,
+            title = stringResource(R.string.reminders_soak),
+            text = stringResource(R.string.reminders_soak_text),
+            state = state,
+            onTurn = onTurn,
+        )
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+        KindRow(
             kind = ReminderKind.DINNER,
             title = stringResource(R.string.reminders_dinner),
             text = stringResource(R.string.reminders_around, DinnerTime.text(LocalContext.current)),

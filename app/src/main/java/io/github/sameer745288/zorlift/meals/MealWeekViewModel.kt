@@ -13,8 +13,14 @@ import io.github.sameer745288.zorlift.domain.food.TargetRepository
 import io.github.sameer745288.zorlift.domain.food.mealWeek
 import io.github.sameer745288.zorlift.domain.food.on
 import io.github.sameer745288.zorlift.domain.food.soakOn
+import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
+import io.github.sameer745288.zorlift.domain.reminders.ReminderRepository
+import io.github.sameer745288.zorlift.domain.reminders.willRemindToSoak
 import io.github.sameer745288.zorlift.nutrition.FoodChange
 import io.github.sameer745288.zorlift.nutrition.FoodLog
+import io.github.sameer745288.zorlift.nutrition.localTime
+import io.github.sameer745288.zorlift.reminders.ReminderNotifications
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -36,6 +42,7 @@ data class MealWeekState(
     val planned: Int,
     /** For a meal of the selected day or of the one after it. */
     val soak: SoakNight?,
+    val remindsToSoak: Boolean,
     val undoable: FoodChange?,
     val undoFailed: Boolean,
 )
@@ -47,6 +54,8 @@ class MealWeekViewModel
         plan: MealPlanRepository,
         diary: FoodDiaryRepository,
         targets: TargetRepository,
+        reminders: ReminderRepository,
+        notifications: ReminderNotifications,
         private val log: FoodLog,
         private val saved: SavedStateHandle,
         clock: Clock,
@@ -54,28 +63,39 @@ class MealWeekViewModel
         private val selected = saved.getStateFlow<Long?>(SELECTED, null)
         private val undoFailed = MutableStateFlow(false)
 
+        /** Whether a reminder still comes on an evening on which something has to soak. */
+        private val remindsOn: Flow<(LocalDate) -> Boolean> =
+            combine(reminders.choices, reminders.memory) { choices, memory ->
+                { night ->
+                    !notifications.isBlocked(ReminderKind.SOAK) &&
+                        willRemindToSoak(night, clock.localTime(), choices, memory)
+                }
+            }
+
         /** Null until everything has been read. */
         val state: StateFlow<MealWeekState?> =
             combine(
                 plan.now(diary, clock),
-                targets.all,
+                combine(targets.all, remindsOn, ::Pair),
                 selected,
                 log.undoable,
                 undoFailed,
-            ) { (today, planned, entries), targets, selected, undoable, undoFailed ->
+            ) { (today, planned, entries), (targets, remindsOn), selected, undoable, undoFailed ->
                 val days = mealWeek(today, planned, entries)
                 // Today once the selected day is over.
                 val day = days.find { it.date.toEpochDay() == selected } ?: days.first()
+                val soak =
+                    listOf(day.date.minusDays(1), day.date)
+                        .filter { it >= today }
+                        .firstNotNullOfOrNull(planned::soakOn)
                 MealWeekState(
                     today = today,
                     days = days,
                     selected = day,
                     targets = targets.on(day.date),
                     planned = planned.count { it.date <= days.last().date },
-                    soak =
-                        listOf(day.date.minusDays(1), day.date)
-                            .filter { it >= today }
-                            .firstNotNullOfOrNull(planned::soakOn),
+                    soak = soak,
+                    remindsToSoak = soak != null && remindsOn(soak.night),
                     undoable = undoable,
                     undoFailed = undoFailed,
                 )

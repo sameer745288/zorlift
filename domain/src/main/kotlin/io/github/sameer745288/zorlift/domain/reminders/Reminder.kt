@@ -10,6 +10,7 @@ enum class ReminderKind(
     /** Whether a yes to reminders turns it on. The others wait for their own switch. */
     val comesWithYes: Boolean = true,
 ) {
+    SOAK,
     WORKOUT,
     BACKUP,
     WEIGH_IN,

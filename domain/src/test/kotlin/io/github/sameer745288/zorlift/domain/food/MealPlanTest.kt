@@ -114,6 +114,7 @@ class MealPlanTest {
         val night = checkNotNull(plans.soakOn(today.plusDays(1)))
         assertEquals(plans, night.meals)
         assertEquals(listOf(Soak(rajma, grams = 120)), night.soaks)
+        assertEquals(listOf(rajmaRice), night.recipes)
     }
 
     private fun Recipe.part(halfServings: Int) = MealPart.OfRecipe(id, this, halfServings)

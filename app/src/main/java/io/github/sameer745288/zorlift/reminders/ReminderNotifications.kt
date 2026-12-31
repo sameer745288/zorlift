@@ -7,12 +7,16 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.graphics.drawable.Icon
+import android.icu.text.ListFormatter
 import android.text.format.DateFormat
 import androidx.annotation.StringRes
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.sameer745288.zorlift.MainActivity
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.domain.food.Soak
+import io.github.sameer745288.zorlift.domain.food.SoakNight
 import io.github.sameer745288.zorlift.domain.food.on
+import io.github.sameer745288.zorlift.domain.food.soakOn
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.reminders.Reminder
 import io.github.sameer745288.zorlift.domain.reminders.ReminderChoices
@@ -26,10 +30,12 @@ import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
 import io.github.sameer745288.zorlift.domain.training.weekStart
 import io.github.sameer745288.zorlift.history.format
+import io.github.sameer745288.zorlift.meals.names
 import io.github.sameer745288.zorlift.nutrition.litreNumber
 import io.github.sameer745288.zorlift.short
 import io.github.sameer745288.zorlift.symbolText
 import kotlinx.coroutines.flow.first
+import java.text.NumberFormat
 import java.time.Duration
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -73,6 +79,7 @@ class ReminderNotifications
         ) {
             val message =
                 when (reminder.kind) {
+                    ReminderKind.SOAK -> soak(facts.planned.soakOn(now.toLocalDate()) ?: return)
                     ReminderKind.WORKOUT -> workout(checkNotNull(reminder.routine), now, facts.choices) ?: return
                     ReminderKind.BACKUP -> backup(facts.lastBackup, now.toLocalDate())
                     ReminderKind.WEIGH_IN -> weighIn()
@@ -94,6 +101,14 @@ class ReminderNotifications
                 builder.setVisibility(Notification.VISIBILITY_PUBLIC)
             }
             when (reminder.kind) {
+                ReminderKind.SOAK -> {
+                    builder.button(R.string.reminder_done, ReminderReceiver.intent(context, ReminderReceiver.SOAKED))
+                    if (!reminder.isSecond && canAskAgain) {
+                        val again = ReminderReceiver.intent(context, ReminderReceiver.SOAK_IN_AN_HOUR)
+                        builder.button(R.string.reminder_in_an_hour, again)
+                    }
+                }
+
                 ReminderKind.WORKOUT -> {
                     builder.button(R.string.reminder_start, open(Arrival.START_WORKOUT))
                     if (!reminder.isSecond && canAskAgain) {
@@ -146,6 +161,33 @@ class ReminderNotifications
             @StringRes text: Int,
             intent: PendingIntent,
         ) = addAction(Notification.Action.Builder(null as Icon?, context.getString(text), intent).build())
+
+        private fun soak(night: SoakNight): Message {
+            val locale = context.resources.configuration.locales[0]
+            val soaks = night.soaks
+            val title = context.getString(R.string.reminder_soak, soaks.names(locale))
+            val recipe = night.recipes.singleOrNull()
+            val text =
+                if (recipe != null && soaks.size == 1) {
+                    val name = if (recipe.isOwn) recipe.name else recipe.name.replaceFirstChar { it.lowercase(locale) }
+                    context.getString(R.string.reminder_soak_for, grams(soaks.single()), name)
+                } else {
+                    val amounts =
+                        soaks.map {
+                            context.getString(R.string.number_and_unit, grams(it), it.food.name.lowercase(locale))
+                        }
+                    context.getString(
+                        R.string.reminder_soak_several,
+                        ListFormatter.getInstance(locale).format(amounts),
+                    )
+                }
+            return Message(title, text, publicTitle = title, publicText = null)
+        }
+
+        private fun grams(soak: Soak): String {
+            val locale = context.resources.configuration.locales[0]
+            return context.getString(R.string.grams, NumberFormat.getIntegerInstance(locale).format(soak.grams))
+        }
 
         /** Null when the routine is gone. */
         private suspend fun workout(
@@ -299,7 +341,7 @@ private val ReminderKind.channel: Channel
         when (this) {
             ReminderKind.WORKOUT, ReminderKind.LOOK_BACK -> Channel.TRAINING
             ReminderKind.BACKUP, ReminderKind.WEIGH_IN -> Channel.BODY_AND_BACKUP
-            ReminderKind.DINNER, ReminderKind.WATER -> Channel.FOOD
+            ReminderKind.SOAK, ReminderKind.DINNER, ReminderKind.WATER -> Channel.FOOD
         }
 
 /** As the phone shows the time, for example "6:30 pm" or "18:30". */

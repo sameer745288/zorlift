@@ -1,7 +1,9 @@
 package io.github.sameer745288.zorlift.domain.reminders
 
 import io.github.sameer745288.zorlift.domain.food.DatedTargets
+import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.domain.food.on
+import io.github.sameer745288.zorlift.domain.food.soakOn
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.planning.PlannedStatus
 import io.github.sameer745288.zorlift.domain.planning.Schedule
@@ -29,6 +31,8 @@ data class ReminderFacts(
     /** In millilitres. Days without a drink are not in it. */
     val water: Map<LocalDate, Int>,
     val targets: List<DatedTargets>,
+    /** From today on. */
+    val planned: List<PlannedMeal>,
 )
 
 /**
@@ -51,6 +55,7 @@ fun ReminderFacts.stillApplies(
 ): Boolean =
     kind in choices.on &&
         when (kind) {
+            ReminderKind.SOAK -> planned.soakOn(today) != null
             ReminderKind.WORKOUT -> workoutOn(today, today) != null
             ReminderKind.BACKUP -> needsBackup(today)
             ReminderKind.WEIGH_IN -> lastWeighIn != today
@@ -58,6 +63,18 @@ fun ReminderFacts.stillApplies(
             ReminderKind.DINNER -> today !in dinners
             ReminderKind.WATER -> isBehindOnWater(today)
         }
+
+/** Whether a reminder still comes on the evening of [night] if something has to soak then. */
+fun willRemindToSoak(
+    night: LocalDate,
+    now: LocalDateTime,
+    choices: ReminderChoices,
+    memory: ReminderMemory,
+): Boolean {
+    if (ReminderKind.SOAK !in choices.on || now >= night.atTime(Awake.endExclusive)) return false
+    val comesAgain = memory.againAt[ReminderKind.SOAK]?.toLocalDate() == night
+    return comesAgain || (memory.lastShown[ReminderKind.SOAK] != night && memory.placesOn(night) > 0)
+}
 
 /** Null when that is in the quiet hours. There is no reminder then. */
 fun workoutReminderTime(workoutTime: LocalTime): LocalTime? =
@@ -72,6 +89,7 @@ val WaterTime: LocalTime = LocalTime.of(16, 0)
 private const val A_DAY_AT_MOST = 2
 private const val DAYS_AHEAD = 366
 private val Awake = LocalTime.of(7, 0)..<LocalTime.of(22, 0)
+private val SoakTime = LocalTime.of(20, 0)
 private val WeighInTime = LocalTime.of(8, 0)
 private val BackupTime = LocalTime.NOON
 private val LookBackTime = LocalTime.of(19, 0)
@@ -85,7 +103,11 @@ private fun ReminderFacts.on(
         .filter { it in choices.on && memory.lastShown[it] != day }
         .mapNotNull { reminder(it, day, now.toLocalDate()) }
         .filter { it.until >= now }
-        .take((A_DAY_AT_MOST - memory.lastShown.values.count { it == day }).coerceAtLeast(0))
+        .take(memory.placesOn(day))
+
+/** How many reminders can still come on that day. */
+private fun ReminderMemory.placesOn(day: LocalDate): Int =
+    (A_DAY_AT_MOST - lastShown.values.count { it == day }).coerceAtLeast(0)
 
 private fun ReminderFacts.reminder(
     kind: ReminderKind,
@@ -93,6 +115,10 @@ private fun ReminderFacts.reminder(
     today: LocalDate,
 ): Reminder? =
     when (kind) {
+        ReminderKind.SOAK -> {
+            soakReminder(day.atTime(SoakTime)).takeIf { planned.soakOn(day) != null }
+        }
+
         ReminderKind.WORKOUT -> {
             workoutReminderTime(choices.workoutTime)?.let { time ->
                 workoutOn(day, today)?.let { workoutReminder(day.atTime(time), it) }
@@ -141,12 +167,16 @@ private fun ReminderFacts.again(now: LocalDateTime): List<Reminder> {
         .filter { (kind, at) -> kind in choices.on && at.toLocalDate() == today }
         .mapNotNull { (kind, at) ->
             when (kind) {
+                ReminderKind.SOAK -> soakReminder(at).takeIf { planned.soakOn(today) != null }
                 ReminderKind.WORKOUT -> workoutOn(today, today)?.let { workoutReminder(at, it) }
                 else -> null
             }
         }.filter { it.until >= now }
         .map { it.copy(isSecond = true) }
 }
+
+private fun soakReminder(from: LocalDateTime) =
+    Reminder(ReminderKind.SOAK, from, until = from.toLocalDate().atTime(Awake.endExclusive))
 
 private fun workoutReminder(
     from: LocalDateTime,

@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,6 +26,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -38,6 +40,7 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
@@ -78,6 +81,7 @@ fun MealWeekScreen(
     onPlanned: (PlanPlace) -> Unit,
     /** Only today has meals that are eaten. */
     onEaten: (Meal) -> Unit,
+    onReminders: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: MealWeekViewModel = hiltViewModel(),
 ) {
@@ -119,13 +123,34 @@ fun MealWeekScreen(
                 }
             }
             current.soak?.let {
-                ZorliftCard(
-                    color = ZorliftTheme.colors.water,
-                    modifier = Modifier.fillMaxWidth().padding(top = Spacing.m),
-                ) { Text(soakText(it, current.today, saysWhatFor = it.night == day.date)) }
+                val text = soakText(it, current.today, saysWhatFor = it.night == day.date)
+                SoakCard(
+                    text = if (current.remindsToSoak) "$text ${stringResource(R.string.soak_reminder)}" else text,
+                    onClick = onReminders,
+                )
             }
         }
     }
+}
+
+@Composable
+private fun SoakCard(
+    text: String,
+    onClick: () -> Unit,
+) = Row(
+    modifier =
+        Modifier
+            .padding(top = Spacing.m)
+            .fillMaxWidth()
+            .clip(RoundedCornerShape(Radius.card))
+            .background(ZorliftTheme.colors.water)
+            .clickable(role = Role.Button, onClick = onClick)
+            .padding(Spacing.xl),
+    horizontalArrangement = Arrangement.spacedBy(Spacing.m),
+    verticalAlignment = Alignment.CenterVertically,
+) {
+    Text(text, Modifier.weight(1f))
+    Icon(painterResource(R.drawable.ic_forward), contentDescription = null, tint = ZorliftTheme.colors.mut)
 }
 
 @Composable

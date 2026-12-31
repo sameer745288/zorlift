@@ -12,10 +12,13 @@ import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.MealPart
+import io.github.sameer745288.zorlift.domain.food.SingleRecipe
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
 import io.github.sameer745288.zorlift.domain.reminders.ReminderChoices
 import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
+import io.github.sameer745288.zorlift.domain.reminders.ReminderMemory
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
@@ -25,6 +28,9 @@ import io.github.sameer745288.zorlift.domain.training.RoutineRepository
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.domain.training.Targets
 import io.github.sameer745288.zorlift.history.FakeHistoryRepository
+import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
+import io.github.sameer745288.zorlift.meals.Rajma
+import io.github.sameer745288.zorlift.meals.RajmaMeal
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
 import io.github.sameer745288.zorlift.nutrition.FakeTargetRepository
 import io.github.sameer745288.zorlift.nutrition.FakeWaterRepository
@@ -83,6 +89,7 @@ class RemindersTest {
     private val body = FakeBodyRepository()
     private val backups = FakeBackupRepository()
     private val diary = FakeFoodDiaryRepository()
+    private val plannedMeals = FakeMealPlanRepository(diary)
     private val water = FakeWaterRepository()
     private val targets = FakeTargetRepository(monday, DailyTargets(waterMillilitres = 2_000))
     private val push = PlannedRoutine("push", "Push A")
@@ -128,6 +135,7 @@ class RemindersTest {
             body,
             backups,
             diary,
+            plannedMeals,
             water,
             targets,
             clock,
@@ -273,6 +281,74 @@ class RemindersTest {
             assertEquals(listOf("Open Insights"), notification.actions.map { it.title.toString() })
             reminders.showDue()
             assertEquals("Not twice", 1, shown.size())
+        }
+
+    @Test
+    fun `the evening before says what has to soak, and once more in an hour`() =
+        runTest {
+            repository.choices.value = ReminderChoices(on = setOf(ReminderKind.SOAK))
+            plannedMeals.plan(monday.plusDays(1), Meal.LUNCH, RajmaMeal)
+            reminders.showDue()
+            assertEquals(monday.atTime(20, 0), alarm())
+            now = monday.atTime(20, 10)
+            reminders.showDue()
+            val notification = shown.allNotifications.single()
+            assertEquals("Soak the rajma tonight", notification.title)
+            assertEquals("60 g in plenty of water, for tomorrow’s rajma curry.", notification.text)
+            assertEquals("Soak the rajma tonight", notification.publicVersion.title)
+            assertNull("Numbers are hidden", notification.publicVersion.text)
+            assertEquals(listOf("Done", "In an hour"), notification.actions.map { it.title.toString() })
+            assertEquals(
+                listOf(ReminderReceiver.SOAKED, ReminderReceiver.SOAK_IN_AN_HOUR),
+                notification.actions.map { shadowOf(it.actionIntent).savedIntent.action },
+            )
+
+            reminders.askAgain(ReminderKind.SOAK)
+            assertEquals(0, shown.size())
+            assertEquals(monday.atTime(21, 10), alarm())
+            now = monday.atTime(21, 15)
+            reminders.showDue()
+            assertEquals(
+                listOf("Done"),
+                shown.allNotifications
+                    .single()
+                    .actions
+                    .map { it.title.toString() },
+            )
+            reminders.soaked()
+            reminders.showDue()
+            assertEquals(0, shown.size())
+            assertNull(alarm())
+        }
+
+    @Test
+    fun `what soaks for two recipes is said in one go`() =
+        runTest {
+            repository.choices.value = ReminderChoices(on = setOf(ReminderKind.SOAK))
+            val tomorrow = monday.plusDays(1)
+            plannedMeals.plan(tomorrow, Meal.LUNCH, RajmaMeal)
+            plannedMeals.plan(tomorrow, Meal.DINNER, RajmaMeal)
+            now = monday.atTime(20, 10)
+            reminders.showDue()
+            assertEquals(
+                "120 g in plenty of water, for tomorrow’s rajma curry.",
+                shown.allNotifications.single().text,
+            )
+            val part = RajmaMeal.parts.single() as MealPart.OfRecipe
+            val chana =
+                part.recipe.run {
+                    val chana = Rajma.copy(id = "chana", name = "Kala chana")
+                    copy(id = "chana-curry", ingredients = ingredients.map { it.copy(food = chana, grams = 100) })
+                }
+            plannedMeals.plan(tomorrow, Meal.DINNER, SingleRecipe(chana))
+            repository.memory.value = ReminderMemory()
+            reminders.showDue()
+            val notification = shown.allNotifications.single()
+            assertEquals("Soak the rajma and kala chana tonight", notification.title)
+            assertEquals(
+                "60 g rajma and 50 g kala chana in plenty of water, for tomorrow.",
+                notification.text,
+            )
         }
 
     @Test

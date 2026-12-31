@@ -629,6 +629,7 @@ private fun Screens(
                         onChoose = { backStack.open(ChooseMeal(it), from = key) },
                         onPlanned = { backStack.open(OpenPlannedMeal(it), from = key) },
                         onEaten = { backStack.open(LoggedMeal(it), from = key) },
+                        onReminders = { backStack.open(ChooseReminders, from = key) },
                     )
                 }
                 entry<ChooseMeal> { key ->

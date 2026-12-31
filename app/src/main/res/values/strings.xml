@@ -556,6 +556,13 @@
         <item quantity="other">%1$d days</item>
     </plurals>
     <!-- For example "Push A at 6:30 pm" -->
+    <!-- For example "Soak the rajma tonight" -->
+    <string name="reminder_soak">Soak the %1$s tonight</string>
+    <!-- For example "60 g in plenty of water, for tomorrow’s rajma rice." -->
+    <string name="reminder_soak_for">%1$s in plenty of water, for tomorrow’s %2$s.</string>
+    <!-- For example "60 g rajma and 50 g kala chana in plenty of water, for tomorrow." -->
+    <string name="reminder_soak_several">%1$s in plenty of water, for tomorrow.</string>
+    <string name="reminder_done">Done</string>
     <string name="reminder_workout_at">%1$s at %2$s</string>
     <string name="reminder_workout_today">%1$s today</string>
     <!-- For example "5 exercises, about 55 minutes." -->
@@ -608,6 +615,8 @@
     <string name="reminders_no_plan">Comes once you have a weekly plan</string>
     <string name="reminders_look_back">Weekly look back</string>
     <string name="reminders_look_back_text">Sunday evening</string>
+    <string name="reminders_soak">Soaking and prep</string>
+    <string name="reminders_soak_text">The evening before you need it</string>
     <string name="reminders_dinner">Dinner not logged</string>
     <!-- For example "Around 9:30 pm" -->
     <string name="reminders_around">Around %1$s</string>
@@ -628,7 +637,7 @@
     <string name="reminders_open_settings">Open phone settings</string>
     <string name="profile_reminders">Two a day at most</string>
     <string name="ask_reminders_title">Want a nudge on training days?</string>
-    <string name="ask_reminders_text">Zorlift can remind you before a workout, on weigh-in day and when it is time for a backup. On Sunday it looks back on your week.</string>
+    <string name="ask_reminders_text">Zorlift can remind you before a workout, on weigh-in day, when it is time for a backup and when beans have to soak overnight. On Sunday it looks back on your week.</string>
     <string name="ask_reminders_two">Two a day at most</string>
     <string name="ask_reminders_quiet">Quiet from 10 pm to 7 am</string>
     <string name="ask_reminders_kind">No adverts and no guilt</string>
@@ -1596,6 +1605,8 @@
     <string name="soak_tonight_for">Soak the %1$s tonight for %2$s’s %3$s.</string>
     <!-- For example "Soak the rajma on Friday night for Saturday’s lunch." -->
     <string name="soak_on_for">Soak the %1$s on %2$s night for %3$s’s %4$s.</string>
+    <!-- After one of the two above -->
+    <string name="soak_reminder">Zorlift will remind you.</string>
     <string name="soak_tonight">Soak the %1$s tonight.</string>
     <string name="soak_on">Soak the %1$s on %2$s night.</string>
 </resources>
