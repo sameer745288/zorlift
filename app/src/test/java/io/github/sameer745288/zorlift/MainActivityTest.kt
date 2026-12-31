@@ -10,6 +10,7 @@ import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDisplayed
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -29,6 +30,7 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
 import java.time.LocalDate
 import java.time.format.TextStyle
 import java.util.Locale
@@ -36,7 +38,7 @@ import java.util.Locale
 /** Uses the real application, so this also proves that Hilt, Room and Compose work together. */
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
-class MainActivityTest {
+open class MainActivityTest {
     @get:Rule
     val compose = createEmptyComposeRule()
 
@@ -191,7 +193,7 @@ class MainActivityTest {
         waitFor("Ready for 22.5 kg?")
         scrollAndTap("Use 22.5 kg")
         waitFor("Next time you start at 22.5 kg")
-        tap("Back")
+        app.onActivity { it.onBackPressedDispatcher.onBackPressed() }
         waitFor("Bench press starts at 22.5 kg next time")
         Thread.sleep(DOUBLE_TAP_MS)
         tap("Save workout")
@@ -887,7 +889,10 @@ class MainActivityTest {
         substring: Boolean = false,
     ) {
         waitFor(text, substring)
-        compose.onNode(hasText(text, substring) or hasContentDescription(text, substring)).performClick()
+        val node = compose.onNode(hasText(text, substring) or hasContentDescription(text, substring))
+        // Large text pushes much of a page off the screen.
+        if (!node.isDisplayed()) node.performScrollTo()
+        node.performClick()
     }
 
     private fun scrollTo(exercise: String) {
@@ -912,9 +917,14 @@ class MainActivityTest {
     ) {
         compose.waitUntilAtLeastOneExists(hasText(text, substring) or hasContentDescription(text, substring), WAIT_MS)
         compose.assertPageCanBeHeard()
+        compose.assertWordsAreWhole()
     }
 
     private companion object {
         const val WAIT_MS = 10_000L
     }
 }
+
+/** The largest text that Android offers, on a narrow phone. */
+@Config(fontScale = 2f)
+class LargeTextTest : MainActivityTest()
