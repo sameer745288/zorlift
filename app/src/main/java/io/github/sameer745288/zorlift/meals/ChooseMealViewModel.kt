@@ -115,7 +115,7 @@ class ChooseMealViewModel
 
         fun leaveEmpty() {
             val planned = state.value?.planned ?: return
-            change { plan.clear(planned.id) }
+            change { plan.clear(listOf(planned.id)) }
         }
 
         private fun change(save: suspend () -> Boolean) {

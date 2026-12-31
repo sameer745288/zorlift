@@ -72,7 +72,7 @@ class PlannedMealViewModel
 
         fun eat() = change { log.eat(it) }
 
-        fun leaveEmpty() = change { plan.clear(it.id) }
+        fun leaveEmpty() = change { plan.clear(listOf(it.id)) }
 
         private fun change(save: suspend (PlannedMeal) -> Boolean) {
             val planned = state.value?.planned ?: return

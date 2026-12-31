@@ -8,6 +8,7 @@ import io.github.sameer745288.zorlift.domain.food.Dish
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.MealPlanRepository
+import io.github.sameer745288.zorlift.domain.food.NewMeal
 import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.domain.food.SetMeal
 import io.github.sameer745288.zorlift.domain.food.SingleRecipe
@@ -51,27 +52,47 @@ class RoomMealPlanRepository(
                 // Another dish is another plan, so that food of the old one can not count for it.
                 val before = dao.plannedFor(date, meal)
                 if (before != null && dao.deletePlanned(before.id) == 0) return@withWriteTransaction false
-                val now = clock.instant()
-                dao.insert(
-                    PlannedMealEntity(
-                        id = UUID.randomUUID().toString(),
-                        localDate = date,
-                        slot = meal,
-                        mealId = (dish as? SetMeal)?.id,
-                        recipeId = (dish as? SingleRecipe)?.recipe?.id,
-                        createdAt = now,
-                        updatedAt = now,
-                    ),
-                )
+                insert(date, meal, dish)
                 true
             }
         } catch (_: SQLException) {
             false
         }
 
-    override suspend fun clear(id: String): Boolean =
+    override suspend fun fill(meals: List<NewMeal>): List<String>? =
         try {
-            dao.deletePlanned(id) > 0
+            database.withWriteTransaction {
+                meals
+                    .filter { dao.plannedFor(it.date, it.meal) == null }
+                    .map { insert(it.date, it.meal, it.dish) }
+            }
+        } catch (_: SQLException) {
+            null
+        }
+
+    private suspend fun insert(
+        date: LocalDate,
+        meal: Meal,
+        dish: Dish,
+    ): String {
+        val now = clock.instant()
+        val planned =
+            PlannedMealEntity(
+                id = UUID.randomUUID().toString(),
+                localDate = date,
+                slot = meal,
+                mealId = (dish as? SetMeal)?.id,
+                recipeId = (dish as? SingleRecipe)?.recipe?.id,
+                createdAt = now,
+                updatedAt = now,
+            )
+        dao.insert(planned)
+        return planned.id
+    }
+
+    override suspend fun clear(ids: List<String>): Boolean =
+        try {
+            database.withWriteTransaction { ids.sumOf { dao.deletePlanned(it) } } > 0
         } catch (_: SQLException) {
             false
         }

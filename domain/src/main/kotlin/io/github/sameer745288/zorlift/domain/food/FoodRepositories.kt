@@ -56,8 +56,14 @@ interface MealPlanRepository {
         dish: Dish,
     ): Boolean
 
-    /** Returns false when nothing was taken off, for example because it is eaten. */
-    suspend fun clear(id: String): Boolean
+    /**
+     * Fills places on the plan, and leaves those alone that have a meal by now. All of it or nothing.
+     * Returns the IDs of the new plans, or null when nothing was saved.
+     */
+    suspend fun fill(meals: List<NewMeal>): List<String>?
+
+    /** Leaves what is eaten. Returns false when nothing was taken off. */
+    suspend fun clear(ids: List<String>): Boolean
 
     /** Logs the parts of a planned meal. Returns false when nothing was saved, for example because it is eaten already. */
     suspend fun eat(

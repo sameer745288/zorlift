@@ -11,6 +11,7 @@ import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.MealPart
 import io.github.sameer745288.zorlift.domain.food.MealPlanRepository
 import io.github.sameer745288.zorlift.domain.food.MealRepository
+import io.github.sameer745288.zorlift.domain.food.NewMeal
 import io.github.sameer745288.zorlift.domain.food.Nutrition
 import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.domain.food.SetMeal
@@ -137,10 +138,18 @@ class FakeMealPlanRepository(
         return true
     }
 
-    override suspend fun clear(id: String): Boolean {
-        val old = planned.value.find { it.id == id }
-        if (!canSave || old == null || old.isEaten(diary.entries.value)) return false
-        planned.value -= old
+    override suspend fun fill(meals: List<NewMeal>): List<String>? {
+        if (!canSave) return null
+        val taken = planned.value.map { it.date to it.meal }
+        val new = meals.filter { (it.date to it.meal) !in taken }.map { plannedMeal(it.date, it.meal, it.dish) }
+        planned.value += new
+        return new.map { it.id }
+    }
+
+    override suspend fun clear(ids: List<String>): Boolean {
+        val old = planned.value.filter { it.id in ids && !it.isEaten(diary.entries.value) }
+        if (!canSave || old.isEmpty()) return false
+        planned.value -= old.toSet()
         return true
     }
 
