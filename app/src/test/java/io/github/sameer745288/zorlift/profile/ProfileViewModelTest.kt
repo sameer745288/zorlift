@@ -1,6 +1,7 @@
 package io.github.sameer745288.zorlift.profile
 
 import io.github.sameer745288.zorlift.body.FakeBodyRepository
+import io.github.sameer745288.zorlift.budget.FakeBudgetRepository
 import io.github.sameer745288.zorlift.domain.body.BodyEntry
 import io.github.sameer745288.zorlift.domain.body.MeasurementKind
 import io.github.sameer745288.zorlift.domain.planning.Plan
@@ -50,6 +51,7 @@ class ProfileViewModelTest {
             val body = FakeBodyRepository()
             val settings = FakeSettingsRepository("Asha")
             val plans = FakePlanRepository()
+            val budgets = FakeBudgetRepository(today)
             val viewModel =
                 ProfileViewModel(
                     settings,
@@ -58,6 +60,7 @@ class ProfileViewModelTest {
                     history,
                     FakeEquipmentRepository(FullGym),
                     plans,
+                    budgets,
                     clock,
                 )
             backgroundScope.launch { viewModel.state.collect {} }

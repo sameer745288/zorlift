@@ -18,6 +18,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.body.BodyScreen
+import io.github.sameer745288.zorlift.budget.BudgetScreen
+import io.github.sameer745288.zorlift.budget.DayScreen
 import io.github.sameer745288.zorlift.budget.PriceScreen
 import io.github.sameer745288.zorlift.budget.PricesScreen
 import io.github.sameer745288.zorlift.designsystem.ZorliftTab
@@ -159,6 +161,13 @@ data object YourKitchen : NavKey
 data class FindFood(
     val purpose: FindFoodFor,
 ) : NavKey
+
+@Serializable
+data object Budget : NavKey
+
+/** What a day could look like for that. */
+@Serializable
+data object BudgetDay : NavKey
 
 /** What the user paid for food. */
 @Serializable
@@ -586,6 +595,24 @@ private fun Screens(
                         onBack = { backStack.remove(key) },
                     )
                 }
+                entry<Budget> { key ->
+                    BudgetScreen(
+                        onBack = { backStack.remove(key) },
+                        onPrice = { backStack.open(PriceOf(it), from = key) },
+                        onPrices = { backStack.open(FoodPrices, from = key) },
+                        onAddFood = { backStack.open(FindFood(FindFoodFor.KITCHEN), from = key) },
+                        onKitchen = { backStack.open(YourKitchen, from = key) },
+                        onPlan = { backStack.open(BudgetDay, from = key) },
+                    )
+                }
+                entry<BudgetDay> { key ->
+                    DayScreen(
+                        onBack = { backStack.remove(key) },
+                        onPrices = { backStack.open(FoodPrices, from = key) },
+                        onTargets = { backStack.open(SetTargets, from = key) },
+                        onNewMeal = { backStack.open(EditMeal(place = null), from = key) },
+                    )
+                }
                 entry<FoodPrices> { key ->
                     PricesScreen(
                         onBack = { backStack.remove(key) },
@@ -825,6 +852,7 @@ private fun Screens(
                         onRecords = { backStack.open(Records, from = key) },
                         onEquipment = { backStack.open(ChooseEquipment(), from = key) },
                         onBody = { backStack.open(Body(), from = key) },
+                        onBudget = { backStack.open(Budget, from = key) },
                         onReminders = { backStack.open(ChooseReminders, from = key) },
                         onSettings = { backStack.open(Settings(), from = key) },
                     )

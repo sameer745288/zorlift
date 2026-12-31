@@ -331,7 +331,7 @@ private val RecipeFilter.label: Int
         }
 
 @get:StringRes
-private val DietFilter.label: Int
+internal val DietFilter.label: Int
     get() =
         when (this) {
             DietFilter.EVERYTHING -> R.string.recipes_everything

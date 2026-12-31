@@ -1758,6 +1758,43 @@
     <string name="price_add_for">Add price, %1$s</string>
     <string name="price_since">Since %1$s</string>
 
+    <string name="budget_title">Food budget</string>
+    <string name="budget_text">Tell Zorlift what you can spend and it will plan around it.</string>
+    <string name="budget_question">What can you spend on food in a month?</string>
+    <string name="budget_a_day_unknown">Zorlift works out what that is a day.</string>
+    <!-- For example "₹300" -->
+    <string name="budget_too_little">Type at least %1$s.</string>
+    <string name="budget_month">This month</string>
+    <string name="budget_a_day">%1$s a day</string>
+    <string name="budget_a_month">%1$s a month</string>
+    <string name="budget_not_set">Not set</string>
+    <string name="budget_less">Less, budget for a month</string>
+    <string name="budget_more">More, budget for a month</string>
+    <string name="budget_type">Type your budget for a month</string>
+    <string name="budget_diet">What do you eat?</string>
+    <!-- Next to "Already at home" -->
+    <string name="budget_used_first">Used first</string>
+    <string name="budget_add">Add</string>
+    <!-- After what is at home -->
+    <string name="budget_more_at_home">%1$d more</string>
+    <string name="budget_prices_known">%1$d of %2$d</string>
+    <string name="budget_all_foods">All %1$d foods</string>
+    <plurals name="budget_without_price">
+        <item quantity="one">%1$d has no price yet</item>
+        <item quantity="other">%1$d have no price yet</item>
+    </plurals>
+    <plurals name="budget_prices_enough">
+        <item quantity="one">Zorlift never guesses a price. %1$d is enough to plan the first full day.</item>
+        <item quantity="other">Zorlift never guesses a price. %1$d are enough to plan the first full day.</item>
+    </plurals>
+    <plurals name="budget_prices_more_enough">
+        <item quantity="one">Zorlift never guesses a price. %1$d more is enough to plan the first full day.</item>
+        <item quantity="other">Zorlift never guesses a price. %1$d more are enough to plan the first full day.</item>
+    </plurals>
+    <string name="budget_add_prices">Add prices</string>
+    <string name="budget_plan">Plan my meals</string>
+    <string name="budget_needs_amount">Type what you can spend</string>
+
     <!-- For example "A day for ₹115" -->
     <string name="day_title">A day for %1$s</string>
     <string name="day_under_limit">%1$s under your daily limit</string>

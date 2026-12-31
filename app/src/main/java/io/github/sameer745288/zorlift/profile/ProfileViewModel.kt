@@ -6,6 +6,8 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.domain.backup.BackupRepository
 import io.github.sameer745288.zorlift.domain.body.BodyRepository
 import io.github.sameer745288.zorlift.domain.body.weightTrend
+import io.github.sameer745288.zorlift.domain.food.BudgetRepository
+import io.github.sameer745288.zorlift.domain.food.on
 import io.github.sameer745288.zorlift.domain.planning.PlanRepository
 import io.github.sameer745288.zorlift.domain.settings.Aim
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
@@ -14,6 +16,7 @@ import io.github.sameer745288.zorlift.domain.training.EquipmentRepository
 import io.github.sameer745288.zorlift.domain.training.HistoryRepository
 import io.github.sameer745288.zorlift.domain.training.records
 import io.github.sameer745288.zorlift.domain.training.weeksInARow
+import io.github.sameer745288.zorlift.nutrition.localTime
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -37,6 +40,8 @@ data class ProfileState(
     /** In the plan that runs now. Null without one. */
     val trainingDays: Int? = null,
     val aim: Aim = Aim(),
+    /** For food. Null without a limit. */
+    val rupeesAMonth: Int? = null,
 )
 
 @HiltViewModel
@@ -49,6 +54,7 @@ class ProfileViewModel
         history: HistoryRepository,
         equipment: EquipmentRepository,
         plans: PlanRepository,
+        budgets: BudgetRepository,
         clock: Clock,
     ) : ViewModel() {
         /** Null until everything has been read. */
@@ -73,5 +79,7 @@ class ProfileViewModel
                 .combine(plans.schedule) { profile, schedule ->
                     profile.copy(trainingDays = schedule.now(profile.today)?.days?.size)
                 }.combine(settings.aim) { profile, aim -> profile.copy(aim = aim) }
-                .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+                .combine(budgets.all) { profile, budgets ->
+                    profile.copy(rupeesAMonth = budgets.on(clock.localTime().toLocalDate())?.rupeesAMonth)
+                }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
     }

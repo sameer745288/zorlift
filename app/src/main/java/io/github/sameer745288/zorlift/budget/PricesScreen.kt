@@ -35,7 +35,6 @@ import io.github.sameer745288.zorlift.nutrition.PageTitle
 import io.github.sameer745288.zorlift.nutrition.RowCard
 import io.github.sameer745288.zorlift.routine.EditorPage
 import io.github.sameer745288.zorlift.shopping.SectionTitle
-import java.time.LocalDate
 
 /** Every price that the user entered, and what is still missing. */
 @Composable
@@ -63,7 +62,11 @@ fun PricesScreen(
                 RowCard {
                     current.prices.forEachIndexed { index, priced ->
                         if (index > 0) Line()
-                        PriceRow(priced, current.today, onClick = { onPrice(priced.food.id) })
+                        PriceRow(
+                            priced = priced,
+                            onClick = { onPrice(priced.food.id) },
+                            text = stringResource(R.string.price_since, sinceText(priced.price.since, current.today)),
+                        )
                     }
                 }
             }
@@ -118,10 +121,10 @@ internal fun MissingPriceRow(
 }
 
 @Composable
-private fun PriceRow(
+internal fun PriceRow(
     priced: PricedFood,
-    today: LocalDate,
     onClick: () -> Unit,
+    text: String? = null,
 ) {
     val modifier =
         Modifier
@@ -132,10 +135,7 @@ private fun PriceRow(
     val name: @Composable (Modifier) -> Unit = {
         Column(it) {
             Text(priced.food.name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
-            Text(
-                text = stringResource(R.string.price_since, sinceText(priced.price.since, today)),
-                color = ZorliftTheme.colors.mut,
-            )
+            text?.let { Text(it, color = ZorliftTheme.colors.mut) }
         }
     }
     val price = priceText(priced.price, priced.food)

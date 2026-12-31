@@ -36,6 +36,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.LinkRow
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.wholeRupees
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
@@ -53,6 +54,7 @@ fun ProfileScreen(
     onBody: () -> Unit,
     onGoal: () -> Unit,
     onEquipment: () -> Unit,
+    onBudget: () -> Unit,
     onReminders: () -> Unit,
     onSettings: () -> Unit,
     modifier: Modifier = Modifier,
@@ -107,6 +109,19 @@ fun ProfileScreen(
                     title = stringResource(R.string.profile_equipment),
                     text = state?.let { equipmentText(it.equipment) }.orEmpty(),
                     onClick = onEquipment,
+                )
+                HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+                LinkRow(
+                    icon = R.drawable.ic_rupee,
+                    title = stringResource(R.string.budget_title),
+                    text =
+                        state
+                            ?.let {
+                                it.rupeesAMonth?.let { rupees ->
+                                    stringResource(R.string.budget_a_month, wholeRupees(rupees))
+                                } ?: stringResource(R.string.budget_not_set)
+                            }.orEmpty(),
+                    onClick = onBudget,
                 )
                 HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
                 LinkRow(
