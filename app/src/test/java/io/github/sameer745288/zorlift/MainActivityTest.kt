@@ -11,6 +11,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
@@ -243,6 +244,34 @@ class MainActivityTest {
         waitFor("No records yet")
         waitFor("10 workouts, 9 to go")
         waitFor("40 kg bench, 20 kg to go")
+    }
+
+    @Test
+    fun `times a plank, swaps it and shows weights in pounds`() {
+        tap("Start an empty workout")
+        scrollTo("Plank")
+        tap("Plank")
+        waitFor("Start set 1")
+        Thread.sleep(DOUBLE_TAP_MS)
+        tap("Start set 1")
+        waitFor("Keep going")
+        Thread.sleep(DOUBLE_TAP_MS)
+        tap("Stop")
+        waitFor("Log set 1")
+        tap("Swap")
+        waitFor("Instead of Plank")
+        tap("Back")
+        waitFor("Log set 1")
+        tap("Back")
+
+        tap("Profile")
+        scrollAndTap("Settings and backup")
+        scrollAndTap("Weight in kilograms")
+        waitFor("Body measurements")
+        compose.onAllNodesWithText("Pounds")[0].performClick()
+        tap("Back")
+        waitFor("Weight in pounds")
+        deleteEverything()
     }
 
     @Test
