@@ -34,6 +34,7 @@ import io.github.sameer745288.zorlift.licences.LicenceScreen
 import io.github.sameer745288.zorlift.licences.LicencesScreen
 import io.github.sameer745288.zorlift.licences.Work
 import io.github.sameer745288.zorlift.meals.ChooseMealScreen
+import io.github.sameer745288.zorlift.meals.MealEditorScreen
 import io.github.sameer745288.zorlift.meals.MealWeekScreen
 import io.github.sameer745288.zorlift.meals.PlanPlace
 import io.github.sameer745288.zorlift.meals.PlannedMealScreen
@@ -171,6 +172,13 @@ data object MealsThisWeek : NavKey
 @Serializable
 data class ChooseMeal(
     val place: PlanPlace,
+) : NavKey
+
+/** Nothing starts a new meal. */
+@Serializable
+data class EditMeal(
+    val place: PlanPlace,
+    val mealId: String? = null,
 ) : NavKey
 
 @Serializable
@@ -600,7 +608,18 @@ private fun Screens(
                     ChooseMealScreen(
                         place = key.place,
                         onBack = { backStack.remove(key) },
-                        onDone = { backStack.removeAll { it is ChooseMeal || it is OpenPlannedMeal } },
+                        onNewMeal = { backStack.open(EditMeal(key.place), from = key) },
+                        onDone = { backStack.closeChooseMeal() },
+                    )
+                }
+                entry<EditMeal> { key ->
+                    MealEditorScreen(
+                        mealId = key.mealId,
+                        place = key.place,
+                        onClose = { backStack.remove(key) },
+                        onSaved = { if (key.mealId == null) backStack.closeChooseMeal() else backStack.remove(key) },
+                        onRemoved = { backStack.closeChooseMeal() },
+                        onNewFood = { backStack.open(CreateFood(it), from = key) },
                     )
                 }
                 entry<OpenPlannedMeal> { key ->
@@ -608,6 +627,7 @@ private fun Screens(
                         place = key.place,
                         onBack = { backStack.remove(key) },
                         onRecipe = { backStack.open(OpenRecipe(it), from = key) },
+                        onChange = { backStack.open(EditMeal(key.place, it), from = key) },
                         onChooseAnother = { backStack.open(ChooseMeal(key.place), from = key) },
                     )
                 }
@@ -842,6 +862,11 @@ private fun NavBackStack<NavKey>.goHome() {
 /** Goes back to the day or the meal that the food was added to. */
 private fun NavBackStack<NavKey>.closeAddFood() {
     removeAll { it is AddFood || it is FoodAmount || it is Recipes || it is OpenRecipe || it is Cook }
+}
+
+/** Goes back to the week of meals. */
+private fun NavBackStack<NavKey>.closeChooseMeal() {
+    removeAll { it is ChooseMeal || it is OpenPlannedMeal || it is EditMeal }
 }
 
 /** Only from the screen on top, so that a double tap opens one screen. */

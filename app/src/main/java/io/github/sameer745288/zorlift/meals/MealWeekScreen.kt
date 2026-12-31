@@ -57,7 +57,7 @@ import io.github.sameer745288.zorlift.nutrition.Missing
 import io.github.sameer745288.zorlift.nutrition.PageText
 import io.github.sameer745288.zorlift.nutrition.PageTitle
 import io.github.sameer745288.zorlift.nutrition.RowCard
-import io.github.sameer745288.zorlift.nutrition.grams
+import io.github.sameer745288.zorlift.nutrition.gramsText
 import io.github.sameer745288.zorlift.nutrition.kcal
 import io.github.sameer745288.zorlift.nutrition.kcalText
 import io.github.sameer745288.zorlift.nutrition.label
@@ -203,7 +203,7 @@ private fun DayTotal(
     val eaten = day.total.nutrition
     val kcal: @Composable (Modifier) -> Unit = {
         BigNumber(
-            number = eaten.kcalTenths?.let { tenths -> wholeNumber(kcal(tenths)) } ?: "–",
+            number = kcalNumber(eaten.kcalTenths),
             text =
                 targets?.kcal?.let { target -> stringResource(R.string.meals_of_kcal, wholeNumber(target)) }
                     ?: stringResource(R.string.unit_kcal),
@@ -212,8 +212,7 @@ private fun DayTotal(
     }
     val protein: @Composable (Modifier) -> Unit = {
         BigNumber(
-            number =
-                eaten.proteinMilligrams?.let { mg -> stringResource(R.string.grams, wholeNumber(grams(mg))) } ?: "–",
+            number = gramsText(eaten.proteinMilligrams),
             text =
                 targets?.proteinGrams?.let { target ->
                     stringResource(R.string.meals_of_protein, wholeNumber(target))
@@ -241,10 +240,10 @@ private fun DayTotal(
 }
 
 @Composable
-private fun BigNumber(
+internal fun BigNumber(
     number: String,
     text: String,
-    modifier: Modifier,
+    modifier: Modifier = Modifier,
 ) = Column(modifier.semantics(mergeDescendants = true) {}) {
     Text(number, style = ZorliftType.heading)
     Text(text)
@@ -313,6 +312,10 @@ private fun Plus() =
         modifier = Modifier.size(PictureSize).background(ZorliftTheme.colors.surf, CircleShape),
         contentAlignment = Alignment.Center,
     ) { Icon(painterResource(R.drawable.ic_plus), contentDescription = null) }
+
+/** For example "2,331", or a dash when it is not known. */
+@Composable
+internal fun kcalNumber(tenths: Int?): String = tenths?.let { wholeNumber(kcal(it)) } ?: "–"
 
 /** For example "597 kcal, 25 g protein". */
 @Composable

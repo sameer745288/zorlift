@@ -1561,6 +1561,24 @@
     <string name="meal_and_day">%1$s, %2$s</string>
     <string name="meal_today">today</string>
     <string name="meal_choose_another">Choose another meal</string>
+    <string name="meal_new">New meal</string>
+    <string name="meal_change">Change meal</string>
+    <string name="meal_change_hint">You change your own copy. The one from Zorlift stays as it is.</string>
+    <string name="meal_parts">What is in it</string>
+    <string name="meal_add_part">Add food or recipe</string>
+    <string name="meal_add">Add to the meal</string>
+    <!-- Below the name of a food or a recipe that goes into a meal -->
+    <string name="meal_for_one">For one person</string>
+    <string name="meal_save">Save meal</string>
+    <string name="meal_needs_time">Choose when you eat it first</string>
+    <string name="meal_needs_part">Add a food or a recipe first</string>
+    <string name="meal_remove_part">Remove from the meal</string>
+    <string name="meal_remove">Remove this meal</string>
+    <string name="meal_remove_text">It leaves your meals. What you logged with it stays as it is.</string>
+    <plurals name="meal_remove_planned">
+        <item quantity="one">It leaves your meals, and also %1$d day of your plan. What you logged with it stays as it is.</item>
+        <item quantity="other">It leaves your meals, and also %1$d days of your plan. What you logged with it stays as it is.</item>
+    </plurals>
     <!-- For example "Leave dinner empty" -->
     <string name="meal_leave_empty">Leave %1$s empty</string>
     <string name="choose_meal_left">%1$s kcal left for the day</string>

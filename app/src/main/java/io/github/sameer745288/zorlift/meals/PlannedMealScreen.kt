@@ -22,12 +22,15 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.domain.food.MealPart
+import io.github.sameer745288.zorlift.domain.food.SetMeal
 import io.github.sameer745288.zorlift.domain.food.name
 import io.github.sameer745288.zorlift.domain.food.nutrition
+import io.github.sameer745288.zorlift.domain.food.total
 import io.github.sameer745288.zorlift.nutrition.BigKcal
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
 import io.github.sameer745288.zorlift.nutrition.EatenRow
 import io.github.sameer745288.zorlift.nutrition.Line
+import io.github.sameer745288.zorlift.nutrition.Missing
 import io.github.sameer745288.zorlift.nutrition.Nutrients
 import io.github.sameer745288.zorlift.nutrition.PageText
 import io.github.sameer745288.zorlift.nutrition.PageTitle
@@ -41,6 +44,8 @@ fun PlannedMealScreen(
     place: PlanPlace,
     onBack: () -> Unit,
     onRecipe: (id: String) -> Unit,
+    /** Changes an own meal, or makes an own version of one of the app. */
+    onChange: (mealId: String) -> Unit,
     onChooseAnother: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: PlannedMealViewModel =
@@ -55,7 +60,9 @@ fun PlannedMealScreen(
         val dish = current.planned?.dish ?: return@Surface
         EditorPage(
             onBack = onBack,
-            action = {},
+            action = {
+                if (dish is SetMeal) PlainButton(stringResource(R.string.settings_change), { onChange(dish.id) })
+            },
             button = {
                 if (changeFailed) ChangeFailed()
                 if (place.date == current.today) {
@@ -71,6 +78,7 @@ fun PlannedMealScreen(
                 BigKcal(dish.nutrition.kcalTenths, stringResource(R.string.unit_kcal))
                 Nutrients(dish.nutrition, ZorliftType.card, Modifier.padding(top = Spacing.l))
             }
+            Missing(dish.parts.map { it.nutrition }.total(), Modifier.padding(bottom = Spacing.m))
             RowCard {
                 dish.parts.forEachIndexed { index, part ->
                     if (index > 0) Line()

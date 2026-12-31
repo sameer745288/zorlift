@@ -26,6 +26,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.PlainButton
+import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
@@ -51,6 +52,7 @@ import kotlin.math.abs
 fun ChooseMealScreen(
     place: PlanPlace,
     onBack: () -> Unit,
+    onNewMeal: () -> Unit,
     onDone: () -> Unit,
     modifier: Modifier = Modifier,
     viewModel: ChooseMealViewModel =
@@ -67,12 +69,7 @@ fun ChooseMealScreen(
         EditorPage(
             onBack = onBack,
             action = {},
-            button = {
-                if (saveFailed) SaveFailed()
-                if (current.planned != null) {
-                    PlainButton(leaveEmptyText(place.meal), viewModel::leaveEmpty, Modifier.fillMaxWidth())
-                }
-            },
+            button = { if (saveFailed) SaveFailed() },
         ) {
             PageTitle(place.text(current.today))
             current.kcalLeft?.let { left ->
@@ -81,6 +78,14 @@ fun ChooseMealScreen(
             }
             Choices(R.string.choose_meal_own, current.own, viewModel::choose)
             Choices(R.string.choose_meal_zorlift, current.fromApp, viewModel::choose)
+            QuietButton(
+                text = stringResource(R.string.meal_new),
+                onClick = onNewMeal,
+                modifier = Modifier.fillMaxWidth().padding(top = Spacing.m),
+            )
+            if (current.planned != null) {
+                PlainButton(leaveEmptyText(place.meal), viewModel::leaveEmpty, Modifier.fillMaxWidth())
+            }
         }
     }
 }

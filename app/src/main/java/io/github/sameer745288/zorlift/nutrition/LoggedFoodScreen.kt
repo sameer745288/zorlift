@@ -92,7 +92,7 @@ fun LoggedFoodScreen(
 }
 
 @Composable
-private fun Servings(
+internal fun Servings(
     halves: Int,
     onChange: (halves: Int) -> Unit,
 ) = RowCard(Modifier.padding(top = Spacing.xxl)) {
