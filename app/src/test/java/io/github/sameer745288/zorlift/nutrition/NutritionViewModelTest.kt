@@ -13,9 +13,11 @@ import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.FoodBudget
+import io.github.sameer745288.zorlift.domain.food.FoodPrice
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Nutrition
 import io.github.sameer745288.zorlift.domain.food.PlannedMeal
+import io.github.sameer745288.zorlift.domain.food.SaleUnit
 import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
 import io.github.sameer745288.zorlift.meals.FakeMealRepository
 import io.github.sameer745288.zorlift.meals.RiceTwice
@@ -468,7 +470,7 @@ class NutritionViewModelTest {
             runCurrent()
             assertTrue(viewModel.ready.foods.isEmpty())
 
-            val form = NewFoodViewModel("soya chaap", foods, SavedStateHandle()).also { it.collect(this) }
+            val form = NewFoodViewModel("soya chaap", foods, book, clock, SavedStateHandle()).also { it.collect(this) }
             assertEquals(R.string.new_food_needs_diet, form.state.value.missing)
             form.choose(Diet.VEG)
             form.change { it.copy(proteinMilligrams = 140_000) }
@@ -489,6 +491,35 @@ class NutritionViewModelTest {
                 listOf(Nutrition(proteinMilligrams = 14_000)),
                 viewModel.ready.foods.map { it.variant.nutrition },
             )
+        }
+
+    @Test
+    fun `a new food can come with its price`() =
+        runTest(dispatcher) {
+            val form =
+                NewFoodViewModel("soya chaap", foods, book, clock, SavedStateHandle()).also { it.collect(this) }
+            form.choose(Diet.VEG)
+            form.changePrice(0)
+            runCurrent()
+            assertNull("Nothing is free", form.state.value.draft.paise)
+            form.changePrice(2_850)
+            prices.canSave = false
+            form.save()
+            runCurrent()
+            assertTrue(form.state.value.saveFailed)
+            prices.canSave = true
+            form.save()
+            runCurrent()
+            assertTrue(form.state.value.isDone)
+            val chaap = foods.all.value.single { it.isOwn }
+            val price = FoodPrice(chaap.id, now.toLocalDate(), 2_850, SaleUnit.WEIGHT, amount = 100, grams = 100)
+            assertEquals(listOf(price), prices.all.value)
+
+            val amount = openAmount(chaap.id)
+            amount.change(200)
+            runCurrent()
+            assertEquals(5_700, amount.state.value?.paise)
+            assertNull("Has no price", openAmount(Roti.id).state.value?.paise)
         }
 
     @Test
@@ -555,7 +586,7 @@ class NutritionViewModelTest {
         }
 
     private fun TestScope.openAmount(foodId: String) =
-        FoodAmountViewModel(foodId, Meal.DINNER, foods, diary, log, clock, SavedStateHandle()).also {
+        FoodAmountViewModel(foodId, Meal.DINNER, foods, diary, book, log, clock, SavedStateHandle()).also {
             backgroundScope.launch { it.state.collect {} }
             runCurrent()
         }

@@ -135,8 +135,16 @@ private fun Numbers(
             initial = nutrition.fatMilligrams.typed(places = 3),
             unit = grams,
             decimals = 1,
-            isLast = true,
             onTyped = { text -> viewModel.change { it.copy(fatMilligrams = text.toWhole(places = 3)) } },
+        )
+        Line()
+        NumberRow(
+            name = stringResource(R.string.new_food_price),
+            initial = state.draft.paise.typed(places = 2),
+            unit = stringResource(R.string.rupee_sign),
+            decimals = 2,
+            isLast = true,
+            onTyped = { text -> viewModel.changePrice(text.toWhole(places = 2)) },
         )
     }
 }

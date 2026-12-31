@@ -7,6 +7,7 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.budget.PriceBook
 import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
@@ -30,6 +31,8 @@ data class FoodAmountState(
     /** Null until the user says whether it was weighed raw or cooked. */
     val variant: FoodVariant?,
     val grams: Int,
+    /** What that costs. Null when it is not known. */
+    val paise: Int?,
     val saveFailed: Boolean,
     val isDone: Boolean,
 ) {
@@ -51,6 +54,7 @@ class FoodAmountViewModel
         @Assisted private val meal: Meal,
         foods: FoodRepository,
         diary: FoodDiaryRepository,
+        book: PriceBook,
         private val log: FoodLog,
         clock: Clock,
         private val saved: SavedStateHandle,
@@ -64,9 +68,11 @@ class FoodAmountViewModel
 
         /** Null until everything has been read. */
         val state: StateFlow<FoodAmountState?> =
-            combine(food, draft, saveFailed, isDone) { food, draft, failed, done ->
+            combine(food, draft, book.now, saveFailed, isDone) { food, draft, prices, failed, done ->
                 if (food == null || draft == null) return@combine null
-                FoodAmountState(food, food.variants.find { it.id == draft.variantId }, draft.grams, failed, done)
+                val variant = food.variants.find { it.id == draft.variantId }
+                val paise = variant?.let { prices.costOf(food, it, draft.grams) }
+                FoodAmountState(food, variant, draft.grams, paise, failed, done)
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
         init {

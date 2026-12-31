@@ -1166,6 +1166,10 @@
     <string name="unit_ml">ml</string>
     <string name="litres">%1$s L</string>
     <string name="unit_kcal">kcal</string>
+    <!-- After a number, for example "kcal, about ₹3" -->
+    <string name="kcal_and_about">kcal, about %1$s</string>
+    <!-- After a number, for example "kcal, under ₹1" -->
+    <string name="kcal_and_cost">kcal, %1$s</string>
     <string name="kcal">%1$s kcal</string>
     <string name="kcal_missing">calories missing</string>
     <string name="grams_protein">%1$s g protein</string>
@@ -1333,6 +1337,7 @@
     <string name="new_food_name">Name</string>
     <string name="new_food_for_100_grams">For 100 g</string>
     <string name="new_food_calories">Calories</string>
+    <string name="new_food_price">Price</string>
     <string name="new_food_unknown">Leave a number empty if you don’t know it. Zorlift marks it as missing and never guesses.</string>
     <string name="new_food_needs_name">Give it a name first</string>
     <string name="new_food_needs_diet">Choose veg, egg or non-veg first</string>

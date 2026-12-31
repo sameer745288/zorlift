@@ -87,6 +87,7 @@ fun FoodAmountScreen(
                 nutrition = current.nutrition,
                 onForm = viewModel::choose,
                 onGrams = viewModel::change,
+                paise = current.paise,
             )
             WaterNote(food)
         }

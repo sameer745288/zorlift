@@ -9,10 +9,13 @@ import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.PriceBook
 import io.github.sameer745288.zorlift.domain.food.Diet
+import io.github.sameer745288.zorlift.domain.food.FoodPrice
 import io.github.sameer745288.zorlift.domain.food.FoodRepository
 import io.github.sameer745288.zorlift.domain.food.NewFood
 import io.github.sameer745288.zorlift.domain.food.Nutrition
+import io.github.sameer745288.zorlift.domain.food.SaleUnit
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +23,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.Serializable
+import java.time.Clock
 
 data class NewFoodState(
     val draft: NewFoodDraft,
@@ -47,6 +51,8 @@ data class NewFoodDraft(
     val diet: Diet? = null,
     /** Of 100 g. */
     val nutrition: Nutrition = Nutrition(),
+    /** For 100 g too. Null when the user did not say it. */
+    val paise: Int? = null,
 ) : Serializable
 
 @HiltViewModel(assistedFactory = NewFoodViewModel.Factory::class)
@@ -55,12 +61,17 @@ class NewFoodViewModel
     constructor(
         @Assisted name: String,
         private val foods: FoodRepository,
+        private val book: PriceBook,
+        private val clock: Clock,
         private val saved: SavedStateHandle,
     ) : ViewModel() {
         private val draft = saved.getStateFlow(DRAFT, NewFoodDraft(name.replaceFirstChar { it.titlecase() }))
         private val saveFailed = MutableStateFlow(false)
         private val isDone = MutableStateFlow(false)
         private var isSaving = false
+
+        /** It is saved already, but its price is not. */
+        private var createdId: String? = null
 
         val state: StateFlow<NewFoodState> =
             combine(draft, saveFailed, isDone, ::NewFoodState)
@@ -77,6 +88,10 @@ class NewFoodViewModel
         /** A null is a number that the packet does not say. */
         fun change(change: (Nutrition) -> Nutrition) = edit { it.copy(nutrition = change(it.nutrition)) }
 
+        /** Nothing is free, so 0 is the same as no price. */
+        fun changePrice(paise: Int?) =
+            edit { it.copy(paise = paise?.coerceAtMost(FoodPrice.MOST_PAISE)?.takeIf { typed -> typed > 0 }) }
+
         fun save() {
             // The draft itself, because the screen can be a moment behind the last letter.
             val now = draft.value
@@ -85,12 +100,26 @@ class NewFoodViewModel
             val food = NewFood(now.name, now.diet ?: return, now.nutrition)
             isSaving = true
             viewModelScope.launch {
-                val isSaved = foods.create(food) != null
+                val id = createdId ?: foods.create(food)
+                createdId = id
+                val isSaved = id != null && (now.paise == null || book.save(priceOf100Grams(id, now.paise)))
                 isSaving = false
                 saveFailed.value = !isSaved
                 isDone.value = isSaved
             }
         }
+
+        private fun priceOf100Grams(
+            foodId: String,
+            paise: Int,
+        ) = FoodPrice(
+            foodId = foodId,
+            since = clock.localTime().toLocalDate(),
+            paise = paise,
+            unit = SaleUnit.WEIGHT,
+            amount = 100,
+            grams = 100,
+        )
 
         private fun edit(change: (NewFoodDraft) -> NewFoodDraft) {
             saved[DRAFT] = change(draft.value)

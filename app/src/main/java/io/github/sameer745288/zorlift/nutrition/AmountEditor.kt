@@ -25,6 +25,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.PAISE
+import io.github.sameer745288.zorlift.budget.rupeesText
 import io.github.sameer745288.zorlift.designsystem.MainButton
 import io.github.sameer745288.zorlift.designsystem.NumberStepper
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -53,6 +55,8 @@ internal fun ColumnScope.AmountEditor(
     nutrition: Nutrition?,
     onForm: (FoodVariant) -> Unit,
     onGrams: (Int) -> Unit,
+    /** Null when it is not known. */
+    paise: Int? = null,
 ) {
     if (food.variants.size > 1) RawOrCooked(food, variant, onForm)
     if (variant == null) return
@@ -71,7 +75,7 @@ internal fun ColumnScope.AmountEditor(
         modifier = Modifier.padding(top = Spacing.xxl),
     )
     Portions(variant.portions, grams, onGrams)
-    nutrition?.let { Totals(it) }
+    nutrition?.let { Totals(it, paise) }
 }
 
 /** Smaller steps for smaller amounts, such as a spoon of ghee. */
@@ -148,26 +152,37 @@ private fun Portions(
 }
 
 @Composable
-internal fun Totals(nutrition: Nutrition) =
-    ZorliftCard(Modifier.fillMaxWidth().padding(top = Spacing.xxl)) {
-        BigKcal(
-            tenths = nutrition.kcalTenths,
-            unit = stringResource(R.string.unit_kcal),
-            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+internal fun Totals(
+    nutrition: Nutrition,
+    paise: Int?,
+) = ZorliftCard(Modifier.fillMaxWidth().padding(top = Spacing.xxl)) {
+    BigKcal(
+        tenths = nutrition.kcalTenths,
+        unit = kcalAndCost(paise),
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+    Nutrients(nutrition, ZorliftType.heading, Modifier.padding(top = Spacing.m))
+    val values =
+        listOf(
+            nutrition.kcalTenths,
+            nutrition.proteinMilligrams,
+            nutrition.carbsMilligrams,
+            nutrition.fatMilligrams,
         )
-        Nutrients(nutrition, ZorliftType.heading, Modifier.padding(top = Spacing.m))
-        val values =
-            listOf(
-                nutrition.kcalTenths,
-                nutrition.proteinMilligrams,
-                nutrition.carbsMilligrams,
-                nutrition.fatMilligrams,
-            )
-        if (null in values) {
-            Text(
-                text = stringResource(R.string.food_dash_is_missing),
-                color = ZorliftTheme.colors.mut,
-                modifier = Modifier.padding(top = Spacing.s),
-            )
-        }
+    if (null in values) {
+        Text(
+            text = stringResource(R.string.food_dash_is_missing),
+            color = ZorliftTheme.colors.mut,
+            modifier = Modifier.padding(top = Spacing.s),
+        )
+    }
+}
+
+/** What comes after the number of calories, for example "kcal, about ₹3". */
+@Composable
+private fun kcalAndCost(paise: Int?): String =
+    when {
+        paise == null -> stringResource(R.string.unit_kcal)
+        paise < PAISE -> stringResource(R.string.kcal_and_cost, rupeesText(paise))
+        else -> stringResource(R.string.kcal_and_about, rupeesText(paise))
     }

@@ -68,7 +68,7 @@ fun LoggedFoodScreen(
             when (val eaten = corrected.entry.eaten) {
                 is Eaten.OfFood -> {
                     if (food == null) {
-                        Totals(entry.nutrition)
+                        Totals(entry.nutrition, entry.paise)
                     } else {
                         AmountEditor(
                             food = food,
@@ -77,13 +77,14 @@ fun LoggedFoodScreen(
                             nutrition = corrected.entry.nutrition,
                             onForm = viewModel::choose,
                             onGrams = viewModel::change,
+                            paise = corrected.entry.paise,
                         )
                     }
                 }
 
                 is Eaten.OfRecipe -> {
                     Servings(eaten.halfServings, viewModel::changeServings)
-                    Totals(corrected.entry.nutrition)
+                    Totals(corrected.entry.nutrition, corrected.entry.paise)
                 }
             }
             WhichMeal(corrected.entry.meal, viewModel::choose)
