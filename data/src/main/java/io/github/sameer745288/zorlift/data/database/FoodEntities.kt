@@ -7,8 +7,10 @@ import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
 import io.github.sameer745288.zorlift.domain.food.Diet
+import io.github.sameer745288.zorlift.domain.food.DietFilter
 import io.github.sameer745288.zorlift.domain.food.FoodForm
 import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.SaleUnit
 import io.github.sameer745288.zorlift.domain.food.ShopSection
 import java.time.Instant
 import java.time.LocalDate
@@ -40,6 +42,10 @@ data class FoodEntity(
     @ColumnInfo("shop_section") val shopSection: ShopSection?,
     /** What to buy for it. Null when it is bought as it is. The list of the app brings both in any order. */
     @ColumnInfo("made_from_id") val madeFromId: String?,
+    /** Null when it is sold by its weight. */
+    @ColumnInfo("sold_by") val soldBy: SaleUnit?,
+    /** What a litre or a piece weighs. Null when it is sold by its weight. */
+    @ColumnInfo("sold_grams") val soldGrams: Int?,
     /** Null for a food of the user. */
     @ColumnInfo("source_id") val sourceId: String?,
     val position: Int,
@@ -110,6 +116,8 @@ data class FoodEntryEntity(
     @Embedded val nutrition: NutritionColumns,
     /** Null when it was not eaten as planned. */
     @ColumnInfo("planned_meal_id") val plannedMealId: String?,
+    /** What it cost on that day. Null is unknown. */
+    val paise: Int?,
     @ColumnInfo("created_at") val createdAt: Instant,
     @ColumnInfo("updated_at") val updatedAt: Instant,
 )
@@ -134,5 +142,33 @@ data class NutritionTargetEntity(
     @ColumnInfo("protein_g") val proteinGrams: Int?,
     @ColumnInfo("fat_g") val fatGrams: Int?,
     @ColumnInfo("water_ml") val waterMillilitres: Int?,
+    @ColumnInfo("updated_at") val updatedAt: Instant,
+)
+
+/** What the user paid. A new price is a new row, so that the one before stays known. */
+@Entity(
+    tableName = "food_price",
+    primaryKeys = ["food_id", "since_date"],
+    foreignKeys = [ForeignKey(FoodEntity::class, parentColumns = ["id"], childColumns = ["food_id"])],
+)
+data class FoodPriceEntity(
+    @ColumnInfo("food_id") val foodId: String,
+    @ColumnInfo("since_date") val sinceDate: LocalDate,
+    val paise: Int,
+    val unit: SaleUnit,
+    /** Grams, millilitres or pieces, as the user typed it. */
+    val amount: Int,
+    /** What that weighs. */
+    val grams: Int,
+    @ColumnInfo("updated_at") val updatedAt: Instant,
+)
+
+@Entity(tableName = "food_budget")
+data class FoodBudgetEntity(
+    /** A new budget is a new row, so that old weeks keep the one they had. */
+    @PrimaryKey @ColumnInfo("since_date") val sinceDate: LocalDate,
+    /** Null without a limit. */
+    @ColumnInfo("rupees_a_month") val rupeesAMonth: Int?,
+    val diet: DietFilter,
     @ColumnInfo("updated_at") val updatedAt: Instant,
 )

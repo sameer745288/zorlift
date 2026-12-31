@@ -367,7 +367,30 @@ class MigrationTest {
             }
         }
 
-    /** As in versions 6 to 10. */
+    @Test
+    fun `11 to 12 keeps the food, and there can be prices and a budget`() =
+        runTest {
+            val now = Now.toEpochMilli()
+            helper.createDatabase(11).apply {
+                insertRiceForLunch(now)
+                close()
+            }
+
+            helper.runMigrationsAndValidate(version = 12, migrations = emptyList()).close()
+
+            val db = ZorliftDatabase.open(context)
+            try {
+                assertEquals("Sold by its weight", listOf(Rice), db.everyRow().foods())
+                assertEquals("Nobody knows what it cost", listOf(RiceForLunch), db.everyRow().foodEntries())
+                db.insertPrices()
+                assertEquals(listOf(RicePrice), db.food().prices())
+                assertEquals(listOf(FirstBudget), db.food().budgets())
+            } finally {
+                db.close()
+            }
+        }
+
+    /** As in versions 6 to 11. */
     private fun SQLiteConnection.insertRiceForLunch(now: Long) {
         execSQL(
             "INSERT INTO food_source (id, name, licence) VALUES ('usda', 'USDA FoodData Central', 'CC0 1.0')",

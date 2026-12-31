@@ -103,6 +103,25 @@ interface WaterRepository {
     suspend fun delete(id: String): Boolean
 }
 
+interface PriceRepository {
+    /** Also the earlier ones. The oldest comes first. */
+    val all: Flow<List<FoodPrice>>
+
+    /** A price of the same food and day is replaced. All of them or nothing. Returns false when nothing was saved. */
+    suspend fun save(prices: List<FoodPrice>): Boolean
+
+    /** Also the earlier ones. What was eaten keeps its own. Returns false when there was none. */
+    suspend fun remove(foodId: String): Boolean
+}
+
+interface BudgetRepository {
+    /** The oldest comes first. */
+    val all: Flow<List<DatedBudget>>
+
+    /** From today on. Earlier days keep what they had. Returns false when nothing was saved. */
+    suspend fun change(budget: FoodBudget): Boolean
+}
+
 interface TargetRepository {
     /** The oldest comes first. */
     val all: Flow<List<DatedTargets>>

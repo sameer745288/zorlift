@@ -11,6 +11,7 @@ import io.github.sameer745288.zorlift.data.database.BuyCurdRice
 import io.github.sameer745288.zorlift.data.database.CookedRice
 import io.github.sameer745288.zorlift.data.database.CurdRice
 import io.github.sameer745288.zorlift.data.database.CurdRiceItem
+import io.github.sameer745288.zorlift.data.database.FirstBudget
 import io.github.sameer745288.zorlift.data.database.FirstSet
 import io.github.sameer745288.zorlift.data.database.MashTheRice
 import io.github.sameer745288.zorlift.data.database.MondayPush
@@ -24,6 +25,7 @@ import io.github.sameer745288.zorlift.data.database.RiceAtHome
 import io.github.sameer745288.zorlift.data.database.RiceInCurdRice
 import io.github.sameer745288.zorlift.data.database.RiceInTheBag
 import io.github.sameer745288.zorlift.data.database.RiceItem
+import io.github.sameer745288.zorlift.data.database.RicePrice
 import io.github.sameer745288.zorlift.data.database.RiceTwice
 import io.github.sameer745288.zorlift.data.database.ShoppingList
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
@@ -31,6 +33,7 @@ import io.github.sameer745288.zorlift.data.database.insertFood
 import io.github.sameer745288.zorlift.data.database.insertKitchen
 import io.github.sameer745288.zorlift.data.database.insertMeals
 import io.github.sameer745288.zorlift.data.database.insertPlan
+import io.github.sameer745288.zorlift.data.database.insertPrices
 import io.github.sameer745288.zorlift.data.database.insertRecipe
 import io.github.sameer745288.zorlift.data.database.logFirstSet
 import io.github.sameer745288.zorlift.domain.backup.RestoreResult
@@ -323,6 +326,47 @@ class RestoreTest {
                 assertEquals("$table with less than nothing", RestoreResult.Damaged, restorer.restore(damaged))
             }
             assertEquals(before.tables, backup().tables)
+        }
+
+    @Test
+    fun `a backup from version 11 has no prices yet`() =
+        runTest {
+            db.insertFood()
+            val now = backup()
+            val foods = now.tables.getValue("food").map { JsonObject(it - "sold_by" - "sold_grams") }
+            val entries = now.tables.getValue("food_entry").map { JsonObject(it - "paise") }
+            val tables =
+                now.tables - setOf("food_price", "food_budget") + mapOf("food" to foods, "food_entry" to entries)
+            val old = now.copy(manifest = now.manifest.copy(databaseVersion = 11), tables = tables)
+            db.insertPrices()
+
+            assertEquals(RestoreResult.Done, restorer.restore(old))
+            assertEquals(now.tables, backup().tables)
+        }
+
+    @Test
+    fun `prices and the budget come back, and impossible ones are refused`() =
+        runTest {
+            db.insertFood()
+            db.insertPrices()
+            val saved = backup()
+            db.deleteEverything()
+
+            assertEquals(RestoreResult.Done, restorer.restore(saved))
+            assertEquals(listOf(RicePrice), db.food().prices())
+            assertEquals(listOf(FirstBudget), db.food().budgets())
+            listOf(
+                Triple("food_price", "grams", 0),
+                Triple("food_price", "paise", -1),
+                Triple("food_budget", "rupees_a_month", -1),
+                Triple("food_entry", "paise", -1),
+                Triple("food", "sold_grams", 50),
+            ).forEach { (table, column, value) ->
+                val rows = saved.tables.getValue(table).map { JsonObject(it + (column to JsonPrimitive(value))) }
+                val damaged = saved.copy(tables = saved.tables + (table to rows))
+                assertEquals("$table.$column = $value", RestoreResult.Damaged, restorer.restore(damaged))
+            }
+            assertEquals(saved.tables, backup().tables)
         }
 
     @Test

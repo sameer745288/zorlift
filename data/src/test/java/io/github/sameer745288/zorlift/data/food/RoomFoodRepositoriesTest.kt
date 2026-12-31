@@ -7,14 +7,19 @@ import io.github.sameer745288.zorlift.data.catalogue.FoodImporter
 import io.github.sameer745288.zorlift.data.database.Now
 import io.github.sameer745288.zorlift.data.database.ZorliftDatabase
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
+import io.github.sameer745288.zorlift.domain.food.DatedBudget
 import io.github.sameer745288.zorlift.domain.food.DatedTargets
 import io.github.sameer745288.zorlift.domain.food.Diet
+import io.github.sameer745288.zorlift.domain.food.DietFilter
 import io.github.sameer745288.zorlift.domain.food.Drink
 import io.github.sameer745288.zorlift.domain.food.Eaten
+import io.github.sameer745288.zorlift.domain.food.FoodBudget
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
+import io.github.sameer745288.zorlift.domain.food.FoodPrice
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.NewFood
 import io.github.sameer745288.zorlift.domain.food.Nutrition
+import io.github.sameer745288.zorlift.domain.food.SaleUnit
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import org.junit.After
@@ -50,7 +55,7 @@ class RoomFoodRepositoriesTest {
             assertEquals(listOf<Any?>(id, "Soya chaap", true), listOf<Any?>(food.id, food.name, food.isOwn))
             assertEquals(Nutrition(kcalTenths = 1_500), food.variants.single().nutrition)
 
-            val entry = entry("1", today, variantId = food.variants.single().id)
+            val entry = entry("1", today, variantId = food.variants.single().id).copy(paise = 1_250)
             assertTrue(diary.save(listOf(entry)))
             assertEquals(listOf(entry), diary.since(today).first())
         }
@@ -93,6 +98,36 @@ class RoomFoodRepositoriesTest {
         }
 
     @Test
+    fun `a new price leaves the one before, and the same day has one`() =
+        runTest {
+            val prices = RoomPriceRepository(db, clock)
+            val food = checkNotNull(foods.create(NewFood("Atta", Diet.VEG, Nutrition())))
+            val first = FoodPrice(food, today.minusDays(9), 4_500, SaleUnit.WEIGHT, amount = 1_000, grams = 1_000)
+            val typo = first.copy(since = today, paise = 50_000)
+            assertTrue(prices.save(listOf(first)) && prices.save(listOf(typo)))
+            assertTrue(prices.save(listOf(typo.copy(paise = 5_000))))
+            assertEquals(listOf(first, typo.copy(paise = 5_000)), prices.all.first())
+            assertFalse("Nobody knows that food", prices.save(listOf(first.copy(foodId = "no such food"))))
+
+            assertTrue(prices.remove(food))
+            assertFalse("Already gone", prices.remove(food))
+            assertEquals(emptyList<FoodPrice>(), prices.all.first())
+        }
+
+    @Test
+    fun `a new budget starts today and leaves earlier weeks as they were`() =
+        runTest {
+            val month = FoodBudget(3_600, DietFilter.WITH_EGGS)
+            val nextWeek = Clock.offset(clock, Duration.ofDays(7))
+            assertTrue(budgets().change(FoodBudget(3_000)) && budgets().change(month))
+            assertTrue(budgets(nextWeek).change(month.copy(rupeesAMonth = null)))
+            assertEquals(
+                listOf(DatedBudget(today, month), DatedBudget(today.plusDays(7), month.copy(rupeesAMonth = null))),
+                budgets().all.first(),
+            )
+        }
+
+    @Test
     fun `water is added, corrected and taken back`() =
         runTest {
             val water = RoomWaterRepository(db, clock)
@@ -105,6 +140,8 @@ class RoomFoodRepositoriesTest {
             assertTrue(water.delete("1"))
             assertFalse("Already gone", water.delete("1"))
         }
+
+    private fun budgets(clock: Clock = this.clock) = RoomBudgetRepository(db, clock) { ZoneOffset.UTC }
 
     private fun targets(clock: Clock = this.clock) = RoomTargetRepository(db, clock) { ZoneOffset.UTC }
 

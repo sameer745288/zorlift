@@ -66,6 +66,7 @@ internal suspend fun FoodDao.save(
             nutrition = entry.nutrition.toColumns(),
             // The plan may have changed since it was eaten.
             plannedMealId = entry.plannedMealId?.takeIf { isPlanned(it) },
+            paise = entry.paise,
             createdAt = createdAt(entry.id) ?: now,
             updatedAt = now,
         ),
@@ -87,4 +88,5 @@ private fun FoodEntryEntity.toEntry() =
             },
         nutrition = nutrition.toNutrition(),
         plannedMealId = plannedMealId,
+        paise = paise,
     )

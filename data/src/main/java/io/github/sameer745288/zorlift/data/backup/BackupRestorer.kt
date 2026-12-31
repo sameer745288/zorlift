@@ -121,8 +121,10 @@ private val ReadTable: Map<String, suspend (EveryRowDao) -> Unit> =
         "exercise_muscle" to { it.exerciseMuscles() },
         "exercise_need" to { it.exerciseNeeds() },
         "food" to { it.foods() },
+        "food_budget" to { it.foodBudgets() },
         "food_entry" to { it.foodEntries() },
         "food_portion" to { it.foodPortions() },
+        "food_price" to { it.foodPrices() },
         "food_source" to { it.foodSources() },
         "food_variant" to { it.foodVariants() },
         "kitchen_item" to { it.kitchenItems() },
@@ -173,8 +175,14 @@ private suspend fun EveryRowDao.foodMakesSense(): Boolean {
         nutritionTargets().flatMap { listOf(it.kcal, it.proteinGrams, it.fatGrams, it.waterMillilitres) }
     return (values + targets).all { it == null || it >= 0 } &&
         foodPortions().all { it.grams > 0 } && foodEntries().all { it.saysHowMuch() } &&
-        water().all { it.millilitres > 0 }
+        water().all { it.millilitres > 0 } && pricesMakeSense()
 }
+
+private suspend fun EveryRowDao.pricesMakeSense(): Boolean =
+    foods().all { (it.soldBy == null) == (it.soldGrams == null) && (it.soldGrams == null || it.soldGrams > 0) } &&
+        foodEntries().all { it.paise == null || it.paise >= 0 } &&
+        foodPrices().all { it.paise > 0 && it.amount > 0 && it.grams > 0 } &&
+        foodBudgets().all { it.rupeesAMonth == null || it.rupeesAMonth > 0 }
 
 /** Either the grams of a food or the servings of a recipe. */
 private fun FoodEntryEntity.saysHowMuch(): Boolean = saysHowMuch(foodVariantId, grams, recipeId, halfServings)

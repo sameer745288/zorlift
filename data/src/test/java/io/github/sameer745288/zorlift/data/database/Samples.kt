@@ -1,9 +1,11 @@
 package io.github.sameer745288.zorlift.data.database
 
 import io.github.sameer745288.zorlift.domain.food.Diet
+import io.github.sameer745288.zorlift.domain.food.DietFilter
 import io.github.sameer745288.zorlift.domain.food.FoodForm
 import io.github.sameer745288.zorlift.domain.food.KitchenStatus
 import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.SaleUnit
 import io.github.sameer745288.zorlift.domain.food.ShopSection
 import io.github.sameer745288.zorlift.domain.training.EquipmentGroup
 import io.github.sameer745288.zorlift.domain.training.LoadType
@@ -156,6 +158,8 @@ internal val Rice =
         diet = Diet.VEG,
         shopSection = ShopSection.DRY_GOODS,
         madeFromId = null,
+        soldBy = null,
+        soldGrams = null,
         sourceId = Usda.id,
         position = 0,
         isBuiltIn = true,
@@ -188,6 +192,7 @@ internal val RiceForLunch =
         halfServings = null,
         nutrition = NutritionColumns(2_600, 5_380, 56_340, fatMilligrams = null),
         plannedMealId = null,
+        paise = null,
         createdAt = Now,
         updatedAt = Now,
     )
@@ -219,6 +224,26 @@ internal suspend fun ZorliftDatabase.insertFood() {
     food().insertPortions(listOf(Katori))
     food().save(RiceForLunch)
     food().save(FirstTarget)
+}
+
+internal val RicePrice =
+    FoodPriceEntity(
+        foodId = Rice.id,
+        sinceDate = LocalDate.parse("2026-12-26"),
+        paise = 6_000,
+        unit = SaleUnit.WEIGHT,
+        amount = 1_000,
+        grams = 1_000,
+        updatedAt = Now,
+    )
+
+internal val FirstBudget =
+    FoodBudgetEntity(LocalDate.parse("2026-12-26"), rupeesAMonth = 3_600, DietFilter.VEGETARIAN, updatedAt = Now)
+
+/** Needs [Rice]. */
+internal suspend fun ZorliftDatabase.insertPrices() {
+    food().save(listOf(RicePrice))
+    food().save(FirstBudget)
 }
 
 internal val CurdRice =

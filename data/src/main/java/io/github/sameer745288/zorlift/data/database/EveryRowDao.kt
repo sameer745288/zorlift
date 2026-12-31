@@ -70,6 +70,12 @@ internal interface EveryRowDao {
     @Query("SELECT * FROM nutrition_target")
     suspend fun nutritionTargets(): List<NutritionTargetEntity>
 
+    @Query("SELECT * FROM food_price")
+    suspend fun foodPrices(): List<FoodPriceEntity>
+
+    @Query("SELECT * FROM food_budget")
+    suspend fun foodBudgets(): List<FoodBudgetEntity>
+
     @Query("SELECT * FROM water_entry")
     suspend fun water(): List<WaterEntryEntity>
 

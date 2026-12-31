@@ -10,6 +10,7 @@ import io.github.sameer745288.zorlift.data.database.insertFood
 import io.github.sameer745288.zorlift.data.database.insertKitchen
 import io.github.sameer745288.zorlift.data.database.insertMeals
 import io.github.sameer745288.zorlift.data.database.insertPlan
+import io.github.sameer745288.zorlift.data.database.insertPrices
 import io.github.sameer745288.zorlift.data.database.insertRecipe
 import io.github.sameer745288.zorlift.data.database.logFirstSet
 import kotlinx.coroutines.test.runTest
@@ -48,6 +49,7 @@ class BackupTest {
             db.food().save(MorningWater)
             db.insertMeals()
             db.insertKitchen()
+            db.insertPrices()
 
             val backup = read(backup()) as BackupResult.Good
 
@@ -60,8 +62,10 @@ class BackupTest {
                     "exercise_muscle" to 0,
                     "exercise_need" to 0,
                     "food" to 1,
+                    "food_budget" to 1,
                     "food_entry" to 2,
                     "food_portion" to 1,
+                    "food_price" to 1,
                     "food_source" to 1,
                     "food_variant" to 1,
                     "kitchen_item" to 1,

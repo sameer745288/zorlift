@@ -74,4 +74,20 @@ interface FoodDao {
 
     @Upsert
     suspend fun save(target: NutritionTargetEntity)
+
+    @Query("SELECT * FROM food_price ORDER BY since_date, food_id")
+    suspend fun prices(): List<FoodPriceEntity>
+
+    @Upsert
+    suspend fun save(prices: List<FoodPriceEntity>)
+
+    /** Also the earlier ones. Returns how many there were. */
+    @Query("DELETE FROM food_price WHERE food_id = :foodId")
+    suspend fun deletePrices(foodId: String): Int
+
+    @Query("SELECT * FROM food_budget ORDER BY since_date")
+    suspend fun budgets(): List<FoodBudgetEntity>
+
+    @Upsert
+    suspend fun save(budget: FoodBudgetEntity)
 }

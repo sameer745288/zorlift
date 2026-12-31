@@ -72,6 +72,13 @@ internal val Upgrades: Map<Int, (BackupTables) -> BackupTables> =
                     listOf("kitchen_item", "shopping_list", "shopping_recipe", "shopping_food", "shopping_item")
                         .associateWith { emptyList() }
             },
+        11 to
+            { tables ->
+                tables
+                    .withColumns("food", "sold_by" to JsonNull, "sold_grams" to JsonNull)
+                    .withColumns("food_entry", "paise" to JsonNull) +
+                    listOf("food_price", "food_budget").associateWith { emptyList() }
+            },
     )
 
 /** The same as in the database migration. */

@@ -15,6 +15,7 @@ import io.github.sameer745288.zorlift.domain.food.FoodPortion
 import io.github.sameer745288.zorlift.domain.food.FoodRepository
 import io.github.sameer745288.zorlift.domain.food.FoodVariant
 import io.github.sameer745288.zorlift.domain.food.NewFood
+import io.github.sameer745288.zorlift.domain.food.SoldBy
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
@@ -69,6 +70,8 @@ class RoomFoodRepository internal constructor(
                 diet = food.diet,
                 shopSection = null,
                 madeFromId = null,
+                soldBy = null,
+                soldGrams = null,
                 sourceId = null,
                 position = 0,
                 isBuiltIn = false,
@@ -119,4 +122,5 @@ private fun FoodEntity.toFood(
     isOwn = !isBuiltIn,
     shopSection = shopSection,
     madeFromId = madeFromId,
+    soldBy = soldBy?.let { SoldBy(it, checkNotNull(soldGrams)) },
 )
