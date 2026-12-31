@@ -8,6 +8,7 @@ import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
 import io.github.sameer745288.zorlift.nutrition.FakeTargetRepository
 import io.github.sameer745288.zorlift.planner.FakePlanRepository
+import io.github.sameer745288.zorlift.workout.RestNotifications
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -61,6 +62,29 @@ class RemindersViewModelTest {
             viewModel.lookAgain()
             runCurrent()
             assertFalse(viewModel.now().isBlocked)
+        }
+
+    @Test
+    fun `the rest timer is on when the phone lets it, until the user decides`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            assertTrue(viewModel.now().showsRestTimer)
+            phone.setNotificationsEnabled(false)
+            viewModel.lookAgain()
+            runCurrent()
+            assertFalse(viewModel.now().showsRestTimer)
+            assertFalse("Nobody asked for it", viewModel.now().isBlocked)
+
+            viewModel.turnRestTimer(isOn = true)
+            runCurrent()
+            assertTrue(viewModel.now().isBlocked)
+            viewModel.turnRestTimer(isOn = false)
+            runCurrent()
+            assertFalse(viewModel.now().isBlocked)
+            phone.setNotificationsEnabled(true)
+            viewModel.lookAgain()
+            runCurrent()
+            assertFalse(viewModel.now().showsRestTimer)
         }
 
     @Test
@@ -118,7 +142,15 @@ class RemindersViewModelTest {
         }
 
     private fun TestScope.open(): RemindersViewModel {
-        val viewModel = RemindersViewModel(repository, FakePlanRepository(), targets, notifications, Clock.systemUTC())
+        val viewModel =
+            RemindersViewModel(
+                repository,
+                FakePlanRepository(),
+                targets,
+                notifications,
+                RestNotifications(context),
+                Clock.systemUTC(),
+            )
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

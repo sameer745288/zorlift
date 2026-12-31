@@ -10,6 +10,7 @@ import io.github.sameer745288.zorlift.domain.reminders.ReminderChoices
 import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
 import io.github.sameer745288.zorlift.domain.reminders.ReminderRepository
 import io.github.sameer745288.zorlift.nutrition.localTime
+import io.github.sameer745288.zorlift.workout.RestNotifications
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -25,12 +26,17 @@ data class RemindersState(
     val choices: ReminderChoices,
     /** Those that the phone's settings do not let through. */
     val blocked: Set<ReminderKind>,
+    val isRestTimerBlocked: Boolean,
     val hasPlan: Boolean,
     val hasWaterGoal: Boolean,
     val saveFailed: Boolean,
 ) {
     /** The user wants something that cannot come. */
-    val isBlocked: Boolean get() = choices.on.any { it in blocked }
+    val isBlocked: Boolean
+        get() = choices.on.any { it in blocked } || (choices.restTimer == true && isRestTimerBlocked)
+
+    /** Without a decision it comes when the phone lets it. */
+    val showsRestTimer: Boolean get() = choices.restTimer ?: !isRestTimerBlocked
 }
 
 @HiltViewModel
@@ -41,6 +47,7 @@ class RemindersViewModel
         plans: PlanRepository,
         targets: TargetRepository,
         private val notifications: ReminderNotifications,
+        private val restTimer: RestNotifications,
         private val clock: Clock,
     ) : ViewModel() {
         private val blocked = MutableStateFlow(blockedNow())
@@ -58,7 +65,8 @@ class RemindersViewModel
                 val today = clock.localTime().toLocalDate()
                 RemindersState(
                     choices = choices,
-                    blocked = blocked,
+                    blocked = blocked.kinds,
+                    isRestTimerBlocked = blocked.restTimer,
                     hasPlan = (schedule.now(today) ?: schedule.next(today)) != null,
                     hasWaterGoal = targets.on(today)?.waterMillilitres != null,
                     saveFailed = failed,
@@ -75,6 +83,8 @@ class RemindersViewModel
             isOn: Boolean,
         ) = change { it.copy(on = if (isOn) it.on + kind else it.on - kind) }
 
+        fun turnRestTimer(isOn: Boolean) = change { it.copy(restTimer = isOn) }
+
         fun changeWorkoutTime(time: LocalTime) = change { it.copy(workoutTime = time) }
 
         fun hideNumbers(isHidden: Boolean) = change { it.copy(hidesNumbers = isHidden) }
@@ -83,5 +93,11 @@ class RemindersViewModel
             viewModelScope.launch { saveFailed.value = !reminders.change(change(reminders.choices.first())) }
         }
 
-        private fun blockedNow() = ReminderKind.entries.filter(notifications::isBlocked).toSet()
+        private fun blockedNow() =
+            Blocked(ReminderKind.entries.filter(notifications::isBlocked).toSet(), restTimer.isBlocked)
     }
+
+private data class Blocked(
+    val kinds: Set<ReminderKind>,
+    val restTimer: Boolean,
+)

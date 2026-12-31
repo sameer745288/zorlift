@@ -70,12 +70,16 @@ fun RemindersScreen(
     }
     // Kept while Android asks, and turned on whatever the answer is. A no from Android is then shown on this screen.
     var waiting by rememberSaveable { mutableStateOf<ReminderKind?>(null) }
+    var restTimerWaits by rememberSaveable { mutableStateOf(false) }
     val askAndroid =
         rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
             viewModel.lookAgain()
             waiting?.let { viewModel.turn(it, isOn = true) }
             waiting = null
+            if (restTimerWaits) viewModel.turnRestTimer(isOn = true)
+            restTimerWaits = false
         }
+    val canAskAndroid = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
     Surface(modifier.fillMaxSize()) {
         Column(
             Modifier
@@ -100,11 +104,19 @@ fun RemindersScreen(
             Choices(
                 state = current,
                 onTurn = { kind, isOn ->
-                    if (isOn && kind in current.blocked && Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+                    if (isOn && kind in current.blocked && canAskAndroid) {
                         waiting = kind
                         askAndroid.launch(Manifest.permission.POST_NOTIFICATIONS)
                     } else {
                         viewModel.turn(kind, isOn)
+                    }
+                },
+                onTurnRestTimer = { isOn ->
+                    if (isOn && current.isRestTimerBlocked && canAskAndroid) {
+                        restTimerWaits = true
+                        askAndroid.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    } else {
+                        viewModel.turnRestTimer(isOn)
                     }
                 },
                 onWorkoutTime = viewModel::changeWorkoutTime,
@@ -123,6 +135,7 @@ fun RemindersScreen(
 private fun Choices(
     state: RemindersState,
     onTurn: (ReminderKind, Boolean) -> Unit,
+    onTurnRestTimer: (Boolean) -> Unit,
     onWorkoutTime: (LocalTime) -> Unit,
     onHideNumbers: (Boolean) -> Unit,
 ) {
@@ -136,6 +149,14 @@ private fun Choices(
         )
         HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
         WorkoutTimeRow(state.choices.workoutTime, onWorkoutTime)
+        HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
+        SwitchRow(
+            title = stringResource(R.string.reminders_rest),
+            text = stringResource(R.string.reminders_rest_text),
+            isOn = state.showsRestTimer,
+            onChange = onTurnRestTimer,
+            isEnabled = !state.showsRestTimer || !state.isRestTimerBlocked,
+        )
         HorizontalDivider(Modifier.padding(horizontal = Spacing.xl), color = ZorliftTheme.colors.line)
         KindRow(
             kind = ReminderKind.LOOK_BACK,
