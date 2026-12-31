@@ -79,6 +79,13 @@ data class Soak(
     val grams: Int,
 )
 
+val Dish.isOwn: Boolean
+    get() =
+        when (this) {
+            is SetMeal -> isOwn
+            is SingleRecipe -> recipe.isOwn
+        }
+
 val Dish.nutrition: Nutrition get() = parts.map { it.nutrition }.sum()
 
 /** One egg makes it a meal with eggs. */

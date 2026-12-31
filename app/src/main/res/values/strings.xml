@@ -593,6 +593,9 @@
     <string name="reminder_back_up">Back up now</string>
     <string name="reminder_dinner">Did you have dinner?</string>
     <string name="reminder_dinner_text">Nothing is logged for it yet.</string>
+    <!-- For example "You planned paneer, 2 roti, dal." -->
+    <string name="reminder_dinner_planned">You planned %1$s.</string>
+    <string name="reminder_something_else">Something else</string>
     <string name="reminder_add_dinner">Add dinner</string>
     <string name="reminder_water">Time for some water?</string>
     <string name="reminder_water_text">You are not halfway to today’s goal yet.</string>

@@ -13,8 +13,11 @@ import androidx.annotation.StringRes
 import dagger.hilt.android.qualifiers.ApplicationContext
 import io.github.sameer745288.zorlift.MainActivity
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.domain.food.Dish
+import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Soak
 import io.github.sameer745288.zorlift.domain.food.SoakNight
+import io.github.sameer745288.zorlift.domain.food.isOwn
 import io.github.sameer745288.zorlift.domain.food.on
 import io.github.sameer745288.zorlift.domain.food.soakOn
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
@@ -84,7 +87,7 @@ class ReminderNotifications
                     ReminderKind.BACKUP -> backup(facts.lastBackup, now.toLocalDate())
                     ReminderKind.WEIGH_IN -> weighIn()
                     ReminderKind.LOOK_BACK -> lookBack(facts.workouts, now.toLocalDate())
-                    ReminderKind.DINNER -> dinner()
+                    ReminderKind.DINNER -> dinner(facts.dinnerOn(now.toLocalDate()))
                     ReminderKind.WATER -> water(facts, now.toLocalDate()) ?: return
                 }
             val builder =
@@ -132,7 +135,12 @@ class ReminderNotifications
                 }
 
                 ReminderKind.DINNER -> {
-                    builder.button(R.string.reminder_add_dinner, open(Arrival.ADD_DINNER))
+                    if (facts.dinnerOn(now.toLocalDate()) == null) {
+                        builder.button(R.string.reminder_add_dinner, open(Arrival.ADD_DINNER))
+                    } else {
+                        builder.button(R.string.planned_ate_all, open(Arrival.EAT_DINNER))
+                        builder.button(R.string.reminder_something_else, open(Arrival.ADD_DINNER))
+                    }
                 }
 
                 ReminderKind.WATER -> {
@@ -169,8 +177,11 @@ class ReminderNotifications
             val recipe = night.recipes.singleOrNull()
             val text =
                 if (recipe != null && soaks.size == 1) {
-                    val name = if (recipe.isOwn) recipe.name else recipe.name.replaceFirstChar { it.lowercase(locale) }
-                    context.getString(R.string.reminder_soak_for, grams(soaks.single()), name)
+                    context.getString(
+                        R.string.reminder_soak_for,
+                        grams(soaks.single()),
+                        recipe.name.inText(recipe.isOwn),
+                    )
                 } else {
                     val amounts =
                         soaks.map {
@@ -277,11 +288,19 @@ class ReminderNotifications
             )
         }
 
-        private fun dinner(): Message {
+        private fun dinner(planned: Dish?): Message {
             val title = context.getString(R.string.reminder_dinner)
             val text = context.getString(R.string.reminder_dinner_text)
-            return Message(title, text, publicTitle = title, publicText = text)
+            val plan = planned?.let { context.getString(R.string.reminder_dinner_planned, it.name.inText(it.isOwn)) }
+            return Message(title, plan ?: text, publicTitle = title, publicText = text)
         }
+
+        private fun ReminderFacts.dinnerOn(day: LocalDate): Dish? =
+            planned.find { it.date == day && it.meal == Meal.DINNER }?.dish
+
+        /** The user wrote an own name the way it should be. */
+        private fun String.inText(isOwn: Boolean): String =
+            if (isOwn) this else replaceFirstChar { it.lowercase(context.resources.configuration.locales[0]) }
 
         private fun water(
             facts: ReminderFacts,

@@ -31,6 +31,7 @@ import io.github.sameer745288.zorlift.history.FakeHistoryRepository
 import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
 import io.github.sameer745288.zorlift.meals.Rajma
 import io.github.sameer745288.zorlift.meals.RajmaMeal
+import io.github.sameer745288.zorlift.meals.TwoRoti
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
 import io.github.sameer745288.zorlift.nutrition.FakeTargetRepository
 import io.github.sameer745288.zorlift.nutrition.FakeWaterRepository
@@ -370,6 +371,29 @@ class RemindersTest {
             diary.entries.value += eaten("2", now, Meal.DINNER, Rice, grams = 200)
             reminders.showDue()
             assertEquals(0, shown.size())
+        }
+
+    @Test
+    fun `a planned dinner is asked about by its name`() =
+        runTest {
+            repository.choices.value = ReminderChoices(on = setOf(ReminderKind.DINNER))
+            val dish = TwoRoti.copy(name = "Paneer, 2 roti, dal")
+            plannedMeals.plan(monday, Meal.DINNER, dish)
+            now = monday.atTime(21, 40)
+            reminders.showDue()
+            val notification = shown.allNotifications.single()
+            assertEquals("You planned paneer, 2 roti, dal.", notification.text)
+            assertEquals("Nothing is logged for it yet.", notification.publicVersion.text)
+            assertEquals(listOf("Ate as planned", "Something else"), notification.actions.map { it.title.toString() })
+            assertEquals(
+                listOf(Arrival.EAT_DINNER.name, Arrival.ADD_DINNER.name),
+                notification.actions.map { shadowOf(it.actionIntent).savedIntent.action },
+            )
+
+            plannedMeals.plan(monday, Meal.DINNER, dish.copy(name = "Mum’s dinner", isOwn = true))
+            repository.memory.value = ReminderMemory()
+            reminders.showDue()
+            assertEquals("You planned Mum’s dinner.", shown.allNotifications.single().text)
         }
 
     @Test
