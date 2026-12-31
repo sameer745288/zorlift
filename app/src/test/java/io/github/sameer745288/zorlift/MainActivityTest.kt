@@ -698,6 +698,7 @@ class MainActivityTest {
         scrollAndTap("Recipes")
         type("Search recipes", "rajma")
         tap("Rajma rice")
+        waitFor("at home", substring = true)
         scrollAndTap("Add to shopping list")
         waitFor("Rajma rice added to your list")
         waitFor("1 recipe, 3 servings")

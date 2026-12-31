@@ -5,10 +5,14 @@ import io.github.sameer745288.zorlift.domain.food.Cooking
 import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.SingleRecipe
+import io.github.sameer745288.zorlift.domain.food.putAway
 import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
 import io.github.sameer745288.zorlift.meals.PlanPlace
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
 import io.github.sameer745288.zorlift.nutrition.FoodLog
+import io.github.sameer745288.zorlift.nutrition.Rice
+import io.github.sameer745288.zorlift.nutrition.Roti
+import io.github.sameer745288.zorlift.shopping.FakeKitchenRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -38,6 +42,7 @@ class RecipeViewModelTest {
     private val diary = FakeFoodDiaryRepository()
     private val plan = FakeMealPlanRepository(diary)
     private val stove = FakeCookingRepository()
+    private val kitchen = FakeKitchenRepository()
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -61,6 +66,16 @@ class RecipeViewModelTest {
             viewModel.cookFor(0)
             runCurrent()
             assertEquals(1, viewModel.state.value?.people)
+        }
+
+    @Test
+    fun `knows which ingredients are at home`() =
+        runTest(dispatcher) {
+            val viewModel = open()
+            assertEquals(emptySet<String>(), viewModel.state.value?.atHome)
+            kitchen.change { it.putAway(setOf(Rice.id, Roti.id), today) }
+            runCurrent()
+            assertEquals("Only its own", setOf(Rice.id), viewModel.state.value?.atHome)
         }
 
     @Test
@@ -157,6 +172,7 @@ class RecipeViewModelTest {
                 recipes,
                 plan,
                 stove,
+                kitchen,
                 FoodLog(diary, plan, clock),
                 clock,
                 handle,

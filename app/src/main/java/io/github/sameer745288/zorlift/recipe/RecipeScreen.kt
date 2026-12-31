@@ -111,7 +111,7 @@ fun RecipeScreen(
                             .padding(top = Spacing.screenEdge, bottom = Spacing.xxl),
                     ) {
                         About(recipe)
-                        Ingredients(recipe, current.people, viewModel::cookFor)
+                        Ingredients(recipe, current.people, current.atHome, viewModel::cookFor)
                         // What is planned gets on the list by itself.
                         if (planFor == null) {
                             QuietButton(
@@ -312,6 +312,7 @@ private fun ColumnScope.About(recipe: Recipe) {
 private fun Ingredients(
     recipe: Recipe,
     people: Int,
+    atHome: Set<String>,
     onPeople: (Int) -> Unit,
 ) {
     val title: @Composable () -> Unit = {
@@ -339,7 +340,12 @@ private fun Ingredients(
     RowCard(Modifier.padding(top = Spacing.m)) {
         recipe.ingredients.forEachIndexed { index, ingredient ->
             if (index > 0) Line()
-            NameAndAmount(ingredient.food.name, ingredientText(recipe.gramsFor(ingredient, people), ingredient.variant))
+            val amount = ingredientText(recipe.gramsFor(ingredient, people), ingredient.variant)
+            val isAtHome = ingredient.food.id in atHome
+            NameAndAmount(
+                name = ingredient.food.name,
+                amount = if (isAtHome) stringResource(R.string.recipe_at_home, amount) else amount,
+            )
         }
     }
     recipe.toTaste?.let {

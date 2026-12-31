@@ -1481,6 +1481,8 @@
     <string name="recipe_to_taste">%1$s, to taste. Zorlift doesn’t count these.</string>
     <string name="recipe_how_to">How to make it</string>
     <string name="recipe_shop">Add to shopping list</string>
+    <!-- For example "15 g, 3 teaspoons, at home" -->
+    <string name="recipe_at_home">%1$s, at home</string>
     <string name="recipe_change">Change this recipe</string>
     <string name="recipe_change_hint">You change your own copy. The one from Zorlift stays as it is.</string>
 
