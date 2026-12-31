@@ -17,6 +17,7 @@ import io.github.sameer745288.zorlift.data.food.RoomFoodRepository
 import io.github.sameer745288.zorlift.data.food.RoomKitchenRepository
 import io.github.sameer745288.zorlift.data.food.RoomMealPlanRepository
 import io.github.sameer745288.zorlift.data.food.RoomMealRepository
+import io.github.sameer745288.zorlift.data.food.RoomPriceRepository
 import io.github.sameer745288.zorlift.data.food.RoomRecipeRepository
 import io.github.sameer745288.zorlift.data.food.RoomTargetRepository
 import io.github.sameer745288.zorlift.data.food.RoomWaterRepository
@@ -39,6 +40,7 @@ import io.github.sameer745288.zorlift.domain.food.FoodRepository
 import io.github.sameer745288.zorlift.domain.food.KitchenRepository
 import io.github.sameer745288.zorlift.domain.food.MealPlanRepository
 import io.github.sameer745288.zorlift.domain.food.MealRepository
+import io.github.sameer745288.zorlift.domain.food.PriceRepository
 import io.github.sameer745288.zorlift.domain.food.RecipeRepository
 import io.github.sameer745288.zorlift.domain.food.TargetRepository
 import io.github.sameer745288.zorlift.domain.food.WaterRepository
@@ -202,6 +204,13 @@ object DataModule {
         database: ZorliftDatabase,
         clock: Clock,
     ): WaterRepository = RoomWaterRepository(database, clock)
+
+    @Provides
+    @Singleton
+    fun prices(
+        database: ZorliftDatabase,
+        clock: Clock,
+    ): PriceRepository = RoomPriceRepository(database, clock)
 
     @Provides
     @Singleton

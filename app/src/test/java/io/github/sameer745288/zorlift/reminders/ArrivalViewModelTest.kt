@@ -1,6 +1,7 @@
 package io.github.sameer745288.zorlift.reminders
 
 import androidx.navigation3.runtime.NavKey
+import io.github.sameer745288.zorlift.budget.priceBook
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.planning.Plan
 import io.github.sameer745288.zorlift.domain.planning.PlannedRoutine
@@ -58,7 +59,7 @@ class ArrivalViewModelTest {
 
     private val zone = ZoneId.systemDefault()
     private val clock = Clock.fixed(today.atTime(18, 0).atZone(zone).toInstant(), zone)
-    private val log = FoodLog(diary, meals, clock)
+    private val log = FoodLog(diary, meals, priceBook(diary, clock), clock)
     private val viewModel by lazy {
         ArrivalViewModel(FakePlanRepository(plan), history, StartWorkout(workouts), meals, log, clock)
     }

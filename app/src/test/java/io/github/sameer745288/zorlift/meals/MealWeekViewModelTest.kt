@@ -5,6 +5,7 @@ import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.budget.priceBook
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.MealSlot
@@ -185,7 +186,7 @@ class MealWeekViewModelTest {
                 targets = FakeTargetRepository(today, DailyTargets(kcal = 2_400)),
                 reminders = reminders,
                 notifications = notificationsWithoutRoutines(),
-                log = FoodLog(diary, plan, clock),
+                log = FoodLog(diary, plan, priceBook(diary, clock), clock),
                 saved = handle,
                 clock = clock,
             )

@@ -1,6 +1,7 @@
 package io.github.sameer745288.zorlift.recipe
 
 import androidx.lifecycle.SavedStateHandle
+import io.github.sameer745288.zorlift.budget.priceBook
 import io.github.sameer745288.zorlift.domain.food.Cooking
 import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Meal
@@ -210,7 +211,7 @@ class CookViewModelTest {
                 null,
                 recipes,
                 stove,
-                FoodLog(diary, FakeMealPlanRepository(diary), clock),
+                FoodLog(diary, FakeMealPlanRepository(diary), priceBook(diary, clock), clock),
                 clock,
                 handle,
             )

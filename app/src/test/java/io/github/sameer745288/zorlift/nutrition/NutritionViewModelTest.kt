@@ -2,6 +2,7 @@ package io.github.sameer745288.zorlift.nutrition
 
 import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.priceBook
 import io.github.sameer745288.zorlift.domain.food.Age
 import io.github.sameer745288.zorlift.domain.food.BodyAnswers
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
@@ -56,7 +57,7 @@ class NutritionViewModelTest {
     private val targets = FakeTargetRepository(now.toLocalDate())
     private val settings = FakeSettingsRepository()
     private val plan = FakeMealPlanRepository(diary)
-    private val log = FoodLog(diary, plan, clock)
+    private val log = FoodLog(diary, plan, priceBook(diary, clock), clock)
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -257,9 +258,41 @@ class NutritionViewModelTest {
         }
 
     @Test
+    fun `a correction keeps the prices of the day`() =
+        runTest(dispatcher) {
+            fun LoggedFoodViewModel.paise() =
+                state.value
+                    ?.corrected
+                    ?.entry
+                    ?.paise
+            diary.save(listOf(lunch.copy(paise = 500)))
+            val viewModel = openLogged("lunch")
+            viewModel.change(300)
+            runCurrent()
+            assertEquals(750, viewModel.paise())
+            viewModel.choose(Rice.variants.first())
+            viewModel.change(100)
+            runCurrent()
+            assertEquals("Raw rice has more in it", 702, viewModel.paise())
+
+            diary.save(listOf(lunch))
+            val unknown = openLogged("lunch")
+            unknown.change(300)
+            runCurrent()
+            assertNull(unknown.paise())
+        }
+
+    @Test
     fun `servings of a recipe are corrected in halves, from what was in it then`() =
         runTest(dispatcher) {
             assertTrue(log.add(EggRoll, Meal.DINNER))
+            diary.save(
+                listOf(
+                    diary.entries.value
+                        .last()
+                        .copy(paise = 800),
+                ),
+            )
             val logged = diary.entries.value.last()
             assertEquals(EggRoll.serving, logged.nutrition)
             recipes.all.value = listOf(EggRoll.copy(servings = 4))
@@ -290,6 +323,7 @@ class NutritionViewModelTest {
                 logged.copy(
                     eaten = Eaten.OfRecipe(EggRoll.id, 3),
                     nutrition = Nutrition(7_200, 19_200, 110_400, 21_600),
+                    paise = 1_200,
                 )
             assertEquals(corrected, diary.entries.value.last())
         }

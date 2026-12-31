@@ -1,5 +1,6 @@
 package io.github.sameer745288.zorlift.meals
 
+import io.github.sameer745288.zorlift.budget.priceBook
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
@@ -97,7 +98,7 @@ class PlannedMealViewModelTest {
                 diary = diary,
                 recipes = FakeRecipeRepository(PlainRice),
                 plan = plan,
-                log = FoodLog(diary, plan, clock),
+                log = FoodLog(diary, plan, priceBook(diary, clock), clock),
                 clock = clock,
             )
         backgroundScope.launch { viewModel.state.collect {} }

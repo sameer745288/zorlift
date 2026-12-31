@@ -1,6 +1,7 @@
 package io.github.sameer745288.zorlift.nutrition
 
 import dagger.hilt.android.scopes.ActivityRetainedScoped
+import io.github.sameer745288.zorlift.budget.PriceBook
 import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
@@ -17,6 +18,7 @@ import io.github.sameer745288.zorlift.domain.food.nutrition
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import java.time.Clock
 import java.util.UUID
 import javax.inject.Inject
@@ -42,6 +44,7 @@ class FoodLog
     constructor(
         private val diary: FoodDiaryRepository,
         private val plan: MealPlanRepository,
+        private val prices: PriceBook,
         private val clock: Clock,
     ) {
         private val mutableUndoable = MutableStateFlow<FoodChange?>(null)
@@ -54,25 +57,33 @@ class FoodLog
             variant: FoodVariant,
             grams: Int,
             meal: Meal,
-        ): Boolean = add(food.name, Eaten.OfFood(variant.id, grams), variant.nutrition.of(grams), meal)
+        ): Boolean {
+            val cost = prices.now.first().costOf(food, variant, grams)
+            return add(food.name, Eaten.OfFood(variant.id, grams), variant.nutrition.of(grams), cost, meal)
+        }
 
         /** One serving. Returns false when nothing was saved. */
         suspend fun add(
             recipe: Recipe,
             meal: Meal,
-        ): Boolean = add(recipe.name, Eaten.OfRecipe(recipe.id, halfServings = 2), recipe.serving, meal)
+        ): Boolean {
+            val cost = prices.now.first().costOf(recipe)
+            return add(recipe.name, Eaten.OfRecipe(recipe.id, halfServings = 2), recipe.serving, cost, meal)
+        }
 
         private suspend fun add(
             name: String,
             eaten: Eaten,
             nutrition: Nutrition,
+            paise: Int?,
             meal: Meal,
-        ): Boolean = save(listOf(entry(name, eaten, nutrition, meal)), meal, name)
+        ): Boolean = save(listOf(entry(name, eaten, nutrition, paise, meal)), meal, name)
 
         private fun entry(
             name: String,
             eaten: Eaten,
             nutrition: Nutrition,
+            paise: Int?,
             meal: Meal,
             /** Keeps what is logged at once in order. */
             position: Int = 0,
@@ -84,6 +95,7 @@ class FoodLog
             name = name,
             eaten = eaten,
             nutrition = nutrition,
+            paise = paise,
         )
 
         /**
@@ -92,9 +104,10 @@ class FoodLog
          */
         suspend fun eat(planned: PlannedMeal): Boolean {
             if (planned.date != clock.localTime().toLocalDate()) return false
+            val prices = prices.now.first()
             val entries =
                 planned.dish.parts.mapIndexed { index, part ->
-                    entry(part.name, part.eaten, part.nutrition, planned.meal, index)
+                    entry(part.name, part.eaten, part.nutrition, prices.costOf(part), planned.meal, index)
                 }
             return plan.eat(planned.id, entries).also { if (it) offerUndo(entries, planned.meal, planned.dish.name) }
         }
@@ -115,7 +128,7 @@ class FoodLog
                         plannedMealId = null,
                     )
                 }
-            return save(copies, meal, name = null)
+            return save(prices.price(copies), meal, name = null)
         }
 
         /** Returns false when nothing was changed. */

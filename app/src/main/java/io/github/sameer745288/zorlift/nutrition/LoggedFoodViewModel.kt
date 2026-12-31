@@ -24,6 +24,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import java.io.Serializable
 import java.time.Clock
+import kotlin.math.roundToInt
 
 data class LoggedFoodState(
     /** As it is saved. */
@@ -148,7 +149,18 @@ private fun LoggedFood.corrected(draft: LoggedFoodDraft): FoodEntry {
         is Eaten.OfFood -> {
             if (draft.variantId == eaten.variantId && draft.amount == eaten.grams) return moved
             val variant = food?.variants?.find { it.id == draft.variantId } ?: return moved
-            moved.copy(eaten = Eaten.OfFood(variant.id, draft.amount), nutrition = variant.nutrition.of(draft.amount))
+            val nutrition = variant.nutrition.of(draft.amount)
+            moved.copy(
+                eaten = Eaten.OfFood(variant.id, draft.amount),
+                nutrition = nutrition,
+                paise =
+                    if (variant.id == eaten.variantId) {
+                        entry.paise?.scaled(draft.amount, eaten.grams)
+                    } else {
+                        // Cooked food costs what it was made of, and that has the same energy.
+                        entry.paise?.scaled(nutrition.kcalTenths, entry.nutrition.kcalTenths)
+                    },
+            )
         }
 
         // The recipe may have changed since, so this starts from what was in it then.
@@ -156,7 +168,14 @@ private fun LoggedFood.corrected(draft: LoggedFoodDraft): FoodEntry {
             moved.copy(
                 eaten = eaten.copy(halfServings = draft.amount),
                 nutrition = entry.nutrition.parts(draft.amount, of = eaten.halfServings),
+                paise = entry.paise?.scaled(draft.amount, eaten.halfServings),
             )
         }
     }
 }
+
+/** Keeps the prices of the day on which it was eaten. */
+private fun Int.scaled(
+    to: Int?,
+    from: Int?,
+): Int? = if (to == null || from == null || from == 0) null else (toDouble() * to / from).roundToInt()
