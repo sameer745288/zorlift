@@ -52,6 +52,14 @@ fun SmallStrongButton(
     modifier: Modifier = Modifier,
 ) = SmallButton(text, onClick, ZorliftTheme.colors.ink, ZorliftTheme.colors.bg, modifier)
 
+/** The second choice in a row of a coloured card. */
+@Composable
+fun SmallCardButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) = SmallButton(text, onClick, ZorliftTheme.colors.card, ZorliftTheme.colors.ink, modifier)
+
 @Composable
 private fun SmallButton(
     text: String,

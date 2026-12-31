@@ -9,9 +9,14 @@ import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Nutrition
+import io.github.sameer745288.zorlift.domain.food.PlannedMeal
+import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
+import io.github.sameer745288.zorlift.meals.RiceTwice
+import io.github.sameer745288.zorlift.meals.plannedMeal
 import io.github.sameer745288.zorlift.profile.FakeSettingsRepository
 import io.github.sameer745288.zorlift.recipe.EggRoll
 import io.github.sameer745288.zorlift.recipe.FakeRecipeRepository
+import io.github.sameer745288.zorlift.recipe.PlainRice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
@@ -50,7 +55,8 @@ class NutritionViewModelTest {
     private val recipes = FakeRecipeRepository(EggRoll)
     private val targets = FakeTargetRepository(now.toLocalDate())
     private val settings = FakeSettingsRepository()
-    private val log = FoodLog(diary, clock)
+    private val plan = FakeMealPlanRepository(diary)
+    private val log = FoodLog(diary, plan, clock)
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -126,7 +132,7 @@ class NutritionViewModelTest {
             diary.canSave = false
             viewModel.undo()
             runCurrent()
-            assertEquals(true, viewModel.state.value?.undoFailed)
+            assertEquals(true, viewModel.state.value?.changeFailed)
             diary.canSave = true
             viewModel.undo()
             runCurrent()
@@ -137,6 +143,46 @@ class NutritionViewModelTest {
                     ?.meals
                     ?.map { it.meal },
             )
+        }
+
+    @Test
+    fun `a planned meal is logged part by part, once, and can be taken back`() =
+        runTest(dispatcher) {
+            val today = now.toLocalDate()
+            val planned = plannedMeal(today, Meal.DINNER, RiceTwice)
+            plan.planned.value = listOf(planned, plannedMeal(today.plusDays(1), Meal.DINNER, RiceTwice))
+            val viewModel = open()
+            assertEquals(listOf(planned), viewModel.state.value?.planned)
+            diary.canSave = false
+            viewModel.eat(planned)
+            runCurrent()
+            assertEquals(true, viewModel.state.value?.changeFailed)
+            diary.canSave = true
+            repeat(2) { viewModel.eat(planned) }
+            runCurrent()
+            assertEquals(false, viewModel.state.value?.changeFailed)
+            assertEquals(emptyList<PlannedMeal>(), viewModel.state.value?.planned)
+            val dinner = diary.entries.value.filter { it.date == today && it.meal == Meal.DINNER }
+            assertEquals(listOf("Plain rice", "Rice"), dinner.sortedBy { it.eatenAt }.map { it.name })
+            assertEquals(
+                listOf(Eaten.OfRecipe(PlainRice.id, 2), Eaten.OfFood("rice-cooked", 100)),
+                dinner.map { it.eaten },
+            )
+            assertEquals(RiceTwice.name, (viewModel.state.value?.undoable as FoodChange.Added).name)
+            viewModel.undo()
+            runCurrent()
+            assertEquals("On the plan again", listOf(planned), viewModel.state.value?.planned)
+            assertFalse("Another day", log.eat(planned.copy(date = today.plusDays(1))))
+        }
+
+    @Test
+    fun `a copy of yesterday does not count for the plan`() =
+        runTest(dispatcher) {
+            diary.entries.value = emptyList()
+            assertTrue(log.copyToToday(listOf(lunch.copy(plannedMealId = "a plan of yesterday")), Meal.LUNCH))
+            val copy = diary.entries.value.single()
+            assertEquals(lunch.eaten, copy.eaten)
+            assertNull(copy.plannedMealId)
         }
 
     @Test
@@ -372,7 +418,7 @@ class NutritionViewModelTest {
     }
 
     private fun TestScope.open() =
-        NutritionViewModel(diary, targets, settings, log, clock).also {
+        NutritionViewModel(diary, plan, targets, settings, log, clock).also {
             backgroundScope.launch { it.state.collect {} }
             runCurrent()
         }

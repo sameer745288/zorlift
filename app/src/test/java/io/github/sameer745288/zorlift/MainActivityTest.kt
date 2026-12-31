@@ -569,8 +569,19 @@ class MainActivityTest {
         tap("Planner")
         scrollAndTap("Meals this week")
         waitFor("0 of 28 meals planned")
+        scrollAndTap("Dinner")
+        scrollAndTap("Paneer, 2 roti, dal")
+        waitFor("1 of 28 meals planned")
+        scrollAndTap("Dinner")
+        tap("Ate as planned")
+        waitFor("Eaten")
+        waitFor("Paneer, 2 roti, dal added to dinner")
+        tap("Undo")
+        scrollAndTap("Dinner")
+        tap("Leave dinner empty")
+        waitFor("0 of 28 meals planned")
         val tomorrow = LocalDate.now().plusDays(1)
-        tap(tomorrow.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()), substring = true)
+        scrollAndTap(tomorrow.dayOfWeek.getDisplayName(TextStyle.FULL, Locale.getDefault()), substring = true)
         scrollAndTap("Lunch")
         waitFor("Soak the night before")
         scrollAndTap("Rajma rice, curd")
@@ -684,9 +695,15 @@ class MainActivityTest {
         compose.onNode(hasScrollToNodeAction() and hasScrollToKeyAction()).performScrollToNode(hasText(exercise))
     }
 
-    private fun scrollAndTap(text: String) {
-        waitFor(text)
-        compose.onNode(hasText(text) or hasContentDescription(text)).performScrollTo().performClick()
+    private fun scrollAndTap(
+        text: String,
+        substring: Boolean = false,
+    ) {
+        waitFor(text, substring)
+        compose
+            .onNode(hasText(text, substring) or hasContentDescription(text, substring))
+            .performScrollTo()
+            .performClick()
     }
 
     private fun waitFor(

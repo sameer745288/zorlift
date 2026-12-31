@@ -5,6 +5,7 @@ import io.github.sameer745288.zorlift.domain.food.Cooking
 import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.RecipeStep
+import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
 import io.github.sameer745288.zorlift.nutrition.FoodLog
 import io.github.sameer745288.zorlift.recipe.TimerState.Phase
@@ -202,7 +203,17 @@ class CookViewModelTest {
         handle: SavedStateHandle = SavedStateHandle(),
     ): CookViewModel {
         val recipes = FakeRecipeRepository(rajma)
-        val viewModel = CookViewModel(id, people, null, recipes, stove, FoodLog(diary, clock), clock, handle)
+        val viewModel =
+            CookViewModel(
+                id,
+                people,
+                null,
+                recipes,
+                stove,
+                FoodLog(diary, FakeMealPlanRepository(diary), clock),
+                clock,
+                handle,
+            )
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

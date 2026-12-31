@@ -1253,6 +1253,11 @@
     <string name="nutrition_added">%1$s added to %2$s</string>
     <string name="nutrition_copied">Yesterday’s %1$s added</string>
     <string name="nutrition_deleted">%1$s deleted</string>
+    <string name="planned_today">Planned for today</string>
+    <string name="planned_ate">Ate it</string>
+    <!-- Read aloud, for example "Ate paneer, 2 roti, dal" -->
+    <string name="planned_ate_spoken">Ate %1$s</string>
+    <string name="planned_ate_all">Ate as planned</string>
     <string name="nutrition_nothing">Nothing logged today</string>
     <string name="nutrition_nothing_text">Add what you eat and see your calories, protein, carbs and fat for the day.</string>
 

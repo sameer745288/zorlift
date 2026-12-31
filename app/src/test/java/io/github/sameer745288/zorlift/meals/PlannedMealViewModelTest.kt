@@ -3,8 +3,7 @@ package io.github.sameer745288.zorlift.meals
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
-import io.github.sameer745288.zorlift.nutrition.Roti
-import io.github.sameer745288.zorlift.nutrition.eaten
+import io.github.sameer745288.zorlift.nutrition.FoodLog
 import io.github.sameer745288.zorlift.recipe.FakeRecipeRepository
 import io.github.sameer745288.zorlift.recipe.PlainRice
 import kotlinx.coroutines.Dispatchers
@@ -66,9 +65,11 @@ class PlannedMealViewModelTest {
     fun `is gone once it is eaten`() =
         runTest(dispatcher) {
             val viewModel = open(lunch)
-            diary.save(listOf(eaten("1", now, Meal.LUNCH, Roti, grams = 40).copy(plannedMealId = lunch.id)))
+            viewModel.eat()
             runCurrent()
             assertNull(viewModel.state.value?.planned)
+            assertEquals(listOf(lunch.id, lunch.id), diary.entries.value.map { it.plannedMealId })
+            assertEquals(listOf(lunch, rajma), plan.planned.value)
         }
 
     @Test
@@ -89,13 +90,15 @@ class PlannedMealViewModelTest {
         planned: PlannedMeal,
         at: LocalDateTime = now,
     ): PlannedMealViewModel {
+        val clock = Clock.fixed(at.atZone(zone).toInstant(), zone)
         val viewModel =
             PlannedMealViewModel(
                 place = PlanPlace(planned.date, planned.meal),
                 diary = diary,
                 recipes = FakeRecipeRepository(PlainRice),
                 plan = plan,
-                clock = Clock.fixed(at.atZone(zone).toInstant(), zone),
+                log = FoodLog(diary, plan, clock),
+                clock = clock,
             )
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()

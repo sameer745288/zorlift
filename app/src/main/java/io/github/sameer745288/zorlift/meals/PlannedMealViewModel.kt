@@ -13,6 +13,7 @@ import io.github.sameer745288.zorlift.domain.food.RecipeRepository
 import io.github.sameer745288.zorlift.domain.food.SoakNight
 import io.github.sameer745288.zorlift.domain.food.isEaten
 import io.github.sameer745288.zorlift.domain.food.soakOn
+import io.github.sameer745288.zorlift.nutrition.FoodLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -43,6 +44,7 @@ class PlannedMealViewModel
         diary: FoodDiaryRepository,
         recipes: RecipeRepository,
         private val plan: MealPlanRepository,
+        private val log: FoodLog,
         clock: Clock,
     ) : ViewModel() {
         private val _changeFailed = MutableStateFlow(false)
@@ -68,12 +70,16 @@ class PlannedMealViewModel
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-        fun leaveEmpty() {
+        fun eat() = change { log.eat(it) }
+
+        fun leaveEmpty() = change { plan.clear(it.id) }
+
+        private fun change(save: suspend (PlannedMeal) -> Boolean) {
             val planned = state.value?.planned ?: return
             if (isSaving) return
             isSaving = true
             viewModelScope.launch {
-                _changeFailed.value = !plan.clear(planned.id)
+                _changeFailed.value = !save(planned)
                 isSaving = false
             }
         }

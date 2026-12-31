@@ -17,6 +17,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
+import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
@@ -57,6 +58,9 @@ fun PlannedMealScreen(
             action = {},
             button = {
                 if (changeFailed) ChangeFailed()
+                if (place.date == current.today) {
+                    StrongButton(stringResource(R.string.planned_ate_all), viewModel::eat, Modifier.fillMaxWidth())
+                }
                 QuietButton(stringResource(R.string.meal_choose_another), onChooseAnother, Modifier.fillMaxWidth())
                 PlainButton(leaveEmptyText(place.meal), viewModel::leaveEmpty, Modifier.fillMaxWidth())
             },

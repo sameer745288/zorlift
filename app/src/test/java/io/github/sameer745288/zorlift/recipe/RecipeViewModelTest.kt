@@ -4,6 +4,7 @@ import androidx.lifecycle.SavedStateHandle
 import io.github.sameer745288.zorlift.domain.food.Cooking
 import io.github.sameer745288.zorlift.domain.food.Eaten
 import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.meals.FakeMealPlanRepository
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
 import io.github.sameer745288.zorlift.nutrition.FoodLog
 import kotlinx.coroutines.Dispatchers
@@ -129,7 +130,16 @@ class RecipeViewModelTest {
         handle: SavedStateHandle = SavedStateHandle(),
     ): RecipeViewModel {
         val clock = Clock.fixed(today.atTime(hour, 0).atZone(zone).toInstant(), zone)
-        val viewModel = RecipeViewModel(id, meal, recipes, stove, FoodLog(diary, clock), clock, handle)
+        val viewModel =
+            RecipeViewModel(
+                id,
+                meal,
+                recipes,
+                stove,
+                FoodLog(diary, FakeMealPlanRepository(diary), clock),
+                clock,
+                handle,
+            )
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel

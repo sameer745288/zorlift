@@ -7,10 +7,14 @@ import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodTotal
 import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.MealPlanRepository
+import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.domain.food.TargetRepository
+import io.github.sameer745288.zorlift.domain.food.isEaten
 import io.github.sameer745288.zorlift.domain.food.on
 import io.github.sameer745288.zorlift.domain.food.total
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
+import io.github.sameer745288.zorlift.meals.now
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -27,12 +31,14 @@ data class NutritionState(
     /** Null when there are none. */
     val targets: DailyTargets?,
     val total: FoodTotal,
+    /** What is on the plan for today and not eaten yet. */
+    val planned: List<PlannedMeal>,
     /** The latest comes first. */
     val meals: List<EatenMeal>,
     /** Not to someone who is too young for them. */
     val offersTargets: Boolean,
     val undoable: FoodChange?,
-    val undoFailed: Boolean,
+    val changeFailed: Boolean,
 )
 
 data class EatenMeal(
@@ -46,27 +52,30 @@ class NutritionViewModel
     @Inject
     constructor(
         diary: FoodDiaryRepository,
+        plan: MealPlanRepository,
         targets: TargetRepository,
         settings: SettingsRepository,
         private val log: FoodLog,
         clock: Clock,
     ) : ViewModel() {
-        private val undoFailed = MutableStateFlow(false)
+        private val changeFailed = MutableStateFlow(false)
+        private var isSaving = false
 
         /** Null until everything has been read. */
         val state: StateFlow<NutritionState?> =
             combine(
-                diary.today(clock),
+                plan.now(diary, clock),
                 targets.all,
                 settings.bodyAnswers,
                 log.undoable,
-                undoFailed,
-            ) { (today, entries), targets, answers, undoable, undoFailed ->
+                changeFailed,
+            ) { (today, planned, entries), targets, answers, undoable, changeFailed ->
                 val now = targets.on(today)
                 val age = answers.age?.yearsOn(today)
                 NutritionState(
                     targets = now,
                     total = entries.total(),
+                    planned = planned.filter { it.date == today && !it.isEaten(entries) },
                     meals =
                         entries
                             .groupBy { it.meal }
@@ -74,12 +83,21 @@ class NutritionViewModel
                             .sortedByDescending { it.meal },
                     offersTargets = now == null && (age == null || age >= DailyTargets.LOWEST_AGE),
                     undoable = undoable,
-                    undoFailed = undoFailed,
+                    changeFailed = changeFailed,
                 )
             }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+        fun eat(planned: PlannedMeal) {
+            if (isSaving) return
+            isSaving = true
+            viewModelScope.launch {
+                changeFailed.value = !log.eat(planned)
+                isSaving = false
+            }
+        }
+
         fun undo() {
-            viewModelScope.launch { undoFailed.value = !log.undo() }
+            viewModelScope.launch { changeFailed.value = !log.undo() }
         }
 
         fun forgetUndo() = log.forget()

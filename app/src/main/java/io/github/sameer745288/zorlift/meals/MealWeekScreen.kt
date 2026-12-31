@@ -39,6 +39,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Spacing
+import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
@@ -50,6 +51,7 @@ import io.github.sameer745288.zorlift.domain.food.Nutrition
 import io.github.sameer745288.zorlift.domain.food.nutrition
 import io.github.sameer745288.zorlift.domain.food.total
 import io.github.sameer745288.zorlift.exercise.ChoiceRing
+import io.github.sameer745288.zorlift.nutrition.ChangeFailed
 import io.github.sameer745288.zorlift.nutrition.Line
 import io.github.sameer745288.zorlift.nutrition.Missing
 import io.github.sameer745288.zorlift.nutrition.PageText
@@ -60,6 +62,7 @@ import io.github.sameer745288.zorlift.nutrition.kcal
 import io.github.sameer745288.zorlift.nutrition.kcalText
 import io.github.sameer745288.zorlift.nutrition.label
 import io.github.sameer745288.zorlift.nutrition.proteinText
+import io.github.sameer745288.zorlift.nutrition.undoText
 import io.github.sameer745288.zorlift.planner.dayName
 import io.github.sameer745288.zorlift.recipe.DishPicture
 import io.github.sameer745288.zorlift.routine.EditorPage
@@ -82,9 +85,23 @@ fun MealWeekScreen(
     Surface(modifier.fillMaxSize()) {
         val current = state ?: return@Surface
         val day = current.selected
-        EditorPage(onBack = onBack, action = {}, button = {}) {
+        EditorPage(
+            onBack = onBack,
+            action = {},
+            button = {
+                current.undoable?.let {
+                    UndoBar(
+                        text = undoText(it),
+                        undo = stringResource(R.string.undo),
+                        onUndo = viewModel::undo,
+                        onGone = viewModel::forgetUndo,
+                    )
+                }
+            },
+        ) {
             PageTitle(stringResource(R.string.meals_title))
             PageText(stringResource(R.string.meals_planned, current.planned, current.days.sumOf { it.slots.size }))
+            if (current.undoFailed) ChangeFailed(Modifier.padding(top = Spacing.m))
             Days(current, viewModel::select)
             DayTotal(day, current.targets)
             Missing(day.total, Modifier.padding(top = Spacing.s))

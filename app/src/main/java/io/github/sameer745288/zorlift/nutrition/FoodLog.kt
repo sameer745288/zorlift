@@ -7,8 +7,13 @@ import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.FoodEntry
 import io.github.sameer745288.zorlift.domain.food.FoodVariant
 import io.github.sameer745288.zorlift.domain.food.Meal
+import io.github.sameer745288.zorlift.domain.food.MealPlanRepository
 import io.github.sameer745288.zorlift.domain.food.Nutrition
+import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.domain.food.Recipe
+import io.github.sameer745288.zorlift.domain.food.eaten
+import io.github.sameer745288.zorlift.domain.food.name
+import io.github.sameer745288.zorlift.domain.food.nutrition
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -36,6 +41,7 @@ class FoodLog
     @Inject
     constructor(
         private val diary: FoodDiaryRepository,
+        private val plan: MealPlanRepository,
         private val clock: Clock,
     ) {
         private val mutableUndoable = MutableStateFlow<FoodChange?>(null)
@@ -61,18 +67,36 @@ class FoodLog
             eaten: Eaten,
             nutrition: Nutrition,
             meal: Meal,
-        ): Boolean {
-            val entry =
-                FoodEntry(
-                    id = UUID.randomUUID().toString(),
-                    date = clock.localTime().toLocalDate(),
-                    eatenAt = clock.instant(),
-                    meal = meal,
-                    name = name,
-                    eaten = eaten,
-                    nutrition = nutrition,
-                )
-            return save(listOf(entry), meal, name)
+        ): Boolean = save(listOf(entry(name, eaten, nutrition, meal)), meal, name)
+
+        private fun entry(
+            name: String,
+            eaten: Eaten,
+            nutrition: Nutrition,
+            meal: Meal,
+            /** Keeps what is logged at once in order. */
+            position: Int = 0,
+        ) = FoodEntry(
+            id = UUID.randomUUID().toString(),
+            date = clock.localTime().toLocalDate(),
+            eatenAt = clock.instant().plusMillis(position.toLong()),
+            meal = meal,
+            name = name,
+            eaten = eaten,
+            nutrition = nutrition,
+        )
+
+        /**
+         * Every part of a meal that is planned for today, so that each can be corrected.
+         * Returns false when nothing was saved, for example because it is eaten already.
+         */
+        suspend fun eat(planned: PlannedMeal): Boolean {
+            if (planned.date != clock.localTime().toLocalDate()) return false
+            val entries =
+                planned.dish.parts.mapIndexed { index, part ->
+                    entry(part.name, part.eaten, part.nutrition, planned.meal, index)
+                }
+            return plan.eat(planned.id, entries).also { if (it) offerUndo(entries, planned.meal, planned.dish.name) }
         }
 
         /** Eats the same again. Returns false when nothing was saved. */
@@ -88,6 +112,7 @@ class FoodLog
                         date = today,
                         // Keeps them in order.
                         eatenAt = clock.instant().plusMillis(index.toLong()),
+                        plannedMealId = null,
                     )
                 }
             return save(copies, meal, name = null)
@@ -121,8 +146,13 @@ class FoodLog
             entries: List<FoodEntry>,
             meal: Meal,
             name: String?,
-        ): Boolean =
-            diary.save(entries).also {
-                if (it) mutableUndoable.value = FoodChange.Added(entries.map { entry -> entry.id }, meal, name)
-            }
+        ): Boolean = diary.save(entries).also { if (it) offerUndo(entries, meal, name) }
+
+        private fun offerUndo(
+            entries: List<FoodEntry>,
+            meal: Meal,
+            name: String?,
+        ) {
+            mutableUndoable.value = FoodChange.Added(entries.map { it.id }, meal, name)
+        }
     }

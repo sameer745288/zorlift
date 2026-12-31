@@ -8,6 +8,7 @@ import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.domain.food.Soak
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
 import io.github.sameer745288.zorlift.nutrition.FakeTargetRepository
+import io.github.sameer745288.zorlift.nutrition.FoodLog
 import io.github.sameer745288.zorlift.nutrition.Roti
 import io.github.sameer745288.zorlift.nutrition.eaten
 import kotlinx.coroutines.Dispatchers
@@ -145,13 +146,16 @@ class MealWeekViewModelTest {
         planned: Array<PlannedMeal> = emptyArray(),
         diary: FakeFoodDiaryRepository = FakeFoodDiaryRepository(),
     ): MealWeekViewModel {
+        val clock = Clock.fixed(at.atZone(zone).toInstant(), zone)
+        val plan = FakeMealPlanRepository(diary, *planned)
         val viewModel =
             MealWeekViewModel(
-                plan = FakeMealPlanRepository(diary, *planned),
+                plan = plan,
                 diary = diary,
                 targets = FakeTargetRepository(today, DailyTargets(kcal = 2_400)),
+                log = FoodLog(diary, plan, clock),
                 saved = handle,
-                clock = Clock.fixed(at.atZone(zone).toInstant(), zone),
+                clock = clock,
             )
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()

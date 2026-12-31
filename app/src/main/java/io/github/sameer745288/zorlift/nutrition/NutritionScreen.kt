@@ -90,8 +90,9 @@ fun NutritionScreen(
                     Left(kcal, current.total, current.targets, onTargets)
                 }
                 Missing(current.total)
-                if (current.undoFailed) ChangeFailed()
+                if (current.changeFailed) ChangeFailed()
                 if (current.offersTargets) OfferTargets(onTargets)
+                if (current.planned.isNotEmpty()) PlannedForToday(current.planned, viewModel::eat)
                 if (current.meals.isEmpty()) NothingYet() else Meals(current.meals, onMeal)
                 MorePages(onRecipes, onWeek)
             }
