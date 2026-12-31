@@ -66,6 +66,13 @@ interface MealPlanRepository {
     ): Boolean
 }
 
+interface KitchenRepository {
+    val kitchen: Flow<Kitchen>
+
+    /** All of it or nothing. Returns false when nothing was saved. */
+    suspend fun change(change: (Kitchen) -> Kitchen): Boolean
+}
+
 interface CookingRepository {
     /** Null when nothing is on the stove. */
     val current: Flow<Cooking?>

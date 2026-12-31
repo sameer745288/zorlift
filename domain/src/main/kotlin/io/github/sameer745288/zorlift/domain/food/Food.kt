@@ -91,6 +91,10 @@ data class Food(
     /** At least one, and at most one of each form. */
     val variants: List<FoodVariant>,
     val isOwn: Boolean,
+    /** Null for an own food, because nobody was asked. */
+    val shopSection: ShopSection? = null,
+    /** What to buy for it, such as wheat flour for roti. Null when it is bought as it is. */
+    val madeFromId: String? = null,
 )
 
 /** What the user types from a packet. */
