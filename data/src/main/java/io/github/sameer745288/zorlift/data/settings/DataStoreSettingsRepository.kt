@@ -20,10 +20,12 @@ import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
 import io.github.sameer745288.zorlift.domain.settings.SettingsRepository
 import io.github.sameer745288.zorlift.domain.settings.TrainingTime
 import io.github.sameer745288.zorlift.domain.settings.Units
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -37,10 +39,10 @@ internal val Context.settings by preferencesDataStore("settings")
 internal val DataStore<Preferences>.readable: Flow<Preferences>
     get() = data.catch { if (it is IOException) emit(emptyPreferences()) else throw it }
 
-/** Returns false when nothing was saved. */
+/** Returns false when nothing was saved. A page that closes right after the tap does not stop it. */
 internal suspend fun DataStore<Preferences>.change(change: (MutablePreferences) -> Unit): Boolean =
     try {
-        edit(change)
+        withContext(NonCancellable) { edit(change) }
         true
     } catch (_: IOException) {
         false

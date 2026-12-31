@@ -16,7 +16,10 @@ import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
 import io.github.sameer745288.zorlift.domain.settings.TrainingTime
 import io.github.sameer745288.zorlift.domain.settings.Units
 import io.github.sameer745288.zorlift.domain.settings.WeightUnit
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -57,6 +60,20 @@ class DataStoreSettingsRepositoryTest {
 
             store.edit { it[stringPreferencesKey("weight_unit")] = "STONES" }
             assertEquals(pounds.copy(weights = WeightUnit.KILOGRAMS), settings.units.first())
+        }
+
+    @Test
+    fun `a choice is saved although its page closes right after the tap`() =
+        runTest {
+            val file = folder.root.resolve("s.preferences_pb")
+            val settings =
+                DataStoreSettingsRepository(PreferenceDataStoreFactory.create(scope = backgroundScope) { file })
+            val pounds = Units(weights = WeightUnit.POUNDS)
+
+            val page = launch(start = CoroutineStart.UNDISPATCHED) { settings.changeUnits(pounds) }
+            page.cancelAndJoin()
+
+            assertEquals(pounds, settings.units.first())
         }
 
     @Test
