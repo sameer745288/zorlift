@@ -1574,6 +1574,17 @@
     <!-- Below the number, for example "of 2,400 kcal" -->
     <string name="meals_of_kcal">of %1$s kcal</string>
     <string name="meals_of_protein">of %1$s g protein</string>
+    <!-- Below the number, for example "of ₹120" -->
+    <string name="meals_of">of %1$s</string>
+    <string name="meals_over">over %1$s</string>
+    <!-- Below what the food of a day costs, when there is no limit -->
+    <string name="meals_cost">for food</string>
+    <!-- For example "₹202 planned of ₹840" -->
+    <string name="meals_money_planned">%1$s planned of %2$s</string>
+    <plurals name="meals_without_price">
+        <item quantity="one">%1$d thing has no price yet, so it is not in the rupees.</item>
+        <item quantity="other">%1$d things have no price yet, so they are not in the rupees.</item>
+    </plurals>
     <string name="meals_choose">Choose a meal</string>
     <string name="meals_nothing">Nothing planned yet</string>
     <string name="meals_eaten">Eaten</string>
@@ -1601,8 +1612,14 @@
     </plurals>
     <!-- For example "Leave dinner empty" -->
     <string name="meal_leave_empty">Leave %1$s empty</string>
-    <string name="choose_meal_left">%1$s kcal left for the day</string>
-    <string name="choose_meal_over">%1$s kcal over for the day</string>
+    <!-- For example "1,108 kcal and ₹56 left for the day" -->
+    <string name="choose_meal_left">%1$s left for the day</string>
+    <string name="choose_meal_over">%1$s over for the day</string>
+    <!-- For example "120 kcal over and ₹56 left for the day" -->
+    <string name="choose_meal_over_and_left">%1$s over and %2$s left for the day</string>
+    <string name="choose_meal_both">%1$s and %2$s</string>
+    <!-- For example "₹12 over the day’s budget" -->
+    <string name="choose_meal_over_budget">%1$s over the day’s budget</string>
     <string name="choose_meal_own">Yours</string>
     <string name="choose_meal_zorlift">From Zorlift</string>
     <string name="choose_meal_soya">Soya is already planned that day</string>

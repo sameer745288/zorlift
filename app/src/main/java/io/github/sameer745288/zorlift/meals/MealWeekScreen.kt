@@ -29,6 +29,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -40,12 +41,16 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.rupeesText
+import io.github.sameer745288.zorlift.budget.toRupees
+import io.github.sameer745288.zorlift.budget.wholeRupees
 import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.MealDay
@@ -106,15 +111,16 @@ fun MealWeekScreen(
             },
         ) {
             PageTitle(stringResource(R.string.meals_title))
-            PageText(stringResource(R.string.meals_planned, current.planned, current.days.sumOf { it.slots.size }))
+            PageText(plannedText(current))
             if (current.undoFailed) ChangeFailed(Modifier.padding(top = Spacing.m))
             Days(current, viewModel::select)
-            DayTotal(day, current.targets)
+            DayTotal(day, current.targets, current.money)
             Missing(day.total, Modifier.padding(top = Spacing.s))
+            WithoutPrice(current.money.day)
             RowCard(Modifier.padding(top = Spacing.m)) {
                 day.slots.forEachIndexed { index, slot ->
                     if (index > 0) Line()
-                    SlotRow(slot) {
+                    SlotRow(slot, current.money.meals[slot.meal]) {
                         val place = PlanPlace(day.date, slot.meal)
                         when (slot) {
                             is MealSlot.Empty -> onChoose(place)
@@ -133,6 +139,29 @@ fun MealWeekScreen(
             }
         }
     }
+}
+
+/** For example "₹202 planned of ₹840", or how many meals there are when nobody knows what they cost. */
+@Composable
+private fun plannedText(state: MealWeekState): String {
+    val cost = state.money.week?.takeUnless { it.isUnknown }
+    val limit = state.money.weekLimit
+    if (cost == null || limit == null) {
+        return stringResource(R.string.meals_planned, state.planned, state.days.sumOf { it.slots.size })
+    }
+    return stringResource(R.string.meals_money_planned, wholeRupees(cost.paise.toRupees()), wholeRupees(limit))
+}
+
+/** Something without a price is not free. */
+@Composable
+private fun WithoutPrice(cost: CostTotal?) {
+    val count = cost?.withoutPrice ?: return
+    if (count == 0) return
+    Text(
+        text = pluralStringResource(R.plurals.meals_without_price, count, count),
+        color = ZorliftTheme.colors.mut,
+        modifier = Modifier.padding(horizontal = 4.dp).padding(top = Spacing.s),
+    )
 }
 
 @Composable
@@ -221,11 +250,12 @@ private fun DayNumber(
     }
 }
 
-/** Lime once every meal has something. */
+/** Lime once every meal has something, unless the day costs more than it may. */
 @Composable
 private fun DayTotal(
     day: MealDay,
     targets: DailyTargets?,
+    money: MealWeekMoney,
 ) {
     val eaten = day.total.nutrition
     val kcal: @Composable (Modifier) -> Unit = {
@@ -247,20 +277,43 @@ private fun DayTotal(
             modifier = it,
         )
     }
+    val limit = money.dayLimit
+    val isOver = money.day != null && limit != null && money.day.paise.toRupees() > limit
+    val rupees: (@Composable () -> Unit)? =
+        money.day?.let { cost ->
+            {
+                BigNumber(
+                    number = if (cost.isUnknown) "–" else wholeRupees(cost.paise.toRupees()),
+                    text =
+                        when {
+                            limit == null -> stringResource(R.string.meals_cost)
+                            isOver -> stringResource(R.string.meals_over, wholeRupees(limit))
+                            else -> stringResource(R.string.meals_of, wholeRupees(limit))
+                        },
+                )
+            }
+        }
     ZorliftCard(
-        color = if (day.isFull) ZorliftTheme.colors.acc else ZorliftTheme.colors.surf,
-        contentColor = if (day.isFull) ZorliftTheme.colors.on else ZorliftTheme.colors.ink,
+        color =
+            when {
+                isOver -> ZorliftTheme.colors.food
+                day.isFull -> ZorliftTheme.colors.acc
+                else -> ZorliftTheme.colors.surf
+            },
+        contentColor = if (day.isFull && !isOver) ZorliftTheme.colors.on else ZorliftTheme.colors.ink,
         modifier = Modifier.fillMaxWidth(),
     ) {
         if (LocalDensity.current.fontScale > 1.3f) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 kcal(Modifier)
                 protein(Modifier)
+                rupees?.invoke()
             }
         } else {
-            Row {
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.xs)) {
                 kcal(Modifier.weight(1f))
                 protein(Modifier.weight(1f))
+                rupees?.invoke()
             }
         }
     }
@@ -279,6 +332,8 @@ internal fun BigNumber(
 @Composable
 private fun SlotRow(
     slot: MealSlot,
+    /** Null when it is not known. */
+    paise: Int?,
     onClick: () -> Unit,
 ) = Row(
     modifier =
@@ -300,7 +355,7 @@ private fun SlotRow(
         is MealSlot.Planned -> {
             val dish = slot.planned.dish
             DishPicture(dish, PictureSize)
-            SlotText(slot.meal, dish.name, mealNumbers(dish.nutrition))
+            SlotText(slot.meal, dish.name, mealNumbers(dish.nutrition, paise))
         }
 
         is MealSlot.Eaten -> {
@@ -312,7 +367,7 @@ private fun SlotRow(
                         .map { it.name }
                         .distinct()
                         .joinToString(),
-                text = mealNumbers(slot.entries.total().nutrition),
+                text = mealNumbers(slot.entries.total().nutrition, paise),
                 modifier = Modifier.weight(1f),
             )
             val eaten = stringResource(R.string.meals_eaten)
@@ -344,13 +399,16 @@ private fun Plus() =
 @Composable
 internal fun kcalNumber(tenths: Int?): String = tenths?.let { wholeNumber(kcal(it)) } ?: "–"
 
-/** For example "597 kcal, 25 g protein". */
+/** For example "597 kcal, 25 g protein, ₹33". Without a price it says nothing about one. */
 @Composable
-internal fun mealNumbers(nutrition: Nutrition): String =
-    stringResource(
-        R.string.add_food_amount,
+internal fun mealNumbers(
+    nutrition: Nutrition,
+    paise: Int? = null,
+): String =
+    listOfNotNull(
         kcalText(nutrition.kcalTenths),
         proteinText(nutrition.proteinMilligrams),
-    )
+        paise?.let { rupeesText(it) },
+    ).joinToString()
 
 internal val PictureSize = 56.dp

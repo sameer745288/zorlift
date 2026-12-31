@@ -26,6 +26,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.sameer745288.zorlift.R
+import io.github.sameer745288.zorlift.budget.toRupees
+import io.github.sameer745288.zorlift.budget.wholeRupees
 import io.github.sameer745288.zorlift.designsystem.PlainButton
 import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
@@ -74,10 +76,7 @@ fun ChooseMealScreen(
             button = { if (saveFailed) SaveFailed() },
         ) {
             PageTitle(place.text(current.today))
-            current.kcalLeft?.let { left ->
-                val text = if (left < 0) R.string.choose_meal_over else R.string.choose_meal_left
-                PageText(stringResource(text, wholeNumber(abs(left))))
-            }
+            leftText(current)?.let { PageText(it) }
             Choices(R.string.choose_meal_own, current.own, viewModel::choose)
             Choices(R.string.choose_meal_zorlift, current.fromApp, viewModel::choose)
             MoreChoices(onAllRecipes, onNewMeal)
@@ -87,6 +86,25 @@ fun ChooseMealScreen(
         }
     }
 }
+
+/** For example "1,108 kcal and ₹56 left for the day". Null when nothing is known. */
+@Composable
+private fun leftText(state: ChooseMealState): String? {
+    val kcal = state.kcalLeft?.let { (it < 0) to stringResource(R.string.kcal, wholeNumber(abs(it))) }
+    val rupees = state.paiseLeft?.toRupees()?.let { (it < 0) to wholeRupees(abs(it)) }
+    val (over, left) = listOfNotNull(kcal, rupees).partition { (isOver, _) -> isOver }
+    val overText = joined(over.map { it.second })
+    val leftText = joined(left.map { it.second })
+    return when {
+        overText == null -> leftText?.let { stringResource(R.string.choose_meal_left, it) }
+        leftText == null -> stringResource(R.string.choose_meal_over, overText)
+        else -> stringResource(R.string.choose_meal_over_and_left, overText, leftText)
+    }
+}
+
+@Composable
+private fun joined(parts: List<String>): String? =
+    if (parts.size == 2) stringResource(R.string.choose_meal_both, parts[0], parts[1]) else parts.firstOrNull()
 
 /** Side by side, or below each other when large text needs the width. */
 @Composable
@@ -156,7 +174,8 @@ private fun ChoiceRow(
             )
             DietMark(meal.diet)
         }
-        Text(mealNumbers(meal.nutrition), color = ZorliftTheme.colors.mut)
+        Text(mealNumbers(meal.nutrition, choice.paise), color = ZorliftTheme.colors.mut)
+        choice.rupeesOver?.let { Text(stringResource(R.string.choose_meal_over_budget, wholeRupees(it))) }
         choice.note?.let { Text(stringResource(it.text)) }
     }
     ChoiceRing(choice.isPlanned, size = 28.dp)

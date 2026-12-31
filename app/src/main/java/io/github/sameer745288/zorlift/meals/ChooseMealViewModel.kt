@@ -6,14 +6,15 @@ import dagger.assisted.Assisted
 import dagger.assisted.AssistedFactory
 import dagger.assisted.AssistedInject
 import dagger.hilt.android.lifecycle.HiltViewModel
-import io.github.sameer745288.zorlift.domain.food.DatedTargets
+import io.github.sameer745288.zorlift.budget.BudgetNow
+import io.github.sameer745288.zorlift.budget.BudgetSource
+import io.github.sameer745288.zorlift.budget.PAISE
+import io.github.sameer745288.zorlift.budget.toRupees
 import io.github.sameer745288.zorlift.domain.food.Dish
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
 import io.github.sameer745288.zorlift.domain.food.MealPlanRepository
-import io.github.sameer745288.zorlift.domain.food.MealRepository
 import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.domain.food.SetMeal
-import io.github.sameer745288.zorlift.domain.food.TargetRepository
 import io.github.sameer745288.zorlift.domain.food.hasSoyaChunks
 import io.github.sameer745288.zorlift.domain.food.mealDay
 import io.github.sameer745288.zorlift.domain.food.on
@@ -33,6 +34,8 @@ data class ChooseMealState(
     val today: LocalDate,
     /** Without the meal that is chosen here. Null without a target, or when a food of the day has no value. */
     val kcalLeft: Int?,
+    /** The same for the budget. */
+    val paiseLeft: Int?,
     /** Null when nothing is planned yet. */
     val planned: PlannedMeal?,
     val own: List<MealChoice>,
@@ -42,6 +45,10 @@ data class ChooseMealState(
 data class MealChoice(
     val meal: SetMeal,
     val isPlanned: Boolean,
+    /** Null when it is not known. */
+    val paise: Int?,
+    /** How much it takes the day over the budget. */
+    val rupeesOver: Int?,
     val note: MealNote?,
 )
 
@@ -53,9 +60,8 @@ class ChooseMealViewModel
     @AssistedInject
     constructor(
         @Assisted private val place: PlanPlace,
-        meals: MealRepository,
+        source: BudgetSource,
         diary: FoodDiaryRepository,
-        targets: TargetRepository,
         private val plan: MealPlanRepository,
         clock: Clock,
     ) : ViewModel() {
@@ -71,22 +77,33 @@ class ChooseMealViewModel
 
         /** Null until everything has been read. */
         val state: StateFlow<ChooseMealState?> =
-            combine(meals.all, plan.now(diary, clock), targets.all, ::choose)
+            combine(source.now, plan.now(diary, clock), ::choose)
                 .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
         private fun choose(
-            meals: List<SetMeal>,
+            budget: BudgetNow,
             now: PlanNow,
-            targets: List<DatedTargets>,
         ): ChooseMealState {
             val planned = now.planned.find { it.date == place.date && it.meal == place.meal }
             val others = now.planned.filter { it.date == place.date && it != planned }
             val hasSoya = others.any { it.dish.hasSoyaChunks }
+            val day = mealDay(place.date, others, now.entries)
+            val total = day.total
+            val paiseLeft =
+                budget
+                    .budgetOn(place.date)
+                    .rupeesADay
+                    ?.takeIf { !budget.prices.isEmpty && day.cost(budget.prices).withoutPrice == 0 }
+                    ?.let { it * PAISE - day.cost(budget.prices).paise }
             val choices =
-                meals.filter { place.meal in it.goodFor }.map {
+                budget.meals.filter { place.meal in it.goodFor }.map {
+                    val paise = budget.prices.costOf(it)
                     MealChoice(
                         meal = it,
                         isPlanned = (planned?.dish as? SetMeal)?.id == it.id,
+                        paise = paise,
+                        rupeesOver =
+                            paiseLeft?.let { left -> paise?.minus(left)?.toRupees() }?.takeIf { over -> over > 0 },
                         note =
                             when {
                                 hasSoya && it.hasSoyaChunks -> MealNote.SOYA_TWICE
@@ -96,15 +113,15 @@ class ChooseMealViewModel
                             },
                     )
                 }
-            val total = mealDay(place.date, others, now.entries).total
             return ChooseMealState(
                 today = now.today,
                 kcalLeft =
-                    targets
+                    budget.targets
                         .on(place.date)
                         ?.kcal
                         ?.takeIf { total.withoutKcal == 0 }
                         ?.let { it - kcal(total.nutrition.kcalTenths ?: 0) },
+                paiseLeft = paiseLeft,
                 planned = planned,
                 own = choices.filter { it.meal.isOwn },
                 fromApp = choices.filterNot { it.meal.isOwn },

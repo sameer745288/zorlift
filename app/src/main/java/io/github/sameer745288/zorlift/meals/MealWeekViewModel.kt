@@ -4,15 +4,20 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import dagger.hilt.android.lifecycle.HiltViewModel
+import io.github.sameer745288.zorlift.budget.BudgetNow
+import io.github.sameer745288.zorlift.budget.BudgetSource
+import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.FoodDiaryRepository
+import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.MealDay
 import io.github.sameer745288.zorlift.domain.food.MealPlanRepository
+import io.github.sameer745288.zorlift.domain.food.MealSlot
 import io.github.sameer745288.zorlift.domain.food.SoakNight
-import io.github.sameer745288.zorlift.domain.food.TargetRepository
 import io.github.sameer745288.zorlift.domain.food.mealWeek
 import io.github.sameer745288.zorlift.domain.food.on
 import io.github.sameer745288.zorlift.domain.food.soakOn
+import io.github.sameer745288.zorlift.domain.food.totalCost
 import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
 import io.github.sameer745288.zorlift.domain.reminders.ReminderRepository
 import io.github.sameer745288.zorlift.domain.reminders.willRemindToSoak
@@ -42,9 +47,21 @@ data class MealWeekState(
     val planned: Int,
     /** For a meal of the selected day or of the one after it. */
     val soak: SoakNight?,
+    val money: MealWeekMoney,
     val remindsToSoak: Boolean,
     val undoable: FoodChange?,
     val undoFailed: Boolean,
+)
+
+/** What the food of the week costs. Nothing of it is known without prices. */
+data class MealWeekMoney(
+    val week: CostTotal? = null,
+    /** Null without a limit. */
+    val weekLimit: Int? = null,
+    val day: CostTotal? = null,
+    val dayLimit: Int? = null,
+    /** Of the selected day. */
+    val meals: Map<Meal, Int?> = emptyMap(),
 )
 
 @HiltViewModel
@@ -53,7 +70,7 @@ class MealWeekViewModel
     constructor(
         plan: MealPlanRepository,
         diary: FoodDiaryRepository,
-        targets: TargetRepository,
+        source: BudgetSource,
         reminders: ReminderRepository,
         notifications: ReminderNotifications,
         private val log: FoodLog,
@@ -76,11 +93,11 @@ class MealWeekViewModel
         val state: StateFlow<MealWeekState?> =
             combine(
                 plan.now(diary, clock),
-                combine(targets.all, remindsOn, ::Pair),
+                combine(source.now, remindsOn, ::Pair),
                 selected,
                 log.undoable,
                 undoFailed,
-            ) { (today, planned, entries), (targets, remindsOn), selected, undoable, undoFailed ->
+            ) { (today, planned, entries), (now, remindsOn), selected, undoable, undoFailed ->
                 val days = mealWeek(today, planned, entries)
                 // Today once the selected day is over.
                 val day = days.find { it.date.toEpochDay() == selected } ?: days.first()
@@ -92,10 +109,11 @@ class MealWeekViewModel
                     today = today,
                     days = days,
                     selected = day,
-                    targets = targets.on(day.date),
+                    targets = now.targets.on(day.date),
                     planned = planned.count { it.date <= days.last().date },
                     soak = soak,
                     remindsToSoak = soak != null && remindsOn(soak.night),
+                    money = now.moneyFor(days, day),
                     undoable = undoable,
                     undoFailed = undoFailed,
                 )
@@ -115,3 +133,38 @@ class MealWeekViewModel
             const val SELECTED = "selected"
         }
     }
+
+private fun BudgetNow.moneyFor(
+    days: List<MealDay>,
+    day: MealDay,
+): MealWeekMoney {
+    if (prices.isEmpty) return MealWeekMoney()
+    val costs = days.map { it.cost(prices) }
+    return MealWeekMoney(
+        week = CostTotal(costs.sumOf { it.paise }, costs.sumOf { it.withoutPrice }),
+        weekLimit = days.map { budgetOn(it.date).rupeesADay ?: 0 }.sum().takeIf { it > 0 },
+        day = day.cost(prices),
+        dayLimit = budgetOn(day.date).rupeesADay,
+        meals =
+            day.slots.associate { slot ->
+                slot.meal to
+                    when (slot) {
+                        is MealSlot.Empty -> {
+                            null
+                        }
+
+                        is MealSlot.Planned -> {
+                            prices.costOf(slot.planned.dish)
+                        }
+
+                        is MealSlot.Eaten -> {
+                            slot.entries
+                                .map { it.paise }
+                                .totalCost()
+                                .takeIf { it.withoutPrice == 0 }
+                                ?.paise
+                        }
+                    }
+            },
+    )
+}

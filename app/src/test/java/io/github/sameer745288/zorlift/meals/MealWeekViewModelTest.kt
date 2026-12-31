@@ -5,8 +5,14 @@ import android.content.Context
 import androidx.lifecycle.SavedStateHandle
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.github.sameer745288.zorlift.budget.FakeBudgetRepository
+import io.github.sameer745288.zorlift.budget.FakePriceRepository
+import io.github.sameer745288.zorlift.budget.budgetSource
+import io.github.sameer745288.zorlift.budget.price
 import io.github.sameer745288.zorlift.budget.priceBook
+import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
+import io.github.sameer745288.zorlift.domain.food.FoodBudget
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.MealSlot
 import io.github.sameer745288.zorlift.domain.food.PlannedMeal
@@ -14,8 +20,10 @@ import io.github.sameer745288.zorlift.domain.food.Soak
 import io.github.sameer745288.zorlift.domain.reminders.ReminderChoices
 import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
+import io.github.sameer745288.zorlift.nutrition.FakeFoodRepository
 import io.github.sameer745288.zorlift.nutrition.FakeTargetRepository
 import io.github.sameer745288.zorlift.nutrition.FoodLog
+import io.github.sameer745288.zorlift.nutrition.Rice
 import io.github.sameer745288.zorlift.nutrition.Roti
 import io.github.sameer745288.zorlift.nutrition.eaten
 import io.github.sameer745288.zorlift.reminders.FakeReminderRepository
@@ -48,6 +56,10 @@ class MealWeekViewModelTest {
     private val zone = ZoneId.systemDefault()
     private val now = LocalDateTime.of(2026, 12, 30, 12, 0)
     private val today = now.toLocalDate()
+    private val foods = FakeFoodRepository(Rice, Roti)
+    private val prices = FakePriceRepository()
+    private val budgets = FakeBudgetRepository(today)
+    private val targets = FakeTargetRepository(today, DailyTargets(kcal = 2_400))
 
     @Before
     fun setUp() = Dispatchers.setMain(dispatcher)
@@ -170,6 +182,33 @@ class MealWeekViewModelTest {
             assertEquals(false, blocked.state.value?.remindsToSoak)
         }
 
+    @Test
+    fun `adds up what the day costs, and what was eaten keeps its price`() =
+        runTest(dispatcher) {
+            prices.save(listOf(Roti.price(100)))
+            budgets.change(FoodBudget(rupeesAMonth = 3_600))
+            val breakfast = eaten("1", now.minusHours(4), Meal.BREAKFAST, Roti, grams = 80).copy(paise = 500)
+            val viewModel =
+                open(
+                    diary = FakeFoodDiaryRepository(breakfast),
+                    planned =
+                        arrayOf(
+                            plannedMeal(today, Meal.LUNCH, RiceTwice),
+                            plannedMeal(today, Meal.DINNER, TwoRoti),
+                            plannedMeal(today.plusDays(1), Meal.DINNER, TwoRoti),
+                        ),
+                )
+            val money = checkNotNull(viewModel.state.value).money
+            assertEquals(CostTotal(paise = 1_300, withoutPrice = 1), money.day)
+            assertEquals(CostTotal(paise = 2_100, withoutPrice = 1), money.week)
+            assertEquals(120 to 840, money.dayLimit to money.weekLimit)
+            val meals = mapOf(Meal.BREAKFAST to 500, Meal.LUNCH to null, Meal.SNACK to null, Meal.DINNER to 800)
+            assertEquals(meals, money.meals)
+            prices.all.value = emptyList()
+            runCurrent()
+            assertEquals(MealWeekMoney(), viewModel.state.value?.money)
+        }
+
     private fun TestScope.open(
         handle: SavedStateHandle = SavedStateHandle(),
         at: LocalDateTime = now,
@@ -179,14 +218,16 @@ class MealWeekViewModelTest {
     ): MealWeekViewModel {
         val clock = Clock.fixed(at.atZone(zone).toInstant(), zone)
         val plan = FakeMealPlanRepository(diary, *planned)
+        val book = priceBook(diary, clock, prices, foods)
+        val source = budgetSource(foods, FakeMealRepository(), book, clock, budgets, targets)
         val viewModel =
             MealWeekViewModel(
                 plan = plan,
                 diary = diary,
-                targets = FakeTargetRepository(today, DailyTargets(kcal = 2_400)),
+                source = source,
                 reminders = reminders,
                 notifications = notificationsWithoutRoutines(),
-                log = FoodLog(diary, plan, priceBook(diary, clock), clock),
+                log = FoodLog(diary, plan, book, clock),
                 saved = handle,
                 clock = clock,
             )

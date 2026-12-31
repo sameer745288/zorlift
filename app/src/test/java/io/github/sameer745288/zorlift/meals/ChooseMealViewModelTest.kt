@@ -1,13 +1,21 @@
 package io.github.sameer745288.zorlift.meals
 
+import io.github.sameer745288.zorlift.budget.FakeBudgetRepository
+import io.github.sameer745288.zorlift.budget.FakePriceRepository
+import io.github.sameer745288.zorlift.budget.budgetSource
+import io.github.sameer745288.zorlift.budget.price
+import io.github.sameer745288.zorlift.budget.priceBook
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
+import io.github.sameer745288.zorlift.domain.food.FoodBudget
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Nutrition
 import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.domain.food.SetMeal
 import io.github.sameer745288.zorlift.domain.food.SingleRecipe
 import io.github.sameer745288.zorlift.nutrition.FakeFoodDiaryRepository
+import io.github.sameer745288.zorlift.nutrition.FakeFoodRepository
 import io.github.sameer745288.zorlift.nutrition.FakeTargetRepository
+import io.github.sameer745288.zorlift.nutrition.Rice
 import io.github.sameer745288.zorlift.nutrition.Roti
 import io.github.sameer745288.zorlift.nutrition.eaten
 import io.github.sameer745288.zorlift.recipe.PlainRice
@@ -49,6 +57,9 @@ class ChooseMealViewModelTest {
     private val diary = FakeFoodDiaryRepository()
     private val plan = FakeMealPlanRepository(diary)
     private val targets = FakeTargetRepository(today, DailyTargets(kcal = 1_000))
+    private val foods = FakeFoodRepository(Rice, Roti)
+    private val prices = FakePriceRepository()
+    private val budgets = FakeBudgetRepository(today)
 
     @Test
     fun `shows the meals that suit it, the own ones apart`() =
@@ -111,6 +122,34 @@ class ChooseMealViewModelTest {
         }
 
     @Test
+    fun `says what is left of the budget, and which meal is too much for it`() =
+        runTest(dispatcher) {
+            budgets.change(FoodBudget(rupeesAMonth = 450))
+            plan.planned.value = listOf(plannedMeal(today, Meal.LUNCH, TwoRoti))
+            val withoutPrices = open(today, Meal.DINNER, TwoRoti).state.value
+            assertNull(withoutPrices?.paiseLeft)
+            assertNull(withoutPrices?.fromApp?.single()?.paise)
+
+            prices.save(listOf(Roti.price(100)))
+            val dinner = open(today, Meal.DINNER, TwoRoti, RiceTwice).state.value
+            assertEquals("Two roti for 8 of 15 rupees", 700, dinner?.paiseLeft)
+            assertEquals(listOf(800, null), dinner?.fromApp?.map { it.paise })
+            assertEquals(listOf(1, null), dinner?.fromApp?.map { it.rupeesOver })
+            assertNull(
+                open(today.plusDays(1), Meal.DINNER, TwoRoti)
+                    .state.value
+                    ?.fromApp
+                    ?.single()
+                    ?.rupeesOver,
+            )
+
+            plan.planned.value += plannedMeal(today, Meal.SNACK, RiceTwice)
+            val unsure = open(today, Meal.DINNER, TwoRoti).state.value
+            assertNull("Nobody knows what the rice costs", unsure?.paiseLeft)
+            assertNull(unsure?.fromApp?.single()?.rupeesOver)
+        }
+
+    @Test
     fun `says what to know about soaking and soya`() =
         runTest(dispatcher) {
             val soya = TwoRoti.copy(id = "soya", parts = listOf(SoyaPart))
@@ -135,8 +174,9 @@ class ChooseMealViewModelTest {
         vararg meals: SetMeal,
     ): ChooseMealViewModel {
         val clock = Clock.fixed(now.atZone(zone).toInstant(), zone)
-        val viewModel =
-            ChooseMealViewModel(PlanPlace(date, meal), FakeMealRepository(*meals), diary, targets, plan, clock)
+        val book = priceBook(diary, clock, prices, foods)
+        val source = budgetSource(foods, FakeMealRepository(*meals), book, clock, budgets, targets)
+        val viewModel = ChooseMealViewModel(PlanPlace(date, meal), source, diary, plan, clock)
         backgroundScope.launch { viewModel.state.collect {} }
         runCurrent()
         return viewModel
