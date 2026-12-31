@@ -61,6 +61,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.asButton
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.ShoppingItem
@@ -243,7 +244,7 @@ private fun Buttons(
     val add = stringResource(R.string.shopping_add_food)
     val kitchen = stringResource(R.string.kitchen_title)
     val space = Modifier.padding(top = Spacing.l, bottom = Spacing.xs)
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(space, Arrangement.spacedBy(Spacing.s)) {
             QuietButton(add, onAddFood, Modifier.fillMaxWidth())
             QuietButton(kitchen, onKitchen, Modifier.fillMaxWidth())
@@ -306,7 +307,7 @@ private fun LeftToBuy(
         )
         val left = stringResource(R.string.shopping_left)
         val bag = stringResource(R.string.shopping_in_the_bag, inTheBag, all)
-        if (LocalDensity.current.fontScale > 1.3f) {
+        if (isTight()) {
             Text(left)
             Text(bag)
         } else {
@@ -427,7 +428,7 @@ private fun ItemRow(
     val note = itemNote(item)
     val amount = item.grams?.let { itemAmount(it, item) }
     TickRow(item.isTicked, onTick) {
-        val isStacked = LocalDensity.current.fontScale > 1.3f
+        val isStacked = isTight()
         Column(Modifier.weight(1f)) {
             Text(
                 text = item.food.name,
@@ -514,7 +515,7 @@ private fun AtHomeRow(
             spoken = stringResource(R.string.shopping_runs_low_spoken, item.food.name),
         )
     }
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(Modifier.fillMaxWidth().padding(vertical = Spacing.s), Arrangement.spacedBy(Spacing.xs)) {
             name(Modifier)
             button()

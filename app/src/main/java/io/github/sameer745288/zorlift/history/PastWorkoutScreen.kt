@@ -55,6 +55,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.training.FinishedWorkout
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.PastExercise
@@ -194,7 +195,7 @@ private fun SetLine(
             modifier = Modifier.widthIn(min = 44.dp),
         )
         // Large text has no room for both next to each other.
-        val stacked = LocalDensity.current.fontScale > 1.3f
+        val stacked = isTight()
         Column(Modifier.weight(1f)) {
             Text(set.logged.short(), fontWeight = FontWeight.SemiBold)
             if (stacked && note != null) Text(note, color = ZorliftTheme.colors.mut)

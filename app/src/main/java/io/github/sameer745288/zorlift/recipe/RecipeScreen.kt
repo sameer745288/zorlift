@@ -63,6 +63,7 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.asButton
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.Meal
@@ -183,7 +184,7 @@ private fun Buttons(
     val hasSteps = state.recipe?.steps?.isNotEmpty() == true
     if (!hasSteps) {
         StrongButton(add, onAdd, Modifier.fillMaxWidth())
-    } else if (LocalDensity.current.fontScale > 1.3f) {
+    } else if (isTight()) {
         QuietButton(add, onAdd, Modifier.fillMaxWidth())
         StrongButton(cook, onCook, Modifier.fillMaxWidth())
     } else {
@@ -341,7 +342,7 @@ private fun Ingredients(
             toBuy?.let { text -> Text(text, color = ZorliftTheme.colors.mut) }
         }
     }
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(Modifier.padding(top = Spacing.xxl), Arrangement.spacedBy(Spacing.xs)) {
             title(Modifier)
             People(people, onPeople)
@@ -424,7 +425,7 @@ internal fun NameAndAmount(
     modifier: Modifier = Modifier,
 ) {
     val row = modifier.fillMaxWidth().heightIn(min = 52.dp)
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(row.padding(vertical = Spacing.xs)) {
             Text(name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
             Text(amount, color = ZorliftTheme.colors.mut)

@@ -43,6 +43,7 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.BodyAnswers
 import io.github.sameer745288.zorlift.domain.food.Formula
 import io.github.sameer745288.zorlift.domain.food.UsualDay
@@ -175,13 +176,16 @@ private fun BodyTiles(
             modifier = it,
         )
     }
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(Modifier.padding(top = 18.dp), Arrangement.spacedBy(Spacing.s)) {
             listOf(weight, height, age).forEach { it(Modifier.fillMaxWidth()) }
         }
     } else {
         Row(Modifier.padding(top = 18.dp).height(IntrinsicSize.Min), Arrangement.spacedBy(Spacing.s)) {
-            listOf(weight, height, age).forEach { it(Modifier.weight(1f).fillMaxHeight()) }
+            // Two digits without a unit need less room.
+            listOf(weight to 1.2f, height to 1.2f, age to 0.8f).forEach { (tile, share) ->
+                tile(Modifier.weight(share).fillMaxHeight())
+            }
         }
     }
 }
@@ -205,7 +209,7 @@ private fun Tile(
     isLast = isLast,
     modifier = modifier.background(ZorliftTheme.colors.card, RoundedCornerShape(Radius.card)),
 ) { number ->
-    Column(Modifier.padding(horizontal = 14.dp, vertical = Spacing.m)) {
+    Column(Modifier.padding(Spacing.m)) {
         Text(label, color = ZorliftTheme.colors.mut)
         Row(
             modifier = Modifier.padding(top = 2.dp),
@@ -213,7 +217,7 @@ private fun Tile(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             number()
-            unit?.let { Text(it, color = ZorliftTheme.colors.mut) }
+            unit?.let { Text(it, color = ZorliftTheme.colors.mut, maxLines = 1, softWrap = false) }
         }
         note?.let { Text(it, style = ZorliftType.label, color = ZorliftTheme.colors.mut) }
     }

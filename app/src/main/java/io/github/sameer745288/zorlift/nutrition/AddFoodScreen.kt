@@ -71,6 +71,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftMenu
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.Diet
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.Nutrition
@@ -144,7 +145,7 @@ private fun NewButtons(
     val food = stringResource(R.string.new_food_title)
     val recipe = stringResource(R.string.recipe_new)
     val modifier = Modifier.padding(horizontal = Spacing.screenEdge, vertical = Spacing.m)
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(modifier, Arrangement.spacedBy(Spacing.xs)) {
             QuietButton(food, onFood, Modifier.fillMaxWidth())
             QuietButton(recipe, onRecipe, Modifier.fillMaxWidth())
@@ -378,7 +379,7 @@ private fun Yesterday(
             )
         }
     }
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         words(Modifier.padding(bottom = Spacing.m))
         CardButton(stringResource(R.string.add_food_copy), onCopy)
     } else {

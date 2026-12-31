@@ -55,6 +55,7 @@ import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.FoodTotal
 import io.github.sameer745288.zorlift.domain.food.Meal
@@ -121,7 +122,7 @@ private fun MorePages(
 ) {
     val recipes = stringResource(R.string.recipes_title)
     val week = stringResource(R.string.nutrition_your_week)
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         QuietButton(recipes, onRecipes, Modifier.fillMaxWidth())
         QuietButton(week, onWeek, Modifier.fillMaxWidth())
     } else {
@@ -219,7 +220,7 @@ private fun Left(
             .clip(RoundedCornerShape(Radius.cardLarge))
             .clickable(onClickLabel = change, role = Role.Button, onClick = onTargets)
             .padding(vertical = 6.dp)
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(modifier, Arrangement.spacedBy(Spacing.xl), Alignment.CenterHorizontally) {
             ring()
             bars(Modifier.fillMaxWidth())

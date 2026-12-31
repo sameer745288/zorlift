@@ -65,6 +65,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.asButton
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.body.WeightTrend
 import io.github.sameer745288.zorlift.domain.training.LiftRecord
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
@@ -307,7 +308,7 @@ private fun Hero(
 ) {
     Box {
         // Large text needs the room.
-        if (hasDumbbell && LocalDensity.current.fontScale <= 1.3f) {
+        if (hasDumbbell && !isTight()) {
             TiltedDumbbell(Modifier.align(Alignment.CenterEnd).offset(x = 58.dp, y = 18.dp).size(210.dp))
         }
         Column(Modifier.padding(horizontal = Spacing.xxl, vertical = 22.dp)) {
@@ -416,7 +417,7 @@ private fun DayMark(
                 .then(if (isToday && !day.isDone) Modifier.border(2.5.dp, colors.hi, CircleShape) else Modifier),
         contentAlignment = Alignment.Center,
     ) { if (day.isDone) Icon(painterResource(R.drawable.ic_check), contentDescription = null, tint = colors.on) }
-    val isLarge = LocalDensity.current.fontScale > 1.3f
+    val isLarge = isTight()
     Text(
         // Seven short names do not fit next to each other in large text.
         text = day.date.dayOfWeek.getDisplayName(if (isLarge) TextStyle.NARROW else TextStyle.SHORT, locale),

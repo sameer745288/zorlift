@@ -69,6 +69,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftMenu
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.asButton
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.training.LastDone
 import io.github.sameer745288.zorlift.domain.training.RoutineSummary
 import io.github.sameer745288.zorlift.routine.size
@@ -250,7 +251,7 @@ private fun Hero(
 ) {
     val padding = Modifier.padding(horizontal = Spacing.xxl, vertical = Spacing.screenEdge)
     // Large text leaves no room for the button next to it.
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(padding, verticalArrangement = Arrangement.spacedBy(Spacing.m)) {
             HeroText(label, name, text)
             OnLimeButton(button, onClick, Modifier.fillMaxWidth())
@@ -304,7 +305,7 @@ private fun Tiles(
     val history = @Composable { modifier: Modifier ->
         Tile(stringResource(R.string.history_title), R.drawable.ic_clock, colors.water, onHistory, modifier)
     }
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         exercises(Modifier.fillMaxWidth())
         history(Modifier.fillMaxWidth())
     } else {

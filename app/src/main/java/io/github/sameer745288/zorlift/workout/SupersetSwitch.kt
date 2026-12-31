@@ -31,6 +31,7 @@ import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 
 /** Shows both exercises of a superset and whose turn it is. */
 @Composable
@@ -45,7 +46,7 @@ internal fun SupersetSwitch(
     modifier = modifier.fillMaxWidth(),
 ) {
     // Large text needs the whole width for each name.
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(Modifier.padding(4.dp).selectableGroup()) {
             exercises.forEach { Choice(it, onChoose, Modifier.fillMaxWidth()) }
         }

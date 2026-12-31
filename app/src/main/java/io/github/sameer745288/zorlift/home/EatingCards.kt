@@ -35,6 +35,7 @@ import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.asButton
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
 import io.github.sameer745288.zorlift.nutrition.GLASS
@@ -58,7 +59,7 @@ internal fun EatingCards(
     onWater: () -> Unit,
     viewModel: HomeViewModel,
 ) = Column {
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         FoodCard(eating, onFood, Modifier.fillMaxWidth())
         Spacer(Modifier.height(Spacing.m))
         WaterCard(eating, onWater, viewModel::drink, Modifier.fillMaxWidth())

@@ -25,6 +25,7 @@ import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.training.records
 import io.github.sameer745288.zorlift.symbol
 import io.github.sameer745288.zorlift.weightNumber
@@ -53,7 +54,7 @@ internal fun Tiles(state: ProfileState) {
             }
         }
     if (tiles.isEmpty()) return
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) { tiles.forEach { it(Modifier.fillMaxWidth()) } }
     } else {
         Row(Modifier.height(IntrinsicSize.Max), horizontalArrangement = Arrangement.spacedBy(Spacing.s)) {

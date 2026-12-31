@@ -31,6 +31,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
@@ -139,7 +140,7 @@ internal fun Nutrients(
             Triple(stringResource(R.string.carbs), nutrition.carbsMilligrams, targets?.carbsGrams),
             Triple(stringResource(R.string.fat), nutrition.fatMilligrams, targets?.fatGrams),
         )
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(modifier, Arrangement.spacedBy(4.dp)) {
             parts.forEach { (name, milligrams, target) ->
                 Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.SpaceBetween) {

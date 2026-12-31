@@ -61,6 +61,7 @@ import io.github.sameer745288.zorlift.designsystem.TiltedDumbbell
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.domain.training.ExerciseTotal
 import io.github.sameer745288.zorlift.domain.training.NextStep
@@ -201,7 +202,7 @@ private fun Header(
     name: String?,
 ) {
     // Large text needs the whole width.
-    val largeText = LocalDensity.current.fontScale > 1.3f
+    val largeText = isTight()
     Box(
         Modifier
             .fillMaxWidth()
@@ -348,7 +349,7 @@ private fun TableRow(
 
 /** Large text gives the numbers more of the width, so that "Today" fits on one line. */
 @Composable
-private fun numberShare(): Float = if (LocalDensity.current.fontScale > 1.3f) 0.3f else 0.22f
+private fun numberShare(): Float = if (isTight()) 0.3f else 0.22f
 
 @Composable
 private fun RowScope.NameCell(

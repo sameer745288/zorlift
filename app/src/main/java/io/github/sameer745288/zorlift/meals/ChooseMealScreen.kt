@@ -33,6 +33,7 @@ import io.github.sameer745288.zorlift.designsystem.QuietButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.Dish
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.domain.food.diet
@@ -115,7 +116,7 @@ private fun MoreChoices(
     val recipes = stringResource(R.string.add_food_all_recipes)
     val meal = stringResource(R.string.meal_new)
     val modifier = Modifier.padding(top = Spacing.m)
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(modifier, Arrangement.spacedBy(Spacing.s)) {
             QuietButton(recipes, onAllRecipes, Modifier.fillMaxWidth())
             QuietButton(meal, onNewMeal, Modifier.fillMaxWidth())

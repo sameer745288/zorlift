@@ -19,6 +19,7 @@ import io.github.sameer745288.zorlift.budget.rupeesText
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.FoodForm
 import io.github.sameer745288.zorlift.domain.food.FoodVariant
 import io.github.sameer745288.zorlift.domain.food.Nutrition
@@ -91,7 +92,7 @@ internal fun ServingNumbers(
             stringResource(R.string.fat).lowercase() to gramsText(serving.fatMilligrams),
             paise?.let { stringResource(R.string.recipe_a_serving) to rupeesText(it) },
         )
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(modifier.fillMaxWidth(), Arrangement.spacedBy(4.dp)) {
             parts.forEach { (name, number) ->
                 Row(

@@ -30,6 +30,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.asButton
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.Way
 import io.github.sameer745288.zorlift.shopping.SectionTitle
 
@@ -43,7 +44,7 @@ internal fun Gauge(
 ) = Column(Modifier.fillMaxWidth().padding(top = Spacing.xl).semantics(mergeDescendants = true) {}) {
     val colors = ZorliftTheme.colors
     // A short bar still has to hold its number, and a long one leaves no room for the text beside it.
-    val isBeside = part <= MOST_BESIDE && LocalDensity.current.fontScale <= 1.3f
+    val isBeside = part <= MOST_BESIDE && !isTight()
     Box(
         modifier = Modifier.fillMaxWidth().clip(CircleShape).background(colors.surf),
         contentAlignment = Alignment.CenterStart,
@@ -99,7 +100,7 @@ internal fun WayCard(
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val isLargeText = LocalDensity.current.fontScale > 1.3f
+        val isLargeText = isTight()
         val quiet = ZorliftTheme.colors.mut
         Column(Modifier.weight(1f)) {
             Text(title, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)

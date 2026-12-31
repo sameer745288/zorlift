@@ -33,6 +33,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.FoodForm
@@ -173,7 +174,7 @@ private fun RecipeRow(
             }
         }
     }
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(Modifier.fillMaxWidth().padding(vertical = Spacing.s), Arrangement.spacedBy(Spacing.xs)) {
             dish(Modifier.fillMaxWidth())
             Servings(picked, onFewer, onMore)

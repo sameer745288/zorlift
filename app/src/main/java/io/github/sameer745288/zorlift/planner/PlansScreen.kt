@@ -47,6 +47,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.asButton
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.training.estimatedMinutes
 import io.github.sameer745288.zorlift.equipment.names
 import io.github.sameer745288.zorlift.exercise.label
@@ -220,7 +221,7 @@ private fun ReadyPlanRow(
             }
         }
     }
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(row, verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             words(Modifier)
             week()

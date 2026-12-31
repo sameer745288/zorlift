@@ -19,6 +19,7 @@ import androidx.compose.ui.text.font.FontWeight
 import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.training.LoggedSet
 import io.github.sameer745288.zorlift.domain.training.SetType
 import io.github.sameer745288.zorlift.spokenWeight
@@ -32,7 +33,7 @@ fun SetTable(
 ) {
     val colors = ZorliftTheme.colors
     // Large text needs a wider first column, or "Set" touches "Today".
-    val number = if (LocalDensity.current.fontScale > 1.3f) 0.2f else 0.14f
+    val number = if (isTight()) 0.2f else 0.14f
     val result = (1 - number) / 2
     Column(modifier.fillMaxWidth()) {
         // Every row says what its numbers mean, so a screen reader does not need the header.

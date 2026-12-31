@@ -49,6 +49,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.FoodDay
 import io.github.sameer745288.zorlift.domain.food.FoodSpending
 import io.github.sameer745288.zorlift.domain.food.FoodWeek
@@ -148,7 +149,7 @@ private fun Days(week: FoodWeek) =
         Column(Modifier.padding(horizontal = 14.dp, vertical = 18.dp)) {
             val most = week.days.maxOf { it.total?.nutrition?.kcalTenths ?: 0 }.coerceAtLeast(1)
             val hasLegend = week.days.any { it.total != null && it.targets?.proteinGrams != null }
-            if (LocalDensity.current.fontScale > 1.3f) {
+            if (isTight()) {
                 week.days.forEach { DayRow(it, most, hasLegend) }
             } else {
                 Row(verticalAlignment = Alignment.Bottom) {
@@ -254,7 +255,7 @@ private fun Averages(week: FoodWeek) {
         modifier = Modifier.fillMaxWidth().padding(top = 22.dp),
         horizontalArrangement = Arrangement.spacedBy(Spacing.m),
         verticalArrangement = Arrangement.spacedBy(Spacing.l),
-        maxItemsInEachRow = if (LocalDensity.current.fontScale > 1.3f) 1 else 2,
+        maxItemsInEachRow = if (isTight()) 1 else 2,
     ) {
         Average(kcal, kcalText, Modifier.weight(1f))
         Average(gramsText(week.proteinMilligrams), proteinText, Modifier.weight(1f))

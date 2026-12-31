@@ -23,6 +23,7 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 import io.github.sameer745288.zorlift.domain.training.NextStep
 import io.github.sameer745288.zorlift.domain.training.NextStep.Change
@@ -61,7 +62,7 @@ internal fun NextStepCard(
         }
 
         // Side by side, large text would not fit.
-        LocalDensity.current.fontScale > 1.3f -> {
+        isTight() -> {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 use(Modifier.fillMaxWidth())
                 stay(Modifier.fillMaxWidth())

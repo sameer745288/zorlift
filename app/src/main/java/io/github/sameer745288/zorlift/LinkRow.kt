@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 
 /** A row of a card that leads to another screen, or that only says something without [onClick]. */
 @Composable
@@ -45,7 +46,7 @@ fun LinkRow(
     verticalAlignment = Alignment.CenterVertically,
 ) {
     // Large text needs the room, or long words break in the middle.
-    if (icon != null && LocalDensity.current.fontScale <= 1.3f) {
+    if (icon != null && !isTight()) {
         Box(
             modifier = Modifier.size(48.dp).background(ZorliftTheme.colors.surf, CircleShape),
             contentAlignment = Alignment.Center,

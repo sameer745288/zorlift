@@ -64,6 +64,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 
 @Composable
 fun ExerciseScreen(
@@ -243,7 +244,7 @@ private fun Demo(figure: Figure) {
         slow = !slow
         view = WATCH
     }
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         // Large words need the whole width.
         Column(Modifier.padding(top = Spacing.s), verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {
             ViewChoices(names, view, Modifier.fillMaxWidth()) { view = it }

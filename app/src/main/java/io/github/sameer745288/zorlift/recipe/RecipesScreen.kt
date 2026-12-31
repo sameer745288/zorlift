@@ -63,6 +63,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.DietFilter
 import io.github.sameer745288.zorlift.domain.food.Recipe
 import io.github.sameer745288.zorlift.domain.food.RecipeFilter
@@ -112,7 +113,7 @@ fun RecipesScreen(
                     modifier = Modifier.padding(top = Spacing.l, bottom = Spacing.m),
                 )
             }
-            val isLarge = LocalDensity.current.fontScale > 1.3f
+            val isLarge = isTight()
             LazyVerticalGrid(
                 columns = GridCells.Fixed(if (isLarge) 1 else 2),
                 contentPadding =
@@ -225,7 +226,7 @@ private fun FitsTonight(
 ) {
     val recipe = tonight.recipe
     val colors = ZorliftTheme.colors
-    val isLarge = LocalDensity.current.fontScale > 1.3f
+    val isLarge = isTight()
     if (!isLarge) {
         DishPicture(recipe, 164.dp, Modifier.align(Alignment.CenterEnd).offset(x = 30.dp))
     }
@@ -287,7 +288,7 @@ private fun RecipeCard(
                 style = ZorliftType.sub,
                 fontWeight = FontWeight.SemiBold,
                 // The cards of a row are equally high.
-                minLines = if (LocalDensity.current.fontScale > 1.3f) 1 else 2,
+                minLines = if (isTight()) 1 else 2,
                 modifier = Modifier.weight(1f),
             )
             DietMark(recipe.diet, Modifier.padding(top = 3.dp))

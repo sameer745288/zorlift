@@ -27,6 +27,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.weightText
 
 @Composable
@@ -86,7 +87,7 @@ private fun Next(
     advice(state)?.let { Text(it) }
     val skip = stringResource(R.string.rest_skip)
     // Three buttons side by side have no room for large text.
-    val largeText = LocalDensity.current.fontScale > 1.3f
+    val largeText = isTight()
     Row(
         modifier = Modifier.padding(top = Spacing.screenEdge),
         horizontalArrangement = Arrangement.spacedBy(Spacing.s),

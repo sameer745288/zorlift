@@ -51,6 +51,7 @@ import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.CostTotal
 import io.github.sameer745288.zorlift.domain.food.DailyTargets
 import io.github.sameer745288.zorlift.domain.food.Meal
@@ -101,7 +102,7 @@ fun MealWeekScreen(
     Surface(modifier.fillMaxSize()) {
         val current = state ?: return@Surface
         val day = current.selected
-        val isLargeText = LocalDensity.current.fontScale > 1.3f
+        val isLargeText = isTight()
         EditorPage(
             onBack = onBack,
             action = { BagButton(onShopping) },
@@ -340,7 +341,7 @@ private fun DayTotal(
         contentColor = if (day.isFull && !isOver) ZorliftTheme.colors.on else ZorliftTheme.colors.ink,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        if (LocalDensity.current.fontScale > 1.3f) {
+        if (isTight()) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 kcal(Modifier)
                 protein(Modifier)

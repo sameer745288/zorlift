@@ -21,6 +21,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.PlannedMeal
 import io.github.sameer745288.zorlift.domain.food.nutrition
 import io.github.sameer745288.zorlift.meals.mealNumbers
@@ -63,7 +64,7 @@ private fun PlannedRow(
             spoken = stringResource(R.string.planned_ate_spoken, planned.dish.name),
         )
     }
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(Modifier.padding(vertical = Spacing.s), Arrangement.spacedBy(Spacing.s)) {
             words(Modifier)
             button(Modifier.fillMaxWidth())

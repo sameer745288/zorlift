@@ -30,6 +30,7 @@ import io.github.sameer745288.zorlift.designsystem.SmallQuietButton
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.nutrition.Line
 import io.github.sameer745288.zorlift.nutrition.PageText
 import io.github.sameer745288.zorlift.nutrition.PageTitle
@@ -124,7 +125,7 @@ internal fun MissingPriceRow(
         )
     }
     // Next to the button, large text breaks in the middle of a word.
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(row, Arrangement.spacedBy(Spacing.xs)) {
             name(Modifier)
             button()
@@ -156,7 +157,7 @@ internal fun PriceRow(
         }
     }
     val price = priceText(priced.price, priced.food)
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(modifier) {
             name(Modifier)
             Text(price)

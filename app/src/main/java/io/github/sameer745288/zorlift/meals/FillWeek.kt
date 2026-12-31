@@ -33,6 +33,7 @@ import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.DietFilter
 
 /** What Zorlift went by when it filled the week, and what it could not do. */
@@ -51,7 +52,7 @@ internal fun FilledNote(
             modifier = it.semantics { liveRegion = LiveRegionMode.Polite },
         )
     }
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(Modifier.padding(top = Spacing.m), Arrangement.spacedBy(Spacing.xs)) {
             text(Modifier)
             undo()

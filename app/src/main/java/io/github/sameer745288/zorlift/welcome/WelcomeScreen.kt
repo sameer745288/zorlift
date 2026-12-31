@@ -41,6 +41,7 @@ import io.github.sameer745288.zorlift.designsystem.TiltedDumbbell
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.profile.BackupTypes
 
 /** Only on a phone without any training. */
@@ -110,7 +111,7 @@ fun WelcomeScreen(
 /** Reaches behind the clock of the phone. Smaller in large text, so that the words stay on the screen. */
 @Composable
 private fun Drawing() {
-    val isLarge = LocalDensity.current.fontScale > 1.3f
+    val isLarge = isTight()
     Box(
         modifier =
             Modifier

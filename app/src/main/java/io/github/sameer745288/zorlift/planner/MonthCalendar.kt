@@ -37,6 +37,7 @@ import io.github.sameer745288.zorlift.designsystem.Radius
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.history.currentLocale
 import io.github.sameer745288.zorlift.history.format
 import java.time.DayOfWeek
@@ -86,7 +87,7 @@ internal fun MonthCalendar(state: PlannerState.Month) {
 private fun WeekdayNames() =
     Row(Modifier.fillMaxWidth().clearAndSetSemantics {}) {
         // Seven short names do not fit next to each other in large text.
-        val style = if (LocalDensity.current.fontScale > 1.3f) TextStyle.NARROW else TextStyle.SHORT
+        val style = if (isTight()) TextStyle.NARROW else TextStyle.SHORT
         val locale = currentLocale()
         DayOfWeek.entries.forEach {
             Text(

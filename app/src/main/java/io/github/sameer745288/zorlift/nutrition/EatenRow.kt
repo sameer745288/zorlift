@@ -20,6 +20,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.Nutrition
 
 /** A meal or a food with its calories and protein. */
@@ -42,7 +43,7 @@ internal fun EatenRow(
     verticalAlignment = Alignment.CenterVertically,
 ) {
     val protein = proteinText(nutrition.proteinMilligrams)
-    val isStacked = LocalDensity.current.fontScale > 1.3f
+    val isStacked = isTight()
     val numbers: @Composable (TextAlign) -> Unit = { align ->
         Text(kcalText(nutrition.kcalTenths), fontWeight = FontWeight.SemiBold, textAlign = align)
         Text(protein, color = ZorliftTheme.colors.mut, textAlign = align)

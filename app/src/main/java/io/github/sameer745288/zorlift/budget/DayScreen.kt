@@ -33,6 +33,7 @@ import io.github.sameer745288.zorlift.designsystem.UndoBar
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.DayAnswer
 import io.github.sameer745288.zorlift.domain.food.DayOfMeals
 import io.github.sameer745288.zorlift.domain.food.DayWishes
@@ -190,7 +191,7 @@ private fun Totals(
         contentColor = ZorliftTheme.colors.on,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        if (LocalDensity.current.fontScale > 1.3f) {
+        if (isTight()) {
             Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
                 protein()
                 kcal()
@@ -234,7 +235,7 @@ private fun MealRow(
     }
     val cost = paise?.let { rupeesText(it) }.orEmpty()
     val protein = proteinText(dish.nutrition.proteinMilligrams)
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(modifier) {
             name(Modifier)
             Text(stringResource(R.string.add_food_amount, cost, protein))

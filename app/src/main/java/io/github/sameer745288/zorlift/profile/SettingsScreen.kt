@@ -64,6 +64,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.backup.BackupCounts
 import io.github.sameer745288.zorlift.domain.settings.Look
 import io.github.sameer745288.zorlift.domain.settings.LookAndFeel
@@ -433,7 +434,7 @@ private fun BackupCard(
             Text(stringResource(R.string.backup_not_locked), Modifier.padding(top = 6.dp))
             val isSaving = state.progress == BackupProgress.Saving
             // Below each other in large text, or the words break in the middle.
-            val isLarge = LocalDensity.current.fontScale > 1.3f
+            val isLarge = isTight()
             FlowRow(
                 modifier = Modifier.fillMaxWidth().padding(top = Spacing.l),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.s),

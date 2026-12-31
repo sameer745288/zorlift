@@ -18,6 +18,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.food.Food
 import io.github.sameer745288.zorlift.domain.food.FoodForm
 import io.github.sameer745288.zorlift.domain.food.MadeFood
@@ -59,7 +60,7 @@ internal fun SectionTitle(
         Text(text, style = ZorliftType.section, modifier = it.semantics { heading() })
     }
     val quiet = ZorliftTheme.colors.mut
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(space) {
             title(Modifier)
             hint?.let { Text(it, color = quiet) }

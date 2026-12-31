@@ -61,6 +61,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftMenu
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.training.LogType
 import io.github.sameer745288.zorlift.domain.training.Routine
 import io.github.sameer745288.zorlift.domain.training.RoutineExercise
@@ -259,7 +260,7 @@ private fun AddButtons(
 ) {
     val exercise = stringResource(R.string.routine_add_exercise)
     val superset = stringResource(R.string.routine_add_superset)
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(Modifier.padding(vertical = Spacing.l), verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             QuietButton(exercise, onExercise, Modifier.fillMaxWidth())
             QuietButton(superset, onSuperset, Modifier.fillMaxWidth())
@@ -411,7 +412,7 @@ private fun ExerciseRow(
             }
         }
     }
-    val largeText = LocalDensity.current.fontScale > 1.3f
+    val largeText = isTight()
     Column(Modifier.weight(1f).padding(vertical = Spacing.s)) {
         Text(exercise.name, style = ZorliftType.sub, fontWeight = FontWeight.SemiBold)
         Text(exercise.setsAndGoal(), color = ZorliftTheme.colors.mut)

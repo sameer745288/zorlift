@@ -59,6 +59,7 @@ import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftChip
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.planning.ENOUGH_WEEKLY_SETS
 import io.github.sameer745288.zorlift.domain.planning.WeekCheck
 import io.github.sameer745288.zorlift.domain.training.MuscleGroup
@@ -351,8 +352,8 @@ private fun WeeklySets(check: WeekCheck) {
     BoxWithConstraints(Modifier.padding(top = Spacing.s)) {
         val inOneRow =
             when {
-                LocalDensity.current.fontScale > 1.3f -> 2
-                maxWidth < 350.dp -> 3
+                isTight() -> 2
+                maxWidth < 350.dp * LocalDensity.current.fontScale -> 3
                 else -> check.weeklySets.size
             }
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.xs)) {

@@ -67,7 +67,7 @@ fun SmallStepper(
             text?.let { Text(it, color = ZorliftTheme.colors.mut) }
         }
     }
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(modifier.fillMaxWidth().padding(vertical = Spacing.s)) {
             words(Modifier)
             steps(Modifier.fillMaxWidth())

@@ -64,6 +64,7 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftCard
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.designsystem.spoken
 import io.github.sameer745288.zorlift.history.currentLocale
 import io.github.sameer745288.zorlift.history.format
@@ -271,7 +272,7 @@ private fun PlanButtons(
     val meals = stringResource(R.string.planner_meals)
     val edit = stringResource(R.string.planner_edit)
     val all = stringResource(R.string.plans_all)
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             MainButton(meals, onMeals, Modifier.fillMaxWidth())
             QuietButton(edit, onEdit, Modifier.fillMaxWidth())
@@ -347,7 +348,7 @@ private fun Missed(
             }
         }
     // Large text needs the width for each button.
-    if (LocalDensity.current.fontScale > 1.3f || move == null) {
+    if (isTight() || move == null) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.s)) {
             StrongButton(letGo, onLetGo, Modifier.fillMaxWidth())
             move?.let { CardButton(it, onMove, Modifier.fillMaxWidth()) }
@@ -366,7 +367,7 @@ private fun DayRow(
     isToday: Boolean,
 ) {
     val colors = ZorliftTheme.colors
-    val isLarge = LocalDensity.current.fontScale > 1.3f
+    val isLarge = isTight()
     val status = row.status()
     Row(
         modifier =

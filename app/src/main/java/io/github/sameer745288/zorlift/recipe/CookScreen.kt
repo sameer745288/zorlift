@@ -54,6 +54,7 @@ import io.github.sameer745288.zorlift.designsystem.StrongButton
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
 import io.github.sameer745288.zorlift.designsystem.asButton
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.designsystem.spokenOnChange
 import io.github.sameer745288.zorlift.domain.food.Meal
 import io.github.sameer745288.zorlift.nutrition.ChangeFailed
@@ -155,7 +156,7 @@ private fun ColumnScope.Step(
     state: CookState,
     viewModel: CookViewModel,
 ) {
-    val isLarge = LocalDensity.current.fontScale > 1.3f
+    val isLarge = isTight()
     val timers: @Composable () -> Unit = {
         Column(Modifier.padding(top = Spacing.m), Arrangement.spacedBy(Spacing.s)) {
             state.otherTimers.forEach { OtherTimer(it, onClick = { viewModel.open(it.step) }) }
@@ -281,7 +282,7 @@ private fun Timer(
             .fillMaxWidth()
             .background(ground, RoundedCornerShape(Radius.hero))
             .padding(horizontal = Spacing.xxl, vertical = Spacing.screenEdge)
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(card, Arrangement.spacedBy(Spacing.m)) {
             words()
             button()

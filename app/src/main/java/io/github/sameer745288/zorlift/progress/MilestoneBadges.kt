@@ -33,6 +33,7 @@ import io.github.sameer745288.zorlift.R
 import io.github.sameer745288.zorlift.designsystem.Spacing
 import io.github.sameer745288.zorlift.designsystem.ZorliftTheme
 import io.github.sameer745288.zorlift.designsystem.ZorliftType
+import io.github.sameer745288.zorlift.designsystem.isTight
 import io.github.sameer745288.zorlift.domain.training.Milestone
 import io.github.sameer745288.zorlift.domain.training.MilestoneKind
 import io.github.sameer745288.zorlift.domain.training.Milestones
@@ -77,7 +78,7 @@ private fun Badges(
     isReached: Boolean,
 ) {
     if (milestones.isEmpty()) return
-    if (LocalDensity.current.fontScale > 1.3f) {
+    if (isTight()) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.l)) {
             milestones.forEach { milestone ->
                 Row(
