@@ -116,7 +116,10 @@ class NextReminderTest {
                 ?.toLocalDate(),
         )
 
-        val again = facts.copy(memory = shown.copy(againAt = againFrom(now)))
+        val again =
+            facts.copy(
+                memory = shown.copy(againAt = mapOf(ReminderKind.WORKOUT to checkNotNull(againFrom(now)))),
+            )
         val next = checkNotNull(again.next(now))
         assertTrue(next.isSecond)
         assertEquals(sunday.at(18, 50), next.from)

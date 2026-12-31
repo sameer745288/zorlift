@@ -46,8 +46,10 @@ class DataStoreReminderRepository internal constructor(
     override suspend fun remember(change: (ReminderMemory) -> ReminderMemory): Boolean =
         settings.change { saved ->
             val memory = change(saved.memory())
-            ReminderKind.entries.forEach { saved.write(ReminderKeys.lastShown(it), memory.lastShown[it]) }
-            saved.write(ReminderKeys.AgainAt, memory.againAt)
+            ReminderKind.entries.forEach {
+                saved.write(ReminderKeys.lastShown(it), memory.lastShown[it])
+                saved.write(ReminderKeys.againAt(it), memory.againAt[it])
+            }
             saved.write(ReminderKeys.NotToday, memory.notToday)
         }
 
@@ -66,24 +68,28 @@ internal object ReminderKeys {
     /** What moves to a new phone. The others say what happened on this one. */
     val InBackup = ReminderKind.entries.map(::isOn) + WorkoutTime + HidesNumbers
 
-    val AgainAt = stringPreferencesKey("reminder_again_at")
     val NotToday = stringPreferencesKey("reminder_not_today")
     val HasAsked = booleanPreferencesKey("reminders_asked")
 
     fun isOn(kind: ReminderKind) = stringPreferencesKey("reminder_${kind.name.lowercase()}")
 
     fun lastShown(kind: ReminderKind) = stringPreferencesKey("reminder_${kind.name.lowercase()}_shown")
+
+    fun againAt(kind: ReminderKind) = stringPreferencesKey("reminder_${kind.name.lowercase()}_again_at")
 }
 
 private fun Preferences.memory() =
     ReminderMemory(
-        lastShown =
-            ReminderKind.entries
-                .mapNotNull { kind -> read(ReminderKeys.lastShown(kind), LocalDate::parse)?.let { kind to it } }
-                .toMap(),
-        againAt = read(ReminderKeys.AgainAt, LocalDateTime::parse),
+        lastShown = readEach(ReminderKeys::lastShown, LocalDate::parse),
+        againAt = readEach(ReminderKeys::againAt, LocalDateTime::parse),
         notToday = read(ReminderKeys.NotToday, LocalDate::parse),
     )
+
+/** Without the kinds that have nothing to read. */
+private fun <T : Any> Preferences.readEach(
+    key: (ReminderKind) -> Preferences.Key<String>,
+    parse: (String) -> T,
+): Map<ReminderKind, T> = ReminderKind.entries.mapNotNull { kind -> read(key(kind), parse)?.let { kind to it } }.toMap()
 
 /** A backup can come from anywhere, so what cannot be read is the same as nothing. */
 private fun <T> Preferences.read(

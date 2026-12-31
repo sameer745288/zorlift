@@ -34,7 +34,11 @@ class DataStoreReminderRepositoryTest {
             assertTrue(reminders.change(choices))
             val day = LocalDate.of(2026, 12, 27)
             val memory =
-                ReminderMemory(mapOf(ReminderKind.WEIGH_IN to day), againAt = day.atTime(18, 45), notToday = day)
+                ReminderMemory(
+                    lastShown = mapOf(ReminderKind.WEIGH_IN to day),
+                    againAt = mapOf(ReminderKind.WORKOUT to day.atTime(18, 45)),
+                    notToday = day,
+                )
             assertTrue(reminders.remember { memory })
             reminders.asked()
             assertEquals(choices, reminders.choices.first())
@@ -44,10 +48,10 @@ class DataStoreReminderRepositoryTest {
             val backup = store.data.first().forBackup()
             assertFalse(backup.toString().contains("2026"))
             reminders.change(ReminderChoices())
-            assertTrue(reminders.remember { it.copy(againAt = null) })
+            assertTrue(reminders.remember { it.copy(againAt = emptyMap()) })
             store.edit { it.restoreFrom(backup) }
             assertEquals(choices, reminders.choices.first())
-            assertEquals(memory.copy(againAt = null), reminders.memory.first())
+            assertEquals(memory.copy(againAt = emptyMap()), reminders.memory.first())
         }
 
     @Test

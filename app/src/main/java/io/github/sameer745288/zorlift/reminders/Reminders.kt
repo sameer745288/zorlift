@@ -119,26 +119,35 @@ class Reminders
                 alarm.set(next?.from)
             }
 
-        /** The workout reminder comes once more, unless that would be in the quiet hours. */
-        suspend fun askAgain() = answer { it.copy(againAt = againFrom(now())) }
+        /** The reminder comes once more, unless that would be in the quiet hours. */
+        suspend fun askAgain(kind: ReminderKind) {
+            val at = againFrom(now())
+            answer(kind) { it.copy(againAt = if (at == null) it.againAt - kind else it.againAt + (kind to at)) }
+        }
 
         /** The workout stays in the plan. Only the reminders of today stop. */
-        suspend fun notToday() = answer { it.copy(notToday = now().toLocalDate(), againAt = null) }
+        suspend fun notToday() =
+            answer(ReminderKind.WORKOUT) {
+                it.copy(notToday = now().toLocalDate(), againAt = it.againAt - ReminderKind.WORKOUT)
+            }
 
         /** Without opening the app. The reminder stays when the glass was not saved. */
         suspend fun addGlass() {
             if (water.drink(GLASS, clock) != null) notifications.remove(ReminderKind.WATER)
         }
 
-        private suspend fun answer(change: (ReminderMemory) -> ReminderMemory) {
-            if (reminders.remember(change)) notifications.remove(ReminderKind.WORKOUT)
+        private suspend fun answer(
+            kind: ReminderKind,
+            change: (ReminderMemory) -> ReminderMemory,
+        ) {
+            if (reminders.remember(change)) notifications.remove(kind)
             showDue()
         }
 
         private suspend fun writeDown(reminder: Reminder): Boolean =
             reminders.remember { memory ->
                 if (reminder.isSecond) {
-                    memory.copy(againAt = null)
+                    memory.copy(againAt = memory.againAt - reminder.kind)
                 } else {
                     memory.copy(lastShown = memory.lastShown + (reminder.kind to reminder.from.toLocalDate()))
                 }

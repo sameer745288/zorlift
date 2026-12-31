@@ -5,6 +5,7 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import dagger.hilt.android.AndroidEntryPoint
+import io.github.sameer745288.zorlift.domain.reminders.ReminderKind
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -22,7 +23,7 @@ class ReminderReceiver : BroadcastReceiver() {
     ) {
         val work: suspend () -> Unit =
             when (intent.action) {
-                IN_AN_HOUR -> reminders::askAgain
+                IN_AN_HOUR -> suspend { reminders.askAgain(ReminderKind.WORKOUT) }
 
                 NOT_TODAY -> reminders::notToday
 

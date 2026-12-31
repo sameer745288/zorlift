@@ -29,8 +29,8 @@ data class ReminderChoices(
 /** What came before, so that nothing comes twice. */
 data class ReminderMemory(
     val lastShown: Map<ReminderKind, LocalDate> = emptyMap(),
-    /** The user wants the workout reminder once more. */
-    val againAt: LocalDateTime? = null,
+    /** What the user wants to hear about once more. */
+    val againAt: Map<ReminderKind, LocalDateTime> = emptyMap(),
     /** The day on which the user does not want to hear about the workout again. */
     val notToday: LocalDate? = null,
 )

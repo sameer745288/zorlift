@@ -178,7 +178,7 @@ class RemindersTest {
             now = monday.atTime(17, 45)
             reminders.showDue()
             now = monday.atTime(17, 50)
-            reminders.askAgain()
+            reminders.askAgain(ReminderKind.WORKOUT)
             assertEquals(0, shown.size())
             assertEquals(monday.atTime(18, 50), alarm())
 

@@ -41,7 +41,7 @@ fun ReminderFacts.next(now: LocalDateTime): Reminder? {
         generateSequence(today) { it.plusDays(1) }
             .take(DAYS_AHEAD)
             .firstNotNullOfOrNull { day -> on(day, now).minByOrNull { it.from } }
-    return listOfNotNull(again(now), usual).minByOrNull { it.from }
+    return (again(now) + listOfNotNull(usual)).minByOrNull { it.from }
 }
 
 /** Whether a reminder that is on the phone still says something true. */
@@ -134,12 +134,18 @@ private fun ReminderFacts.reminder(
         }
     }
 
-/** The user asked for this one, so it does not count as another reminder of the day. */
-private fun ReminderFacts.again(now: LocalDateTime): Reminder? {
-    val again = memory.againAt ?: return null
-    if (ReminderKind.WORKOUT !in choices.on || again.toLocalDate() != now.toLocalDate()) return null
-    val routine = workoutOn(now.toLocalDate(), now.toLocalDate()) ?: return null
-    return workoutReminder(again, routine).copy(isSecond = true).takeIf { it.until >= now }
+/** The user asked for these, so they do not count as other reminders of the day. */
+private fun ReminderFacts.again(now: LocalDateTime): List<Reminder> {
+    val today = now.toLocalDate()
+    return memory.againAt
+        .filter { (kind, at) -> kind in choices.on && at.toLocalDate() == today }
+        .mapNotNull { (kind, at) ->
+            when (kind) {
+                ReminderKind.WORKOUT -> workoutOn(today, today)?.let { workoutReminder(at, it) }
+                else -> null
+            }
+        }.filter { it.until >= now }
+        .map { it.copy(isSecond = true) }
 }
 
 private fun workoutReminder(
